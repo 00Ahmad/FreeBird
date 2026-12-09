@@ -25,6 +25,7 @@ const testConfig = (over: Partial<HarnessConfig> = {}): HarnessConfig => ({
   keyringService: "test",
   previousKeyringService: null,
   eventLog: false,
+  remote: false,
   ...over,
 });
 

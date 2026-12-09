@@ -24,6 +24,7 @@ import { registerAssignedSkillRoutes } from "./skills/assigned";
 import { registerComputerRoutes } from "./computer";
 import { registerConnectorRoutes } from "./connectors";
 import { registerDiscussionRoutes } from "./discussion";
+import { PairedDevices, devicesFile, isLoopbackAddress, pairedRequests, registerRemoteRoutes } from "./remote";
 import { registerRaceRoutes } from "./race";
 import { registerCodingRoutes } from "./coding";
 import { registerJobRoutes } from "./jobs/routes";
@@ -93,8 +94,12 @@ export async function buildServer(services: Services, modules: RouteModule[] = [
     maxAge: 600,
   });
 
+  const devices = new PairedDevices(devicesFile(config.dataDir));
+
   app.addHook("onRequest", async (request, reply) => {
-    if (!LOOPBACK_HOSTNAMES.has(hostnameOf(request.headers.host))) {
+    const fromLoopback = isLoopbackAddress(request.ip);
+    // Remote mode lets LAN/Tailscale callers use any Host; a loopback caller (DNS rebinding) still may not.
+    if ((!config.remote || fromLoopback) && !LOOPBACK_HOSTNAMES.has(hostnameOf(request.headers.host))) {
       return fail(reply, 403, "forbidden_host", "Requests must be addressed to the loopback host.");
     }
     // Decided on the route that matched, not only the raw URL: the router decodes "/%61pi/…" to "/api/…".
@@ -102,9 +107,20 @@ export async function buildServer(services: Services, modules: RouteModule[] = [
     const path = request.url.split("?")[0] ?? "";
     if (!(route.startsWith("/api/") || path.startsWith("/api/")) || request.method === "OPTIONS") return;
     if (PUBLIC_ROUTES.has(route)) return;
-    if (!tokenMatches(request.headers.authorization, config.token)) {
-      return fail(reply, 401, "unauthorized", "Missing or wrong token.");
+    // In remote mode the master token only works from this computer; other callers need a paired-device token.
+    if (!config.remote || fromLoopback) {
+      if (tokenMatches(request.headers.authorization, config.token)) return;
     }
+    if (config.remote) {
+      const presented = request.headers.authorization?.startsWith("Bearer ")
+        ? request.headers.authorization.slice(7)
+        : "";
+      if (presented && devices.verify(presented)) {
+        pairedRequests.add(request);
+        return;
+      }
+    }
+    return fail(reply, 401, "unauthorized", "Missing or wrong token.");
   });
 
   app.setErrorHandler((error: { statusCode?: number; code?: string; message: string }, request, reply) => {
@@ -171,6 +187,7 @@ export async function buildServer(services: Services, modules: RouteModule[] = [
     for (const dispose of services.disposers.toReversed()) await dispose();
   });
 
+  registerRemoteRoutes(app, services, devices);
   registerBotRoutes(app, services);
   registerSecretRoutes(app, services);
   registerChatRoutes(app, services);
