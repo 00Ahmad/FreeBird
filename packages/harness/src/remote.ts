@@ -16,6 +16,7 @@ import type { Services } from "./services";
 const PAIRING_TTL_MS = 5 * 60_000;
 const MAX_FAILED_CLAIMS = 10;
 const FAILED_WINDOW_MS = 60_000;
+const LAST_SEEN_SAVE_MS = 60_000;
 
 export interface PairedDevice {
   id: string;
@@ -36,7 +37,9 @@ export function isLoopbackAddress(address: string | undefined): boolean {
 export class PairedDevices {
   private devices: PairedDevice[] = [];
   private pairing: { code: string; expiresAt: number } | null = null;
-  private failures: number[] = [];
+  /** Failed claims per caller address, so one noisy device on the network cannot lock everyone else out. */
+  private failures = new Map<string, number[]>();
+  private lastSaved = 0;
 
   constructor(
     private readonly file: string | null,
@@ -71,16 +74,15 @@ export class PairedDevices {
   }
 
   /** Spends the code (single use) and returns the new device and its token, or null. */
-  claim(code: string, name: string): { device: Omit<PairedDevice, "tokenHash">; token: string } | null {
+  claim(code: string, name: string, from = "local"): { device: Omit<PairedDevice, "tokenHash">; token: string } | null {
     const t = this.now();
-    this.failures = this.failures.filter((at) => t - at < FAILED_WINDOW_MS);
-    if (this.failures.length >= MAX_FAILED_CLAIMS) return null;
+    if (this.tooManyFailures(from)) return null;
     const p = this.pairing;
     const ok =
       !!p && p.expiresAt > t && p.code.length === code.length &&
       timingSafeEqual(Buffer.from(p.code), Buffer.from(code));
     if (!ok) {
-      this.failures.push(t);
+      this.failures.set(from, [...this.recent(from), t]);
       return null;
     }
     this.pairing = null;
@@ -98,9 +100,16 @@ export class PairedDevices {
     return { device: pub, token };
   }
 
-  tooManyFailures(): boolean {
+  private recent(from: string): number[] {
     const t = this.now();
-    return this.failures.filter((at) => t - at < FAILED_WINDOW_MS).length >= MAX_FAILED_CLAIMS;
+    const kept = (this.failures.get(from) ?? []).filter((at) => t - at < FAILED_WINDOW_MS);
+    if (kept.length) this.failures.set(from, kept);
+    else this.failures.delete(from);
+    return kept;
+  }
+
+  tooManyFailures(from = "local"): boolean {
+    return this.recent(from).length >= MAX_FAILED_CLAIMS;
   }
 
   verify(token: string): PairedDevice | null {
@@ -108,7 +117,13 @@ export class PairedDevices {
     for (const d of this.devices) {
       const expected = Buffer.from(d.tokenHash);
       if (expected.length === hash.length && timingSafeEqual(expected, hash)) {
-        d.lastSeenAt = new Date(this.now()).toISOString();
+        const t = this.now();
+        d.lastSeenAt = new Date(t).toISOString();
+        // Saved at most once a minute so busy devices don't rewrite the file on every request.
+        if (t - this.lastSaved >= LAST_SEEN_SAVE_MS) {
+          this.lastSaved = t;
+          this.save();
+        }
         return d;
       }
     }
@@ -170,8 +185,8 @@ export function registerRemoteRoutes(app: FastifyInstance, services: Services, d
       reply,
     );
     if (!body) return;
-    if (devices.tooManyFailures()) return fail(reply, 429, "too_many_attempts", "Try again in a minute.");
-    const claimed = devices.claim(body.code, body.name);
+    if (devices.tooManyFailures(request.ip)) return fail(reply, 429, "too_many_attempts", "Try again in a minute.");
+    const claimed = devices.claim(body.code, body.name, request.ip);
     if (!claimed) return fail(reply, 403, "bad_code", "The code is wrong or has expired.");
     return { deviceId: claimed.device.id, token: claimed.token };
   });
