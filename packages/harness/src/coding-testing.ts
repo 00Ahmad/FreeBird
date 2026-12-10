@@ -268,6 +268,7 @@ export async function boot(
       keyringService: "test",
       previousKeyringService: null,
       eventLog: false,
+      remote: false,
     },
     store,
     vault,

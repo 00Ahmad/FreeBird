@@ -26,6 +26,11 @@ export interface HarnessConfig {
   previousKeyringService: string | null;
   /** Keep the on-disk record of events (`<data>/logs`, see eventlog.ts). `MROG_EVENT_LOG=off` turns it off. */
   eventLog: boolean;
+  /**
+   * Opt-in remote mode (`MROG_REMOTE=1`): the server may listen on a non-loopback address, and paired devices
+   * (a phone, FreeRaven) reach /api with their own revocable token. Off by default.
+   */
+  remote: boolean;
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
@@ -38,8 +43,10 @@ function defaultDataDir(): string {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): HarnessConfig {
+  const remote = /^(on|1|true|yes)$/i.test(env.MROG_REMOTE ?? "");
   const host = env.MROG_HOST ?? "127.0.0.1";
-  if (!LOOPBACK.has(host)) throw new Error(`MROG_HOST must be a loopback address, got ${host}`);
+  if (!remote && !LOOPBACK.has(host))
+    throw new Error(`MROG_HOST must be a loopback address, got ${host} (set MROG_REMOTE=1 to allow other addresses)`);
   const port = Number(env.MROG_PORT ?? 8790);
   if (!Number.isInteger(port) || port < 0 || port > 65_535)
     throw new Error(`Invalid MROG_PORT: ${env.MROG_PORT}`);
@@ -75,5 +82,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): HarnessConfig 
     keyringService: env.MROG_KEYRING_SERVICE ?? "FreeBird",
     previousKeyringService: env.MROG_KEYRING_PREVIOUS ?? (env.MROG_KEYRING_SERVICE ? null : "OpenMrogBog"),
     eventLog: !/^(off|0|false|no)$/i.test(env.MROG_EVENT_LOG ?? ""),
+    remote,
   };
 }
