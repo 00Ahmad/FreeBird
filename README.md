@@ -8,10 +8,10 @@
 
 Run bots on Ollama or any local runtime, or connect any API provider with your own key · no account, no subscription
 
-[![CI](https://github.com/00Ahmad/FreeBird/actions/workflows/ci.yml/badge.svg)](https://github.com/00Ahmad/FreeBird/actions/workflows/ci.yml)
+[![CI](https://github.com/00Ahmad/FreeRaven/actions/workflows/ci.yml/badge.svg)](https://github.com/00Ahmad/FreeRaven/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/00Ahmad/FreeBird?style=social)](https://github.com/00Ahmad/FreeBird/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/00Ahmad/FreeBird?style=social)](https://github.com/00Ahmad/FreeBird/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/00Ahmad/FreeRaven?style=social)](https://github.com/00Ahmad/FreeRaven/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/00Ahmad/FreeRaven?style=social)](https://github.com/00Ahmad/FreeRaven/network/members)
 
 [Getting started](docs/getting-started.md) · [Features](docs/features.md) · [Races & Clusters](docs/races-and-clusters.md) · [Models & providers](docs/models-and-providers.md) · [Docs](docs/README.md)
 
@@ -88,8 +88,8 @@ See the full [feature guide](docs/features.md).
 You need **[Node.js 24+](https://nodejs.org)**, **[pnpm 10](https://pnpm.io/installation)** and, for local models, **[Ollama](https://ollama.com/download)**.
 
 ```sh
-git clone https://github.com/00Ahmad/FreeBird.git
-cd FreeBird
+git clone https://github.com/00Ahmad/FreeRaven.git
+cd FreeRaven
 pnpm install
 pnpm dev
 ```
@@ -135,8 +135,8 @@ Everything lives on your computer: chats, bots, memory and files in a local SQLi
 
 FreeBird is young and there's lots to do: new providers, macOS and Linux installers, Playwright end-to-end tests, translations, docs and more. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- 🐛 Found a bug? [Open an issue](https://github.com/00Ahmad/FreeBird/issues/new/choose).
-- 💡 Have an idea? [Suggest a feature](https://github.com/00Ahmad/FreeBird/issues/new/choose).
+- 🐛 Found a bug? [Open an issue](https://github.com/00Ahmad/FreeRaven/issues/new/choose).
+- 💡 Have an idea? [Suggest a feature](https://github.com/00Ahmad/FreeRaven/issues/new/choose).
 - 🍴 Want to build on it? Fork it: it's MIT licensed.
 - ⭐ Like it? Star it so others can find it.
 

@@ -5,11 +5,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/00Ahmad/FreeBird.git"
+    "url": "git+https://github.com/00Ahmad/FreeRaven.git"
   },
-  "homepage": "https://github.com/00Ahmad/FreeBird#readme",
+  "homepage": "https://github.com/00Ahmad/FreeRaven#readme",
   "bugs": {
-    "url": "https://github.com/00Ahmad/FreeBird/issues"
+    "url": "https://github.com/00Ahmad/FreeRaven/issues"
   },
   "keywords": [
     "ai",

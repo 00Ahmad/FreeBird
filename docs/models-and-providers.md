@@ -92,7 +92,7 @@ For each provider you can **test the connection**, list its models, turn it on o
 - switch models **mid-conversation** from the chat header's model menu,
 - give racers, cluster experts or helpers their own models.
 
-Cloud adapters are unit-tested against each provider's documented API. If something doesn't work with your provider, please [open an issue](https://github.com/00Ahmad/FreeBird/issues/new/choose).
+Cloud adapters are unit-tested against each provider's documented API. If something doesn't work with your provider, please [open an issue](https://github.com/00Ahmad/FreeRaven/issues/new/choose).
 
 ## Mixing local and cloud
 

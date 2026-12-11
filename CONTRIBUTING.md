@@ -4,7 +4,7 @@ Thanks for helping! FreeBird is a young project and every bug report, idea, doc 
 
 ## Ways to help
 
-- **Report a bug**: [open an issue](https://github.com/00Ahmad/FreeBird/issues/new/choose) with steps to reproduce, your OS, and the model and provider you used.
+- **Report a bug**: [open an issue](https://github.com/00Ahmad/FreeRaven/issues/new/choose) with steps to reproduce, your OS, and the model and provider you used.
 - **Suggest a feature**: open a feature request and describe the problem it solves.
 - **Test a model**: run the [evals](docs/development.md#evals) on models you have and share the results in an issue. This helps everyone pick a good model.
 - **Improve the docs**: typos, unclear steps, missing answers in the [FAQ](docs/troubleshooting.md).

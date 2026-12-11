@@ -97,4 +97,4 @@ Use **Node.js 24 or newer** and **pnpm 10** (`node --version`, `pnpm --version`)
 
 **How do I make bots run in parallel?** Raise **Bots at once** in **Settings → Local model**, or give some bots cloud models.
 
-**My question isn't here.** Ask in [GitHub Issues](https://github.com/00Ahmad/FreeBird/issues).
+**My question isn't here.** Ask in [GitHub Issues](https://github.com/00Ahmad/FreeRaven/issues).

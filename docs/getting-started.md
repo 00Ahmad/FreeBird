@@ -21,8 +21,8 @@ Optional extras, only for the features that use them:
 ## 2. Download and start FreeBird
 
 ```sh
-git clone https://github.com/00Ahmad/FreeBird.git
-cd FreeBird
+git clone https://github.com/00Ahmad/FreeRaven.git
+cd FreeRaven
 pnpm install
 pnpm dev
 ```

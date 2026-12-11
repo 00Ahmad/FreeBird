@@ -7,8 +7,8 @@ Everything you need to build, test and change FreeBird. See [Architecture](archi
 Requirements: **Node.js 24+**, **pnpm 10**, and **Ollama** with a tool-capable model if you want to chat locally.
 
 ```sh
-git clone https://github.com/00Ahmad/FreeBird.git
-cd FreeBird
+git clone https://github.com/00Ahmad/FreeRaven.git
+cd FreeRaven
 pnpm install
 ```
 
