@@ -118,7 +118,7 @@ function RavenAvatarComponent(props: RavenAvatarProps, ref: React.Ref<RavenAvata
   }
   const definition = engineBody(bodyId);
   const material = mascotMaterialSchema.safeParse(props.material).data;
-  const flatCursor = bodyId === "cursor" && !material;
+  const flatCursor = (bodyId === "cursor" || bodyId === "raven") && !material;
   if (definition && !flatCursor) {
     return (
       <ObjectAvatar
@@ -269,7 +269,7 @@ export function BotAvatar({ bot, size = 44, label, readable = false, ...mascotPr
   if (outcome !== "flatImage") {
     return (
       <RavenAvatar
-        bodyId={wornBody(bot.mascotBody, bot.color, festival) ?? "cursor"}
+        bodyId={wornBody(bot.mascotBody, bot.color, festival) ?? "raven"}
         {...mascotProps}
         color={bot.color}
         faceColor={bot.mascotFaceColor}

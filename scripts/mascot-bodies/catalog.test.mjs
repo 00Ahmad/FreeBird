@@ -10,12 +10,12 @@ import {
 
 describe("the generated catalog", () => {
   it("carries all ten bodies", () => {
-    expect(MASCOT_BODY_IDS).toHaveLength(10);
+    expect(MASCOT_BODY_IDS).toHaveLength(11);
     for (const id of MASCOT_BODY_IDS) expect(MASCOT_BODIES[id].id).toBe(id);
   });
 
-  it("defaults to the cursor", () => {
-    expect(DEFAULT_MASCOT_BODY).toBe("cursor");
+  it("defaults to the raven", () => {
+    expect(DEFAULT_MASCOT_BODY).toBe("raven");
   });
 
   it("gives every body the markup the renderer expects", () => {
@@ -48,11 +48,11 @@ describe("botMascotBody", () => {
     expect(botMascotBody("blob")).toBe("blob");
   });
 
-  it("falls back to the cursor for anything else", () => {
-    expect(botMascotBody("hexagram")).toBe("cursor");
-    expect(botMascotBody(undefined)).toBe("cursor");
-    expect(botMascotBody(null)).toBe("cursor");
-    expect(botMascotBody(42)).toBe("cursor");
+  it("falls back to the raven for anything else", () => {
+    expect(botMascotBody("hexagram")).toBe("raven");
+    expect(botMascotBody(undefined)).toBe("raven");
+    expect(botMascotBody(null)).toBe("raven");
+    expect(botMascotBody(42)).toBe("raven");
   });
 
   it("exposes a schema that rejects an unknown id", () => {
