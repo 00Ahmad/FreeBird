@@ -1,4 +1,4 @@
-// MausBot network connector: runs inside a team's own network and carries its Team Cloud's bots to the sites listed in
+// FreeRaven network connector: runs inside a team's own network and carries its Team Cloud's bots to the sites listed in
 // its config, and only those. It dials out to the Cloud, so nothing in the network is opened to the internet.
 //   First run:  node network-connector.mjs --cloud https://<your cloud> --code <one-time code from Team admin>
 //   After that: node network-connector.mjs            (reads network-connector.json beside it)
@@ -108,7 +108,7 @@ export const lingeringLinks = () => lingering;
 export function link(config, { silentMs = SILENT_MS, pingMs = PING_MS } = {}) {
   return new Promise((done) => {
     const url = `${config.cloud.replace(/^http/, "ws")}/api/network-connectors/${config.id}/link`;
-    const ws = new WebSocket(url, { headers: { "x-omb-connector-secret": config.secret } });
+    const ws = new WebSocket(url, { headers: { "x-fr-connector-secret": config.secret } });
     ws.binaryType = "arraybuffer";
     let heard = Date.now(), opened = false, over = false, closed = false, counted = false;
     const fits = unsentMeter();
@@ -155,7 +155,7 @@ export function link(config, { silentMs = SILENT_MS, pingMs = PING_MS } = {}) {
 
 /** After a link that never opened: whether the Cloud says this connector's secret is no longer good. */
 async function refused(config) {
-  const answer = await fetch(`${config.cloud}/api/network-connectors/${config.id}/link`, { headers: { "x-omb-connector-secret": config.secret }, redirect: "manual" }).catch(() => null);
+  const answer = await fetch(`${config.cloud}/api/network-connectors/${config.id}/link`, { headers: { "x-fr-connector-secret": config.secret }, redirect: "manual" }).catch(() => null);
   return answer?.status === 401;
 }
 

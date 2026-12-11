@@ -16,7 +16,7 @@ const homes: string[] = [];
 afterEach(async () => { for (const home of homes.splice(0)) await removeTempDir(home); });
 
 function setup(team: { id: string; name: string } | null = null) {
-  const home = mkdtempSync(join(tmpdir(), "omb-installation-removed-")); homes.push(home);
+  const home = mkdtempSync(join(tmpdir(), "fr-installation-removed-")); homes.push(home);
   let clock = Date.now();
   const now = () => clock;
   const sessions = new SessionRegistry({ file: join(home, "sessions.json"), now });
@@ -24,7 +24,7 @@ function setup(team: { id: string; name: string } | null = null) {
   let counter = 0;
   const sign = (body: string, key = secret, method = "POST") => {
     const timestamp = String(Math.floor(now() / 1000)), nonce = `nonce-${String(++counter).padStart(12, "0")}`;
-    return { "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${cloudRequestSignature(key, timestamp, nonce, method, CLOUD_INSTALLATION_REMOVED_PATH, body)}`, "content-type": "application/json" };
+    return { "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce, "x-fr-cloud-signature": `v1=${cloudRequestSignature(key, timestamp, nonce, method, CLOUD_INSTALLATION_REMOVED_PATH, body)}`, "content-type": "application/json" };
   };
   const send = async (headers: Record<string, string>, body: string, method = "POST") => {
     const req = Object.assign(new PassThrough(), { method, url: CLOUD_INSTALLATION_REMOVED_PATH, headers, socket: { remoteAddress: "127.0.0.1" } }) as unknown as IncomingMessage;
@@ -38,8 +38,8 @@ function setup(team: { id: string; name: string } | null = null) {
   };
   const pair = (installation: string, renewal = false, email?: string) => {
     try {
-      const opened = sessions.openPairing({ label: "MausBot (Chrome)", installation, ...(renewal ? { renewal: true as const } : {}), ...(email ? { member: { email, role: "member" as const } } : {}) });
-      return sessions.exchange({ code: opened.credential, label: "MausBot (Chrome)", installation, source: "203.0.113.1" });
+      const opened = sessions.openPairing({ label: "FreeRaven (Chrome)", installation, ...(renewal ? { renewal: true as const } : {}), ...(email ? { member: { email, role: "member" as const } } : {}) });
+      return sessions.exchange({ code: opened.credential, label: "FreeRaven (Chrome)", installation, source: "203.0.113.1" });
     } catch (error) {
       return { ok: false as const, status: (error as { status?: number }).status, code: (error as { code?: string }).code };
     }
@@ -47,7 +47,7 @@ function setup(team: { id: string; name: string } | null = null) {
   return { sessions, sign, send, pair, pass: (ms: number) => { clock += ms; } };
 }
 
-describe("the account's signed word that a copy of MausBot was removed", () => {
+describe("the account's signed word that a copy of FreeRaven was removed", () => {
   it("ends every session of that installation on a My Cloud, and refuses its codes until a fresh sign-in", async () => {
     const { sessions, sign, send, pair } = setup();
     const first = pair(MBX), second = pair(MBX), other = pair("mbx_" + "O".repeat(22));

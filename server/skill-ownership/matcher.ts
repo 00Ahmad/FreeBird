@@ -29,7 +29,7 @@ export function stem(word: string): string {
   return lower;
 }
 
-/** Two- and three-letter words that carry no topic; any other short word (seo, ui, ux, api, pr, omb) is kept. */
+/** Two- and three-letter words that carry no topic; any other short word (seo, ui, ux, api, pr, fr) is kept. */
 const SHORT_STOP = new Set([
   "an", "as", "at", "be", "by", "do", "go", "he", "if", "in", "is", "it", "me", "my", "no", "of", "on", "or", "so", "to", "up", "us", "we",
   "the", "and", "for", "you", "our", "are", "can", "not", "but", "all", "any", "its", "how", "why", "who", "get", "set", "new", "one",

@@ -172,7 +172,7 @@ public static class ChromeLauncher {
 }
 `.replaceAll("\r\n", "\n").trimStart();
 
-const BUILD_WINDOWS_LAUNCHER = "Add-Type -TypeDefinition $env:OMB_LAUNCHER_SOURCE -OutputAssembly $env:OMB_LAUNCHER_PATH -OutputType WindowsApplication";
+const BUILD_WINDOWS_LAUNCHER = "Add-Type -TypeDefinition $env:FR_LAUNCHER_SOURCE -OutputAssembly $env:FR_LAUNCHER_PATH -OutputType WindowsApplication";
 
 export function windowsLauncherPath(dataDir: string): string {
   return join(dataDir, "browser", `chrome-launcher-${createHash("sha256").update(WINDOWS_LAUNCHER).digest("hex").slice(0, 12)}.exe`);
@@ -192,7 +192,7 @@ export async function buildWindowsLauncher(path: string, runCommand: Run = run):
   const built = join(dirname(path), `building-${process.pid}-${basename(path)}`);
   try {
     const powershell = join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-    await runCommand(powershell, ["-NoProfile", "-NonInteractive", "-Command", BUILD_WINDOWS_LAUNCHER], 60_000, { OMB_LAUNCHER_SOURCE: WINDOWS_LAUNCHER, OMB_LAUNCHER_PATH: built });
+    await runCommand(powershell, ["-NoProfile", "-NonInteractive", "-Command", BUILD_WINDOWS_LAUNCHER], 60_000, { FR_LAUNCHER_SOURCE: WINDOWS_LAUNCHER, FR_LAUNCHER_PATH: built });
     await runCommand(built, [], 15_000);
     if (!existsSync(path)) renameSync(built, path);
   } finally {
@@ -213,7 +213,7 @@ export async function primaryScreen(platform: NodeJS.Platform, env: NodeJS.Proce
     const match = SIZE.exec(output);
     return match ? { width: Math.round(Number(match[1])), height: Math.round(Number(match[2])) } : null;
   };
-  const named = parse(env.OMB_BROWSER_SCREEN?.trim() ?? "");
+  const named = parse(env.FR_BROWSER_SCREEN?.trim() ?? "");
   if (named) return named;
   try {
     if (platform === "darwin") return parse(await runCommand("osascript", ["-l", "JavaScript", "-e", MAC_SCREEN], 5_000)) ?? SERVER_SCREEN;
@@ -239,10 +239,10 @@ function canonicalLanguage(value: string | undefined): string | undefined {
   }
 }
 
-/** Explicit OMB_BROWSER_LANG, app language, the POSIX locale ("C" and "POSIX" name no language), then the system
- * language the desktop app passes as OMB_HOST_LOCALE: a Mac or Windows app starts with no LANG. */
+/** Explicit FR_BROWSER_LANG, app language, the POSIX locale ("C" and "POSIX" name no language), then the system
+ * language the desktop app passes as FR_HOST_LOCALE: a Mac or Windows app starts with no LANG. */
 export function browserLanguage(env: NodeJS.ProcessEnv, configured?: string): string | undefined {
-  const named = env.OMB_BROWSER_LANG?.trim();
+  const named = env.FR_BROWSER_LANG?.trim();
   if (named && LANGUAGE_TAG.test(named)) return named;
   const app = canonicalLanguage(configured);
   if (app) return app;
@@ -250,7 +250,7 @@ export function browserLanguage(env: NodeJS.ProcessEnv, configured?: string): st
   if (/^(?:C|POSIX)(?:[.@].*)?$/u.test(locale)) return "en-US";
   const match = /^([a-z]{2,3})(?:_([A-Z]{2}))?(?:[.@]|$)/u.exec(locale);
   if (match) return match[2] ? `${match[1]}-${match[2]}` : match[1];
-  return canonicalLanguage(env.OMB_HOST_LOCALE);
+  return canonicalLanguage(env.FR_HOST_LOCALE);
 }
 
 /** The languages pages are told, best first, for the person's language: "pt-BR" gives "pt-BR,pt,en-US,en", none "en-US,en".
@@ -265,6 +265,6 @@ export function languageList(language: string | undefined): string {
 
 /** The zone the server runs in, which is also the one each turn's clock shows; Windows Chrome ignores TZ. */
 export function browserTimeZone(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string | undefined {
-  const zone = env.OMB_BROWSER_TIMEZONE?.trim() || (platform === "win32" ? "" : env.TZ?.trim() || "");
+  const zone = env.FR_BROWSER_TIMEZONE?.trim() || (platform === "win32" ? "" : env.TZ?.trim() || "");
   return /^:?[A-Za-z0-9_+\-./]{1,64}$/u.test(zone) ? zone : undefined;
 }

@@ -1,7 +1,7 @@
 // The attachments', the thread logs' and the task workspaces' upkeep. All are safe beside requests: an upload in
 // flight keeps its partial and its reservation, and a busy, unread or handed-off thread keeps its log and its
 // workspace. So the first pass runs once the server answers, not before it listens, and the sweeps then run once a day.
-// The task workspaces' sweep is held off unless OMB_TASK_WORKSPACE_RETENTION is on: it deletes any node_modules and
+// The task workspaces' sweep is held off unless FR_TASK_WORKSPACE_RETENTION is on: it deletes any node_modules and
 // any venv outright, without checking that a package manager made them, so a venv holding the person's own script or
 // a hand-written node_modules would go, and on a desktop a task workspace can be a project the person also works in.
 // The cache cap's sweeper (cache-sweep/) starts here too; it deletes nothing while a turn or an engine process is alive.
@@ -11,9 +11,9 @@ import { sweepTaskWorkspaceBuildFolders } from "../task-workspace-retention.ts";
 import { sweepThreadEventLogs } from "../thread-retention.ts";
 
 export const THREAD_LOG_RETENTION_SWEEP_MS = 24 * 60 * 60 * 1000;
-export const TASK_WORKSPACE_RETENTION_ENV = "OMB_TASK_WORKSPACE_RETENTION";
+export const TASK_WORKSPACE_RETENTION_ENV = "FR_TASK_WORKSPACE_RETENTION";
 
-/** The task workspaces' sweep runs only when OMB_TASK_WORKSPACE_RETENTION is 1, on, true or yes. */
+/** The task workspaces' sweep runs only when FR_TASK_WORKSPACE_RETENTION is 1, on, true or yes. */
 export function taskWorkspaceRetentionOn(env: NodeJS.ProcessEnv = process.env): boolean {
   return ["1", "on", "true", "yes"].includes(env[TASK_WORKSPACE_RETENTION_ENV]?.trim().toLowerCase() ?? "");
 }

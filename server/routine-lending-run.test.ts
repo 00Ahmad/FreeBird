@@ -7,7 +7,7 @@ import { RoutineManager, type RoutineManagerOptions } from "./routines.ts";
 
 const dirs: string[] = [];
 function tempFile() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routine-lending-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-routine-lending-"));
   dirs.push(dir);
   return join(dir, "routines.json");
 }

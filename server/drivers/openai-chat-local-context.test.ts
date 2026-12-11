@@ -72,7 +72,7 @@ afterEach(async () => {
 });
 
 async function llamaServer(reply: Reply, window = WINDOW) {
-  const directory = mkdtempSync(join(tmpdir(), "omb-local-context-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-local-context-"));
   const requests: Array<{ body: ChatRequest; tokens: number; refused: boolean }> = [];
   let inFlight = 0, mostAtOnce = 0;
   const server = createServer(async (request, response) => {

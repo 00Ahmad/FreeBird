@@ -2,10 +2,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 
 it("asks /btw side questions beside a chat, leaves the chat as it was, and keeps one as a fork", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-side-question-"));
+  const scratch = mkdtempSync(join(tmpdir(), "fr-side-question-"));
   const routes = join(scratch, "routes.json");
   const log = join(scratch, "text-log.jsonl");
   // The fake answers with the first marker a prompt holds, and a follow-up's prompt repeats the earlier question.
@@ -24,7 +24,7 @@ it("asks /btw side questions beside a chat, leaves the chat as it was, and keeps
   const prompts = () => readFileSync(log, "utf8").trim().split("\n").map((line) => (JSON.parse(line) as { prompt: string }).prompt).filter((prompt) => prompt.includes("<side-question>"));
 
   try {
-    const bot = (await runControlOmb(["new-bot", "--name", "Side Tester", "--url", url]) as any).bot;
+    const bot = (await runControlFr(["new-bot", "--name", "Side Tester", "--url", url]) as any).bot;
     const threadId = bot.activeTaskId as string;
     expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "Plan the release", threadId })).status).toBe(202);
     await expect.poll(async () => (await messages(threadId)).some((message) => message.role === "bot" && message.kind === "text" && message.text?.includes("hello from fake claude")), { timeout: 20_000 }).toBe(true);

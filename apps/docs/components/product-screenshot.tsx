@@ -35,8 +35,8 @@ export function ProductScreenshot({
   position?: 'center' | 'top';
 }) {
   return (
-    <figure className="omb-product-shot">
-      <div className="omb-product-shot-frame">
+    <figure className="fr-product-shot">
+      <div className="fr-product-shot-frame">
         <img
           src={`/screenshots/${name}.png`}
           alt={alt}

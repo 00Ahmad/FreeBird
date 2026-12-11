@@ -120,7 +120,7 @@ describe("engine sign-in routes", () => {
   });
 });
 
-const phoneHeaders = { "x-openmausbot-companion": "1", "x-openmausbot-companion-device": "phone-1" };
+const phoneHeaders = { "x-freeraven-companion": "1", "x-freeraven-companion-device": "phone-1" };
 
 describe("browser sign-in from a paired phone", () => {
   const start = (base: string, headers: Record<string, string> = {}) =>
@@ -207,14 +207,14 @@ describe("whether the server can start a bot", () => {
         { instanceId: "broken" },
       ],
     });
-    expect(await call("GET", "/api/health/engines")).toEqual({ app: "openmausbot", engines: 2 });
+    expect(await call("GET", "/api/health/engines")).toEqual({ app: "freeraven", engines: 2 });
     const none = await serve({ describeInstances: async () => [{ instanceId: "codex", snapshot: { state: "unavailable" } }] });
-    expect(await none.call("GET", "/api/health/engines")).toEqual({ app: "openmausbot", engines: 0 });
+    expect(await none.call("GET", "/api/health/engines")).toEqual({ app: "freeraven", engines: 0 });
   });
 
   it("counts none while the bots' sandbox is required and not running, so an update that leads there is rolled back", async () => {
     const refusing = await serve({ describeInstances: async () => [{ instanceId: "claude", snapshot: { state: "available" } }], boxRefusing: () => true });
-    expect(await refusing.call("GET", "/api/health/engines")).toEqual({ app: "openmausbot", engines: 0, sandbox: "refusing" });
+    expect(await refusing.call("GET", "/api/health/engines")).toEqual({ app: "freeraven", engines: 0, sandbox: "refusing" });
   });
 });
 
@@ -412,7 +412,7 @@ describe("a server's reply wait", () => {
       customHeaders: {
         enabled: true,
         headers: [
-          { name: "X-Maus-Thread-ID", value: "{threadId}", required: true },
+          { name: "X-Raven-Thread-ID", value: "{threadId}", required: true },
           { name: "X-Gateway-Token", value: "gw-secret-value-123", secret: true },
         ],
       },
@@ -421,7 +421,7 @@ describe("a server's reply wait", () => {
       customHeaders: {
         enabled: true,
         headers: [
-          { name: "X-Maus-Thread-ID", value: "{threadId}", required: true, secret: false },
+          { name: "X-Raven-Thread-ID", value: "{threadId}", required: true, secret: false },
           { name: "X-Gateway-Token", value: "gw-secret-value-123", required: true, secret: true },
         ],
       },
@@ -432,7 +432,7 @@ describe("a server's reply wait", () => {
       customHeaders: {
         enabled: true,
         headers: [
-          { name: "X-Maus-Thread-ID", value: "{threadId}", required: true },
+          { name: "X-Raven-Thread-ID", value: "{threadId}", required: true },
           { name: "X-Gateway-Token", keepExisting: true, secret: true },
         ],
       },
@@ -441,7 +441,7 @@ describe("a server's reply wait", () => {
       customHeaders: {
         enabled: true,
         headers: [
-          { name: "X-Maus-Thread-ID", value: "{threadId}", required: true, secret: false },
+          { name: "X-Raven-Thread-ID", value: "{threadId}", required: true, secret: false },
           { name: "X-Gateway-Token", value: "gw-secret-value-123", required: true, secret: true },
         ],
       },
@@ -518,7 +518,7 @@ describe("a server's reply wait", () => {
         enabled: true,
         headers: [
           { name: "X-Workspace-Secret", keepExisting: true, secret: true },
-          { name: "X-Maus-Thread-ID", value: "{threadId}" },
+          { name: "X-Raven-Thread-ID", value: "{threadId}" },
         ],
       },
     });
@@ -528,7 +528,7 @@ describe("a server's reply wait", () => {
         enabled: true,
         headers: [
           { name: "X-Workspace-Secret", value: "ws-secret-value-123", required: true, secret: true },
-          { name: "X-Maus-Thread-ID", value: "{threadId}", required: true, secret: false },
+          { name: "X-Raven-Thread-ID", value: "{threadId}", required: true, secret: false },
         ],
       },
     });
@@ -646,11 +646,11 @@ describe("signing Claude in from this computer's terminal", () => {
 
   /** The server's own request check in front of the routes, as the desktop app's server runs it. */
   async function desktopServer(extra: Partial<InstanceRouteDeps> = {}) {
-    const dir = mkdtempSync(join(tmpdir(), "omb-claude-terminal-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-claude-terminal-"));
     dirs.push(dir);
     const sessions = new SessionRegistry({ file: join(dir, "sessions.json") });
     const served = await serve({ env: {}, teamHomes: () => false, ...extra }, (req, url) =>
-      resolveRequestAuth(req, { sessions, cookieName: "omb_session", streamPath: "/api/events", url, loopbackMutationToken: "owner-token" }).auth);
+      resolveRequestAuth(req, { sessions, cookieName: "fr_session", streamPath: "/api/events", url, loopbackMutationToken: "owner-token" }).auth);
     const opened: string[] = [];
     Object.assign(served.registry.get("a")!, { openSignInTerminal: async () => { opened.push("a"); } });
     const send = (method: string, path: string, headers: Record<string, string> = {}) => fetch(`${served.base}${path}`, {
@@ -658,7 +658,7 @@ describe("signing Claude in from this computer's terminal", () => {
     });
     return { ...served, sessions, opened, send };
   }
-  const owner = { "x-openmausbot-desktop-owner": "owner-token" };
+  const owner = { "x-freeraven-desktop-owner": "owner-token" };
 
   it("tells the desktop app at this computer to use the terminal, and anyone else the steps in the page", async () => {
     const { send, sessions } = await desktopServer();
@@ -674,7 +674,7 @@ describe("signing Claude in from this computer's terminal", () => {
   });
 
   it("is never the terminal on a Cloud home or a Team Cloud, nor for a phone", async () => {
-    for (const extra of [{ env: { OMB_CLOUD_ROLE: "home" } }, { env: { OMB_CLOUD_ROLE: "team" } }, { teamHomes: () => true }]) {
+    for (const extra of [{ env: { FR_CLOUD_ROLE: "home" } }, { env: { FR_CLOUD_ROLE: "team" } }, { teamHomes: () => true }]) {
       const { send } = await desktopServer(extra);
       expect(await (await send("GET", "/api/instances", owner)).json(), JSON.stringify(extra.env ?? "team homes")).toMatchObject({ claudeSignIn: "in-app" });
     }
@@ -688,7 +688,7 @@ describe("signing Claude in from this computer's terminal", () => {
     const refused = await send("POST", "/api/instances/a/auth/terminal", { authorization: `Bearer ${admin.token}` });
     expect(refused.status).toBe(403);
     expect(((await refused.json()) as { error: string }).error).toMatch(/only in the .* app on the computer it runs on/);
-    expect((await send("POST", "/api/instances/a/auth/terminal", { "x-openmausbot-companion": "1", ...owner })).status).toBe(403);
+    expect((await send("POST", "/api/instances/a/auth/terminal", { "x-freeraven-companion": "1", ...owner })).status).toBe(403);
     expect(opened).toEqual([]);
     await probesAfterList().catch(() => {});
     const before = fake.probes.length;
@@ -752,7 +752,7 @@ describe("a pasted Claude sign-in code", () => {
   };
 
   it("goes to the CLI and nowhere else: no answer, status, event, console line, trace or file has it", { timeout: 60_000 }, async () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-claude-code-leak-"));
+    const root = mkdtempSync(join(tmpdir(), "fr-claude-code-leak-"));
     roots.push(root);
     const home = join(root, "home"), dataDir = join(root, "data");
     mkdirSync(home, { recursive: true });

@@ -45,7 +45,7 @@ return { exit: built.exitCode, note }`;
     expect(first).toMatchObject({ ok: true, status: "needs_input", steps: [{ id: "build#1", state: "handed" }], requiresInput: { type: "job", step: "build", label: "Build", resumeToken: first.run } });
     expect(first.requiresInput!.prompt).toContain("Nothing wakes you when it ends");
     expect(first.requiresInput!.prompt).toContain(`resume ${JSON.stringify(first.run)}`);
-    expect(calls.filter((call) => call.kind === "job")).toEqual([{ kind: "job", what: "make all", input: { OMB_ARG_TARGET: "all" } }]);
+    expect(calls.filter((call) => call.kind === "job")).toEqual([{ kind: "job", what: "make all", input: { FR_ARG_TARGET: "all" } }]);
     expect(jobs[0]!.dir).toMatch(/^[A-Za-z0-9._-]+$/);
 
     // Still running: the run is kept, the job never started again, and any response is ignored.
@@ -154,7 +154,7 @@ describe("a job on the cloud computer", () => {
 
   it("leaves its exit code and output on disk, and reports them as its own both at its end and when read back later", () => {
     const home = tempRoot();
-    const ran = sh(jobCommand("r1-build_1-0a1b2c3d", `echo "hi $OMB_ARG_WHO"; echo 'it'"'"'s bad' >&2; exit 3`, { OMB_ARG_WHO: "a'b" }), home);
+    const ran = sh(jobCommand("r1-build_1-0a1b2c3d", `echo "hi $FR_ARG_WHO"; echo 'it'"'"'s bad' >&2; exit 3`, { FR_ARG_WHO: "a'b" }), home);
     expect(ran).toEqual({ code: 3, stdout: "hi a'b\n", stderr: "it's bad\n" });
     expect(sh(jobReport("r1-build_1-0a1b2c3d"), home)).toEqual(ran);
     expect(sh(jobReport("never-started"), home)).toMatchObject({ code: 254, stderr: expect.stringContaining("left no exit code") });

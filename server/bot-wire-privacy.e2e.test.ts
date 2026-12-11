@@ -47,9 +47,9 @@ describe("bot wire privacy against the real server", () => {
       env: {
         ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
         PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_DATA_DIR: data,
+        HOME: home, USERPROFILE: home, FR_DATA_DIR: data,
         APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
-        OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
+        FR_PORT: String(port), FR_WEBHOOK_PORT: String(port + 1),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -79,7 +79,7 @@ describe("bot wire privacy against the real server", () => {
 
   beforeAll(() => {
     chmodSync(FAKE_CLI, 0o755);
-    home = mkdtempSync(join(tmpdir(), "omb-bot-wire-privacy-"));
+    home = mkdtempSync(join(tmpdir(), "fr-bot-wire-privacy-"));
     data = join(home, "data");
     mkdirSync(data, { recursive: true });
   });

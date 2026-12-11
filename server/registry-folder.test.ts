@@ -8,7 +8,7 @@ import { readRegistryFolder } from "./registry-folder.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const scratch: string[] = [];
-const directory = () => { const path = mkdtempSync(join(tmpdir(), "omb-registry-folder-")); scratch.push(path); return path; };
+const directory = () => { const path = mkdtempSync(join(tmpdir(), "fr-registry-folder-")); scratch.push(path); return path; };
 afterEach(() => { for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true }); });
 
 const BOTS = [{ id: "bot", threadId: "t1", tasks: [{ threadId: "t1", title: "See attachments/plan.png" }] }];

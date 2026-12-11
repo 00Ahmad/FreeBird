@@ -48,11 +48,11 @@ export function AccountPage() {
     {bridge && <CloudAccountSettings part="account" advanced={ctx.advanced} linkRequest={linkRequest} avatar={<YouAvatar size={32} />}
       onSignIn={() => dispatch({ type: "openCloudAdd", source: "app_settings", signIn: true })} />}
     {elsewhere && (
-      <SettingsGroup label={t("settings.account.mausbot", { app: productName() })} block="mausbot-account">
+      <SettingsGroup label={t("settings.account.freeraven", { app: productName() })} block="freeraven-account">
         <SettingsRows icons>
           {/* The same card as on This computer: who is signed in (live, it is the person's own), then the way to sign out
               or switch accounts, which happens on This computer, in Sign out's place. Refresh is This computer's only. */}
-          <SettingRow title={email ?? t("settings.account.mausbot", { app: productName() })} leading={<YouAvatar size={32} />}
+          <SettingRow title={email ?? t("settings.account.freeraven", { app: productName() })} leading={<YouAvatar size={32} />}
             subtitle={summary.signedIn === false ? t("settings.account.notSignedIn") : summary.signedIn ? t("settings.account.signedIn") : t("settings.account.onPlace", { place: computer.name })}>{null}</SettingRow>
           {sheet && sheetOffered && <SettingsLinkRow title={t("accounts.manage")} leading={<span aria-hidden="true" />} onClick={() => void sheet.open().catch(() => {})} data={{ "data-account-manage": "" }} />}
           {computer.open && <SettingsLinkRow title={t("settings.account.fromHere", { place: computer.name })} leading={<span aria-hidden="true" />} external onClick={computer.open} data={{ "data-account-elsewhere": "" }} />}
@@ -60,7 +60,7 @@ export function AccountPage() {
       </SettingsGroup>
     )}
     {!ctx.desktop && (
-      <SettingsGroup block="mausbot-account">
+      <SettingsGroup block="freeraven-account">
         <SettingsRows>
           <SettingRow title={t("settings.account.signedInTo", { place: place.name })} subtitle={profile?.email}>{null}</SettingRow>
           {session?.kind === "session" && (

@@ -127,7 +127,7 @@ export function dependents(steps: ReadonlyArray<{ id: string; needs: readonly st
   return [...out];
 }
 
-/** Renames args in references, prompt placeholders and the OMB_ARG_ variables in commands. */
+/** Renames args in references, prompt placeholders and the FR_ARG_ variables in commands. */
 function renameArgs(steps: WorkflowStep[], names: ReadonlyMap<string, string>): WorkflowStep[] {
   const prompt = (text: string) => text.replace(/\{([a-z][a-z0-9_]{0,39})\}/g, (token, from: string) => names.has(from) ? `{${names.get(from)}}` : token);
   const walk = (node: unknown): unknown => {
@@ -139,7 +139,7 @@ function renameArgs(steps: WorkflowStep[], names: ReadonlyMap<string, string>): 
   };
   return steps.map((step) => {
     const renamed = walk(step) as WorkflowStep;
-    if (renamed.kind === "shell") renamed.run = renamed.run.replace(/OMB_ARG_([A-Z][A-Z0-9_]*)/g, (token, from: string) => names.has(from.toLowerCase()) ? `OMB_ARG_${names.get(from.toLowerCase())!.toUpperCase()}` : token);
+    if (renamed.kind === "shell") renamed.run = renamed.run.replace(/FR_ARG_([A-Z][A-Z0-9_]*)/g, (token, from: string) => names.has(from.toLowerCase()) ? `FR_ARG_${names.get(from.toLowerCase())!.toUpperCase()}` : token);
     if ((renamed.kind === "ai" || renamed.kind === "decide") && renamed.prompt) renamed.prompt = prompt(renamed.prompt);
     if (renamed.check && typeof renamed.check === "object") renamed.check.says = prompt(renamed.check.says);
     return renamed;
@@ -172,7 +172,7 @@ export function applyChoices(workflow: Workflow, choices: DraftChoices | undefin
   }
   steps = renameArgs(steps, names);
   const args: Workflow["args"] = {};
-  const used = (name: string) => JSON.stringify(steps).includes(`"$arg":"${name}"`) || JSON.stringify(steps).includes(`{${name}}`) || steps.some((step) => step.kind === "shell" && new RegExp(`OMB_ARG_${name.toUpperCase()}(?![A-Z0-9_])`).test(step.run));
+  const used = (name: string) => JSON.stringify(steps).includes(`"$arg":"${name}"`) || JSON.stringify(steps).includes(`{${name}}`) || steps.some((step) => step.kind === "shell" && new RegExp(`FR_ARG_${name.toUpperCase()}(?![A-Z0-9_])`).test(step.run));
   for (const [name, arg] of Object.entries(workflow.args)) {
     const to = names.get(name)!;
     const choice = choices.inputs?.[name];

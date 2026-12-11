@@ -110,12 +110,12 @@ never dropped silently.
 | Grok (xAI) | your Grok (xAI) connection (`xai.key`) | `grok-imagine-image-2.0` | `api.x.ai/v1/images/generations` |
 | Gemini | your Gemini key (Google AI Studio): the one saved for voices (`tts.geminiKey`), else the one saved for images | `gemini-2.5-flash-image` | `generativelanguage.googleapis.com/v1beta/openai/images/generations` |
 | OpenRouter | your OpenRouter connection (`openrouter.key`) | `google/gemini-2.5-flash-image` | `openrouter.ai/api/v1/images` |
-| ModelGo | your ModelGo connection (`modelgo.key`, `OMB_MODELGO_API_KEY`) | `gpt-image-2` | `api.modelgo.ai/v1/images/generations`, `/v1beta/models/<model>:generateContent` or `/v1/modelgo/images` (see [ModelGo](#modelgo)) |
+| ModelGo | your ModelGo connection (`modelgo.key`, `FR_MODELGO_API_KEY`) | `gpt-image-2` | `api.modelgo.ai/v1/images/generations`, `/v1beta/models/<model>:generateContent` or `/v1/modelgo/images` (see [ModelGo](#modelgo)) |
 | Custom | optional, in this section | none: enter one | `<base URL>/images/generations` |
 
 A key saved for images alone still wins: an OpenAI image key
-(`imageGen.key`, `OMB_OPENAI_IMAGE_KEY`) is used before the OpenAI connection,
-and a Gemini image key (`imageGen.geminiKey`, `OMB_GEMINI_IMAGE_KEY`) before
+(`imageGen.key`, `FR_OPENAI_IMAGE_KEY`) is used before the OpenAI connection,
+and a Gemini image key (`imageGen.geminiKey`, `FR_GEMINI_IMAGE_KEY`) before
 the Gemini voice key. The provider's card says so and offers to remove it.
 Nothing is moved or deleted when you update.
 
@@ -132,7 +132,7 @@ each, and which need a provider here.
 | Sign-in | Own image tool | Plan |
 | --- | --- | --- |
 | Codex signed in with ChatGPT (`codex login`, or an added ChatGPT account that signs in with a code) | `image_gen.imagegen` | the ChatGPT plan; not on Free |
-| Grok Build | none used yet: OpenMausBot does not attach images Grok Build's SDK makes | |
+| Grok Build | none used yet: FreeRaven does not attach images Grok Build's SDK makes | |
 | ChatGPT plan ("Continue with ChatGPT" in Settings) | none | |
 | Claude, Gemini, Antigravity | none | |
 | Codex with an API key, a custom endpoint or company billing | none | |
@@ -140,8 +140,8 @@ each, and which need a provider here.
 Codex offers `image_gen.imagegen` (read in codex-cli 0.146.0 and 0.167.0) only on its `openai`
 provider with its own ChatGPT login. The ChatGPT plan sign-in runs Codex on a
 custom provider, which Codex refuses the tool, and OpenAI's terms for that
-sign-in leave image generation out; OpenMausBot turns the feature off there
-too. OpenMausBot never calls an image endpoint with a subscription's token.
+sign-in leave image generation out; FreeRaven turns the feature off there
+too. FreeRaven never calls an image endpoint with a subscription's token.
 
 When no picture provider or key is set up here but the bot's engine has its
 own tool, the bot is told to use that tool, that it is counted against the
@@ -179,7 +179,7 @@ same rule the text backups follow:
 
 A timeout or an HTTP 5xx stays on the base, because the image may already have
 been made and billed. A refused request (HTTP 400, including a moderation
-block) also stays on the base: OpenMausBot does not retry a refused prompt
+block) also stays on the base: FreeRaven does not retry a refused prompt
 with another provider.
 
 When the backup makes the image, the bot is told why the base did not, such as
@@ -197,9 +197,9 @@ the engine gives up on the call), and nothing is attached.
 ## Custom gateway compatibility
 
 For a local gateway such as OmniRoute, a base URL might be
-`http://127.0.0.1:20128/v1`. OpenMausBot appends `/images/generations`; pasting
+`http://127.0.0.1:20128/v1`. FreeRaven appends `/images/generations`; pasting
 that complete endpoint is also accepted. `localhost` and `127.0.0.1` refer to
-the machine running the OpenMausBot server, including when you open the app
+the machine running the FreeRaven server, including when you open the app
 remotely. Public endpoints require HTTPS. HTTP is supported for local/private
 endpoints. URLs must not contain embedded credentials, query parameters, or
 fragments.
@@ -247,7 +247,7 @@ redirect.
 - **Gemini API** (`gemini_generate_content_managed`: `gemini-3.1-flash-image`
   (Nano Banana 2), `gemini-3-pro-image` and `gemini-3.1-flash-lite-image`;
   [docs](https://modelgo.ai/docs/models/images/gemini-image)): Gemini's own
-  `generateContent`, the request OpenMausBot sends Google for Gemini images
+  `generateContent`, the request FreeRaven sends Google for Gemini images
   with references, on `POST https://api.modelgo.ai/v1beta/models/<model>:generateContent`
   with the key as a bearer token: the prompt and each reference as an
   `inlineData` part, the aspect ratio, and no `imageSize` (each model takes
@@ -258,7 +258,7 @@ redirect.
   charging.
 
 The answer carries the image inline, so no download link is ever handled.
-OpenMausBot turns ModelGo's documented refusals into a sentence: a model not
+FreeRaven turns ModelGo's documented refusals into a sentence: a model not
 offered on the API asked (`model_protocol_not_offered`), each refused field
 with the values it takes, and an empty balance or a missing first top-up.
 Images have no dollar cap, as for the other providers; ModelGo bills the

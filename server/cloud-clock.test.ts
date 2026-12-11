@@ -50,8 +50,8 @@ function homeClock(w: ReturnType<typeof world>) {
 
 describe("reading a clock from the outside", () => {
   it("asks the Admin first, then its own hosts, each host once", () => {
-    expect(clockSources("https://admin.example/")).toEqual(["https://admin.example", "https://accounts.openmausbot.com", "https://relay1.openmausbot.com"]);
-    expect(clockSources("https://accounts.openmausbot.com")).toEqual(["https://accounts.openmausbot.com", "https://relay1.openmausbot.com"]);
+    expect(clockSources("https://admin.example/")).toEqual(["https://admin.example", "https://accounts.freeraven.com", "https://relay1.freeraven.com"]);
+    expect(clockSources("https://accounts.freeraven.com")).toEqual(["https://accounts.freeraven.com", "https://relay1.freeraven.com"]);
   });
 
   it("takes an answer's Date, and refuses a cached one, a slow one and one without a Date", async () => {
@@ -108,7 +108,7 @@ describe("a home a resume left behind, with no jump to notice", () => {
     const pipe = new PassThrough();
     keeper.listen(pipe);
     let woke = 0;
-    const dir = mkdtempSync(join(tmpdir(), "omb-cloud-clock-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-cloud-clock-"));
     const power = createCloudPower({ dataDir: dir, now: w.clocks.wall, broadcast: () => {}, onWoke: () => { woke += 1; }, probes: {
       turn: () => false, run: () => false, handoff: () => false, liveCall: () => false, computer: () => false, maintenance: () => false, nextDueAt: () => null } });
     try {

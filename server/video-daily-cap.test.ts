@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 
 import { createVideoDailyCap, VIDEO_DAY_FILE } from "./video-daily-cap.ts";
 
-const scratch = () => mkdtempSync(join(tmpdir(), "omb-video-cap-"));
+const scratch = () => mkdtempSync(join(tmpdir(), "fr-video-cap-"));
 const at = (day: number) => () => new Date(2026, 11, day, 12, 0, 0);
 
 it("holds a clip's estimate while it is made, and frees the hold of one that never started", () => {

@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { z } from "zod";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { request } from "../scripts/mcp-server.ts";
 
 const botSchema = z.object({ bot: z.object({ id: z.string(), activeTaskId: z.string() }) });
@@ -13,10 +13,10 @@ const messagesSchema = z.object({ messages: z.array(z.object({ media: z.object({
 const sentSchema = z.object({ method: z.string(), host: z.string(), path: z.string(), body: z.record(z.string(), z.unknown()).optional() });
 
 it("routes each image and clip to the model that suits it, from the keys connected", async () => {
-  const session = await launchVerificationServer({ ...process.env, OMB_TEST_FAKE_MEDIA: "1", OMB_FAKE_IMAGE_API_URL: undefined }, undefined, undefined, undefined, undefined, { scripted: true });
+  const session = await launchVerificationServer({ ...process.env, FR_TEST_FAKE_MEDIA: "1", FR_FAKE_IMAGE_API_URL: undefined }, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir } = session.info;
   const api = (path: string, body?: unknown, method = "POST") => request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, url);
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: url } });
+  const cli = (...args: string[]) => runControlFr(args, { env: { FREERAVEN_URL: url } });
   try {
     await api("/api/config", { imageGen: { geminiKey: "AIza-fixture-gemini-0000000000" }, openrouter: { key: "sk-or-v1-fixture-0000000000" } }, "PUT");
     const bot = botSchema.parse(await cli("new-bot", "--name", "Painter")).bot;

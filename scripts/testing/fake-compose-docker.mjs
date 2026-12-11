@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A stand-in for the `docker` CLI that deploy/update.sh drives: one Compose project (omb and caddy) whose state is a
+// A stand-in for the `docker` CLI that deploy/update.sh drives: one Compose project (fr and caddy) whose state is a
 // JSON file, and whose volumes are real folders, so a copy or a restore moves real files. FAKE_DOCKER_DIR holds it all.
 //
 // It runs one call per process (the `docker` on PATH execs it), or, with FAKE_DOCKER_SERVE=1, stays up and answers each
@@ -15,7 +15,7 @@ class Exit {
   constructor(code) { this.code = code; }
 }
 
-/** One `docker` call: `argv` as the CLI got it, from `cwd`, with `env`'s FAKE_DOCKER_DIR and OMB_IMAGE. `readStdin`
+/** One `docker` call: `argv` as the CLI got it, from `cwd`, with `env`'s FAKE_DOCKER_DIR and FR_IMAGE. `readStdin`
  * takes whatever waits on the call's standard input. Answers what it wrote and its exit code. */
 export function dockerCall({ argv, cwd, env, readStdin }) {
 const stdout = [], stderr = [];
@@ -37,7 +37,7 @@ const volume = (name) => join(dir, "volumes", name.replaceAll("/", "_"));
 /** An image by any name it has: its id, a tag, or a digest reference. */
 const image = (ref) => state.images.find((candidate) => candidate.local && (candidate.id === ref || candidate.refs.includes(ref)));
 const envFile = () => (existsSync(join(cwd, ".env")) ? readFileSync(join(cwd, ".env"), "utf8") : "");
-const pinned = () => env.OMB_IMAGE ?? /^OMB_IMAGE=(.*)$/m.exec(envFile())?.[1] ?? null;
+const pinned = () => env.FR_IMAGE ?? /^FR_IMAGE=(.*)$/m.exec(envFile())?.[1] ?? null;
 const composeImage = () => (state.composeReadsPin && pinned()) || state.defaultImage;
 
 /** `{step: "compose up", signal: "SIGKILL"}`: the update script is signalled as this call starts, once. `match`, a
@@ -56,15 +56,15 @@ function composeUp() {
   if (state.failUp === wanted.id) fail("Error response from daemon: driver failed programming external connectivity");
   // `repairable`: it crashes until its doctor has repaired the data (`doctor --data --fix`, below).
   const crashes = wanted.behaviour === "crashes" || (wanted.behaviour === "repairable" && !state.repaired);
-  state.containers.omb = { id: `omb-${++state.serial}`, image: wanted.id, status: crashes ? "restarting" : "running", restarts: crashes ? 5 : 0, started: `start-${state.serial}` };
+  state.containers.fr = { id: `fr-${++state.serial}`, image: wanted.id, status: crashes ? "restarting" : "running", restarts: crashes ? 5 : 0, started: `start-${state.serial}` };
   // `exits`: it stops as it starts, and Podman removes the container (--rm): it is listed once, then gone before anyone
   // inspects it. Its unit's log keeps its last words.
-  if (wanted.behaviour === "exits") Object.assign(state.containers.omb, { status: "exited", vanishes: true });
+  if (wanted.behaviour === "exits") Object.assign(state.containers.fr, { status: "exited", vanishes: true });
   // `uninspectable`: listed, but its state never reads; `inspect-fails-once`: its first read answers nothing;
   // `replaced`: a new container (another id) at every read, each one answering.
-  if (wanted.behaviour === "uninspectable") state.containers.omb.inspectFails = 1e9; // (JSON has no Infinity)
-  if (wanted.behaviour === "inspect-fails-once") state.containers.omb.inspectFails = 1;
-  if (wanted.behaviour === "replaced") state.containers.omb.replaced = true;
+  if (wanted.behaviour === "uninspectable") state.containers.fr.inspectFails = 1e9; // (JSON has no Infinity)
+  if (wanted.behaviour === "inspect-fails-once") state.containers.fr.inspectFails = 1;
+  if (wanted.behaviour === "replaced") state.containers.fr.replaced = true;
   state.lastImage = wanted.id;
   state.containers.caddy = { id: `caddy-${state.serial}`, status: wanted.behaviour === "no-caddy" ? "exited" : "running" };
   // A server that starts writes to its data, as a new version's migrations do.
@@ -73,13 +73,13 @@ function composeUp() {
 
 function compose(rest) {
   const [verb, ...more] = rest;
-  const omb = state.containers.omb;
+  const fr = state.containers.fr;
   if (verb === "version") return out("Docker Compose version v2.40.0");
-  if (verb === "config") return out(`services:\n  omb:\n    image: ${composeImage()}`);
+  if (verb === "config") return out(`services:\n  fr:\n    image: ${composeImage()}`);
   if (verb === "ps" && more.includes("-aq")) {
-    if (omb?.vanishes) delete state.containers.omb;
-    if (omb?.replaced) omb.id = `omb-${++state.serial}`;
-    return omb ? out(omb.id) : undefined;
+    if (fr?.vanishes) delete state.containers.fr;
+    if (fr?.replaced) fr.id = `fr-${++state.serial}`;
+    return fr ? out(fr.id) : undefined;
   }
   if (verb === "ps") return Object.entries(state.containers).filter(([, container]) => container?.status === "running").forEach(([name]) => out(name));
   if (verb === "stop") {
@@ -88,32 +88,32 @@ function compose(rest) {
     return;
   }
   if (verb === "up") return composeUp();
-  if (verb === "logs") return out(image(omb?.image ?? state.lastImage)?.lastWords ?? "");
-  if (more.includes("doctor") && more.includes("--fix")) return doctor(verb, omb);
+  if (verb === "logs") return out(image(fr?.image ?? state.lastImage)?.lastWords ?? "");
+  if (more.includes("doctor") && more.includes("--fix")) return doctor(verb, fr);
   if (verb === "exec") {
     // As the real one does: `docker compose exec` forwards its standard input to the container, so it takes whatever is
     // waiting there, an answer meant for update.sh's question included.
     readStdin();
-    const serving = image(omb?.image);
-    if (omb?.status !== "running" || !serving) fail("service omb is not running");
+    const serving = image(fr?.image);
+    if (fr?.status !== "running" || !serving) fail("service fr is not running");
     // `doctor: false`: a hardened version, where doctor without a session is refused whatever its engines.
-    if (more.includes("openmausbot")) return serving.engine && serving.doctor !== false ? out("ready") : fail("no engine is available", 5);
+    if (more.includes("freeraven")) return serving.engine && serving.doctor !== false ? out("ready") : fail("no engine is available", 5);
     if (serving.behaviour === "silent") fail("", 7);
     // A version with the count (`counts`) answers how many engines can start a bot; an older one has no such route.
-    if (line.includes("/api/health/engines")) return serving.counts ? out(JSON.stringify({ app: "openmausbot", engines: serving.engine ? 1 : 0 })) : fail("", 22);
-    if (line.includes("/api/health")) return out('{"app":"openmausbot"}');
+    if (line.includes("/api/health/engines")) return serving.counts ? out(JSON.stringify({ app: "freeraven", engines: serving.engine ? 1 : 0 })) : fail("", 22);
+    if (line.includes("/api/health")) return out('{"app":"freeraven"}');
     if (line.includes("/environment")) return out(JSON.stringify({ environmentId: "e", version: serving.serves ?? serving.version }));
   }
   fail(`fake docker: unknown compose command: ${line}`, 64);
 }
 
-/** `openmausbot doctor --data --fix --json`, run by `compose exec` in the running server or by `compose run` with it
+/** `freeraven doctor --data --fix --json`, run by `compose exec` in the running server or by `compose run` with it
  * stopped. `doctor`: what the image's doctor finds, "repairs" (and then the next start works) or "nothing"; an image
  * without one answers as a version before the doctor: a usage error. */
-function doctor(verb, omb) {
-  const serving = image(verb === "exec" ? omb?.image : composeImage());
-  if (verb === "exec" && omb?.status !== "running") fail("service omb is not running");
-  if (verb === "run" && omb?.status === "running") fail("fake docker: the doctor's one-off container beside a running server", 64);
+function doctor(verb, fr) {
+  const serving = image(verb === "exec" ? fr?.image : composeImage());
+  if (verb === "exec" && fr?.status !== "running") fail("service fr is not running");
+  if (verb === "run" && fr?.status === "running") fail("fake docker: the doctor's one-off container beside a running server", 64);
   state.doctorRuns = [...(state.doctorRuns ?? []), verb];
   if (serving?.doctor === "repairs") {
     state.repaired = true;
@@ -124,26 +124,26 @@ function doctor(verb, omb) {
     save();
     throw new Exit(8);
   }
-  fail("openmausbot doctor: unknown option '--data'", 2);
+  fail("freeraven doctor: unknown option '--data'", 2);
 }
 
 function inspect(format, target) {
-  const omb = state.containers.omb;
-  if (!omb || omb.id !== target) fail(`No such object: ${target}`);
-  if (format === "{{.Image}}") return out(omb.image);
-  if (format === "{{.State.Running}}") return out(String(omb.status === "running"));
+  const fr = state.containers.fr;
+  if (!fr || fr.id !== target) fail(`No such object: ${target}`);
+  if (format === "{{.Image}}") return out(fr.image);
+  if (format === "{{.State.Running}}") return out(String(fr.status === "running"));
   if (format === "{{.State.Status}} {{.RestartCount}} {{.Image}}") {
-    if (omb.inspectFails > 0) {
-      omb.inspectFails -= 1;
+    if (fr.inspectFails > 0) {
+      fr.inspectFails -= 1;
       fail(`Error: No such object: ${target}`);
     }
-    return out(`${omb.status} ${omb.restarts} ${omb.image}`);
+    return out(`${fr.status} ${fr.restarts} ${fr.image}`);
   }
   // Where /data is on the host: the volume's folder here (update-runner.sh reads its owner).
   if (format.includes(".Mounts") && !format.includes(".Name")) return out(volume(state.dataVolume));
   if (format.includes(".Mounts")) return out(state.dataVolume);
   // A container's id and when it started: both stay the same across a run that stopped nothing.
-  if (format === "{{.Id}} {{.State.StartedAt}}") return out(`${omb.id} ${omb.started ?? "start-0"}`);
+  if (format === "{{.Id}} {{.State.StartedAt}}") return out(`${fr.id} ${fr.started ?? "start-0"}`);
   if (format.includes("com.docker.compose.project")) return out("deploy");
   fail(`fake docker: unknown inspect format: ${format}`, 64);
 }
@@ -155,7 +155,7 @@ function imageInspect(format, ref) {
   if (format.includes(".RepoDigests")) return found.refs.filter((name) => name.includes("@sha256:")).forEach((name) => out(name));
   // `label`: what the image says it is, when that is not its version (a build of main says the branch).
   if (format.includes("image.version")) return out(found.label ?? (found.version ? `v${found.version}` : ""));
-  // `env`: the image's own settings; one with the bots' sandbox says OMB_SERVER_IMAGE=1.
+  // `env`: the image's own settings; one with the bots' sandbox says FR_SERVER_IMAGE=1.
   if (format === "{{json .Config.Env}}") return out(JSON.stringify(found.env ?? ["PATH=/usr/bin"]));
   fail(`fake docker: unknown image format: ${format}`, 64);
 }
@@ -173,7 +173,7 @@ function run(rest) {
   const script = entry === "sh" ? tail[1] : "";
   if (state.failCopy && entry === "cp") fail("cp: error writing '/to/messages.db': No space left on device");
   // A restore that fails while it copies into its own folder, before the data is touched (a full disk, a killed helper).
-  if (state.failRestore && script.includes(".omb-restore")) fail("cp: cannot create regular file '/to/.omb-restore/messages.db': No space left on device");
+  if (state.failRestore && script.includes(".fr-restore")) fail("cp: cannot create regular file '/to/.fr-restore/messages.db': No space left on device");
   if (Object.values(mounts).some((folder) => !folder.startsWith(join(dir, "volumes")))) fail("fake docker: a mount outside the fixture", 64);
   const inFolders = (text) => text.replace(/\/(from|to)(?=[/\s.]|$)/g, (_, name) => mounts[`/${name}`] ?? join(dir, "volumes", "unmounted"));
   // Every /from and /to must become a fixture folder: a script that names one any other way would reach the real disk.
@@ -235,14 +235,14 @@ try {
 }
 
 /** The `docker` a test puts on PATH when the fake serves: bash's /dev/tcp to `port`, so no Node starts per call. The
- * request is NUL-separated: the working folder, FAKE_DOCKER_DIR, whether OMB_IMAGE is set and its value, the standard
+ * request is NUL-separated: the working folder, FAKE_DOCKER_DIR, whether FR_IMAGE is set and its value, the standard
  * input (read only for `compose exec`, which takes it as the real one does), the argument count and the arguments. The
  * answer: the exit code, standard output and standard error, each NUL-terminated. */
 export const client = (port) => `#!/bin/bash
 input=
 if [ "$1" = compose ] && [ "$2" = exec ]; then IFS= read -r -d '' input || true; fi
 exec 3<>"/dev/tcp/127.0.0.1/${port}" || exit 70
-printf '%s\\0' "$PWD" "$FAKE_DOCKER_DIR" "\${OMB_IMAGE+1}" "\${OMB_IMAGE-}" "$input" "$#" "$@" >&3
+printf '%s\\0' "$PWD" "$FAKE_DOCKER_DIR" "\${FR_IMAGE+1}" "\${FR_IMAGE-}" "$input" "$#" "$@" >&3
 IFS= read -r -d '' code <&3; IFS= read -r -d '' out <&3; IFS= read -r -d '' err <&3
 printf '%s' "$out"; printf '%s' "$err" >&2
 exit "\${code:-70}"
@@ -258,7 +258,7 @@ function serve() {
       const count = Number(fields[5]);
       if (fields.length < 7 + count) return;
       const [cwd, dir, set, image, input] = fields;
-      const env = { FAKE_DOCKER_DIR: dir, ...(set === "1" ? { OMB_IMAGE: image } : {}) };
+      const env = { FAKE_DOCKER_DIR: dir, ...(set === "1" ? { FR_IMAGE: image } : {}) };
       let answer;
       try { answer = dockerCall({ argv: fields.slice(6, 6 + count), cwd, env, readStdin: () => input }); }
       catch (error) { answer = { code: 70, stdout: "", stderr: `fake docker: ${error?.stack ?? error}\n` }; }

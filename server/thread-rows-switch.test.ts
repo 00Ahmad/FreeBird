@@ -12,7 +12,7 @@ afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: tru
 describe("the thread rows switch", () => {
   it("defaults to shadow in this stage, with no read mode", () => {
     expect(threadRowsSwitch({ env: {}, version: "0.1.197", remoteRowsOff: () => false })).toEqual({ mode: "shadow", source: "release default" });
-    expect(threadRowsSwitch({ env: { OMB_THREAD_ROWS: "read" }, version: "0.1.197", remoteRowsOff: () => false }).mode).toBe("shadow");
+    expect(threadRowsSwitch({ env: { FR_THREAD_ROWS: "read" }, version: "0.1.197", remoteRowsOff: () => false }).mode).toBe("shadow");
   });
   it("the remote flag can only lower: it turns rows off for the versions it names, never on", () => {
     expect(threadRowsSwitch({ env: {}, version: "0.1.197", remoteRowsOff: (v) => v === "0.1.197" })).toEqual({ mode: "off", source: "remote flag" });
@@ -20,13 +20,13 @@ describe("the thread rows switch", () => {
     expect(threadRowsSwitch({ env: {}, version: "0.1.197", remoteRowsOff: () => { throw new Error("unreadable"); } }).mode, "a broken flag is no flag").toBe("shadow");
   });
   it("the environment is the local override, both ways", () => {
-    expect(threadRowsSwitch({ env: { OMB_THREAD_ROWS: "off" }, version: "0.1.197", remoteRowsOff: () => false })).toEqual({ mode: "off", source: "environment" });
-    expect(threadRowsSwitch({ env: { OMB_THREAD_ROWS: "shadow" }, version: "0.1.197", remoteRowsOff: () => true })).toEqual({ mode: "shadow", source: "environment" });
+    expect(threadRowsSwitch({ env: { FR_THREAD_ROWS: "off" }, version: "0.1.197", remoteRowsOff: () => false })).toEqual({ mode: "off", source: "environment" });
+    expect(threadRowsSwitch({ env: { FR_THREAD_ROWS: "shadow" }, version: "0.1.197", remoteRowsOff: () => true })).toEqual({ mode: "shadow", source: "environment" });
     // Off in the environment: the remote flag decides nothing, so a page's ask does not fetch it (routes/announcements.ts).
-    expect([threadRowsEnvOff({ OMB_THREAD_ROWS: " OFF " }), threadRowsEnvOff({ OMB_THREAD_ROWS: "shadow" }), threadRowsEnvOff({})]).toEqual([true, false, false]);
+    expect([threadRowsEnvOff({ FR_THREAD_ROWS: " OFF " }), threadRowsEnvOff({ FR_THREAD_ROWS: "shadow" }), threadRowsEnvOff({})]).toEqual([true, false, false]);
   });
   it("reads the flag from its disk cache at start, without the network, and refuses a malformed copy", () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-rows-flag-")); dirs.push(dataDir);
+    const dataDir = mkdtempSync(join(tmpdir(), "fr-rows-flag-")); dirs.push(dataDir);
     const store = () => new ThreadRowsFlagStore({ dataDir, env: {}, fetch: (() => { throw new Error("no network in this test"); }) as never, log: () => {} });
     expect(store().rowsOff("0.1.197")).toBe(false);
     mkdirSync(join(dataDir, "providers", "announcements"), { recursive: true });

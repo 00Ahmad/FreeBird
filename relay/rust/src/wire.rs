@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 
 /// The relay's WebSocket subprotocol. Every path requires it.
-pub const SUBPROTOCOL: &str = "omb-relay.v1";
+pub const SUBPROTOCOL: &str = "fr-relay.v1";
 
 /// Close codes the relay sends (wire spec §3.9).
 pub mod close {

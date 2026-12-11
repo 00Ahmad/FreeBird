@@ -97,7 +97,7 @@ function place(label: string, bots: Bot[], kind?: PlaceKind, version?: number) {
     http = createServer((req, res) => {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       requests.push(`${req.method} ${url.pathname}`);
-      if (url.pathname === "/.well-known/openmausbot/environment") { asked.push(req.headers.authorization ?? req.headers.cookie ?? ""); return json(res, 200, { environmentId: answersAs ?? `${label}-environment` }); }
+      if (url.pathname === "/.well-known/freeraven/environment") { asked.push(req.headers.authorization ?? req.headers.cookie ?? ""); return json(res, 200, { environmentId: answersAs ?? `${label}-environment` }); }
       const read = async (request: IncomingMessage, max: number) => {
         const body = await readBody(request, max);
         if (url.pathname === SYNC_PATH) for (const raw of (body as { frames?: unknown[] } | null)?.frames ?? []) { const frame = frameSchema.safeParse(raw); if (frame.success) taken.push(frame.data); }
@@ -136,7 +136,7 @@ function place(label: string, bots: Bot[], kind?: PlaceKind, version?: number) {
     record: () => JSON.parse(readFileSync(join(dir, "bot-link.json"), "utf8")) as Record<string, any>,
     async fetch(method: string, path: string, body?: unknown, bearer?: string, headers: Record<string, string> = {}) {
       const response = await fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { "content-type": "application/json", ...(bearer ? { authorization: `Bearer ${bearer}` } : {}), ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-      return { status: response.status, level: response.headers.get("x-omb-bot-link"), body: await response.json() as Record<string, any> };
+      return { status: response.status, level: response.headers.get("x-fr-bot-link"), body: await response.json() as Record<string, any> };
     },
     async handOff(from: string, input: CoordinateBotsCall) {
       const id = `${label}-turn-${++generation}`, address = { botId: from, threadId: `${from}-chat` };
@@ -368,8 +368,8 @@ describe("one place holds several links", () => {
     const toNewer = newer.taken.filter((frame) => frame.t === "hello");
     expect(JSON.stringify(toNewer.at(-1))).toBe(JSON.stringify({ t: "hello", place: { id: "computer-environment", name: "computer", kind: "computer" }, bots: [bot] }));
     // The newer side answered what it reads, the older what it reads.
-    expect((await newer.fetch("POST", SYNC_PATH, { ack: 0, frames: [], wait: 0 }, computer.record().links[keyOf("newer")].token, { "x-omb-bot-link": "3" })).level).toBe("3");
-    expect((await older.fetch("POST", SYNC_PATH, { ack: 0, frames: [], wait: 0 }, computer.record().token, { "x-omb-bot-link": "3" })).level).toBe("2");
+    expect((await newer.fetch("POST", SYNC_PATH, { ack: 0, frames: [], wait: 0 }, computer.record().links[keyOf("newer")].token, { "x-fr-bot-link": "3" })).level).toBe("3");
+    expect((await older.fetch("POST", SYNC_PATH, { ack: 0, frames: [], wait: 0 }, computer.record().token, { "x-fr-bot-link": "3" })).level).toBe("2");
 
     // This place says "cloud" of itself; the computer linked it as a computer, and that is what it stays.
     const third = make("third", [{ id: "helper", name: "Helper" }], "cloud");
@@ -451,16 +451,16 @@ describe("a pairing says what kind of place asks", () => {
     expect(cloud.link.kindOfLinked(keyOf("computer"))).toBe("computer");
     // One that reads kinds always says its own.
     const other = { computer: { id: "box-environment", name: "box" }, name: "My Cloud" };
-    expect((await cloud.fetch("POST", PAIR_PATH, other, "owner", { "x-omb-bot-link": "3" })).status).toBe(400);
+    expect((await cloud.fetch("POST", PAIR_PATH, other, "owner", { "x-fr-bot-link": "3" })).status).toBe(400);
     expect(cloud.link.kindOfLinked(keyOf("box"))).toBeUndefined();
-    expect((await cloud.fetch("POST", PAIR_PATH, { ...other, kind: "server" }, "owner", { "x-omb-bot-link": "3" })).status).toBe(200);
+    expect((await cloud.fetch("POST", PAIR_PATH, { ...other, kind: "server" }, "owner", { "x-fr-bot-link": "3" })).status).toBe(200);
     expect(cloud.link.kindOfLinked(keyOf("box"))).toBe("server");
   });
 });
 
 describe("a link to an own server checks where it asks", () => {
   const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-  const syncs = (place: PlaceApi) => place.requests.filter((one) => one !== "GET /.well-known/openmausbot/environment").length;
+  const syncs = (place: PlaceApi) => place.requests.filter((one) => one !== "GET /.well-known/freeraven/environment").length;
   async function restart(place: PlaceApi) {
     await place.shutdown();
     place.boot();
@@ -541,11 +541,11 @@ describe("a link to an own server checks where it asks", () => {
       // Work for it waits; nothing goes there, the link's sign-in least of all.
       await computer.handOff("writer", call(["Builder"], "Build the page"));
       await pause(300);
-      expect(sent.filter((one) => !one.startsWith("PUT /api/bot-link") && !one.startsWith("GET /api/bot-link"))).toEqual(["GET /.well-known/openmausbot/environment"]);
+      expect(sent.filter((one) => !one.startsWith("PUT /api/bot-link") && !one.startsWith("GET /api/bot-link"))).toEqual(["GET /.well-known/freeraven/environment"]);
       // The app ends it, and nothing is said there.
       expect((await computer.fetch("PUT", STATE_PATH, { on: false, peer: keyOf("server") })).status).toBe(200);
       await pause(100);
-      expect(sent.filter((one) => !one.startsWith("PUT /api/bot-link") && !one.startsWith("GET /api/bot-link"))).toEqual(["GET /.well-known/openmausbot/environment"]);
+      expect(sent.filter((one) => !one.startsWith("PUT /api/bot-link") && !one.startsWith("GET /api/bot-link"))).toEqual(["GET /.well-known/freeraven/environment"]);
     } finally { globalThis.fetch = real; }
   });
 });
@@ -616,7 +616,7 @@ describe("limits on several links", () => {
 
   it("work for an own server never wakes a sleeping Cloud, and a server is never parked as asleep", async () => {
     const asked: string[] = [];
-    const answer = (request: IncomingMessage, response: ServerResponse) => { asked.push(request.headers.host ?? ""); request.resume(); response.writeHead(503, { "x-omb-cloud-power": "asleep", "content-type": "application/json" }); response.end("{}"); };
+    const answer = (request: IncomingMessage, response: ServerResponse) => { asked.push(request.headers.host ?? ""); request.resume(); response.writeHead(503, { "x-fr-cloud-power": "asleep", "content-type": "application/json" }); response.end("{}"); };
     const cloudHttp = createServer(answer), serverHttp = createServer(answer);
     await new Promise<void>((resolve) => cloudHttp.listen(0, "127.0.0.1", resolve));
     await new Promise<void>((resolve) => serverHttp.listen(0, "127.0.0.1", resolve));

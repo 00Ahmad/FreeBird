@@ -1,4 +1,4 @@
-// Head-to-head load comparison: runs load/load.ts against the Node relay and the compiled Rust omb-relay binary
+// Head-to-head load comparison: runs load/load.ts against the Node relay and the compiled Rust fr-relay binary
 // with identical traffic parameters, then prints a Markdown summary table.
 //
 //   pnpm --dir relay load:compare -- --hosts 1000 --sessions 200 --mbps 100 --seconds 15
@@ -22,7 +22,7 @@ interface LoadReport {
 }
 
 const RELAY_DIR = fileURLToPath(new URL("..", import.meta.url));
-const RUST_BIN = process.env.RELAY_BIN || join(RELAY_DIR, "rust", "target", "release", process.platform === "win32" ? "omb-relay.exe" : "omb-relay");
+const RUST_BIN = process.env.RELAY_BIN || join(RELAY_DIR, "rust", "target", "release", process.platform === "win32" ? "fr-relay.exe" : "fr-relay");
 
 function ensureRustBinary(): string {
   if (process.env.RELAY_BIN) {
@@ -74,7 +74,7 @@ const nodeEnv = { ...process.env };
 delete nodeEnv.RELAY_BIN;
 
 const nodeReport = runOne("Node relay", loadArgs, nodeEnv);
-const rustReport = runOne("Rust omb-relay", loadArgs, { ...process.env, RELAY_BIN: rustBin });
+const rustReport = runOne("Rust fr-relay", loadArgs, { ...process.env, RELAY_BIN: rustBin });
 
 const rows: Array<[string, string, string, string]> = [
   ["Relayed throughput", `${nodeReport.relayedMbps} Mbps`, `${rustReport.relayedMbps} Mbps`, "—"],
@@ -87,7 +87,7 @@ const rows: Array<[string, string, string, string]> = [
 ];
 
 console.log("\n=== Summary ===");
-console.log("| Metric | Node relay | Rust omb-relay | Delta |");
+console.log("| Metric | Node relay | Rust fr-relay | Delta |");
 console.log("|---|---:|---:|---|");
 for (const [metric, n, r, delta] of rows) console.log(`| ${metric} | ${n} | ${r} | ${delta} |`);
 

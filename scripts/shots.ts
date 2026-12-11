@@ -1,5 +1,5 @@
 // The before and after pictures a UI PR carries: one page of the running `pnpm dev` app at a phone, a tablet and a
-// desktop width, in Midnight and Daylight, with a headless Chrome in a throwaway profile (OMB_CDP_CHROME, else the
+// desktop width, in Midnight and Daylight, with a headless Chrome in a throwaway profile (FR_CDP_CHROME, else the
 // installed Google Chrome).
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -76,26 +76,26 @@ export function shotPlan(options: ShotsOptions): Shot[] {
 async function main(argv: string[]): Promise<void> {
   const options = parseShotsArgs(argv);
   mkdirSync(resolve(options.out), { recursive: true });
-  const profile = mkdtempSync(join(tmpdir(), "omb-shots-chrome-"));
+  const profile = mkdtempSync(join(tmpdir(), "fr-shots-chrome-"));
   let page: HeadlessPage | undefined;
   try {
     page = await openHeadlessChrome(profile);
     for (const shot of shotPlan(options)) {
       // The app keeps its skin in localStorage; set before its first paint, like a person's own choice.
-      const { identifier } = await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("omb-skin", ${JSON.stringify(shot.skin)}) } catch {}` });
+      const { identifier } = await page.send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("fr-skin", ${JSON.stringify(shot.skin)}) } catch {}` });
       await page.send("Emulation.setDeviceMetricsOverride", { width: shot.width, height: shot.height, deviceScaleFactor: 2, mobile: shot.mobile });
       await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: shot.scheme }] });
-      await page.evaluate("globalThis.ombShotsLeft = true");
+      await page.evaluate("globalThis.frShotsLeft = true");
       const went = await page.send("Page.navigate", { url: shot.url });
       if (went.errorText) throw new Error(`${shot.url} did not load: ${went.errorText}`);
       // The same address with a #fragment moves within the page; a new page is what clears the marker.
       if (!went.loaderId) await page.send("Page.reload");
-      await page.until(`!globalThis.ombShotsLeft && document.readyState === "complete" && document.querySelector(${JSON.stringify(options.wait)})`, 30_000);
+      await page.until(`!globalThis.frShotsLeft && document.readyState === "complete" && document.querySelector(${JSON.stringify(options.wait)})`, 30_000);
       await page.evaluate("document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))");
-      const worn = await page.evaluate("globalThis.ombShotsChecked = true, document.documentElement.dataset.skin");
+      const worn = await page.evaluate("globalThis.frShotsChecked = true, document.documentElement.dataset.skin");
       if (worn !== shot.skin) throw new Error(`${shot.url} wears "${worn}", not ${shot.skin}`);
       const png = await page.capture();
-      if (await page.evaluate("globalThis.ombShotsChecked") !== true) throw new Error(`${shot.url} reloaded while it was photographed; run again`);
+      if (await page.evaluate("globalThis.frShotsChecked") !== true) throw new Error(`${shot.url} reloaded while it was photographed; run again`);
       writeFileSync(resolve(shot.file), png);
       await page.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
       console.log(shot.file);

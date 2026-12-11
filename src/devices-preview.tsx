@@ -66,8 +66,8 @@ let companion: CompanionState = {
   connectedDeviceIds: full ? ["iphone", ...(ten ? ["ipad"] : [])] : shown === "one" ? ["iphone"] : [],
   routes: { wifi: { on: full || shown === "one", since: now - 9e8 }, relay: { on: full, since: now - 9e8 }, tailscale: tailRoute, https: { on: false, since: null } },
   tailnetShare: ready && tailscale !== "unshared" ? { on: true, origin: "http://ada-macbook.tail4c2e.ts.net:8799", https: false, problem: null } : undefined,
-  e2e: { enabled: params.get("e2e") !== "0", relay: "connected", node: "relay1.openmausbot.com", descriptor: null },
-  ...(params.get("code") === "1" ? { pairing: { code: "482913", token: "omb_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: now + 10 * MIN } } : {}),
+  e2e: { enabled: params.get("e2e") !== "0", relay: "connected", node: "relay1.freeraven.com", descriptor: null },
+  ...(params.get("code") === "1" ? { pairing: { code: "482913", token: "fr_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: now + 10 * MIN } } : {}),
   ...(params.get("notice") === "1" ? { notices: ["wifi" as const] } : {}),
 };
 const alwaysOnHome = { available: true, on: homeParam === "on", platform: "darwin", openAtLogin: homeParam === "on", awake: homeParam === "on" ? "holding" as const : "off" as const, updates: "by-itself" as const };
@@ -80,7 +80,7 @@ const companionBridge = {
   setRoute: (route: "wifi" | "relay", on: boolean) => reply({ routes: { ...companion.routes!, [route]: { on, since: now } } }),
   pairing: (open: boolean) => {
     if (open && join === "phone") window.setTimeout(() => void reply({ pairing: null, devices: [...companion.devices, { id: "new-phone", name: "Ada’s Pixel 10", createdAt: Date.now(), lastSeenAt: Date.now(), cloudDesktopAccess: false, e2eAt: Date.now(), routes: "any", route: "wifi" }], connectedDeviceIds: [...(companion.connectedDeviceIds ?? []), "new-phone"] }), 2500);
-    return reply({ pairing: open ? { code: "482913", token: "omb_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: Date.now() + 10 * MIN } : null });
+    return reply({ pairing: open ? { code: "482913", token: "fr_pair_PreviewPreviewPreviewPreviewPreviewPreviewP", expiresAt: Date.now() + 10 * MIN } : null });
   },
   cloudDesktop: (id: string, on: boolean) => reply({ devices: companion.devices.map((device) => (device.id === id ? { ...device, cloudDesktopAccess: on } : device)) }),
   browserControl: (id: string, on: boolean) => reply({ devices: companion.devices.map((device) => (device.id === id ? { ...device, browserControlAccess: on } : device)) }),
@@ -90,11 +90,11 @@ const companionBridge = {
 type PreviewSsh = { target: string; remotePort: number; localPort: number; folder: string };
 const environments: Array<{ id: string; kind: "local" | "remote"; name: string; origin?: string; home?: boolean; color?: string; ssh?: PreviewSsh }> = full ? [
   { id: "local", kind: "local" as const, name: "This computer" },
-  { id: "home", kind: "remote" as const, name: "Ada’s Cloud", origin: "https://ada.mausbot.cloud", home: true, color: "violet" },
+  { id: "home", kind: "remote" as const, name: "Ada’s Cloud", origin: "https://ada.freeraven.cloud", home: true, color: "violet" },
   { id: "mini", kind: "remote" as const, name: long ? "Studio Mac mini in the back office (rendering and nightly builds)" : "Studio Mac mini", origin: "http://studio-mini.tail4c2e.ts.net:8799" },
-  { id: "vps", kind: "remote" as const, name: "Hetzner box", origin: "https://maus.example.com" },
+  { id: "vps", kind: "remote" as const, name: "Hetzner box", origin: "https://raven.example.com" },
   ...(ten ? [{ id: "lan", kind: "remote" as const, name: "Office NUC", origin: "http://192.168.1.40:8799" }] : []),
-  ...(params.has("tunnel") ? [{ id: "garage", kind: "remote" as const, name: "Garage NUC", origin: "http://127.0.0.1:47011", ssh: { target: "ada@192.168.1.40", remotePort: 8799, localPort: 47011, folder: ".openmausbot-server" } }] : []),
+  ...(params.has("tunnel") ? [{ id: "garage", kind: "remote" as const, name: "Garage NUC", origin: "http://127.0.0.1:47011", ssh: { target: "ada@192.168.1.40", remotePort: 8799, localPort: 47011, folder: ".freeraven-server" } }] : []),
 ] : [{ id: "local", kind: "local" as const, name: "This computer" }];
 const statuses = full ? [
   { id: "home", state: "connected", since: now - 9e8, version: "0.1.180", behind: false, install: null },
@@ -124,7 +124,7 @@ const updateView = updateAllShot === "running" ? { running: true, rows: {
 } } : { running: false, rows: {} };
 const updateSurvey = {
   servers: [
-    { id: "mini", plan: { updates: false, why: "by-hand", current: "0.1.171", latest: "0.1.175", command: "npm install -g openmausbot@0.1.175" } },
+    { id: "mini", plan: { updates: false, why: "by-hand", current: "0.1.171", latest: "0.1.175", command: "npm install -g freeraven@0.1.175" } },
     { id: "vps", plan: { updates: true, current: "0.1.170", latest: "0.1.175", activeTurns: 1 },
       engines: [{ driverKind: "claudeAgent", name: "Claude Code", current: "2.1.301", latest: "2.1.319" }, { driverKind: "codex", name: "Codex", current: "0.160.0", latest: "0.167.0" }] },
     { id: "lan", plan: { updates: true, current: "0.1.171", latest: "0.1.175", activeTurns: 0 },
@@ -188,8 +188,8 @@ const ogb = {
   ...(place === "computer" ? {
     companion: companionBridge,
     serverInstall,
-    exportDiagnostics: async () => "/Users/ada/Desktop/MausBot diagnostics.txt",
-    openLogsFolder: async () => ({ folder: "/Users/ada/Library/Logs/OpenMausBot", opened: true }),
+    exportDiagnostics: async () => "/Users/ada/Desktop/FreeRaven diagnostics.txt",
+    openLogsFolder: async () => ({ folder: "/Users/ada/Library/Logs/FreeRaven", opened: true }),
     companionAccount: { state: async () => ({ available: true, status: "ready", email: "ada@example.com", ...(retired ? { tunnelRetired: true } : {}) }) },
     ...(homeParam ? { alwaysOnHome: { state: async () => alwaysOnHome, set: async (on: boolean) => Object.assign(alwaysOnHome, { on, openAtLogin: on, awake: on ? "holding" : "off" }) } } : {}),
     environments: { state: async () => ({ localOrigin: "http://127.0.0.1:8799", remote: false, packaged: true, activeId: "local", environments: [...environments] }), status: async () => statuses,
@@ -204,7 +204,7 @@ const ogb = {
       add: async (how: string, address?: string) => {
         if (how !== "link") return;
         if (!connectOk) return { outcome: "problem", problem: "unreachable", host: hostOf(address ?? "") };
-        environments.push({ id: "new-server", kind: "remote", name: "Garage NUC", origin: address ?? "https://maus.example.org" });
+        environments.push({ id: "new-server", kind: "remote", name: "Garage NUC", origin: address ?? "https://raven.example.org" });
         return { outcome: "connected" };
       },
       probe: async (address: string, code?: string) => {
@@ -241,10 +241,10 @@ const BOTS = [
 const row = (botId: string, kind: string, computerId: string | null, state: string, extra: object = {}) => ({ botId, kind, computerId, name: null, state, stateAt: state === "unknown" ? null : now - MIN, ...extra });
 const botMode = params.get("bots") ?? "full";
 const botRows = !full || botMode === "none" ? [] : botMode === "unknown" ? [
-  row("b1", "cloud", "cloud:b1", "unknown"), row("b2", "vps", "vps:gpu/omb-b2", "unknown", { vps: { serverId: "vps:gpu", alias: "gpu", container: "omb-b2" } }),
+  row("b1", "cloud", "cloud:b1", "unknown"), row("b2", "vps", "vps:gpu/fr-b2", "unknown", { vps: { serverId: "vps:gpu", alias: "gpu", container: "fr-b2" } }),
 ] : [
   row("b1", "local", "local", "ready"), row("b2", "local", "local", "ready"), row("b3", "cloud", "cloud:b3", "asleep"),
-  row("b4", "vps", "vps:gpu/omb-b4", "ready", { vps: { serverId: "vps:gpu", alias: "gpu", container: "omb-b4" } }), row("b5", "browser", null, "unknown"),
+  row("b4", "vps", "vps:gpu/fr-b4", "ready", { vps: { serverId: "vps:gpu", alias: "gpu", container: "fr-b4" } }), row("b5", "browser", null, "unknown"),
   ...(ten ? [row("b5", "cloud", "cloud:b5", "ready")] : []),
 ];
 const ANSWERS: Record<string, unknown> = {
@@ -265,7 +265,7 @@ const OFFICE = [
   { id: "nc_head-office01", name: "Head office", sites: ["snipeit.corp:443", "helpdesk.corp:443"], enrolled: true, online: true, reaches: ["snipeit.corp:443", "helpdesk.corp:443"] },
   { id: "nc_warehouse001", name: "Warehouse", sites: ["10.20.0.0/24:443"], enrolled: false, online: false, reaches: null },
 ];
-const OFFICE_INSTALL = { download: "https://acme.mausbot.cloud/network-connector.mjs", run: "node network-connector.mjs --cloud https://acme.mausbot.cloud --code ncc_Q2xh7bTn4kVw9pLs3eRa" };
+const OFFICE_INSTALL = { download: "https://acme.freeraven.cloud/network-connector.mjs", run: "node network-connector.mjs --cloud https://acme.freeraven.cloud --code ncc_Q2xh7bTn4kVw9pLs3eRa" };
 ANSWERS["/api/config"] = config;
 globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const path = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href).pathname;

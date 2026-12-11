@@ -7,20 +7,20 @@ import { CREDENTIAL_TARGETS, credentialConfigPatch, desktopCredentialSlot, isCon
 import { KEY_CATALOG, KEY_SECTIONS, keyEntry, keyForInstance, keyHidden, keyMatches, looksLikeOtherKey, savedState, shownKeyEntry, type KeyId } from "./key-catalog";
 
 const NOT_A_PERSONS_KEY: Record<string, string> = {
-  OMB_ANTHROPIC_API_URL: "the address the Anthropic key goes to, set by a hosted install",
-  OMB_HOSTED_MODEL_TOKEN: "a hosted install's model token",
-  OMB_HOSTED_MODELS: "a hosted install's model list",
-  OMB_COMPOSIO_BROKER_TOKEN: "MausBot Cloud's connected-apps broker",
-  OMB_CLOUD_BOAT_TOKEN: "MausBot Cloud's included computers",
-  OMB_CLOUD_VOICE_TOKEN: "MausBot Cloud's included voice",
-  OMB_CLOUD_DECIDER_TOKEN: "MausBot Cloud's included decisions",
-  OMB_CLOUD_AI_TOKEN: "MausBot Cloud's included AI",
-  OMB_CLOUD_X_TOKEN: "MausBot Cloud's included X research",
-  OMB_CLOUD_HOSTING_TOKEN: "MausBot Cloud's included app hosting",
-  OMB_CLOUD_CONNECTED_APPS_GRANT: "MausBot Cloud's connected apps",
-  OMB_BROWSER_CONNECTION: "the app's own browser, not a credential",
-  OMB_USER_DATA: "the app's own data folder, not a credential",
-  OMB_BOAT_API: "the Boat address, not a credential",
+  FR_ANTHROPIC_API_URL: "the address the Anthropic key goes to, set by a hosted install",
+  FR_HOSTED_MODEL_TOKEN: "a hosted install's model token",
+  FR_HOSTED_MODELS: "a hosted install's model list",
+  FR_COMPOSIO_BROKER_TOKEN: "FreeRaven Cloud's connected-apps broker",
+  FR_CLOUD_BOAT_TOKEN: "FreeRaven Cloud's included computers",
+  FR_CLOUD_VOICE_TOKEN: "FreeRaven Cloud's included voice",
+  FR_CLOUD_DECIDER_TOKEN: "FreeRaven Cloud's included decisions",
+  FR_CLOUD_AI_TOKEN: "FreeRaven Cloud's included AI",
+  FR_CLOUD_X_TOKEN: "FreeRaven Cloud's included X research",
+  FR_CLOUD_HOSTING_TOKEN: "FreeRaven Cloud's included app hosting",
+  FR_CLOUD_CONNECTED_APPS_GRANT: "FreeRaven Cloud's connected apps",
+  FR_BROWSER_CONNECTION: "the app's own browser, not a credential",
+  FR_USER_DATA: "the app's own data folder, not a credential",
+  FR_BOAT_API: "the Boat address, not a credential",
 };
 
 const electron = (file: string) => readFileSync(new URL(`../../../electron/${file}`, import.meta.url), "utf8");

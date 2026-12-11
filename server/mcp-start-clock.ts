@@ -1,12 +1,12 @@
 // When each tool server of an engine process first answered its tool list. The engine's process passes its environment
-// to the stdio servers it starts (Claude Code 2.1.337), so one folder named there reaches every server OpenMausBot
+// to the stdio servers it starts (Claude Code 2.1.337), so one folder named there reaches every server FreeRaven
 // runs; each writes one small file the first time it lists its tools, and the driver reads the folder once the engine
 // reports its servers connected. A server that cannot write (a read-only sandbox), or outlives the process's private
 // folder, is simply not timed.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-export const MCP_CLOCK_ENV = "OMB_MCP_CLOCK_DIR";
+export const MCP_CLOCK_ENV = "FR_MCP_CLOCK_DIR";
 const NAME = /^[a-z][a-z0-9_-]{0,31}$/;
 const MOST = 64;
 

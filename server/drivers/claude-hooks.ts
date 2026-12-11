@@ -32,7 +32,7 @@ export function resolveClaudeConfigDir(configDir?: string, env: NodeJS.ProcessEn
   return normalize(expanded);
 }
 
-/** OMB_CLAUDE_USER_HOOKS=1: the user's own hooks from ~/.claude/settings.json join the turn, event by event,
+/** FR_CLAUDE_USER_HOOKS=1: the user's own hooks from ~/.claude/settings.json join the turn, event by event,
  * after the app's helper hooks. The rest of the user config stays out (strict MCP config, skills, agents,
  * memory); a missing or malformed file is ignored. */
 export function withUserClaudeHooks(hooks: Record<string, unknown> | undefined, env: NodeJS.ProcessEnv): Record<string, unknown> | undefined {

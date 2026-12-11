@@ -30,15 +30,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 /** The place a turn's mounted computer is: this computer's gated proxy, a Local VM's bridge, or the cloud computer's. */
 export function placeOf(computer: NonNullable<TurnDesk["computer"]>): ComputerPlace | null {
-  if (computer.scope === "local-computer" && computer.env.OMB_CONTROL_URL) return "yourComputer";
-  if (computer.args[0] === SPAWNED_PROXIES.containerMcp && computer.env.OMB_CONTROL_URL) return "localVm";
-  if (computer.args[0] === SPAWNED_PROXIES.harnessMcp && computer.args[1] === COMPUTER_SERVER && computer.env.OMB_HARNESS_URL && computer.env.OMB_MCP_TOKEN_COMPUTER) return "cloud";
+  if (computer.scope === "local-computer" && computer.env.FR_CONTROL_URL) return "yourComputer";
+  if (computer.args[0] === SPAWNED_PROXIES.containerMcp && computer.env.FR_CONTROL_URL) return "localVm";
+  if (computer.args[0] === SPAWNED_PROXIES.harnessMcp && computer.args[1] === COMPUTER_SERVER && computer.env.FR_HARNESS_URL && computer.env.FR_MCP_TOKEN_COMPUTER) return "cloud";
   return null;
 }
 
 async function openDriver(computer: NonNullable<TurnDesk["computer"]>, signal: AbortSignal): Promise<DeskSession> {
-  if (!computer.env.OMB_CONTROL_URL || !computer.env.OMB_CONTROL_TOKEN) throw new Error("this computer is not behind its control gate");
-  const client = new ChatMcpClient({ command: computer.command, args: computer.args, env: { ...computer.env, OMB_COMPUTER_JOURNAL: "0" } }, true);
+  if (!computer.env.FR_CONTROL_URL || !computer.env.FR_CONTROL_TOKEN) throw new Error("this computer is not behind its control gate");
+  const client = new ChatMcpClient({ command: computer.command, args: computer.args, env: { ...computer.env, FR_COMPUTER_JOURNAL: "0" } }, true);
   let listed: unknown[];
   try {
     listed = await client.tools(signal);
@@ -73,7 +73,7 @@ export function cloudOutcome(answer: unknown): CallOutcome {
 }
 
 function openCloud(computer: NonNullable<TurnDesk["computer"]>, fetchImpl: typeof fetch): DeskSession {
-  const url = new URL("/api/internal/computer/mcp", computer.env.OMB_HARNESS_URL).href;
+  const url = new URL("/api/internal/computer/mcp", computer.env.FR_HARNESS_URL).href;
   let id = 0;
   return {
     tools: null,
@@ -81,7 +81,7 @@ function openCloud(computer: NonNullable<TurnDesk["computer"]>, fetchImpl: typeo
       try {
         const response = await fetchImpl(url, {
           method: "POST", signal: AbortSignal.any([signal, AbortSignal.timeout(STEP_TIMEOUT_MS)]),
-          headers: { authorization: `Bearer ${computer.env.OMB_MCP_TOKEN_COMPUTER}`, "content-type": "application/json" },
+          headers: { authorization: `Bearer ${computer.env.FR_MCP_TOKEN_COMPUTER}`, "content-type": "application/json" },
           body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method: "tools/call", params: { name: tool, arguments: args } }),
         });
         return cloudOutcome(await response.json().catch(() => null));
@@ -96,7 +96,7 @@ function openCloud(computer: NonNullable<TurnDesk["computer"]>, fetchImpl: typeo
 /** The turn's computer with its token swapped for a replay token, when the server mints them. */
 function replayComputer(turn: TurnDesk, computer: NonNullable<TurnDesk["computer"]>, place: ComputerPlace): NonNullable<TurnDesk["computer"]> {
   if (!turn.replay) return computer;
-  const key = place === "cloud" ? "OMB_MCP_TOKEN_COMPUTER" : "OMB_CONTROL_TOKEN";
+  const key = place === "cloud" ? "FR_MCP_TOKEN_COMPUTER" : "FR_CONTROL_TOKEN";
   const token = computer.env[key];
   const marked = token ? turn.replay(token) : null;
   if (!marked) throw new Error("this turn's computer could not be reached for a repeat");

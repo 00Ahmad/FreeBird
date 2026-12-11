@@ -16,7 +16,7 @@ afterEach(() => {
 
 function harness(options: { concurrent?: boolean; failFirst?: boolean } = {}) {
   vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
-  const dir = mkdtempSync(join(tmpdir(), "omb-data-attachments-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-data-attachments-"));
   dirs.push(dir);
   const database = new FakeDataDatabase();
   const attached = new Map<string, string>();

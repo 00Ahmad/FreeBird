@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 
-import { verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { registryDbPath } from "./registry-db.ts";
 import { readGenerationFile, writeGenerationFile } from "./registry-generation.ts";
 import { readRegistryStop, REGISTRY_STOP_EXIT_CODE, REGISTRY_STOP_FILE } from "./registry-stop.ts";
@@ -28,7 +28,7 @@ afterEach(async () => {
 });
 
 function freshHome(): string {
-  const home = mkdtempSync(join(tmpdir(), "omb-c2-e2e-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-c2-e2e-"));
   homes.push(home);
   mkdirSync(join(home, "tmp"), { recursive: true });
   writeFileSync(join(home, "config.json"), JSON.stringify({ instances: { claude: { driver: "claudeAgent", displayName: "Verification fixture", config: { cli: FAKE_CLI } } } }));
@@ -59,7 +59,7 @@ async function boot(home: string, extra: NodeJS.ProcessEnv = {}) {
 }
 
 function doctor(home: string, ...args: string[]) {
-  const done = spawnSync(process.execPath, ["--experimental-strip-types", join(ROOT, "server/openmausbot.ts"), "doctor", "--data", "--json", ...args], {
+  const done = spawnSync(process.execPath, ["--experimental-strip-types", join(ROOT, "server/freeraven.ts"), "doctor", "--data", "--json", ...args], {
     cwd: ROOT, env: verificationServerEnvironment(process.env, home, 1), encoding: "utf8", timeout: 120_000,
   });
   return { code: done.status, report: JSON.parse(done.stdout) as { checks: { id: string; status: string; summary: string }[]; fix: { ran: boolean } } };
@@ -95,8 +95,8 @@ it("an older database stops the start with exit 78 and one last line; restarts p
   const stopped = await boot(home);
   expect(stopped.exitCode, stopped.output()).toBe(REGISTRY_STOP_EXIT_CODE);
   const last = stopped.output().trim().split("\n").at(-1)!;
-  expect(last).toMatch(/^OpenMausBot startup failed: the conversation database is 7 changes behind/);
-  expect(last).toContain("openmausbot doctor --data --recover registry-keep-rows");
+  expect(last).toMatch(/^FreeRaven startup failed: the conversation database is 7 changes behind/);
+  expect(last).toContain("freeraven doctor --data --recover registry-keep-rows");
   const stop = readRegistryStop(home)!;
   expect(stop).toMatchObject({ reason: "newer_generation", gap: 7, choices: ["keep-rows"] });
 
@@ -132,7 +132,7 @@ it("the active conversation's row is missing (an older database): the start stop
   const stopped = await boot(home);
   expect(stopped.exitCode, stopped.output()).toBe(REGISTRY_STOP_EXIT_CODE);
   expect(readRegistryStop(home)).toMatchObject({ reason: "missing_active_thread", choices: ["keep-rows"] });
-  expect(stopped.output().trim().split("\n").at(-1)).toContain("openmausbot doctor --data --recover registry-keep-rows");
+  expect(stopped.output().trim().split("\n").at(-1)).toContain("freeraven doctor --data --recover registry-keep-rows");
 
   expect(doctor(home, "--recover", "registry-keep-rows").report.checks.find((check) => check.id === "registry-stop")).toMatchObject({ status: "fixed" });
   for (let start = 0; start < 2; start++) {

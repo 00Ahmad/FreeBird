@@ -174,12 +174,12 @@ describe("unread marks from before the feed", () => {
     const patched: unknown[] = [];
     const room = { id: "room", tasks };
     expect(await catchUpOldMarks(room, 100, (group) => patched.push(group), { request, storage })).toBe(false);
-    expect(saved.get("omb-room-feed-old-marks-read")).toBeUndefined();
+    expect(saved.get("fr-room-feed-old-marks-read")).toBeUndefined();
     fail = false;
     expect(await catchUpOldMarks(room, 100, (group) => patched.push(group), { request, storage })).toBe(true);
     expect(calls).toEqual([0, 1].map(() => ["/api/groups/room/read", JSON.stringify({ threadIds: ["old-unread", "no-stamp"] })]));
     expect(patched).toEqual([{ id: "room", unread: false }]);
-    expect(JSON.parse(saved.get("omb-room-feed-old-marks-read")!)).toEqual(["room"]);
+    expect(JSON.parse(saved.get("fr-room-feed-old-marks-read")!)).toEqual(["room"]);
     // Done: a thread marked unread on purpose later keeps its mark.
     expect(await catchUpOldMarks(room, 100, () => {}, { request, storage })).toBe(false);
     expect(calls).toHaveLength(2);

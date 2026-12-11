@@ -1,5 +1,5 @@
 // The Data surface: what the server, the bots' tools and the panel agree on.
-// DuckDB runs in the OMB server, one database per bot.
+// DuckDB runs in the FR server, one database per bot.
 
 /** The five tools a bot gets, in the order the catalog lists them. */
 export const DATA_TOOL_NAMES = ["data_load", "data_describe", "data_sql", "data_show", "data_export"] as const;
@@ -33,7 +33,7 @@ export const DATA_LIMITS = {
 
 /** Where materialised results live inside a bot's database. DuckDB temp tables
  * are per connection; a real schema is visible to both and survives a restart. */
-export const DATA_RESULTS_SCHEMA = "omb_results";
+export const DATA_RESULTS_SCHEMA = "fr_results";
 
 export type DataErrorCode =
   | "invalid_input"

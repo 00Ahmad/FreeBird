@@ -130,7 +130,7 @@ describe("on a team", () => {
   const chief: Bot = { ...base, chiefOfStaff: true, managedSections: ["Sales"] };
   afterEach(() => setTeamPeople(null));
 
-  it("offers the Chief of Staff card to an admin for a team bot, never to a member or for a person's own MausBot", () => {
+  it("offers the Chief of Staff card to an admin for a team bot, never to a member or for a person's own FreeRaven", () => {
     render(chief);
     expect(host.textContent).toContain(t("permissions.chief.title"));
     expect(host.textContent).toContain(t("botAccess.teams.title"));

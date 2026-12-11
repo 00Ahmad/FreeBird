@@ -9,7 +9,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 function server(options: { enabled?: () => boolean; ok?: boolean } = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-checkin-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-checkin-"));
   dirs.push(dataDir);
   const sent: Array<{ url: string; body: Record<string, unknown> }> = [];
   let clock = new Date(2026, 11, 4, 12).getTime();

@@ -18,16 +18,16 @@ const PASSWORD = "correct horse battery staple";
 const GB = 1024 ** 3;
 const roomy = () => ({ free: 100 * GB, total: 200 * GB });
 const scratch: string[] = [];
-const envRole = process.env.OMB_CLOUD_ROLE;
+const envRole = process.env.FR_CLOUD_ROLE;
 const makeDir = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-c1-backups-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-c1-backups-"));
   scratch.push(dir);
   return dir;
 };
 
 afterEach(() => {
   for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 50 });
-  if (envRole === undefined) delete process.env.OMB_CLOUD_ROLE; else process.env.OMB_CLOUD_ROLE = envRole;
+  if (envRole === undefined) delete process.env.FR_CLOUD_ROLE; else process.env.FR_CLOUD_ROLE = envRole;
 });
 
 /** Builds a flipped folder: bots.json & groups.json carry threadsIn (no inline tasks), threads live in registry.db. */
@@ -135,7 +135,7 @@ describe("materialized workspace backups from flipped folders", () => {
   });
 
   it("materializes before team-private filtering so private threads are stripped on flipped folders", async () => {
-    process.env.OMB_CLOUD_ROLE = "team";
+    process.env.FR_CLOUD_ROLE = "team";
     const source = createFlippedFolder({ teamPrivate: true });
     const exported = await createWorkspaceBackup(source, { password: PASSWORD });
 

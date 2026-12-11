@@ -7,7 +7,7 @@ import { LEARNED_SKILLS_RULE } from "./skills-index.ts";
 import { LEARN_PROMPT, LEARN_RULES_PROMPT, TASK_RULES_PROMPT } from "./system-prompt.ts";
 import { MEMORY_ROUTING_GUIDANCE, REMEMBER_AND_FORGET } from "./workspace.ts";
 
-const TOOLS = availableTools(catalogProfileFromEnv({ OMB_BOT_ID: "bot-prompts", OMB_SKILL_AUTHORING_ENABLED: "1" }));
+const TOOLS = availableTools(catalogProfileFromEnv({ FR_BOT_ID: "bot-prompts", FR_SKILL_AUTHORING_ENABLED: "1" }));
 const description = (name: string) => TOOLS.find((tool) => tool.name === name)!.description;
 
 describe("a lasting rule for how to do a kind of task", () => {

@@ -14,9 +14,9 @@ if (!container || !/^[a-zA-Z0-9_.-]+$/.test(container) || !socket?.startsWith("/
 }
 
 // The who-is-driving pair rides in env, not argv, which `ps` shows to everyone; the token guards a loopback endpoint.
-const controlUrl = process.env.OMB_CONTROL_URL ?? "";
-const controlToken = process.env.OMB_CONTROL_TOKEN ?? "";
-const journal = bridgeJournal(process.env.OMB_COMPUTER_JOURNAL, { url: controlUrl, token: controlToken }, "vm");
+const controlUrl = process.env.FR_CONTROL_URL ?? "";
+const controlToken = process.env.FR_CONTROL_TOKEN ?? "";
+const journal = bridgeJournal(process.env.FR_COMPUTER_JOURNAL, { url: controlUrl, token: controlToken }, "vm");
 
 // Cua Driver 0.37.0 can report an AT-SPI write as attempted when Firefox ESR leaves the field empty.
 function textInputResultLine(line: string): string {

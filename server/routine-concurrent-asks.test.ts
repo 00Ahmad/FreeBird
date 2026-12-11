@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 async function harness(timeoutMs = 15 * MINUTE) {
-  const directory = mkdtempSync(join(tmpdir(), "omb-routine-asks-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-routine-asks-"));
   cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
   let now = START;
   const interrupted = vi.fn(async () => {});
@@ -28,7 +28,7 @@ async function harness(timeoutMs = 15 * MINUTE) {
   };
   const manager = new RoutineManager(options);
   cleanup.push(() => manager.close());
-  const routine = manager.create({ name: "Concurrent requests", botId: "maus-1", prompt: "Read two sources", timeoutMinutes: 10,
+  const routine = manager.create({ name: "Concurrent requests", botId: "raven-1", prompt: "Read two sources", timeoutMinutes: 10,
     schedule: { type: "daily", time: "23:59", weekdays: [1] } });
   manager.runNow(routine.id);
   await manager.tick();

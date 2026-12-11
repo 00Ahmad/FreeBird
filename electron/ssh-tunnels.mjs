@@ -27,7 +27,7 @@ export function createSshTunnels({ client, fetch: fetchImpl = fetch, onChange = 
     try {
       const response = await fetchImpl(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(3_000) });
       const body = await response.json().catch(() => null);
-      return response.ok && body?.app === "openmausbot";
+      return response.ok && body?.app === "freeraven";
     } catch { return false; }
   }
 

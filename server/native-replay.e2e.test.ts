@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { fixtureApi } from "../scripts/testing/preview-fixture.ts";
 import { isTitleCall } from "./testing/title-call.ts";
 
@@ -32,7 +32,7 @@ it("sends history once through the real OpenAI-compatible server route after a r
     fixture = await launchVerificationServer();
     const api = fixtureApi(fixture.info.url);
     const cli = async (...args: string[]) => {
-      const result = await runControlOmb([...args, "--url", fixture!.info.url]) as any;
+      const result = await runControlFr([...args, "--url", fixture!.info.url]) as any;
       evidence.push({ command: args, result });
       return result;
     };

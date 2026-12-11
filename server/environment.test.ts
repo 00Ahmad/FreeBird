@@ -1,4 +1,4 @@
-import { MIN_EXTENSION_VERSION } from "../shared/mausbot-protocol.ts";
+import { MIN_EXTENSION_VERSION } from "../shared/freeraven-protocol.ts";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -43,7 +43,7 @@ function importComputerProvidersInChild(dataDir: string): Promise<void> {
       process.execPath,
       ["--experimental-strip-types", "--input-type=module", "--eval", source],
       {
-        env: { ...process.env, OMB_DATA_DIR: dataDir },
+        env: { ...process.env, FR_DATA_DIR: dataDir },
         stdio: ["ignore", "ignore", "pipe"],
       },
     );
@@ -61,13 +61,13 @@ function importComputerProvidersInChild(dataDir: string): Promise<void> {
 
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
-  delete process.env.OMB_APP_VERSION;
-  delete process.env.OMB_ENVIRONMENT_LABEL;
+  delete process.env.FR_APP_VERSION;
+  delete process.env.FR_ENVIRONMENT_LABEL;
 });
 
 describe("environment identity", () => {
   it("creates the id once, owner-only, and keeps it across restarts", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-env-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-env-"));
     dirs.push(dir);
     const id = loadEnvironmentId(dir);
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
@@ -76,7 +76,7 @@ describe("environment identity", () => {
   });
 
   it("publishes one complete id when independent processes start together", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-env-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-env-"));
     dirs.push(dir);
 
     const ids = await Promise.all(Array.from({ length: 12 }, () => loadEnvironmentIdInChild(dir)));
@@ -87,7 +87,7 @@ describe("environment identity", () => {
   });
 
   it("fails closed instead of rotating a malformed existing identity", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-env-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-env-"));
     dirs.push(dir);
     const file = join(dir, "environment-id");
     writeFileSync(join(dir, "environment-id"), "garbage\n");
@@ -96,19 +96,19 @@ describe("environment identity", () => {
   });
 
   it("rejects UUID-shaped garbage and an unreadable identity path", () => {
-    const malformedDir = mkdtempSync(join(tmpdir(), "omb-env-"));
+    const malformedDir = mkdtempSync(join(tmpdir(), "fr-env-"));
     dirs.push(malformedDir);
     writeFileSync(join(malformedDir, "environment-id"), "------------------------------------\n");
     expect(() => loadEnvironmentId(malformedDir)).toThrow(/not a valid UUID/);
 
-    const unreadableDir = mkdtempSync(join(tmpdir(), "omb-env-"));
+    const unreadableDir = mkdtempSync(join(tmpdir(), "fr-env-"));
     dirs.push(unreadableDir);
     mkdirSync(join(unreadableDir, "environment-id"));
     expect(() => loadEnvironmentId(unreadableDir)).toThrow(/Cannot read the existing environment identity/);
   });
 
   it("does not create the data directory merely by importing computer providers", async () => {
-    const parent = mkdtempSync(join(tmpdir(), "omb-provider-import-"));
+    const parent = mkdtempSync(join(tmpdir(), "fr-provider-import-"));
     dirs.push(parent);
     const dataDir = join(parent, "not-created-yet");
     await importComputerProvidersInChild(dataDir);
@@ -116,8 +116,8 @@ describe("environment identity", () => {
   });
 
   it("describes the server for clients without leaking anything secret", () => {
-    process.env.OMB_APP_VERSION = "0.1.99";
-    process.env.OMB_ENVIRONMENT_LABEL = "cab mini";
+    process.env.FR_APP_VERSION = "0.1.99";
+    process.env.FR_ENVIRONMENT_LABEL = "cab mini";
     const d = environmentDescriptor({ environmentId: "abc", desktopManaged: true, extensionLogin: true });
     expect(d).toEqual({
       environmentId: "abc",
@@ -129,21 +129,21 @@ describe("environment identity", () => {
         extension: { protocol: { min: 1, max: 1 }, minExtensionVersion: MIN_EXTENSION_VERSION, login: true, link: false, emailApp: false, hostedApp: false, bind: false },
       },
     });
-    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: false, cloudHome: true }).capabilities, "MausBot signs in through a desktop app only").not.toHaveProperty("extension");
-    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: true }).capabilities, "no trusted extension ID: nothing about MausBot is advertised").not.toHaveProperty("extension");
-    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: false, cloudHome: true, extensionTrusted: true }).capabilities.extension, "a Cloud that trusts it binds MausBot's codes")
+    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: false, cloudHome: true }).capabilities, "FreeRaven signs in through a desktop app only").not.toHaveProperty("extension");
+    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: true }).capabilities, "no trusted extension ID: nothing about FreeRaven is advertised").not.toHaveProperty("extension");
+    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: false, cloudHome: true, extensionTrusted: true }).capabilities.extension, "a Cloud that trusts it binds FreeRaven's codes")
       .toMatchObject({ bind: true, login: false });
-    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: true, extensionLogin: false, link: true }).capabilities.extension?.login, "a link alone never says MausBot can sign in here").toBe(false);
+    expect(environmentDescriptor({ environmentId: "abc", desktopManaged: true, extensionLogin: false, link: true }).capabilities.extension?.login, "a link alone never says FreeRaven can sign in here").toBe(false);
     expect(environmentDescriptor({ environmentId: "abc", desktopManaged: false }).capabilities.selfUpdate).toBe("operator");
     expect(environmentDescriptor({ environmentId: "abc", desktopManaged: true }).capabilities, "the desktop updates its own server").not.toHaveProperty("install");
     const none = () => false;
-    expect(serverInstall({}, "/home/me/.npm/_npx/1a2b/node_modules/openmausbot/dist-server/index.js", none)).toBe("npx");
-    expect(serverInstall({ OMB_CLI_PREFIX: "docker compose exec omb openmausbot" }, "/app/dist-server/index.js", none)).toBe("docker");
+    expect(serverInstall({}, "/home/me/.npm/_npx/1a2b/node_modules/freeraven/dist-server/index.js", none)).toBe("npx");
+    expect(serverInstall({ FR_CLI_PREFIX: "docker compose exec fr freeraven" }, "/app/dist-server/index.js", none)).toBe("docker");
     expect(serverInstall({}, "/app/dist-server/index.js", () => true)).toBe("docker");
     expect(serverInstall({}, "/repo/server/index.ts", none)).toBe("source");
-    expect(serverInstall({}, "/usr/lib/node_modules/openmausbot/dist-server/index.js", none)).toBe("global");
+    expect(serverInstall({}, "/usr/lib/node_modules/freeraven/dist-server/index.js", none)).toBe("global");
     // The rootless Podman service: its unit marks it, whatever its CLI prefix says.
-    expect(serverInstall({ OMB_PODMAN_SERVICE: "~/.local/share/openmausbot", OMB_CLI_PREFIX: "podman exec -it openmausbot openmausbot" }, "/app/dist-server/index.js", none)).toBe("podman-service");
+    expect(serverInstall({ FR_PODMAN_SERVICE: "~/.local/share/freeraven", FR_CLI_PREFIX: "podman exec -it freeraven freeraven" }, "/app/dist-server/index.js", none)).toBe("podman-service");
     expect(environmentDescriptor({ environmentId: "abc", desktopManaged: true, sharedComputers: false }).capabilities)
       .not.toHaveProperty("sharedComputers");
     expect(environmentDescriptor({ environmentId: "abc", desktopManaged: true, sharedComputers: true, extensionLogin: true }).capabilities)
@@ -193,13 +193,13 @@ describe("environment identity", () => {
   });
 
   it("falls back to the checkout's package.json version, then to unknown", () => {
-    delete process.env.OMB_APP_VERSION;
+    delete process.env.FR_APP_VERSION;
     expect(serverVersion()).toMatch(/^\d+\.\d+\.\d+/);
   });
 
   it("reads the version the bundle carries when no package.json sits beside it, as in the Cloud home image", () => {
-    delete process.env.OMB_APP_VERSION;
-    const image = mkdtempSync(join(tmpdir(), "omb-image-"));
+    delete process.env.FR_APP_VERSION;
+    const image = mkdtempSync(join(tmpdir(), "fr-image-"));
     dirs.push(image);
     const bundle = join(image, "dist-server");
     mkdirSync(bundle);
@@ -208,14 +208,14 @@ describe("environment identity", () => {
     expect(serverVersion(bundle)).toBe("unknown");
     writeFileSync(join(bundle, "package.json"), '{"type":"module","version":"0.1.117"}\n');
     expect(serverVersion(bundle)).toBe("0.1.117");
-    process.env.OMB_APP_VERSION = "0.1.120";
+    process.env.FR_APP_VERSION = "0.1.120";
     expect(serverVersion(bundle)).toBe("0.1.120");
-    delete process.env.OMB_APP_VERSION;
+    delete process.env.FR_APP_VERSION;
   });
 
   it("reads the version of the self-hosted image, which ships dist-server/package.json and no /app/package.json", () => {
-    delete process.env.OMB_APP_VERSION;
-    const app = mkdtempSync(join(tmpdir(), "omb-app-"));
+    delete process.env.FR_APP_VERSION;
+    const app = mkdtempSync(join(tmpdir(), "fr-app-"));
     dirs.push(app);
     const bundle = join(app, "dist-server");
     mkdirSync(bundle);

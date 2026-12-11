@@ -26,7 +26,7 @@ const sent: Sent[] = [];
 let logs = "";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const described = async (base: string) => (await (await fetch(`${base}/.well-known/openmausbot/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number } };
+const described = async (base: string) => (await (await fetch(`${base}/.well-known/freeraven/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number } };
 const botOn = async (side: Side, id: string) => ((await side("GET", "/api/bots")).body.bots as Bot[]).find((bot) => bot.id === id);
 const live = (bot: Bot | undefined) => Boolean(bot && !bot.movedTo && !bot.hidden);
 const make = async (side: Side, name: string) => (await side("POST", "/api/bots", { name, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot as Bot;
@@ -64,7 +64,7 @@ function wire({ limits }: { limits?: { bytes: number; files: number } } = {}): M
       renameSync(join(fx.root, `${name}.tmp`), join(fx.root, name));
     },
   });
-  const localRequest = (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-openmausbot-desktop-owner": fx.ownerCapability } });
+  const localRequest = (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-freeraven-desktop-owner": fx.ownerCapability } });
   const windowFetch = (async (url: string | URL | Request, init: RequestInit = {}) => {
     const server = [garage, family].find((candidate) => candidate && String(url).startsWith(`${candidate.base}/`));
     if (server) sent.push({ server: server.name, method: init.method ?? "GET", path: String(url).slice(server.base.length) });
@@ -105,7 +105,7 @@ async function where(botId: string) {
 beforeAll(async () => {
   fx = await launchOwnHomeFixture();
   garage = await fx.addServer("Garage server");
-  family = await fx.addServer("Family server", { OMB_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
+  family = await fx.addServer("Family server", { FR_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
   garageKey = ownPlaceKey((await described(garage.base)).environmentId);
   familyKey = ownPlaceKey((await described(family.base)).environmentId);
   laptopEnv = (await described(fx.desktopBase)).environmentId;
@@ -279,7 +279,7 @@ it("at the switch there is no cancel: the move finishes", async () => {
   expect(await where(bot.id)).toBe("server");
 }, hostTimeout(120_000));
 
-it("the default MausBot and a Chief of Staff do not move alone", async () => {
+it("the default FreeRaven and a Chief of Staff do not move alone", async () => {
   const bots = (await fx.local("GET", "/api/bots")).body.bots as Array<Bot & { defaultBot?: boolean }>;
   const helper = bots.find((bot) => bot.defaultBot)!;
   expect(helper, "this computer has its default bot").toBeTruthy();
@@ -340,7 +340,7 @@ it("a server on a release from before it moved one bot: no move, and the page is
   old = createServer((req, res) => {
     const send = (status: number, body: unknown) => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
     if (req.url === "/api/auth/session") return send(200, { kind: "session", own: true, environmentId });
-    if (req.url === "/.well-known/openmausbot/environment") return send(200, { environmentId, label: "Old server", capabilities: { move: 1 } });
+    if (req.url === "/.well-known/freeraven/environment") return send(200, { environmentId, label: "Old server", capabilities: { move: 1 } });
     if (req.url?.startsWith("/api/bots")) return send(200, { bots: [] });
     return send(404, { error: "Bots move into a team from My Cloud." });
   });

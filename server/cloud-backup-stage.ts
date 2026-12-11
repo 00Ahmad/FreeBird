@@ -2,7 +2,7 @@
 // control side, off by default). That backup is a tar of the whole volume while the home runs, and a tar reads
 // messages.db and its -wal at different moments: a checkpoint between the two reads leaves an archive that restores a
 // database missing pages, or a corrupt one. So, just before the tar, the server's backup runs
-// `docker exec -u maus omb-home timeout 1800 node /app/dist-server/cloud-backup-db-snapshot.js`, which writes one moment of
+// `docker exec -u raven fr-home timeout 1800 node /app/dist-server/cloud-backup-db-snapshot.js`, which writes one moment of
 // each database (snapshotDatabase: SQLite's backup API in one step; writers go on meanwhile) into <data>/backup-stage/<name>.
 // The tar packs each copy under its live name and leaves out the live file, its -wal and -shm; it removes the stage after.
 //
@@ -27,7 +27,7 @@ import { renameWithRetry } from "./atomic.ts";
 import { REGISTRY_DB } from "./registry-db.ts";
 import { CLOUD_STAGE_DATABASES, snapshotDatabase } from "./workspace-backup-databases.ts";
 
-/** The stage's folder in the data folder (the boot script reads it at /mnt/omb-data/.openmausbot/backup-stage). */
+/** The stage's folder in the data folder (the boot script reads it at /mnt/fr-data/.freeraven/backup-stage). */
 export const BACKUP_STAGE = "backup-stage";
 const REGISTRY_GENERATION = "registry.generation";
 const REGISTRY_JSON_FILES = ["bots.json", "groups.json"] as const;
@@ -169,9 +169,9 @@ async function stageMatchedRegistrySet(options: {
 }): Promise<string[]> {
   const { dataDir, stage, disk, maxAttempts, retryMs, afterRegistrySnapshot } = options;
   const dbSource = join(dataDir, REGISTRY_DB);
-  if (!existsSync(dbSource)) throw new Error(`omb backup: flipped folder is missing ${REGISTRY_DB}; cannot stage a matched registry set`);
+  if (!existsSync(dbSource)) throw new Error(`fr backup: flipped folder is missing ${REGISTRY_DB}; cannot stage a matched registry set`);
   const dbLive = lstatSync(dbSource);
-  if (!dbLive.isFile()) throw new Error(`omb backup: ${REGISTRY_DB} is not a plain file; cannot stage a matched registry set for flipped folder`);
+  if (!dbLive.isFile()) throw new Error(`fr backup: ${REGISTRY_DB} is not a plain file; cannot stage a matched registry set for flipped folder`);
 
   const extraNames = [...REGISTRY_JSON_FILES, REGISTRY_GENERATION] as const;
   const partials = [REGISTRY_DB, ...extraNames].map((name) => join(stage, `${name}.partial`));
@@ -189,7 +189,7 @@ async function stageMatchedRegistrySet(options: {
     const need = dbLive.size + size(`${dbSource}-wal`) + jsonBytes;
     const { free, total } = disk(dataDir);
     if (free - need < stageReserve(total)) {
-      throw new Error(`omb backup: flipped folder cannot stage matched registry set (${gb(free)} free, needs up to ${gb(need)} and must leave ${gb(stageReserve(total))})`);
+      throw new Error(`fr backup: flipped folder cannot stage matched registry set (${gb(free)} free, needs up to ${gb(need)} and must leave ${gb(stageReserve(total))})`);
     }
 
     const genPath = join(dataDir, REGISTRY_GENERATION);
@@ -269,7 +269,7 @@ async function stageMatchedRegistrySet(options: {
     if (attempt < maxAttempts && retryMs > 0) await new Promise((resolve) => setTimeout(resolve, retryMs));
   }
 
-  throw new Error(`omb backup: could not stage a matched registry set for flipped folder after ${maxAttempts} attempts (${lastReason})`);
+  throw new Error(`fr backup: could not stage a matched registry set for flipped folder after ${maxAttempts} attempts (${lastReason})`);
 }
 
 export async function prepareBackupStage(options: PrepareBackupStage): Promise<PreparedBackupStage> {
@@ -285,7 +285,7 @@ export async function prepareBackupStage(options: PrepareBackupStage): Promise<P
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { mode: 0o700 });
   const staged: string[] = [], skipped: { name: string; why: string }[] = [];
-  const skip = (name: string, why: string) => { skipped.push({ name, why }); log(`omb backup: ${name} not snapshotted (${why}); the backup packs its live files`); };
+  const skip = (name: string, why: string) => { skipped.push({ name, why }); log(`fr backup: ${name} not snapshotted (${why}); the backup packs its live files`); };
   const flipped = isFlippedForBackup(dataDir);
 
   for (const name of Object.keys(CLOUD_STAGE_DATABASES)) {

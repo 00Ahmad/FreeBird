@@ -20,9 +20,9 @@ let browsers: ReturnType<typeof createCloudBrowser>[];
 
 beforeEach(async () => {
   fake = await startFakeComputer();
-  vi.stubEnv("OMB_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
-  vi.stubEnv("OMB_CLOUD_BOAT_TOKEN", RELAY_KEY);
-  vi.stubEnv("OMB_CLOUD_BROWSER", undefined);
+  vi.stubEnv("FR_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
+  vi.stubEnv("FR_CLOUD_BOAT_TOKEN", RELAY_KEY);
+  vi.stubEnv("FR_CLOUD_BROWSER", undefined);
   dir = mkdtempSync(join(tmpdir(), "cloud-browser-runner-"));
   logs = [];
   browsers = [];
@@ -48,7 +48,7 @@ function browser(lever: "on" | undefined, overrides: Partial<CloudBrowserDeps> =
     pollMs: 5,
     rails: createCloudBrowserRails({ dataDir: dir, now }),
     disk: () => ({ free: 100 * 1024 ** 3, total: 200 * 1024 ** 3 }),
-    env: lever ? { OMB_CLOUD_BROWSER_RUNNER: lever } : {},
+    env: lever ? { FR_CLOUD_BROWSER_RUNNER: lever } : {},
     ...overrides,
   });
   browsers.push(created);

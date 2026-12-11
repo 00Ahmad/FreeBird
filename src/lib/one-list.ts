@@ -149,7 +149,7 @@ export function deletedEntries(members: readonly string[], mainOrder: readonly s
 }
 
 /** One place's bots as its own page lays them out, for its group in a list of several places (src/lib/place-list.ts):
- * its MausBot first, then its bots outside any department in its own order, then each department in the place's order
+ * its FreeRaven first, then its bots outside any department in its own order, then each department in the place's order
  * (`sections`), with a department only a bot names after those. Nothing is moved between places here. */
 export function layPlaceGroup<B extends { section?: string }>(bots: readonly B[], sections: readonly string[], chief: (bot: B) => boolean): { loose: B[]; departments: Array<{ name: string; bots: B[] }> } {
   const named = (bot: B) => bot.section?.trim() ?? "";

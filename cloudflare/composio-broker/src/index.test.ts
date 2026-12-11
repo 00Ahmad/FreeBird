@@ -28,8 +28,8 @@ it("refuses a second registration from one address even when the caller changes 
   const register = (agent: string) => harness.fetch("/v1/installations", {
     method: "POST", body: "{}", headers: { "cf-connecting-ip": "203.0.113.7", "user-agent": agent },
   });
-  expect((await register("Maus/1.0")).status).toBe(201);
-  expect((await register("Maus/1.0 (rotated)")).status).toBe(429);
+  expect((await register("Raven/1.0")).status).toBe(201);
+  expect((await register("Raven/1.0 (rotated)")).status).toBe(429);
 });
 
 const multiAccount = {
@@ -46,7 +46,7 @@ function session(id: string, userId: string, configured = true) {
   };
 }
 
-function testEnv(fetchCalls: Array<{ url: string; init?: RequestInit }>, userId = "omb_stable") {
+function testEnv(fetchCalls: Array<{ url: string; init?: RequestInit }>, userId = "fr_stable") {
   const dbRuns: Array<{ sql: string; values: unknown[] }> = [];
   const env = {
     COMPOSIO_API_BASE: "https://backend.composio.dev/api/v3.1",
@@ -78,7 +78,7 @@ describe("connected-apps broker boundaries", () => {
   it("sends a visitor at the root to the page that explains the link, and nothing else", async () => {
     for (const method of ["GET", "HEAD"]) {
       const response = await worker.fetch(new Request("https://broker.test/", { method }), {} as never, {} as never);
-      expect([response.status, response.headers.get("location")]).toEqual([302, "https://mausbot.com/mcp"]);
+      expect([response.status, response.headers.get("location")]).toEqual([302, "https://freeraven.com/mcp"]);
     }
     expect((await worker.fetch(new Request("https://broker.test/", { method: "POST" }), {} as never, {} as never)).status).toBe(404);
     expect((await worker.fetch(new Request("https://broker.test/other"), {} as never, {} as never)).status).toBe(404);
@@ -121,7 +121,7 @@ describe("connected-apps broker boundaries", () => {
   });
 
   it("hashes installation tokens before storage", async () => {
-    await expect(sha256("openmausbot")).resolves.toBe("63c74f70a9d4681c334e84001935955a75245ea5b16b9c37c808e85c69963705");
+    await expect(sha256("freeraven")).resolves.toBe("63c74f70a9d4681c334e84001935955a75245ea5b16b9c37c808e85c69963705");
   });
 
   it("creates Sessions with explicit multi-account selection", async () => {
@@ -129,15 +129,15 @@ describe("connected-apps broker boundaries", () => {
     const { env } = testEnv(fetchCalls);
     vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
       fetchCalls.push({ url: String(input), init });
-      return Response.json(session("trs_new", "omb_user"), { status: 201 });
+      return Response.json(session("trs_new", "fr_user"), { status: 201 });
     });
 
-    await expect(createSession(env as never, "omb_user")).resolves.toMatchObject({
+    await expect(createSession(env as never, "fr_user")).resolves.toMatchObject({
       sessionId: "trs_new",
       multiAccountConfigured: true,
     });
     expect(JSON.parse(String(fetchCalls[0].init?.body))).toMatchObject({
-      user_id: "omb_user",
+      user_id: "fr_user",
       multi_account: multiAccount,
     });
   });
@@ -148,18 +148,18 @@ describe("connected-apps broker boundaries", () => {
     vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
       fetchCalls.push({ url, init });
-      if (init?.method === "POST") return Response.json(session("trs_new", "omb_stable"), { status: 201 });
-      return Response.json(session("trs_legacy", "omb_stable", false));
+      if (init?.method === "POST") return Response.json(session("trs_new", "fr_stable"), { status: 201 });
+      return Response.json(session("trs_legacy", "fr_stable", false));
     });
 
     await expect(ensureSession({
       id: "install-1",
-      composio_user_id: "omb_stable",
+      composio_user_id: "fr_stable",
       session_id: "trs_legacy",
       disabled_at: null,
     }, env as never, ctx as never)).resolves.toMatchObject({ sessionId: "trs_new", multiAccountConfigured: true });
     const creation = fetchCalls.find((call) => call.init?.method === "POST");
-    expect(JSON.parse(String(creation?.init?.body))).toMatchObject({ user_id: "omb_stable", multi_account: multiAccount });
+    expect(JSON.parse(String(creation?.init?.body))).toMatchObject({ user_id: "fr_stable", multi_account: multiAccount });
     expect(dbRuns.some((run) => run.values[0] === "trs_new" && run.values[2] === "install-1")).toBe(true);
   });
 
@@ -199,7 +199,7 @@ describe("connected-apps broker boundaries", () => {
       if (url.endsWith("/tool_router/session/trs_multi/link") && init?.method === "POST") {
         return Response.json({ redirect_url: "https://connect.composio.dev/link/gmail" }, { status: 201 });
       }
-      if (url.includes("/tool_router/session/trs_multi")) return Response.json(session("trs_multi", "omb_stable"));
+      if (url.includes("/tool_router/session/trs_multi")) return Response.json(session("trs_multi", "fr_stable"));
       if (url.includes("/connected_accounts?") && !init?.method) {
         if (connectedAccountsUnavailable) {
           return Response.json({ error: "connected-account read not granted" }, { status: 403 });
@@ -218,7 +218,7 @@ describe("connected-apps broker boundaries", () => {
     });
     const installation = {
       id: "install-1",
-      composio_user_id: "omb_stable",
+      composio_user_id: "fr_stable",
       session_id: "trs_multi",
       disabled_at: null,
     };
@@ -354,7 +354,7 @@ describe("connected-apps broker boundaries", () => {
         const response = await fixture.authorize();
         expect(response.status, status).toBe(200);
         await expect(response.json()).resolves.toEqual({ url: "https://connect.composio.dev/link/gmail" });
-        expect(fixture.links().at(-1)).toEqual({ toolkit: "gmail", alias: expect.stringMatching(/^omb-retry-[0-9a-f-]{36}$/) });
+        expect(fixture.links().at(-1)).toEqual({ toolkit: "gmail", alias: expect.stringMatching(/^fr-retry-[0-9a-f-]{36}$/) });
       }
     }
     expect(new Set(fixture.links().map((body) => body.alias)).size).toBe(14);
@@ -626,7 +626,7 @@ describe("connected-apps broker boundaries", () => {
                 run: async () => {},
                 first: async () => (
                   sql.includes("FROM installations")
-                    ? { id: "install-1", composio_user_id: "omb_user", session_id: "trs_test", disabled_at: null }
+                    ? { id: "install-1", composio_user_id: "fr_user", session_id: "trs_test", disabled_at: null }
                     : null
                 ),
               };
@@ -641,7 +641,7 @@ describe("connected-apps broker boundaries", () => {
       if (url.endsWith("/link")) return Response.json({ redirect_url: "https://connect.composio.dev/link/_1password" });
       if (url.includes("/connected_accounts")) return Response.json({ items: [] });
       if (url.includes("/toolkits")) return Response.json({ items: [] });
-      return Response.json(session("trs_test", "omb_user"));
+      return Response.json(session("trs_test", "fr_user"));
     });
 
     const response = await worker.fetch(
@@ -669,7 +669,7 @@ describe("MCP relay Session reuse", () => {
    *  writes, and a Composio stub that logs each upstream call in order. */
   function relayHarness(sessionId: string, lastSeenAt = 0) {
     const token = "b".repeat(64);
-    const row = { id: `install-${sessionId}`, composio_user_id: "omb_relay", session_id: sessionId, disabled_at: null, last_seen_at: lastSeenAt };
+    const row = { id: `install-${sessionId}`, composio_user_id: "fr_relay", session_id: sessionId, disabled_at: null, last_seen_at: lastSeenAt };
     const calls: string[] = [];
     const mcpBodies: string[] = [];
     const lastSeenWrites: number[] = [];
@@ -721,9 +721,9 @@ describe("MCP relay Session reuse", () => {
       if (under && gone.has(under)) return Response.json({ error: "session not found" }, { status: 404 });
       const lookup = path.match(/^\/tool_router\/session\/([^/]+)$/)?.[1];
       if (method === "GET" && lookup) {
-        return gone.has(lookup) ? Response.json({ error: "not found" }, { status: 404 }) : Response.json(session(lookup, "omb_relay"));
+        return gone.has(lookup) ? Response.json({ error: "not found" }, { status: 404 }) : Response.json(session(lookup, "fr_relay"));
       }
-      if (method === "POST" && path === "/tool_router/session") return Response.json(session(`${sessionId}_new`, "omb_relay"), { status: 201 });
+      if (method === "POST" && path === "/tool_router/session") return Response.json(session(`${sessionId}_new`, "fr_relay"), { status: 201 });
       if (path.endsWith("/link")) return Response.json({ redirect_url: "https://connect.composio.dev/link/gmail" });
       if (path.includes("/toolkits")) return Response.json({ items: [{ slug: "gmail", connected_account: { id: "ca_relay", status: "ACTIVE" } }] });
       if (path.includes("/connected_accounts")) return Response.json({ items: [{ id: "ca_relay", toolkit: { slug: "gmail" }, status: "ACTIVE" }] });
@@ -925,7 +925,7 @@ describe("project auth configs", () => {
       echoAuthConfigs: true,
       creations: () => fetchCalls.filter((call) => call.init?.method === "POST").map((call) => JSON.parse(String(call.init?.body)) as Record<string, unknown>),
       authConfigReads: () => fetchCalls.filter((call) => call.url.includes("/auth_configs")),
-      install: (sessionId: string | null) => ({ id: "install-1", composio_user_id: "omb_stable", session_id: sessionId, disabled_at: null }),
+      install: (sessionId: string | null) => ({ id: "install-1", composio_user_id: "fr_stable", session_id: sessionId, disabled_at: null }),
     };
     vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
@@ -975,7 +975,7 @@ describe("project auth configs", () => {
     });
     expect(harness.authConfigReads().map((call) => new URL(call.url).searchParams.get("is_composio_managed"))).toEqual(["false", "false"]);
     expect(harness.creations()).toEqual([expect.objectContaining({
-      user_id: "omb_stable",
+      user_id: "fr_stable",
       multi_account: multiAccount,
       auth_configs: { zoho_crm: "ac_new", twitter: "ac_x" },
     })]);
@@ -986,12 +986,12 @@ describe("project auth configs", () => {
   it("recreates a Session that lacks the project's auth configs once, keeping the Composio user", async () => {
     const { ensureSession } = await freshBroker();
     const harness = projectHarness(() => Response.json({ items: [zohoCrm] }));
-    harness.sessions.set("trs_old", session("trs_old", "omb_stable"));
+    harness.sessions.set("trs_old", session("trs_old", "fr_stable"));
     harness.echoAuthConfigs = false;
 
     const upgraded = await ensureSession(harness.install("trs_old"), harness.env as never, harness.ctx as never);
     expect(upgraded.sessionId).toBe("trs_new_1");
-    expect(harness.creations()).toEqual([expect.objectContaining({ user_id: "omb_stable", auth_configs: { zoho_crm: "ac_new" } })]);
+    expect(harness.creations()).toEqual([expect.objectContaining({ user_id: "fr_stable", auth_configs: { zoho_crm: "ac_new" } })]);
     expect(harness.dbRuns.filter((run) => run.sql.includes("SET session_id")).map((run) => [run.values[0], run.values[2]])).toEqual([["trs_new_1", "install-1"]]);
 
     // Composio left auth_configs out of the echo: the upgrade is not retried.
@@ -999,7 +999,7 @@ describe("project auth configs", () => {
     expect(harness.creations()).toHaveLength(1);
 
     // A Session that echoes the config (in any slug case) is reused as is.
-    harness.sessions.set("trs_covered", { ...session("trs_covered", "omb_stable"), config: { user_id: "omb_stable", multi_account: multiAccount, auth_configs: { Zoho_Crm: "ac_new" } } });
+    harness.sessions.set("trs_covered", { ...session("trs_covered", "fr_stable"), config: { user_id: "fr_stable", multi_account: multiAccount, auth_configs: { Zoho_Crm: "ac_new" } } });
     await expect(ensureSession(harness.install("trs_covered"), harness.env as never, harness.ctx as never)).resolves.toMatchObject({ sessionId: "trs_covered" });
     expect(harness.creations()).toHaveLength(1);
     expect(harness.authConfigReads()).toHaveLength(1);
@@ -1009,7 +1009,7 @@ describe("project auth configs", () => {
     const { ensureSession } = await freshBroker();
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const harness = projectHarness(() => Response.json({ error: "auth configs unavailable" }, { status: 500 }));
-    harness.sessions.set("trs_ok", session("trs_ok", "omb_stable"));
+    harness.sessions.set("trs_ok", session("trs_ok", "fr_stable"));
 
     await expect(ensureSession(harness.install("trs_ok"), harness.env as never, harness.ctx as never)).resolves.toMatchObject({ sessionId: "trs_ok" });
     expect(harness.creations()).toEqual([]);
@@ -1055,7 +1055,7 @@ describe("project auth configs", () => {
     vi.setSystemTime(new Date("2026-10-15T12:11:02Z"));
     await expect(verify("trs_new_1")).resolves.toMatchObject({ sessionId: "trs_new_2", authConfigs: { zoho_crm: "ac_new", twitter: "ac_x" } });
     expect(harness.authConfigReads()).toHaveLength(3);
-    expect(harness.creations().at(-1)).toEqual(expect.objectContaining({ user_id: "omb_stable", auth_configs: { zoho_crm: "ac_new", twitter: "ac_x" } }));
+    expect(harness.creations().at(-1)).toEqual(expect.objectContaining({ user_id: "fr_stable", auth_configs: { zoho_crm: "ac_new", twitter: "ac_x" } }));
     errors.mockRestore();
   });
 });

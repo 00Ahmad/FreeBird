@@ -33,7 +33,7 @@ const IMAGES = ["/workspace/harbour-dawn.png", "/workspace/harbour-noon.png"];
 const THREE = [...IMAGES, "/workspace/harbour-dusk.png"];
 const CLIP = { path: "/workspace/harbour-tour.mp4", name: "harbour-tour.mp4", private: true };
 const MEDIA_URL = `/api/threads/t1/messages/m1/file?media=${"b".repeat(43)}`;
-const mediaResponse = () => new Response(JSON.stringify({ url: MEDIA_URL, mime: "video/mp4" }), { headers: { "content-type": "application/json", "x-openmausbot-media": "1" } });
+const mediaResponse = () => new Response(JSON.stringify({ url: MEDIA_URL, mime: "video/mp4" }), { headers: { "content-type": "application/json", "x-freeraven-media": "1" } });
 const CLIP_KEY = "video:t1:m1:/workspace/harbour-tour.mp4";
 let host: HTMLDivElement, root: Root;
 
@@ -838,7 +838,7 @@ describe("media a bot made", () => {
     stubPlay();
     const clip = { ...done, tool: "generate_video", seconds: 4 };
     const link = `/api/threads/t1/messages/c/file?media=${"c".repeat(43)}`;
-    vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify({ url: link, mime: "video/mp4" }), { headers: { "content-type": "application/json", "x-openmausbot-media": "1" } }));
+    vi.mocked(fetch).mockImplementation(async () => new Response(JSON.stringify({ url: link, mime: "video/mp4" }), { headers: { "content-type": "application/json", "x-freeraven-media": "1" } }));
     await drawRows([{ id: "c", kind: "text", at: 0, media: clip, attachments: [{ kind: "video", path: "/store/clip.mp4", mime: "video/mp4", name: "clip.mp4" }] }]);
     await vi.waitFor(() => expect(host.querySelector("main [aria-label^='Open'][aria-label$='and play it']")).not.toBeNull());
     await act(async () => { for (const watch of intersections.slice()) watch.callback([{ isIntersecting: true, target: watch.target }]); });

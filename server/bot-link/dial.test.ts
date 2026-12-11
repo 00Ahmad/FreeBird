@@ -213,11 +213,11 @@ async function sleepyCloud(answer: (request: { background: boolean; wait: number
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
     request.on("end", () => {
       const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { wait: number };
-      const one = { background: request.headers["x-omb-background"] === "1", wait: body.wait };
+      const one = { background: request.headers["x-fr-background"] === "1", wait: body.wait };
       seen.push(one);
       for (const listener of listeners) listener();
       const said = answer(one);
-      if (said === "asleep") { response.writeHead(503, { "content-type": "application/json", "x-omb-cloud-power": "asleep" }); response.end(JSON.stringify({ error: "asleep" })); }
+      if (said === "asleep") { response.writeHead(503, { "content-type": "application/json", "x-fr-cloud-power": "asleep" }); response.end(JSON.stringify({ error: "asleep" })); }
       else if (said === "ok") { response.writeHead(200, { "content-type": "application/json" }); response.end(JSON.stringify({ session: "session-1", frames: [] })); }
     });
   });
@@ -400,7 +400,7 @@ describe("a Cloud that sleeps", () => {
 function unanswering(kind: "network" | "502", clock: { at: number }, step: number, answerAfter = Infinity) {
   const calls: Array<{ foreground: boolean }> = [];
   const fetchImpl = (async (_url: string, init: RequestInit) => {
-    calls.push({ foreground: !(init.headers as Record<string, string>)["x-omb-background"] });
+    calls.push({ foreground: !(init.headers as Record<string, string>)["x-fr-background"] });
     clock.at += step;
     // Once it answers, it answers that exchange, then holds each idle poll open until it is hung up.
     if (calls.length > answerAfter + 1) return new Promise<Response>((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true }));
@@ -522,7 +522,7 @@ describe("a wake for work is bounded", () => {
     const seen: boolean[] = [];
     const origin = await cloud((request, response) => {
       request.resume();
-      seen.push(request.headers["x-omb-background"] === "1");
+      seen.push(request.headers["x-fr-background"] === "1");
       if (status === 200 && seen.length > 2) return;
       response.writeHead(status, { "content-type": "application/json" });
       response.end(status === 200 ? JSON.stringify({ session: "session-1", frames: [] }) : JSON.stringify({ error: "no" }));

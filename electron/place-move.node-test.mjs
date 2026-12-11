@@ -37,7 +37,7 @@ function world({ bot = { ...ROVER }, size = { bytes: 100, files: 3, conversation
     return side(method, route, body);
   };
   const here = hold((method, route, body) => {
-    if (route === "/.well-known/openmausbot/environment") return json(200, { environmentId: LAPTOP_ENV, capabilities: hereMoves ? { botMove: 1 } : {} });
+    if (route === "/.well-known/freeraven/environment") return json(200, { environmentId: LAPTOP_ENV, capabilities: hereMoves ? { botMove: 1 } : {} });
     if (route === "/api/bots?messages=0") return json(200, { bots: bot ? [{ ...bot, ...(w.here.movedTo ? { movedTo: w.here.movedTo } : {}) }] : [] });
     if (route === "/api/cloud-send/scope") return json(200, { v: 1, scope: "scope-1" });
     if (route === `/api/bot-moves/${ROVER.id}/size`) return json(200, { v: 1, ...size });
@@ -61,7 +61,7 @@ function world({ bot = { ...ROVER }, size = { bytes: 100, files: 3, conversation
     return json(404, { error: `no fake for ${method} ${route}` });
   }, "here");
   const there = hold((method, route, body) => {
-    if (route === "/.well-known/openmausbot/environment") return json(200, { environmentId: MINI_ENV, capabilities: thereMoves && !flags.shared ? { botMove: 1, move: 1 } : {} });
+    if (route === "/.well-known/freeraven/environment") return json(200, { environmentId: MINI_ENV, capabilities: thereMoves && !flags.shared ? { botMove: 1, move: 1 } : {} });
     if (route === `/api/cloud-send/files?bot=${ROVER.id}`) return json(200, { files: [], space: { freeBytes: free } });
     if (route === "/api/bots?messages=0") return json(200, { bots: w.there.bot ? [{ ...w.there.bot, ...(w.there.movedTo ? { movedTo: w.there.movedTo } : {}) }] : [] });
     if (route === `/api/bot-moves/${ROVER.id}` && method === "GET") return w.there.bot ? json(200, { v: 1, movedTo: w.there.movedTo, holding: Boolean(w.there.movedTo), arrived: w.there.arrived }) : json(404, { error: "This bot is no longer here." });
@@ -174,7 +174,7 @@ test("copy, hold, final pass, check, switch, done: each phase in its order, and 
 test("both places are asked whether they move one bot before the first hold, and again just before the switch", async () => {
   const w = world();
   await w.moves.start({ bot: ROVER, key: KEY });
-  const described = w.calls.map((call, at) => (call.endsWith("/.well-known/openmausbot/environment") ? at : -1)).filter((at) => at >= 0);
+  const described = w.calls.map((call, at) => (call.endsWith("/.well-known/freeraven/environment") ? at : -1)).filter((at) => at >= 0);
   const held = w.calls.indexOf(`here POST /api/bot-moves/${ROVER.id} place-moving`), arrived = w.calls.indexOf(`there POST /api/bot-moves/${ROVER.id} place-arrived`);
   assert.ok(described.filter((at) => at < held).length >= 2);
   assert.ok(described.filter((at) => at > held && at < arrived).length >= 2);
@@ -220,7 +220,7 @@ test("the limits are 5 GB and 50,000 files, and each refusal says the number", a
   assert.match(full.view().error, /Mac mini has 2 GB free and Rover needs 4\.3 GB\./u);
 });
 
-for (const [name, bot, code] of [["the Chief of Staff", { ...ROVER, chiefOfStaff: true }, "chief"], ["the default MausBot", { ...ROVER, defaultBot: true }, "default"]]) {
+for (const [name, bot, code] of [["the Chief of Staff", { ...ROVER, chiefOfStaff: true }, "chief"], ["the default FreeRaven", { ...ROVER, defaultBot: true }, "default"]]) {
   test(`${name} does not move alone`, async () => {
     const w = world({ bot });
     await w.moves.start({ bot: ROVER, key: KEY });
@@ -497,7 +497,7 @@ function backWorld() {
   const far = (method, route, body) => {
     log("far", method, route, body);
     const bots = route === `/api/bot-moves/${ROVER.id}`;
-    if (route === "/.well-known/openmausbot/environment") return json(200, { environmentId: MINI_ENV, capabilities: { botMove: 1 } });
+    if (route === "/.well-known/freeraven/environment") return json(200, { environmentId: MINI_ENV, capabilities: { botMove: 1 } });
     if (route === "/api/bots?messages=0") return json(200, { bots: [{ ...w.far.bot, ...(w.far.held ? { movedTo: { team: w.far.held.team, state: w.far.held.state } } : {}) }] });
     if (route === "/api/cloud-send/scope") return json(200, { v: 1, scope: "scope-1" });
     if (route === `/api/bot-moves/${ROVER.id}/size`) return json(200, { v: 1, bytes: 100, files: 3, cap: 200_000, overCap: false });
@@ -518,7 +518,7 @@ function backWorld() {
   const here = (method, route, body) => {
     log("here", method, route, body);
     const bots = route === `/api/bot-moves/${ROVER.id}`;
-    if (route === "/.well-known/openmausbot/environment") return json(200, { environmentId: LAPTOP_ENV, capabilities: { botMove: 1 } });
+    if (route === "/.well-known/freeraven/environment") return json(200, { environmentId: LAPTOP_ENV, capabilities: { botMove: 1 } });
     if (route === `/api/cloud-send/files?bot=${ROVER.id}`) return json(200, { files: [], space: { freeBytes: 10 * 1024 ** 3 } });
     if (route === "/api/bots?messages=0") return json(200, { bots: [{ ...ROVER, ...(w.line ? { movedTo: w.line, hidden: true } : {}) }] });
     if (bots && method === "GET") return json(200, { v: 1, movedTo: w.line, holding: Boolean(w.line && w.line.state === "moving") });

@@ -1,5 +1,5 @@
-# OpenMausBot harness server — hosted/self-hosted tenant image, and the
-# OMB Cloud Pro home machine (docs/cloud-pro.md).
+# FreeRaven harness server — hosted/self-hosted tenant image, and the
+# FR Cloud Pro home machine (docs/cloud-pro.md).
 #
 # Build the renderer + the self-contained server bundle, then ship only those
 # artifacts on a slim Node runtime. The runtime stage holds what changes
@@ -11,12 +11,12 @@
 # Caddy in the same network namespace to terminate TLS and authentication at
 # the edge.
 #
-#   docker build -t openmausbot .
-#   docker build --build-arg ENGINES="@anthropic-ai/claude-code @openai/codex" -t openmausbot .
-#   docker build --target cloud-home -t omb-cloud-home .
-#   docker buildx build --platform linux/arm64 -t openmausbot .   # Raspberry Pi 4/5, ARM servers
+#   docker build -t freeraven .
+#   docker build --build-arg ENGINES="@anthropic-ai/claude-code @openai/codex" -t freeraven .
+#   docker build --target cloud-home -t fr-cloud-home .
+#   docker buildx build --platform linux/arm64 -t freeraven .   # Raspberry Pi 4/5, ARM servers
 #
-# HOME is the /data volume, so engine CLI logins (~/.claude, ~/.codex, ...) and OpenMausBot's own state (~/.openmausbot) persist across container
+# HOME is the /data volume, so engine CLI logins (~/.claude, ~/.codex, ...) and FreeRaven's own state (~/.freeraven) persist across container
 # restarts.
 #
 # The bots' browsers, engines and shells leave exited processes for an init to
@@ -73,7 +73,7 @@ RUN pnpm build:server && NODE_OPTIONS=--max-old-space-size=6144 pnpm exec vite b
 # (pnpm-workspace.yaml supportedArchitectures).
 ARG TARGETARCH
 RUN arch=x64 && if [ "$TARGETARCH" = arm64 ]; then arch=arm64; fi \
-  && OMB_DUCKDB_ARCH=$arch node scripts/prepare-duckdb.mjs \
+  && FR_DUCKDB_ARCH=$arch node scripts/prepare-duckdb.mjs \
   && mv "dist-native/duckdb/linux-$arch" dist-native/duckdb/target && chmod -R go-w dist-native/duckdb
 
 FROM node:24-bookworm-slim AS runtime
@@ -92,7 +92,7 @@ RUN apt-get update \
     libatk-bridge2.0-0 libdrm2 libxkbcommon0 libatspi2.0-0 libcups2 \
     libxshmfence1 libgbm1 fonts-noto-color-emoji fonts-noto-cjk fonts-freefont-ttf \
   && rm -rf /var/lib/apt/lists/* \
-  && useradd --create-home --home-dir /data --shell /bin/bash maus
+  && useradd --create-home --home-dir /data --shell /bin/bash raven
 # The bots' browser (docs/plans/browser-engine.md): the pinned agent-browser
 # and a Chrome for Testing with its libraries, so a server bot can browse.
 # Pin here and in server/browser-engine-release.ts together.
@@ -114,9 +114,9 @@ RUN echo "agent-browser ${AGENT_BROWSER_VERSION}, Chrome for Testing ${CHROME_CA
   && npm install -g --cache /tmp/npm-cache agent-browser@${AGENT_BROWSER_VERSION} --no-audit --no-fund \
   && if [ "$TARGETARCH" = arm64 ]; then \
        apt-get update && apt-get install -y --no-install-recommends chromium && rm -rf /var/lib/apt/lists/* \
-       && mkdir -p /opt/openmausbot-browser /etc/chromium/policies && ln -s /usr/lib/chromium/chromium /opt/openmausbot-browser/chrome; \
-     else HOME=/opt/openmausbot-browser agent-browser install \
-       && ln -s /opt/openmausbot-browser/.agent-browser/browsers/chrome-*/chrome /opt/openmausbot-browser/chrome; \
+       && mkdir -p /opt/freeraven-browser /etc/chromium/policies && ln -s /usr/lib/chromium/chromium /opt/freeraven-browser/chrome; \
+     else HOME=/opt/freeraven-browser agent-browser install \
+       && ln -s /opt/freeraven-browser/.agent-browser/browsers/chrome-*/chrome /opt/freeraven-browser/chrome; \
      fi \
   && native="$(readlink -f "$(command -v agent-browser)")" \
   && case "$native" in */agent-browser/bin/agent-browser-linux-*) ;; *) echo "agent-browser is not a native binary: $native" >&2; exit 1;; esac \
@@ -128,13 +128,13 @@ RUN echo "agent-browser ${AGENT_BROWSER_VERSION}, Chrome for Testing ${CHROME_CA
 # which may be an existing mounted volume. Session state still lives in HOME,
 # which each image sets after its last build step, so no build step writes
 # into what a fresh volume starts with.
-#  OMB_DUCKDB_DIR: the DuckDB binding tree the server requires (no node_modules here).
-ENV AGENT_BROWSER_EXECUTABLE_PATH=/opt/openmausbot-browser/chrome \
-    OMB_DUCKDB_DIR=/app/duckdb \
-    OMB_DATA_DIR=/data/.openmausbot \
-    OMB_STATIC_DIR=/app/dist \
-    OMB_PORT=8799 \
-    OMB_WEBHOOK_PORT=8800 \
+#  FR_DUCKDB_DIR: the DuckDB binding tree the server requires (no node_modules here).
+ENV AGENT_BROWSER_EXECUTABLE_PATH=/opt/freeraven-browser/chrome \
+    FR_DUCKDB_DIR=/app/duckdb \
+    FR_DATA_DIR=/data/.freeraven \
+    FR_STATIC_DIR=/app/dist \
+    FR_PORT=8799 \
+    FR_WEBHOOK_PORT=8800 \
     NODE_ENV=production
 WORKDIR /app
 
@@ -156,18 +156,18 @@ ARG TARGETARCH
 RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 poppler-utils unzip bubblewrap socat tigervnc-standalone-server ffmpeg \
   && rm -rf /var/lib/apt/lists/* \
-  && HOME=/tmp/omb-build-home npm install -g pnpm@10.33.0 --no-audit --no-fund \
+  && HOME=/tmp/fr-build-home npm install -g pnpm@10.33.0 --no-audit --no-fund \
   && uv_arch=x86_64 && if [ "$TARGETARCH" = arm64 ]; then uv_arch=aarch64; fi \
   && mkdir -p /tmp/uv-install \
   && curl -fsSL "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${uv_arch}-unknown-linux-gnu.tar.gz" | tar -xz -C /tmp/uv-install --strip-components=1 \
   && install -m 0755 /tmp/uv-install/uv /tmp/uv-install/uvx /usr/local/bin/ \
-  && bwrap --version && socat -V | head -1 && test -x /usr/bin/Xvnc && { Xvnc -version 2>&1 | head -1; } && HOME=/tmp/omb-build-home pnpm --version && uv --version | grep -qF "uv ${UV_VERSION}" \
-  && rm -rf /tmp/omb-build-home /tmp/uv-install /tmp/node-compile-cache
+  && bwrap --version && socat -V | head -1 && test -x /usr/bin/Xvnc && { Xvnc -version 2>&1 | head -1; } && HOME=/tmp/fr-build-home pnpm --version && uv --version | grep -qF "uv ${UV_VERSION}" \
+  && rm -rf /tmp/fr-build-home /tmp/uv-install /tmp/node-compile-cache
 # Caddy is pinned, so it sits beneath the engines, which change more often.
 COPY --from=edge /caddy /usr/local/bin/caddy
 COPY --from=tunnel /cloudflared /usr/local/bin/cloudflared
-# cloudflared's own user: its token rides its environment, which maus can't read.
-RUN useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin omb-tunnel
+# cloudflared's own user: its token rides its environment, which raven can't read.
+RUN useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin fr-tunnel
 # Engine CLIs baked into the image (space-separated npm packages). The publish
 # job passes each one's current version, or names only and today's date as
 # ENGINES_CACHE_TAG when it cannot look them up. Build-time CLI caches must
@@ -185,18 +185,18 @@ RUN echo "engines: ${CLOUD_HOME_ENGINES:-none} ${ENGINES_CACHE_TAG}" \
            @openai/codex|@openai/codex@*) cli=codex ;; \
            *) continue ;; \
          esac; \
-         HOME=/tmp/omb-build-home "$cli" --version || { echo "$package installed, but $cli does not start" >&2; return 1; }; \
+         HOME=/tmp/fr-build-home "$cli" --version || { echo "$package installed, but $cli does not start" >&2; return 1; }; \
        done; \
      } \
   && if [ -n "$CLOUD_HOME_ENGINES" ]; then \
-       HOME=/tmp/omb-build-home npm install -g --no-audit --no-fund $CLOUD_HOME_ENGINES \
-       && { engines_start || { HOME=/tmp/omb-build-home npm install -g --no-audit --no-fund $CLOUD_HOME_ENGINES && engines_start; }; }; \
+       HOME=/tmp/fr-build-home npm install -g --no-audit --no-fund $CLOUD_HOME_ENGINES \
+       && { engines_start || { HOME=/tmp/fr-build-home npm install -g --no-audit --no-fund $CLOUD_HOME_ENGINES && engines_start; }; }; \
      fi \
-  && rm -rf /tmp/omb-build-home /tmp/node-compile-cache
+  && rm -rf /tmp/fr-build-home /tmp/node-compile-cache
 COPY deploy/fly/Caddyfile deploy/fly/Caddyfile.tls deploy/fly/Caddyfile.tunnel deploy/fly/edge-routes.caddy /app/cloud/
 # The root supervisor runs /app's code and hands the server its secrets, so
-# no file there may be one `maus` can change: unlike the server image's, these
-# copies stay root's. Only the /data volume is maus's; the launcher refuses to
+# no file there may be one `raven` can change: unlike the server image's, these
+# copies stay root's. Only the /data volume is raven's; the launcher refuses to
 # start otherwise (codeTrustProblem), and this check refuses to build.
 # DuckDB and resvg change on a version bump, not per commit: beneath the app files.
 COPY --from=build /src/dist-native/duckdb/target ./duckdb
@@ -204,27 +204,27 @@ COPY --from=build /src/dist-server ./dist-server
 COPY --from=build /src/dist ./dist
 # The bundled skills (server/skill-library.ts reads ./skills from /app).
 COPY --from=build /src/skills ./skills
-RUN export HOME=/tmp/omb-build-home \
+RUN export HOME=/tmp/fr-build-home \
  && chmod go-w /app/cloud /app/cloud/Caddyfile /app/cloud/Caddyfile.tls /app/cloud/Caddyfile.tunnel /app/cloud/edge-routes.caddy \
  && caddy version \
  && cloudflared version \
- && OMB_CLOUD_PUBLIC_HOST=validate.fly.dev caddy validate --config /app/cloud/Caddyfile --adapter caddyfile \
- && OMB_CLOUD_PUBLIC_HOST=validate.example.com OMB_CLOUD_EDGE_STORAGE=/tmp/omb-build-home/edge caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
- && OMB_CLOUD_PUBLIC_HOST=validate.example.com OMB_CLOUD_EDGE_STORAGE=/tmp/omb-build-home/edge OMB_CLOUD_EDGE_CERT_ISSUERS="$(OMB_CLOUD_EDGE_ACME_EMAIL=validate@example.com node --input-type=module -e 'import { edgeCertIssuers } from "/app/dist-server/cloud-home-start.js"; process.stdout.write(edgeCertIssuers(process.env));')" caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
- && OMB_CLOUD_PUBLIC_HOST=validate.example.com caddy validate --config /app/cloud/Caddyfile.tunnel --adapter caddyfile \
+ && FR_CLOUD_PUBLIC_HOST=validate.fly.dev caddy validate --config /app/cloud/Caddyfile --adapter caddyfile \
+ && FR_CLOUD_PUBLIC_HOST=validate.example.com FR_CLOUD_EDGE_STORAGE=/tmp/fr-build-home/edge caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
+ && FR_CLOUD_PUBLIC_HOST=validate.example.com FR_CLOUD_EDGE_STORAGE=/tmp/fr-build-home/edge FR_CLOUD_EDGE_CERT_ISSUERS="$(FR_CLOUD_EDGE_ACME_EMAIL=validate@example.com node --input-type=module -e 'import { edgeCertIssuers } from "/app/dist-server/cloud-home-start.js"; process.stdout.write(edgeCertIssuers(process.env));')" caddy validate --config /app/cloud/Caddyfile.tls --adapter caddyfile \
+ && FR_CLOUD_PUBLIC_HOST=validate.example.com caddy validate --config /app/cloud/Caddyfile.tunnel --adapter caddyfile \
  && test -f /app/dist-server/cloud-home-start.js \
  && untrusted="$(find /app /usr/local/bin/caddy /usr/local/bin/cloudflared \( ! -user root -o ! -type l -perm /022 \) -print)" \
  && if [ -n "$untrusted" ]; then echo "not root's, or writable by others:" >&2; echo "$untrusted" >&2; exit 1; fi \
- && rm -rf /tmp/omb-build-home
+ && rm -rf /tmp/fr-build-home
 ENV HOME=/data
 VOLUME ["/data"]
 EXPOSE 8080
 # Fly uses the checks in fly.toml; this one serves a plain `docker run`.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=5 \
-  CMD curl -sf http://127.0.0.1:8080/api/health | grep -q openmausbot || exit 1
-# Starts as root: hands a fresh volume to `maus`, runs the server and the edge
-# as `maus`, and hands the server its secrets over a pipe, never an
-# environment `maus` could read (server/cloud-home-start.ts). It runs only
+  CMD curl -sf http://127.0.0.1:8080/api/health | grep -q freeraven || exit 1
+# Starts as root: hands a fresh volume to `raven`, runs the server and the edge
+# as `raven`, and hands the server its secrets over a pipe, never an
+# environment `raven` could read (server/cloud-home-start.ts). It runs only
 # root's code from the image, never anything on the volume.
 USER root
 # tini is PID 1 where the host gives the container no init, and collects the
@@ -258,24 +258,24 @@ RUN apt-get update \
   && bwrap --version && socat -V | head -1 && perl -e 'exit 0'
 # Optional engine CLIs baked into the image (space-separated npm packages).
 ARG ENGINES=""
-RUN if [ -n "$ENGINES" ]; then HOME=/tmp/omb-build-home npm install -g --no-audit --no-fund $ENGINES && rm -rf /tmp/omb-build-home /tmp/node-compile-cache; fi
-COPY --from=build --chown=maus:maus /src/dist-native/duckdb/target ./duckdb
-COPY --from=build --chown=maus:maus /src/dist-server ./dist-server
-COPY --from=build --chown=maus:maus /src/dist ./dist
-COPY --from=build --chown=maus:maus /src/skills ./skills
-# `docker compose exec omb openmausbot pair`: the commands the CLI prints start the same way.
-RUN printf '#!/bin/sh\nexec node /app/dist-server/openmausbot.js "$@"\n' > /usr/local/bin/openmausbot && chmod 0755 /usr/local/bin/openmausbot
-# OMB_SERVER_IMAGE=1: this container is a server, never someone's own computer,
+RUN if [ -n "$ENGINES" ]; then HOME=/tmp/fr-build-home npm install -g --no-audit --no-fund $ENGINES && rm -rf /tmp/fr-build-home /tmp/node-compile-cache; fi
+COPY --from=build --chown=raven:raven /src/dist-native/duckdb/target ./duckdb
+COPY --from=build --chown=raven:raven /src/dist-server ./dist-server
+COPY --from=build --chown=raven:raven /src/dist ./dist
+COPY --from=build --chown=raven:raven /src/skills ./skills
+# `docker compose exec fr freeraven pair`: the commands the CLI prints start the same way.
+RUN printf '#!/bin/sh\nexec node /app/dist-server/freeraven.js "$@"\n' > /usr/local/bin/freeraven && chmod 0755 /usr/local/bin/freeraven
+# FR_SERVER_IMAGE=1: this container is a server, never someone's own computer,
 # so the server tries the bots' sandbox at start (server/bot-box/detect.ts).
-# The installer's compose.box.yaml makes it required (OMB_BOT_BOX=required).
-# Not OMB_IMAGE, which .env uses for the image's own name.
+# The installer's compose.box.yaml makes it required (FR_BOT_BOX=required).
+# Not FR_IMAGE, which .env uses for the image's own name.
 ENV HOME=/data \
-    OMB_CLI_PREFIX="docker compose exec omb openmausbot" \
-    OMB_SERVER_IMAGE=1
+    FR_CLI_PREFIX="docker compose exec fr freeraven" \
+    FR_SERVER_IMAGE=1
 VOLUME ["/data"]
-USER maus
+USER raven
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD curl -sf http://127.0.0.1:8799/api/health | grep -q openmausbot || exit 1
+  CMD curl -sf http://127.0.0.1:8799/api/health | grep -q freeraven || exit 1
 # The launcher runs dist-server/index.js and starts it again when it asks to
 # (a copied workspace committing, server/restart.ts), so the container, and a
 # Caddy sharing its network, stays up through that restart.

@@ -6,13 +6,13 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { request } from "../scripts/mcp-server.ts";
 
 it("deleting a conversation leaves the pinned, running and ordinary conversations it opened on other bots", async () => {
   const session = await launchVerificationServer({ ...process.env }, undefined, undefined, undefined, undefined, { scripted: true });
   const base = session.info.url;
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: base } }) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr(args, { env: { FREERAVEN_URL: base } }) as Promise<any>;
   const api = (path: string, body?: unknown, method = "POST") => request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, base) as Promise<any>;
   const bot = async (id: string) => (await api("/api/bots")).bots.find((candidate: any) => candidate.id === id);
   const remove = (botId: string, threadId: string) => fetch(`${base}/api/bots/${botId}/tasks/${threadId}`, { method: "DELETE" });

@@ -371,7 +371,7 @@ describe("a fake CLI's update, run for real", () => {
 
   /** `<prefix>/bin/<name>` links to a script in npm's global folder that prints the version in `version.txt`. */
   function npmPrefix(pkg: string, name: string, version: string, script = "") {
-    const prefix = realpathSync(mkdtempSync(join(tmpdir(), "omb-cli-update-")));
+    const prefix = realpathSync(mkdtempSync(join(tmpdir(), "fr-cli-update-")));
     dirs.push(prefix);
     const modules = join(prefix, "lib", "node_modules", ...pkg.split("/"));
     mkdirSync(modules, { recursive: true });

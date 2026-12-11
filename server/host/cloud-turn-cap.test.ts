@@ -58,7 +58,7 @@ describe("how many turns a Cloud runs at once", () => {
   });
 
   it("is a name a Cloud home's server may be given, and never one a bot's box sees", () => {
-    expect(CLOUD_TURN_CAP_ENV).toBe("OMB_CLOUD_TURN_CAP");
+    expect(CLOUD_TURN_CAP_ENV).toBe("FR_CLOUD_TURN_CAP");
     expect(serverEnvironmentAllowed(CLOUD_TURN_CAP_ENV)).toBe(true);
   });
 });
@@ -406,7 +406,7 @@ describe("where there is no such limit: the desktop app and a self-hosted server
     const read = () => ({ totalBytes: 8 * GB, availableBytes: 6 * GB, swapFreeBytes: 0, oomKills: 0, fullStall10: 0 });
     for (const memory of [new EngineMemory({ enabled: false, read }), new EngineMemory({ enabled: true, host: "server", turns: 3, read })]) {
       const own = plan(), seen: unknown[] = [];
-      const cap = useCloudTurnCap(memory, { dataDir: folder(), plan: own, log: (line) => seen.push(line) }, { OMB_CLOUD_TURN_CAP: "on:2" });
+      const cap = useCloudTurnCap(memory, { dataDir: folder(), plan: own, log: (line) => seen.push(line) }, { FR_CLOUD_TURN_CAP: "on:2" });
       const inner = memory as unknown as { cap: EngineCap | null; watch: unknown };
       expect(inner.cap).toBe(own);
       expect(inner.watch).toBeNull();
@@ -420,7 +420,7 @@ describe("where there is no such limit: the desktop app and a self-hosted server
 
   it("is in force on a Cloud home's gate, from the environment's word", () => {
     const memory = new EngineMemory({ enabled: true, host: "cloud", read: () => ({ totalBytes: 8 * GB, availableBytes: 6 * GB, swapFreeBytes: 0, oomKills: 0, fullStall10: 0 }) });
-    const cap = useCloudTurnCap(memory, { dataDir: folder(), plan: plan(), log: () => {}, memoryBytes: () => 8 * GB, cpus: () => 8 }, { OMB_CLOUD_TURN_CAP: "on:3" });
+    const cap = useCloudTurnCap(memory, { dataDir: folder(), plan: plan(), log: () => {}, memoryBytes: () => 8 * GB, cpus: () => 8 }, { FR_CLOUD_TURN_CAP: "on:3" });
     expect([cap.state().mode, memory.most(), memory.limited()]).toEqual(["on", 3, true]);
     const reporting = new EngineMemory({ enabled: true, host: "cloud", read: () => null });
     useCloudTurnCap(reporting, { dataDir: folder(), plan: plan(), log: () => {} }, {});

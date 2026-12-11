@@ -204,7 +204,7 @@ if (process.argv[2] === "exec") {
   });
   const textMode = process.env.FAKE_CODEX_TEXT_MODE ?? "ok";
   if (process.env.FAKE_CODEX_TEXT_LOG) {
-    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(?:HOME|CODEX_HOME|OPENAI_API_KEY|OPENMAUSBOT_.*)$/.test(key)));
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(?:HOME|CODEX_HOME|OPENAI_API_KEY|FREERAVEN_.*)$/.test(key)));
     appendFileSync(process.env.FAKE_CODEX_TEXT_LOG, `${JSON.stringify({ argv: process.argv.slice(2), cwd: process.cwd(), prompt, env })}\n`);
   }
   const event = (value: unknown) => process.stdout.write(`${JSON.stringify(value)}\n`);
@@ -411,7 +411,7 @@ const announceMcpStartup = () => {
   const report = (name: string, status: string, error: string | null = null) =>
     out({ jsonrpc: "2.0", method: "mcpServer/startupStatus/updated", params: { threadId: null, name, status, error, failureReason: null } });
   mcpPending = Object.entries(mcpMounts())
-    // Every server it starts, by command or by URL (OpenMausBot's own, with OMB_OWN_MCP_HTTP=1).
+    // Every server it starts, by command or by URL (FreeRaven's own, with FR_OWN_MCP_HTTP=1).
     .filter(([name, fields]) => ("command" in fields || "url" in fields) && fields.enabled !== false && name !== process.env.FAKE_CODEX_MCP_FAILED)
     .map(([name]) => name);
   for (const name of mcpPending) report(name, "starting");
@@ -1182,7 +1182,7 @@ process.stdin.on("data", (chunk) => {
           if (every > 0) setTimeout(print, every * (index + 1));
           else print();
         });
-        if (!process.env.FAKE_CODEX_COMMAND) notify("item/started", { item: { id: "w1", type: "webSearch", query: "OpenMausBot" } });
+        if (!process.env.FAKE_CODEX_COMMAND) notify("item/started", { item: { id: "w1", type: "webSearch", query: "FreeRaven" } });
         const reviewOnce = process.env.FAKE_CODEX_REVIEW_ONCE_FILE;
         if (process.env.FAKE_CODEX_REVIEW_EVENTS && (!reviewOnce || !existsSync(reviewOnce))) {
           if (reviewOnce) writeFileSync(reviewOnce, "1");
@@ -1300,13 +1300,13 @@ process.stdin.on("data", (chunk) => {
           const item = {
             type: "agentMessage",
             id: "call_async_question",
-            text: "Which source should I use?\n- Directly in OpenMausBot\n- The official server in Executor",
+            text: "Which source should I use?\n- Directly in FreeRaven\n- The official server in Executor",
             phase: "final_answer",
             memoryCitation: null,
             delivery: "async",
             questions: process.env.FAKE_CODEX_ASYNC_QUESTIONS
               ? JSON.parse(process.env.FAKE_CODEX_ASYNC_QUESTIONS)
-              : [{ title: "Which source should I use?", options: ["Directly in OpenMausBot", "The official server in Executor"] }],
+              : [{ title: "Which source should I use?", options: ["Directly in FreeRaven", "The official server in Executor"] }],
           };
           notify("item/started", { item, startedAtMs: Date.now() });
           notify("item/completed", { item, completedAtMs: Date.now() });

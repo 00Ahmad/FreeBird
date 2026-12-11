@@ -75,7 +75,7 @@ export interface EnginePrestartDeps {
 }
 
 
-/** What a launch started ahead may mount: OpenMausBot's own servers (the browser's lists through the harness and opens no
+/** What a launch started ahead may mount: FreeRaven's own servers (the browser's lists through the harness and opens no
  * browser until a turn calls it), connected apps, the bot's own MCP servers, and this computer, whose driver acts only
  * on a call the turn's control check lets through. Not a team member's own apps, which only that member's turns mount. */
 const STARTS_AHEAD = new Set(["agents", "phone", "data", "device", "email", "hooks", "custom", "customResultBudgets", "mcpApps", "browser",

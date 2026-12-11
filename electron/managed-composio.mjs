@@ -1,9 +1,9 @@
 const TOKEN = /^[0-9a-f]{64}$/;
 
-/** OpenMausBot's connected-apps service (cloudflare/composio-broker): the packaged desktop app and a Cloud home use it. */
-export const DEFAULT_MANAGED_COMPOSIO_BROKER_URL = "https://mcp.mausbot.com";
-/** Where the same Worker and database answered before mcp.mausbot.com, and still answer for desktops released then. */
-const EARLIER_MANAGED_COMPOSIO_BROKER_URLS = ["https://openmausbot-composio.milindsoni201.workers.dev"];
+/** FreeRaven's connected-apps service (cloudflare/composio-broker): the packaged desktop app and a Cloud home use it. */
+export const DEFAULT_MANAGED_COMPOSIO_BROKER_URL = "https://mcp.freeraven.com";
+/** Where the same Worker and database answered before mcp.freeraven.com, and still answer for desktops released then. */
+const EARLIER_MANAGED_COMPOSIO_BROKER_URLS = ["https://freeraven-composio.milindsoni201.workers.dev"];
 
 /** Security: a token goes only to the service that issued it; the service's own addresses are one service. */
 export function sameManagedComposioBroker(issuedBy, current) {
@@ -14,9 +14,9 @@ export function sameManagedComposioBroker(issuedBy, current) {
   return service(issued) === service(now);
 }
 
-/** OMB_COMPOSIO_BROKER=off: nothing reaches the managed service, whatever else is set. */
+/** FR_COMPOSIO_BROKER=off: nothing reaches the managed service, whatever else is set. */
 export function managedComposioBrokerOff(environment = process.env) {
-  return /^(off|0|false|no)$/i.test(environment.OMB_COMPOSIO_BROKER?.trim() ?? "");
+  return /^(off|0|false|no)$/i.test(environment.FR_COMPOSIO_BROKER?.trim() ?? "");
 }
 
 export function ownComposioKey(credentials, environment = process.env) {
@@ -55,13 +55,13 @@ export function managedComposioAccess(brokerUrl, credentials) {
 
 export function managedComposioChildEnvironment(brokerUrl, credentials, environment) {
   const next = { ...environment };
-  delete next.OMB_COMPOSIO_BROKER_URL;
-  delete next.OMB_COMPOSIO_BROKER_TOKEN;
+  delete next.FR_COMPOSIO_BROKER_URL;
+  delete next.FR_COMPOSIO_BROKER_TOKEN;
   if (managedComposioBrokerOff()) return next;
   const url = normalizeManagedComposioBrokerUrl(brokerUrl);
-  if (url) next.OMB_COMPOSIO_BROKER_URL = url;
+  if (url) next.FR_COMPOSIO_BROKER_URL = url;
   const access = managedComposioAccess(brokerUrl, credentials);
-  if (access) next.OMB_COMPOSIO_BROKER_TOKEN = access.token;
+  if (access) next.FR_COMPOSIO_BROKER_TOKEN = access.token;
   return next;
 }
 

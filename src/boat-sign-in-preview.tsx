@@ -64,7 +64,7 @@ class QuietEventSource {
   addEventListener() {} removeEventListener() {} close() {}
 }
 Object.assign(window, { EventSource: QuietEventSource });
-try { localStorage.setItem("omb-advanced-mode", "0"); } catch { /* blocked storage */ }
+try { localStorage.setItem("fr-advanced-mode", "0"); } catch { /* blocked storage */ }
 
 const [{ StoreProvider }, { useStoreDispatch, useStoreSelector }, { SettingsModal }, { KeyRow }, { requestKeyFocus }, { applySkin, readSkin, SKIN_IDS }, { loadLocale }] = await Promise.all([
   import("@/state/store"), import("@/state/store-select"), import("@/components/SettingsModal"), import("@/components/keys/KeyRow"), import("@/components/keys/key-focus"),

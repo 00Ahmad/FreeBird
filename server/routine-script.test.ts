@@ -41,7 +41,7 @@ describe("scanScript", () => {
     ["await vm.job('make')", /never asks the AI/],
     ["await step.shell('ls')", /never asks the AI/],
     ["await tools.mcp('linear', 'list_issues', {})", /not a tool a routine script has/],
-    ["await tools.app('openmausbot', 'trigger', {})", /cannot create, change, pause or delete routines/],
+    ["await tools.app('freeraven', 'trigger', {})", /cannot create, change, pause or delete routines/],
     ["await tools.app('mine', 'DELETE_TRIGGER', {})", /cannot create, change, pause or delete routines/],
     ["return (", /does not parse/],
     ["   ", /empty/],

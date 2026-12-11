@@ -17,7 +17,7 @@ let scratch = "", instance: ProviderInstance | null = null;
 beforeEach(() => {
   ensureDirs();
   chmodSync(FAKE_CLI, 0o755);
-  scratch = mkdtempSync(join(tmpdir(), "omb-kimi-acp-"));
+  scratch = mkdtempSync(join(tmpdir(), "fr-kimi-acp-"));
   process.env.FAKE_ACP_MODE = "empty-reply";
 });
 afterEach(async () => {

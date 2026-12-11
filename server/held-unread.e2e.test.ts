@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { openSse } from "./testing/sse.ts";
 
 it("holds a conversation marked unread with it open against being on screen, in every window, until it is opened or answered", async () => {
@@ -16,7 +16,7 @@ it("holds a conversation marked unread with it open against being on screen, in 
     return value;
   };
   try {
-    const { bot: created } = await runControlOmb(["new-bot", "--name", "Infra", "--url", url]) as any;
+    const { bot: created } = await runControlFr(["new-bot", "--name", "Infra", "--url", url]) as any;
     const botId = created.id as string;
     const reloaded = async () => ((await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === botId)).tasks
       .find((task: any) => task.threadId === threadId) as { unread?: boolean; heldUnread?: string };
@@ -80,7 +80,7 @@ it("ends the mark, in every window, when a routine reports into the conversation
     return value;
   };
   try {
-    const { bot: created } = await runControlOmb(["new-bot", "--name", "Reports", "--url", url]) as any;
+    const { bot: created } = await runControlFr(["new-bot", "--name", "Reports", "--url", url]) as any;
     const botId = created.id as string;
     const threadId = (await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === botId).threadId as string;
     const reloaded = async () => ((await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === botId)).tasks

@@ -1,6 +1,6 @@
 # Cua Driver redistribution records
 
-These files accompany the exact Cua Driver `0.63.3` Linux x64 runtime bundled by OpenMausBot. The upstream release archive omits its own license, the embedded Inter font license, a dependency notice, an SBOM, and artifact provenance, so they are preserved here and verified during packaging.
+These files accompany the exact Cua Driver `0.63.3` Linux x64 runtime bundled by FreeRaven. The upstream release archive omits its own license, the embedded Inter font license, a dependency notice, an SBOM, and artifact provenance, so they are preserved here and verified during packaging.
 
 Trust anchor:
 
@@ -22,7 +22,7 @@ cargo-about generate \
   --target x86_64-unknown-linux-gnu \
   --manifest-path crates/cua-driver/Cargo.toml \
   --features portal-input \
-  --config /path/to/OpenMausBot/third_party/cua-driver/about.toml \
+  --config /path/to/FreeRaven/third_party/cua-driver/about.toml \
   --format json \
   > cua-driver.cargo-about.json
 
@@ -30,20 +30,20 @@ cargo-about generate \
   --locked \
   --target x86_64-unknown-linux-gnu \
   --manifest-path crates/cursor-theme-cli/Cargo.toml \
-  --config /path/to/OpenMausBot/third_party/cua-driver/about.toml \
+  --config /path/to/FreeRaven/third_party/cua-driver/about.toml \
   --format json \
   > cursor-theme.cargo-about.json
 
-node /path/to/OpenMausBot/scripts/generate-cua-sbom.mjs \
+node /path/to/FreeRaven/scripts/generate-cua-sbom.mjs \
   cua-driver.cargo-about.json \
   cursor-theme.cargo-about.json \
   Cargo.lock \
-  /path/to/OpenMausBot/third_party/cua-driver
+  /path/to/FreeRaven/third_party/cua-driver
 ```
 
 The generator fails unless the reports contain the reviewed root-scoped sets: 383 registry packages for the driver, 239 for the cursor-theme sidecar, and a 388-package union. The final CycloneDX inventory contains those 388 packages, eleven Cua packages (eight driver workspace crates plus `cua-agent-setup`, `cua-home` and `cua-telemetry` 0.31.1 from `libs/cua`), and the embedded Inter font. The MPL-2.0 set is exactly seven packages, and the LGPL set is exactly one: `wayland-protocols-plasma` 0.3.12. Regeneration is expected to produce a reviewed diff; no release process accepts new native inputs automatically.
 
-OpenMausBot ships only the CLI and cursor-theme sidecar. The Linux SDK `.so`, Node `.node`, ABI header, and GNOME helper are not included in Phase 5 because the current runtime does not load them and must not silently install a Shell extension.
+FreeRaven ships only the CLI and cursor-theme sidecar. The Linux SDK `.so`, Node `.node`, ABI header, and GNOME helper are not included in Phase 5 because the current runtime does not load them and must not silently install a Shell extension.
 The app's npm Cua SDK is used by the separate macOS integration and may have a different version; it is not loaded by this Linux CLI-spawn runtime.
 
 `wayland-protocols-plasma` 0.3.12 carries an extra notice. The crate declares MIT, but it compiles Rust bindings from the KDE Plasma Wayland protocol definitions it bundles, and 17 of those 29 files are LGPL-2.1-or-later, including `plasma_window_management`, the one the driver uses. `about.toml` accepts LGPL-2.1-or-later for that crate alone and clarifies it as `MIT AND LGPL-2.1-or-later` from the crate's `LICENSE.txt` and `plasma-wayland-protocols/COPYING.LIB` (both checksum-pinned), so regeneration reproduces the notice; the generator and the package verifier require it.

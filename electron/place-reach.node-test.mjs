@@ -9,7 +9,7 @@ const TAILNET = "http://studio-mini.tail4c2e.ts.net:8799";
 
 test("a computer that answered with nothing listening is not running; a gateway answering for it is the same", () => {
   assert.equal(placeReach({ origin: LAN, status: cantReach("refused") }), "not-running");
-  assert.equal(placeReach({ origin: "https://maus.example.com", status: cantReach("proxy") }), "not-running");
+  assert.equal(placeReach({ origin: "https://raven.example.com", status: cantReach("proxy") }), "not-running");
 });
 
 test("a sign-in it no longer takes is access removed; an older release, once connected, needs an update", () => {
@@ -38,9 +38,9 @@ test("nothing answering is just that: asleep needs the private network's own wor
 });
 
 test("the rest by what the check saw, and the plain word when it saw nothing more", () => {
-  assert.equal(placeReach({ origin: "https://maus.example.com", status: cantReach("dns") }), "address-unknown");
-  assert.equal(placeReach({ origin: "https://maus.example.com", status: cantReach("certificate") }), "certificate");
-  assert.equal(placeReach({ origin: LAN, status: cantReach("notMausBot") }), "something-else");
+  assert.equal(placeReach({ origin: "https://raven.example.com", status: cantReach("dns") }), "address-unknown");
+  assert.equal(placeReach({ origin: "https://raven.example.com", status: cantReach("certificate") }), "certificate");
+  assert.equal(placeReach({ origin: LAN, status: cantReach("notFreeRaven") }), "something-else");
   assert.equal(placeReach({ origin: LAN, status: cantReach(undefined) }), "unreachable");
   assert.equal(placeReach({ origin: "http://203.0.113.9:8799", status: { state: "insecure" } }), "insecure");
 });

@@ -1,6 +1,6 @@
 // The setup check a bot runs from chat (app_settings doctor). The check list follows Hermes Agent's doctor (MIT,
 // Nous Research: DOCTOR_CHECKS in hermes_cli/doctor.py at 66f987f4137fd0ebab35ffc42fa26773601956d1), mapped onto what
-// OpenMausBot can look at.
+// FreeRaven can look at.
 //
 // Security invariant: it only looks. Nothing here writes a file, changes a setting, starts a sign-in or reads a secret's
 // value (only whether one is set). A turn that is not the owner's own sees only its own things: its bot, its engine and
@@ -148,15 +148,15 @@ const versionCheck: SelfCheck = {
   id: "version", title: "Version", scope: "own",
   async look(facts) {
     const found = await facts.latest().catch(() => null);
-    if (!found?.latest) return { status: "ok", lines: [`This is OpenMausBot ${facts.version}. Whether a newer one is out could not be checked here; the app checks for updates itself.`] };
+    if (!found?.latest) return { status: "ok", lines: [`This is FreeRaven ${facts.version}. Whether a newer one is out could not be checked here; the app checks for updates itself.`] };
     if (!found.available) {
       return { status: "ok", lines: [found.latest === facts.version || !isNewerVersion(facts.version, found.latest)
-        ? `This is OpenMausBot ${facts.version}, the newest.`
-        : `This is OpenMausBot ${facts.version}, newer than the last release this install follows (${found.latest}).`] };
+        ? `This is FreeRaven ${facts.version}, the newest.`
+        : `This is FreeRaven ${facts.version}, newer than the last release this install follows (${found.latest}).`] };
     }
     return {
       status: "problem",
-      lines: [`This is OpenMausBot ${facts.version}; ${found.latest} is out.`],
+      lines: [`This is FreeRaven ${facts.version}; ${found.latest} is out.`],
       instruction: found.command ? `Update with \`${found.command}\`, or from ${placePath("page:app")}.` : `Update from ${placePath("page:app")}.`,
     };
   },
@@ -174,7 +174,7 @@ const computersCheck: SelfCheck = {
       lines: computers.map((computer) => computer.online
         ? `${computer.name}: connected.`
         : `${computer.name}: not connected${computer.lastSeenAt ? `, last seen ${ago(now - computer.lastSeenAt)}` : ""}.`),
-      ...(offline.length ? { instruction: `Open OpenMausBot on that computer and check it is awake and online; ${placePath("page:devices")} shows its link.` } : {}),
+      ...(offline.length ? { instruction: `Open FreeRaven on that computer and check it is awake and online; ${placePath("page:devices")} shows its link.` } : {}),
     };
   },
 };
@@ -223,7 +223,7 @@ const dataCheck: SelfCheck = {
     if (!lines.length) return { status: "ok", lines: [`${report.counts.checked} checks of the data folder found nothing wrong.`] };
     return {
       status: "problem", lines,
-      ...(problems.some((result) => result.fixable) || atStart.length ? { instruction: "With the app closed, `openmausbot doctor --data --fix` repairs what is safe to; it copies what it changes first." } : {}),
+      ...(problems.some((result) => result.fixable) || atStart.length ? { instruction: "With the app closed, `freeraven doctor --data --fix` repairs what is safe to; it copies what it changes first." } : {}),
     };
   },
 };
@@ -271,7 +271,7 @@ export async function runSelfDoctor(facts: SelfDoctorFacts, viewer: Viewer, chec
 export function selfReportText(version: string, report: SelfReport): string {
   const problems = report.checks.filter((check) => check.status !== "ok");
   return [
-    `Setup check of OpenMausBot ${version}. It only looked: nothing was changed.`,
+    `Setup check of FreeRaven ${version}. It only looked: nothing was changed.`,
     ...report.checks.map((check) => [
       `[${check.status}] ${check.title}: ${check.lines.join(" ")}`,
       ...(check.status !== "ok" && check.instruction ? [`  What to do: ${check.instruction}`] : []),

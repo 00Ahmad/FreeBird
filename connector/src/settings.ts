@@ -5,21 +5,21 @@ export const CONNECTOR_VERSION = "1.0.0";
 
 /** Docker objects the connector owns. */
 export const NAMES = {
-  connector: "mausbot-connector",
-  connectorNext: "mausbot-connector-next",
-  home: "mausbot-home",
-  dataVolume: "mausbot-data",
-  stateVolume: "mausbot-connector",
-  snapshotVolume: "mausbot-snapshot",
-  backupPrefix: "mausbot-backup-",
+  connector: "freeraven-connector",
+  connectorNext: "freeraven-connector-next",
+  home: "freeraven-home",
+  dataVolume: "freeraven-data",
+  stateVolume: "freeraven-connector",
+  snapshotVolume: "freeraven-snapshot",
+  backupPrefix: "freeraven-backup-",
 } as const;
 
 export const LABELS = {
-  role: "com.mausbot.role",
-  instance: "com.mausbot.instance",
-  created: "com.mausbot.created",
-  image: "com.mausbot.image",
-  env: "com.mausbot.env",
+  role: "com.freeraven.role",
+  instance: "com.freeraven.instance",
+  created: "com.freeraven.created",
+  image: "com.freeraven.image",
+  env: "com.freeraven.env",
 } as const;
 
 /** Backups the connector keeps; a newer one replaces the oldest. */
@@ -27,28 +27,28 @@ export const BACKUPS_KEPT = 3;
 
 /** Inside the connector's container. */
 export const PATHS = {
-  state: process.env.MAUSBOT_STATE_DIR || "/state",
-  docker: process.env.MAUSBOT_DOCKER_SOCKET || "/var/run/docker.sock",
-  /** /etc/mausbot on the host, mounted read-only: the seccomp profile install.sh put there. */
-  hostConfig: process.env.MAUSBOT_HOST_CONFIG_DIR || "/etc/mausbot",
+  state: process.env.FREERAVEN_STATE_DIR || "/state",
+  docker: process.env.FREERAVEN_DOCKER_SOCKET || "/var/run/docker.sock",
+  /** /etc/freeraven on the host, mounted read-only: the seccomp profile install.sh put there. */
+  hostConfig: process.env.FREERAVEN_HOST_CONFIG_DIR || "/etc/freeraven",
   /** The connector's own copies, which install.sh installs from this image. */
-  profiles: process.env.MAUSBOT_PROFILES_DIR || "/app/profiles",
-  /** /var/log/mausbot on the host, mounted read-write: the audit log the server's owner reads. */
-  audit: process.env.MAUSBOT_AUDIT_DIR || "/var/log/mausbot",
-  /** In the container's own /tmp: `mausbot-connector job` reaches the running connector here. */
-  jobs: process.env.MAUSBOT_JOBS_SOCKET || "/tmp/mausbot-jobs.sock",
-  /** /var/lib/mausbot/update on the host, on a customer-run server only: where an update is handed to the server's own updater. */
-  update: process.env.MAUSBOT_UPDATE_DIR || "/var/lib/mausbot/update",
+  profiles: process.env.FREERAVEN_PROFILES_DIR || "/app/profiles",
+  /** /var/log/freeraven on the host, mounted read-write: the audit log the server's owner reads. */
+  audit: process.env.FREERAVEN_AUDIT_DIR || "/var/log/freeraven",
+  /** In the container's own /tmp: `freeraven-connector job` reaches the running connector here. */
+  jobs: process.env.FREERAVEN_JOBS_SOCKET || "/tmp/freeraven-jobs.sock",
+  /** /var/lib/freeraven/update on the host, on a customer-run server only: where an update is handed to the server's own updater. */
+  update: process.env.FREERAVEN_UPDATE_DIR || "/var/lib/freeraven/update",
 } as const;
 
 export const AUDIT_FILE = "audit.jsonl";
 
-export const SECCOMP_FILE = "seccomp-omb-home.json";
-export const APPARMOR_PROFILE = "omb-home-narrow";
+export const SECCOMP_FILE = "seccomp-fr-home.json";
+export const APPARMOR_PROFILE = "fr-home-narrow";
 
 /** Where the home's edge listens on the server: loopback only, reached by the connector. */
 export const HOME_PORT = 8080;
-/** With OMB_CLOUD_EDGE_TLS=1 the edge also serves HTTPS on the owner's domain here, published on IPv4 only: over IPv6, Docker's
+/** With FR_CLOUD_EDGE_TLS=1 the edge also serves HTTPS on the owner's domain here, published on IPv4 only: over IPv6, Docker's
  * proxy on the default bridge hands every client the bridge's address, the connector's own, so one stranger's wrong
  * pairing codes would lock out the Admin's signed pairing too. */
 export const HOME_TLS_PORT = 443;
@@ -77,11 +77,11 @@ export const HIDEPID_CAPABILITIES = ["SYS_ADMIN", "SETPCAP"] as const;
 
 /** The home's secrets: kept out of its container's environment (docker inspect shows that) once its launcher reads the file. */
 export const HOME_SECRET_ENV = [
-  "OMB_CLOUD_BOOTSTRAP_SECRET", "OMB_CLOUD_BOAT_TOKEN", "OMB_CLOUD_VOICE_TOKEN", "OMB_CLOUD_DECIDER_TOKEN", "OMB_CLOUD_AI_TOKEN",
-  "OMB_CLOUD_CONNECTED_APPS_GRANT", "OMB_CLOUD_X_TOKEN", "OMB_CLOUD_HOSTING_TOKEN", "OMB_CLOUD_TUNNEL_TOKEN",
+  "FR_CLOUD_BOOTSTRAP_SECRET", "FR_CLOUD_BOAT_TOKEN", "FR_CLOUD_VOICE_TOKEN", "FR_CLOUD_DECIDER_TOKEN", "FR_CLOUD_AI_TOKEN",
+  "FR_CLOUD_CONNECTED_APPS_GRANT", "FR_CLOUD_X_TOKEN", "FR_CLOUD_HOSTING_TOKEN", "FR_CLOUD_TUNNEL_TOKEN",
 ] as const;
 /** In the home: a read-only folder holding only `secrets.json`, root's alone. The launcher reads it at start. */
-export const HOME_SECRETS_TARGET = "/run/mausbot";
+export const HOME_SECRETS_TARGET = "/run/freeraven";
 /** In the connector's state volume: the folder mounted at HOME_SECRETS_TARGET. */
 export const HOME_SECRETS_DIR = "home-secrets";
 export const HOME_SECRETS_FILE = "secrets.json";

@@ -16,7 +16,7 @@ afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: tru
 type Ci = { id: number; conclusion: "success" | "failure"; url: string };
 
 function harness(options: { timeoutMs?: number } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-au-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-au-"));
   dirs.push(dir);
   let now = new Date(2026, 11, 6, 9, 0, 0).getTime();
   const started: Array<{ threadId: string; prompt: string }> = [];

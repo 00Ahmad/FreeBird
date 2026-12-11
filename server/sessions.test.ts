@@ -34,7 +34,7 @@ let registry: SessionRegistry;
 const file = () => join(dir, "sessions.json");
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "omb-sessions-"));
+  dir = mkdtempSync(join(tmpdir(), "fr-sessions-"));
   clock = 1_700_000_000_000;
   registry = new SessionRegistry({ file: file(), now: () => clock });
 });
@@ -44,9 +44,9 @@ describe("the native-app encoding of a pairing window", () => {
   it("redeems the same window as the typed code, and consumes it", () => {
     const { code, credential } = registry.openPairing({ label: "Pixel" });
     // The Android companion's parser demands the 9-character prefix plus exactly 43 base64url characters (Connection.kt).
-    expect(credential.startsWith("omb_pair_")).toBe(true);
+    expect(credential.startsWith("fr_pair_")).toBe(true);
     expect(credential.length).toBe(52);
-    expect(credential.slice("omb_pair_".length)).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(credential.slice("fr_pair_".length)).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
     const paired = registry.exchange({ code: credential, label: "Pixel", source: "10.0.0.9" });
     expect(paired.ok).toBe(true);
@@ -56,7 +56,7 @@ describe("the native-app encoding of a pairing window", () => {
 
   it("never normalizes a credential", () => {
     // A credential containing every symbol normalizePairingCode folds (0, 1, _ and -): it must be hashed exactly as presented.
-    const trap = "omb_pair_0123456789-_abcdefghijklmnopqrstuvwxyzABCDE";
+    const trap = "fr_pair_0123456789-_abcdefghijklmnopqrstuvwxyzABCDE";
     expect(trap.length).toBe(52);
     expect(normalizePairingCode(trap)).not.toBe(trap);
     expect(isPairingCredential(trap)).toBe(true);
@@ -109,7 +109,7 @@ describe("a sign-in issued for a few minutes", () => {
   });
 });
 
-describe("a browser sign-in window (an OMB Cloud page's \"Use in your browser\")", () => {
+describe("a browser sign-in window (an FR Cloud page's \"Use in your browser\")", () => {
   it("is redeemed only by a browser sign-in, only by its credential, and only once", () => {
     const { code, credential } = registry.openPairing({ scopes: ["admin", "client"], label: "Web browser", browser: true });
     expect(registry.exchange({ code: credential, label: "", source: "10.0.0.5" }).ok).toBe(false);
@@ -215,7 +215,7 @@ describe("pairing codes", () => {
     expect(pairingRequest({ tokenTtlMs: SESSION_MAX_AGE_MS })).toEqual({ tokenTtlMs: SESSION_MAX_AGE_MS });
     expect(pairingRequest(null)).toEqual({});
     for (const ttlMs of [86_400_001, 59_999, 1.5e6 + 0.5, "24h"]) expect(pairingRequest({ ttlMs }), String(ttlMs)).toMatchObject({ error: expect.stringContaining("24 hours") });
-    expect(pairingRequest({ tokenTtlMs: SESSION_MAX_AGE_MS + 1 })).toMatchObject({ error: expect.stringContaining("OMB_SESSION_MAX_DAYS") });
+    expect(pairingRequest({ tokenTtlMs: SESSION_MAX_AGE_MS + 1 })).toMatchObject({ error: expect.stringContaining("FR_SESSION_MAX_DAYS") });
   });
 
   it("locks a source out after repeated failures, and forgets on success", () => {
@@ -271,7 +271,7 @@ describe("pairing codes", () => {
   });
 
   it("explains a code of the wrong kind and does not count it as a guess", () => {
-    for (const [input, key, code] of [["1234 5678", "serverError.pair.emailCode", "pairing_email_code"], ["123456", "serverError.pair.oldCodeDevices", "pairing_old_code"], [`omb_sess_${"a".repeat(43)}`, "serverError.pair.scriptKey", "pairing_script_key"]] as const) {
+    for (const [input, key, code] of [["1234 5678", "serverError.pair.emailCode", "pairing_email_code"], ["123456", "serverError.pair.oldCodeDevices", "pairing_old_code"], [`fr_sess_${"a".repeat(43)}`, "serverError.pair.scriptKey", "pairing_script_key"]] as const) {
       for (let i = 0; i < PAIRING_LOCKOUT.failures + 1; i++) {
         const refused = registry.exchange({ code: input, label: "", source: "mixed-up" });
         expect(refused).toMatchObject({ ok: false, status: 400, code, errorKey: key });
@@ -282,9 +282,9 @@ describe("pairing codes", () => {
 
   it("takes the code or the credential out of a pasted link", () => {
     const a = registry.openPairing();
-    expect(registry.exchange({ code: `https://maus.example.com/pair#code=${formatPairingCode(a.code)}`, label: "", source: "s" }).ok).toBe(true);
+    expect(registry.exchange({ code: `https://raven.example.com/pair#code=${formatPairingCode(a.code)}`, label: "", source: "s" }).ok).toBe(true);
     const b = registry.openPairing();
-    expect(registry.exchange({ code: `openmausbot://pair?address=https%3A%2F%2Fmaus.example.com&token=${b.credential}`, label: "", source: "s" }).ok).toBe(true);
+    expect(registry.exchange({ code: `freeraven://pair?address=https%3A%2F%2Fraven.example.com&token=${b.credential}`, label: "", source: "s" }).ok).toBe(true);
   });
 
   it("answers a lost-response retry with the same session for a minute, keyed on the client's attempt id", () => {
@@ -618,7 +618,7 @@ describe("sessions", () => {
     if (process.platform !== "win32") expect(statSync(file()).mode & 0o777).toBe(0o600); // Windows has no POSIX modes
     const reloaded = new SessionRegistry({ file: file(), now: () => clock });
     expect(reloaded.authenticate(token)?.id).toBe(session.id);
-    expect(reloaded.authenticate("omb_sess_nope")).toBeNull();
+    expect(reloaded.authenticate("fr_sess_nope")).toBeNull();
   });
 
   it("names each device's person when asked, and leaves it out when that is just the label", () => {
@@ -762,7 +762,7 @@ describe("stream tickets", () => {
   });
 });
 
-describe("admin scope only (an OMB Cloud home is personal: server/cloud-owner.ts)", () => {
+describe("admin scope only (an FR Cloud home is personal: server/cloud-owner.ts)", () => {
   const PERSONAL = "My Cloud is personal: only your own devices can connect.";
   it("opens, redeems, issues and accepts nothing without admin scope; the owner's devices are unaffected", () => {
     // Made before the rule applies (as a stored session is at boot).
@@ -939,12 +939,12 @@ describe("whether someone other than the server's own person has signed in", () 
   });
 });
 
-describe("a copy of MausBot (an installation)", () => {
+describe("a copy of FreeRaven (an installation)", () => {
   const MBX = "mbx_" + "A".repeat(22), OTHER = "mbx_" + "B".repeat(22);
   type Open = Parameters<SessionRegistry["openPairing"]>[0];
   /** `presents`: the installation the exchange names; null names none. */
   const pair = (opts: Open = {}, presents: string | null = opts.installation ?? null) => {
-    const { code } = registry.openPairing({ label: "MausBot (Chrome)", ...opts });
+    const { code } = registry.openPairing({ label: "FreeRaven (Chrome)", ...opts });
     return registry.exchange({ code, label: "", source: "a", ...(presents === null ? {} : { installation: presents }) });
   };
   const token = (result: ReturnType<typeof pair>) => { if (!result.ok) throw new Error(result.error); return result.token; };
@@ -953,17 +953,17 @@ describe("a copy of MausBot (an installation)", () => {
     return false;
   };
 
-  it("redeems a bound code only for its own installation, and an ordinary code never makes a MausBot session", () => {
+  it("redeems a bound code only for its own installation, and an ordinary code never makes a FreeRaven session", () => {
     expect(pair({ installation: MBX }, OTHER)).toMatchObject({ ok: false, status: 401, code: "pairing_code_wrong" });
     expect(pair({ installation: MBX }, null)).toMatchObject({ ok: false, code: "pairing_code_wrong" });
     const paired = pair({ installation: MBX });
     expect(paired.ok && paired.session.installation).toBe(MBX);
     const unbound = pair({}, OTHER);
     expect(unbound.ok, "the device pairs").toBe(true);
-    expect(unbound.ok && unbound.session.installation, "but claiming a copy's ID on redeem makes it no copy of MausBot").toBeUndefined();
+    expect(unbound.ok && unbound.session.installation, "but claiming a copy's ID on redeem makes it no copy of FreeRaven").toBeUndefined();
     const { code } = registry.openPairing({ label: "Pasted" });
     const pasted = registry.exchange({ code, label: "", source: "a", installation: MBX, fromExtension: true });
-    expect(pasted.ok && pasted.session.installation, "a pasted code redeemed from MausBot's own origin is that copy's, so its gate holds").toBe(MBX);
+    expect(pasted.ok && pasted.session.installation, "a pasted code redeemed from FreeRaven's own origin is that copy's, so its gate holds").toBe(MBX);
     registry.revokeInstallation(OTHER);
     const again = registry.openPairing({ label: "Pasted" });
     expect(registry.exchange({ code: again.code, label: "", source: "a", installation: OTHER, fromExtension: true }), "and a removed copy can't come back that way").toMatchObject({ ok: false, code: "installation_removed" });
@@ -1034,7 +1034,7 @@ describe("a copy of MausBot (an installation)", () => {
 
   it("an account sign-in this place makes itself lifts the removal for that person", () => {
     registry.revokeInstallation(MBX);
-    registry.issue({ label: "MausBot (Chrome)", scopes: ["client"], email: "a@example.com", installation: MBX });
+    registry.issue({ label: "FreeRaven (Chrome)", scopes: ["client"], email: "a@example.com", installation: MBX });
     expect(pair({ installation: MBX, account: { email: "A@example.com" }, renewal: true }).ok).toBe(true);
     expect(refusedAsRemoved(() => registry.openPairing({ installation: MBX, renewal: true })), "not for anyone else").toBe(true);
   });
@@ -1068,7 +1068,7 @@ describe("why a session credential stopped working", () => {
     const signedOut = registry.issue({ label: "Laptop", scopes: ["admin", "client"] });
     registry.revoke(signedOut.session.id);
     expect(registry.sessionEnd(signedOut.token)).toBe("session_revoked");
-    expect(registry.sessionEnd("omb_sess_never")).toBe("session_unknown");
+    expect(registry.sessionEnd("fr_sess_never")).toBe("session_unknown");
 
     const ada = { email: "ada@acme.test", role: "member" as const };
     const paired = (member: { email: string; role: "member" | "admin" }) => {
@@ -1100,7 +1100,7 @@ describe("why a session credential stopped working", () => {
     const newest = registry.issue({ label: "Newest", scopes: ["client"] });
     registry.close();
     const stored = JSON.parse(readFileSync(file(), "utf8"));
-    expect(JSON.stringify(stored), "digests only, never a token").not.toContain("omb_sess_");
+    expect(JSON.stringify(stored), "digests only, never a token").not.toContain("fr_sess_");
     const filler = Array.from({ length: ENDED_MAX }, (_, i) => ({ tokenHash: i.toString(16).padStart(64, "0"), reason: "session_revoked", at: clock }));
     writeFileSync(file(), JSON.stringify({ ...stored, ended: [...stored.ended, ...filler] }));
     registry = new SessionRegistry({ file: file(), now: () => clock });

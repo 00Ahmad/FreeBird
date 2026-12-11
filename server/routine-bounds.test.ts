@@ -10,7 +10,7 @@ import type { RoutineManagerOptions, RoutineRun } from "./routines.ts";
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE;
 const run = (more: Partial<RoutineRun> = {}): RoutineRun => ({
-  id: "run", routineId: "r", routineName: "Check", target: "bot", botId: "bot-1", runOn: "maus", scheduledFor: 0, status: "running", manual: false, createdAt: 0, startedAt: 0, ...more,
+  id: "run", routineId: "r", routineName: "Check", target: "bot", botId: "bot-1", runOn: "raven", scheduledFor: 0, status: "running", manual: false, createdAt: 0, startedAt: 0, ...more,
 });
 /** Scheduler passes a minute apart from `from` to `to`, as while a run works. */
 const passes = (row: RoutineRun, clock: RunClock, from: number, to: number) => {
@@ -73,7 +73,7 @@ describe("the run limit", () => {
   });
 
   it("stops a bot's run at the limit the environment names", () => {
-    vi.stubEnv("OMB_ROUTINE_RUN_LIMIT_HOURS", "6");
+    vi.stubEnv("FR_ROUTINE_RUN_LIMIT_HOURS", "6");
     const row = run(), clock = new RunClock();
     clock.from(row, "workedMs", 0);
     expect(passes(row, clock, MINUTE, 6 * HOUR - MINUTE)).toBeNull();
@@ -81,7 +81,7 @@ describe("the run limit", () => {
   });
 
   it("keeps a routine's own limit when the environment names another default", () => {
-    vi.stubEnv("OMB_ROUTINE_RUN_LIMIT_HOURS", "6");
+    vi.stubEnv("FR_ROUTINE_RUN_LIMIT_HOURS", "6");
     const own = run({ timeoutMinutes: 10 }), clock = new RunClock();
     expect(runOverLimit(own, clock, 10 * MINUTE)).toEqual({ text: "Stopped after reaching the 10-minute run limit", codes: { errorCode: "routines.server.overOwnLimit", errorParams: { minutes: 10 } } });
     expect(runLimitAt(own, 5 * MINUTE)).toBe(10 * MINUTE);

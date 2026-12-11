@@ -1,6 +1,6 @@
 // Where a "Sign in with Boat" connection is kept: wherever the pasted Boat key is.
 //  - Packaged desktop app: the operating system's encrypted credential document, owned by the app's main process
-//    (electron/boat-sign-in-store.mjs). It arrives in OMB_BOAT_SIGN_IN at start, as the key arrives in BOX_TOKEN, and is
+//    (electron/boat-sign-in-store.mjs). It arrives in FR_BOAT_SIGN_IN at start, as the key arrives in BOX_TOKEN, and is
 //    dropped from the environment at once; later reads and writes go over the private parent port and a write counts
 //    only when the main process says it is saved.
 //  - Anywhere else (the app run from source): boat-sign-in.json in the data folder, owner-only like config.json.
@@ -13,9 +13,9 @@ import { writeFileAtomic } from "./atomic.ts";
 import type { BoatSignInPersistence } from "./boat-sign-in.ts";
 
 export const BOAT_SIGN_IN_FILE = "boat-sign-in.json";
-export const BOAT_SIGN_IN_ENV = "OMB_BOAT_SIGN_IN";
-const REQUEST = "openmausbot:boat-sign-in-store";
-const RESULT = "openmausbot:boat-sign-in-store-result";
+export const BOAT_SIGN_IN_ENV = "FR_BOAT_SIGN_IN";
+const REQUEST = "freeraven:boat-sign-in-store";
+const RESULT = "freeraven:boat-sign-in-store-result";
 const ANSWER_TIMEOUT_MS = 20_000;
 
 export interface BoatSignInStoreRequest {

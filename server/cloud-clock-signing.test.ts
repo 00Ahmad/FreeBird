@@ -41,14 +41,14 @@ describe("the time a home signs its own calls with", () => {
   it("is what a phone notification, a Pages call and the wake notice carry", async () => {
     measured(BEHIND);
     const push = cloudHomePushRequest({ admin: "https://admin.example", machineId: "m1", secret: "S".repeat(43) }, PHONE_PUSH_RELAY_PATHS.send, { v: 1 }, NOW);
-    expect((push!.init.headers as Record<string, string>)["x-omb-cloud-timestamp"]).toBe(seconds(NOW + BEHIND));
-    expect(pagesAuthHeaders({ kind: "home", url: "https://admin.example", machineId: "m1", secret: "S".repeat(43) }, "{}", NOW)["x-omb-cloud-timestamp"]).toBe(seconds(NOW + BEHIND));
+    expect((push!.init.headers as Record<string, string>)["x-fr-cloud-timestamp"]).toBe(seconds(NOW + BEHIND));
+    expect(pagesAuthHeaders({ kind: "home", url: "https://admin.example", machineId: "m1", secret: "S".repeat(43) }, "{}", NOW)["x-fr-cloud-timestamp"]).toBe(seconds(NOW + BEHIND));
     const sent: Request[] = [];
     const notify = createWokeNotifier({ adminOrigin: "https://admin.example", machineId: "m1", secret: "S".repeat(43), now: () => NOW,
       fetcher: (async (input: string | URL | Request, init?: RequestInit) => { sent.push(new Request(input, init)); return new Response(null, { status: 204 }); }) as typeof fetch });
     notify();
     await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(sent.map((request) => request.headers.get("x-omb-cloud-timestamp"))).toEqual([seconds(NOW + BEHIND)]);
+    expect(sent.map((request) => request.headers.get("x-fr-cloud-timestamp"))).toEqual([seconds(NOW + BEHIND)]);
   });
 
   it("the wake notice waits for the measurement a wake starts, and is signed with what it found", async () => {
@@ -63,15 +63,15 @@ describe("the time a home signs its own calls with", () => {
     clock.state.errorMs = BEHIND;
     clock.release();
     await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(sent.map((request) => request.headers.get("x-omb-cloud-timestamp"))).toEqual([seconds(NOW + BEHIND)]);
+    expect(sent.map((request) => request.headers.get("x-fr-cloud-timestamp"))).toEqual([seconds(NOW + BEHIND)]);
   });
 
   it("is used by every call the home signs for the Admin", () => {
-    // Each place that sends `x-omb-cloud-timestamp` takes it from cloudSignedTimestamp; the Admin-side verifiers and tests excluded.
+    // Each place that sends `x-fr-cloud-timestamp` takes it from cloudSignedTimestamp; the Admin-side verifiers and tests excluded.
     const root = join(import.meta.dirname), files: string[] = [];
     const walk = (dir: string) => { for (const name of readdirSync(dir)) { const path = join(dir, name); if (statSync(path).isDirectory()) { if (name !== "node_modules") walk(path); } else if (name.endsWith(".ts") && !name.endsWith(".test.ts")) files.push(path); } };
     walk(root);
-    const senders = files.filter((file) => /"x-omb-cloud-timestamp":\s*timestamp/.test(readFileSync(file, "utf8")));
+    const senders = files.filter((file) => /"x-fr-cloud-timestamp":\s*timestamp/.test(readFileSync(file, "utf8")));
     expect(senders.length).toBeGreaterThanOrEqual(8);
     const unsigned = senders.filter((file) => !/const timestamp = cloudSignedTimestamp\(/.test(readFileSync(file, "utf8")) && !file.includes(`${join("server", "testing")}`));
     expect(unsigned.map((file) => relative(root, file))).toEqual([]);

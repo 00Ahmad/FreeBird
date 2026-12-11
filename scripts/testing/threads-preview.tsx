@@ -9,10 +9,10 @@ import { applySkinChoice, readSkinChoice } from "../../src/lib/skins";
 import "../../src/styles.css";
 
 // This entry point is served only by the disposable verification launcher.
-// The voice-latency harness opts in with ?ombVoiceProbe=1; the recorder in
+// The voice-latency harness opts in with ?frVoiceProbe=1; the recorder in
 // src/lib/voice-latency-probe stays inert without this sink.
-if (new URLSearchParams(location.search).has("ombVoiceProbe")) {
-  (window as typeof window & { __ombVoiceProbe?: unknown[] }).__ombVoiceProbe = [];
+if (new URLSearchParams(location.search).has("frVoiceProbe")) {
+  (window as typeof window & { __frVoiceProbe?: unknown[] }).__frVoiceProbe = [];
 }
 setAnalyticsEnabled(false);
 // Tests use English accessibility names from the first render, including after a reload.
@@ -31,15 +31,15 @@ if (!new URLSearchParams(location.search).has("teamsPopup")) localStorage.setIte
 if (!new URLSearchParams(location.search).has("whatsNew")) localStorage.setItem(WHATS_NEW_NOTICE, "1");
 // And for the once-per-person ModelGo sponsor card, with ?modelgoCard=1: it sits over the sidebar's foot, where tests click.
 if (!new URLSearchParams(location.search).has("modelgoCard")) localStorage.setItem(MODELGO_CARD_NOTICE, "1");
-// And for the once-per-desktop MausBot Cloud popup. ?cloudOffer=1 plays this computer's page in the desktop app for someone
-// signed out of MausBot Cloud (the popup due); ?cloudOffer=seen the same page with it closed before. The offer is a
+// And for the once-per-desktop FreeRaven Cloud popup. ?cloudOffer=1 plays this computer's page in the desktop app for someone
+// signed out of FreeRaven Cloud (the popup due); ?cloudOffer=seen the same page with it closed before. The offer is a
 // stand-in for the Admin's public config, in its shape.
 const cloudOffer = new URLSearchParams(location.search).get("cloudOffer");
 if (cloudOffer !== "1") localStorage.setItem(CLOUD_OFFER_NOTICE, "1");
 else localStorage.removeItem(CLOUD_OFFER_NOTICE);
 if (cloudOffer) {
   // Each load is a new launch of the app, with the star card closed before, so nothing but the popup is due.
-  sessionStorage.removeItem("omb.launch.notice");
+  sessionStorage.removeItem("fr.launch.notice");
   localStorage.setItem(STAR_NOTICE, "1");
   installDesktopStandIn(cloudOffer === "seen" ? [CLOUD_OFFER_NOTICE] : []);
 }

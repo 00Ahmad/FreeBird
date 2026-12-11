@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 it.each(["sweep", "emergency", "tick", "timer", "queue"])("contains a %s failure without losing queue order", (mode) => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-cache-failure-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-cache-failure-"));
   try {
     const child = spawnSync(process.execPath, [
       "--experimental-strip-types", "--unhandled-rejections=strict", "server/testing/cache-sweep-failures.ts", dir, mode,

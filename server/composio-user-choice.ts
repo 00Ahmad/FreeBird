@@ -7,7 +7,7 @@ import { DATA_DIR } from "./config.ts";
 import { isPersonalKey, projectFingerprint } from "./composio-project.ts";
 
 /** The users this app makes: one per installation, and one per Team Cloud member (team-connections.ts). */
-const OWN_USER_PREFIXES = ["openmausbot_", "omb_member_"] as const;
+const OWN_USER_PREFIXES = ["freeraven_", "fr_member_"] as const;
 
 /** A user the person made in their Composio project (or Composio made for them), not one this app made. Security: its
  * accounts are the person's own, so removing one here never deletes or revokes it in Composio. */
@@ -23,7 +23,7 @@ export function onlyHidesHere(apiKey: string, userId: string | undefined): boole
 
 /** Security: a Team Cloud member's user holds that member's accounts, never offered to anyone else. */
 export function memberUser(userId: string): boolean {
-  return userId.startsWith("omb_member_");
+  return userId.startsWith("fr_member_");
 }
 
 const exclusionSchema = z.object({ accounts: z.array(z.string()), keep: z.array(z.string()) });

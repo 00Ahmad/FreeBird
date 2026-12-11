@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The first run: straight into MausBot's chat, unless no AI works yet, when one screen asks for one first. What it saves,
+// The first run: straight into FreeRaven's chat, unless no AI works yet, when one screen asks for one first. What it saves,
 // where it lands, and that someone new gets no What's new.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -15,7 +15,7 @@ const f = vi.hoisted(() => ({ state: {} as Record<string, unknown>, dispatch: vi
 vi.mock("@/state/store", () => ({ useStore: () => ({ state: f.state, dispatch: f.dispatch }), api: f.api }));
 vi.mock("@/state/api", () => ({ api: f.api }));
 vi.mock("@/lib/analytics", () => ({ track: f.track, setEmailGateDone: vi.fn(), emailGateDone: () => false, setAnalyticsEnabled: f.usageData }));
-vi.mock("@/components/Avatar", () => ({ BotAvatar: () => null, MausAvatar: () => null }));
+vi.mock("@/components/Avatar", () => ({ BotAvatar: () => null, RavenAvatar: () => null }));
 vi.mock("@/components/EngineSetup", async (original) => {
   const { createElement: h } = await import("react");
   return { ...(await original<typeof import("@/components/EngineSetup")>()),
@@ -36,7 +36,7 @@ const freeOpenCode: InstanceInfo = {
 const notInstalledOpenCode = { ...freeOpenCode, snapshot: { state: "unavailable" }, aiTest: undefined,
   install: { docsUrl: "https://example.test", server: { standalone: { version: "1", downloadBytes: 1 } } } } as InstanceInfo;
 const signIn = (): InstanceInfo => ({ ...claude(false), snapshot: { state: "available", authenticated: false }, authentication: { method: "paste-code" } } as InstanceInfo);
-const maus = { id: "maus", threadId: "t", name: "MausBot", title: "", description: "", notifications: true, color: "chrome", unread: false,
+const raven = { id: "raven", threadId: "t", name: "FreeRaven", title: "", description: "", notifications: true, color: "chrome", unread: false,
   modelSelection: { instanceId: "claude", model: "m" }, messages: [], defaultBot: {}, chiefOfStaff: true };
 const whatsNew = [WHATS_NEW_NOTICE, ...WHATS_NEW_COVERS];
 
@@ -68,7 +68,7 @@ beforeEach(() => {
     if (path.endsWith("/check")) { f.checks.push(path); return { ok: true }; }
     return path === "/api/instances" ? { instances: f.state.instances } : JSON.parse(init?.body ?? "{}");
   });
-  f.state = { instances: [claude(true)], config: { onboarding: EMPTY_ONBOARDING, profile: { name: "" } }, bots: [maus], groups: [], hydrated: true, cloudAdd: null };
+  f.state = { instances: [claude(true)], config: { onboarding: EMPTY_ONBOARDING, profile: { name: "" } }, bots: [raven], groups: [], hydrated: true, cloudAdd: null };
   stageIntro(null);
   host = document.createElement("div");
   document.body.append(host);
@@ -81,23 +81,23 @@ afterEach(async () => {
 });
 
 describe("a new install with an AI working", () => {
-  it("lands straight in MausBot's chat: no screens, no test message, the greeting arriving part by part", async () => {
+  it("lands straight in FreeRaven's chat: no screens, no test message, the greeting arriving part by part", async () => {
     await show();
-    for (const gone of ["Meet MausBot", "Next", "Introducing your Chief of Staff", "Create Chief of Staff", "Hand off any task"]) expect(text()).not.toContain(gone);
+    for (const gone of ["Meet FreeRaven", "Next", "Introducing your Chief of Staff", "Create Chief of Staff", "Hand off any task"]) expect(text()).not.toContain(gone);
     expect(host.querySelector("h1, [role=dialog], [data-demo-composer]")).toBeNull();
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
-    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "maus", patch: { welcomed: true } });
-    expect(introStaged("maus"), "its first messages arrive one at a time").toBe(true);
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("raven");
+    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "raven", patch: { welcomed: true } });
+    expect(introStaged("raven"), "its first messages arrive one at a time").toBe(true);
     expect(f.checks, "nothing is sent to the AI").toEqual([]);
     expect(completed()).toEqual([{ reason: "completed", at: "chat", replay: false }]);
     await act(async () => {});
     expect(saved()).toEqual([{ onboarding: expect.objectContaining({ version: WELCOME_VERSION, hintsSeen: [MET_CHIEF_HINT, ...whatsNew] }) }]);
   });
 
-  it("makes MausBot the Chief where there is none, and puts it back in the sidebar", async () => {
-    f.state = { ...f.state, bots: [{ ...maus, chiefOfStaff: false, sidebarHidden: true }] };
+  it("makes FreeRaven the Chief where there is none, and puts it back in the sidebar", async () => {
+    f.state = { ...f.state, bots: [{ ...raven, chiefOfStaff: false, sidebarHidden: true }] };
     await show();
-    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "maus", patch: { welcomed: true, sidebarHidden: false, chiefOfStaff: true } });
+    expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "raven", patch: { welcomed: true, sidebarHidden: false, chiefOfStaff: true } });
   });
 
   it("waits for the bots, the AIs and who is signed in before it decides anything", async () => {
@@ -109,11 +109,11 @@ describe("a new install with an AI working", () => {
     expect(host.querySelector("[data-welcome]")?.getAttribute("data-welcome"), "an empty cover while it waits").toBe("waiting");
     f.state = { ...f.state, instances: [claude(true)] };
     await show();
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("raven");
   });
 
-  it("opens the chat that is there where MausBot met the person already, another bot is the Chief, or there is no MausBot", async () => {
-    for (const bots of [[{ ...maus, welcomed: true }], [{ ...maus, chiefOfStaff: false }, { ...maus, id: "research", defaultBot: undefined, chiefOfStaff: true }], []]) {
+  it("opens the chat that is there where FreeRaven met the person already, another bot is the Chief, or there is no FreeRaven", async () => {
+    for (const bots of [[{ ...raven, welcomed: true }], [{ ...raven, chiefOfStaff: false }, { ...raven, id: "research", defaultBot: undefined, chiefOfStaff: true }], []]) {
       f.onDone.mockReset();
       f.dispatch.mockReset();
       f.state = { ...f.state, bots };
@@ -145,7 +145,7 @@ describe("What's new", () => {
     expect(localStorage.getItem(WHATS_NEW_NOTICE)).toBeNull();
 
     f.api.mockClear();
-    f.state = { ...f.state, config: { onboarding: EMPTY_ONBOARDING }, bots: [{ ...maus, tasks: [{ threadId: "t", title: "", createdAt: 1, usage: { turns: 2 } }] }] };
+    f.state = { ...f.state, config: { onboarding: EMPTY_ONBOARDING }, bots: [{ ...raven, tasks: [{ threadId: "t", title: "", createdAt: 1, usage: { turns: 2 } }] }] };
     await act(async () => root.unmount());
     root = createRoot(host);
     await show();
@@ -163,7 +163,7 @@ describe("the usage-data box", () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     expect(box()?.checked).toBe(true);
-    expect(box()!.closest("label")!.querySelector("a")?.getAttribute("href")).toBe("https://docs.openmausbot.com/docs/security/analytics");
+    expect(box()!.closest("label")!.querySelector("a")?.getAttribute("href")).toBe("https://docs.freeraven.com/docs/security/analytics");
     await press("Set up later");
     expect(f.usageData).toHaveBeenCalledExactlyOnceWith(true);
     expect(privacy()).toEqual([{ usageData: true }]);
@@ -193,7 +193,7 @@ describe("the usage-data box", () => {
     await (await import("@/lib/usage-data")).setLocalUsageChoice(false);
     await show();
     expect(box()).toBeNull();
-    expect(localStorage.getItem("omb-analytics-opt-out")).toBe("1");
+    expect(localStorage.getItem("fr-analytics-opt-out")).toBe("1");
     expect(privacy()).toEqual([]);
     await (await import("@/lib/usage-data")).setLocalUsageChoice(true);
   });
@@ -203,7 +203,7 @@ describe("with no AI working yet", () => {
   it("shows one screen with the sign-ins and nothing that looks like it works but doesn't", async () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
-    expect(host.querySelector("h1")?.textContent).toBe("Welcome to MausBot");
+    expect(host.querySelector("h1")?.textContent).toBe("Welcome to FreeRaven");
     expect(text()).toContain("Connect an AI to start.");
     expect(host.querySelector("[data-demo-composer]")).toBeNull();
     expect(button("Next")).toBeUndefined();
@@ -214,12 +214,12 @@ describe("with no AI working yet", () => {
     expect(f.track).toHaveBeenCalledWith("onboarding_step", { step: "meet", replay: false });
   });
 
-  it("Set up later lands in MausBot's chat as well", async () => {
+  it("Set up later lands in FreeRaven's chat as well", async () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     await press("Set up later");
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
-    expect(introStaged("maus")).toBe(true);
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("raven");
+    expect(introStaged("raven")).toBe(true);
     expect(completed()).toEqual([{ reason: "skipped", at: "meet", replay: false }]);
   });
 
@@ -231,7 +231,7 @@ describe("with no AI working yet", () => {
     await show();
     await act(async () => {});
     expect(f.checks).toEqual(["/api/instances/claude/check"]);
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("raven");
     expect(completed()).toEqual([{ reason: "completed", at: "meet", replay: false }]);
   });
 
@@ -267,7 +267,7 @@ describe("with no AI working yet", () => {
     await show();
     await act(async () => {});
     expect(f.checks).toEqual(["/api/instances/opencodeGo/check"]);
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("raven");
   });
 
   it("uses an OpenCode that already works only once its pill is pressed", async () => {
@@ -276,7 +276,7 @@ describe("with no AI working yet", () => {
     expect(f.onDone).not.toHaveBeenCalled();
     await press("Connect OpenCode");
     await act(async () => {});
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("raven");
   });
 
   it("Escape sets up later, and Enter presses the first pill, never past an AI still to connect", async () => {
@@ -288,7 +288,7 @@ describe("with no AI working yet", () => {
     await act(async () => { host.querySelector("[data-connect-ai]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     expect(f.onDone, "Escape closed the dialog only").not.toHaveBeenCalled();
     await key("Escape");
-    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
+    expect(f.onDone).toHaveBeenCalledExactlyOnceWith("raven");
   });
 });
 

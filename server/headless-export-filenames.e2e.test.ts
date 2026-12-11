@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("exports long linked document names with their file types, including folder entries and collisions", async () => {
@@ -14,7 +14,7 @@ it("exports long linked document names with their file types, including folder e
   const { url, dataDir, logPath } = fixture.info;
   let restarted: ChildProcess | undefined;
   try {
-    const { bot } = await runControlOmb(["new-bot", "--name", "Report Writer", "--url", url]) as any;
+    const { bot } = await runControlFr(["new-bot", "--name", "Report Writer", "--url", url]) as any;
     await waitForExit(fixture.child, { signal: "SIGTERM" });
     const workspace = join(dataDir, "workspaces", bot.id);
     const documents = [
@@ -51,10 +51,10 @@ it("exports long linked document names with their file types, including folder e
       try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; }
       catch { return false; }
     }, { timeout: 30_000 }).toBe(true);
-    expect(await runControlOmb(["doctor", "--url", url])).toMatchObject({ ok: true });
+    expect(await runControlFr(["doctor", "--url", url])).toMatchObject({ ok: true });
 
     const out = join(dataDir, "exported-reports");
-    const result = await runControlOmb(["export", "--thread", bot.activeTaskId, "--out", out, "--url", url]) as any;
+    const result = await runControlFr(["export", "--thread", bot.activeTaskId, "--out", out, "--url", url]) as any;
     expect(result.skipped).toEqual([]);
     expect(result.files).toHaveLength(documents.length);
     expect(new Set(result.files.map((file: any) => file.file)).size).toBe(documents.length);

@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), "omb-rename-recovery-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-rename-recovery-"));
   roots.push(root);
   const text = "---\nname: old-name\ndescription: Review a change.\n---\n# old-name\nReview it.\n";
   const skill = installLibrarySkill({ name: "old-name", instructions: text, source: "learn:test", reviewState: "approved", root });

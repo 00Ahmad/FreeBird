@@ -131,7 +131,7 @@ function agentBrowserTargetArg(target: string | undefined): Args {
 
 type Table = Record<string, (ask: Ask) => Call[]>;
 
-/** Each page function as the tool calls it makes, in order, on OpenMausBot's own Chrome driver. */
+/** Each page function as the tool calls it makes, in order, on FreeRaven's own Chrome driver. */
 const CHROME_CALLS: Table = {
   open: (ask) => [tool("open", { url: ask.url })],
   click: (ask) => [tool("click", chromeTargetArg(ask.target))],
@@ -425,7 +425,7 @@ export interface ScriptStep {
 }
 
 export interface ScriptDeps {
-  /** Truthy when the session runs on OpenMausBot's own Chrome driver; otherwise it is agent-browser. */
+  /** Truthy when the session runs on FreeRaven's own Chrome driver; otherwise it is agent-browser. */
   chrome: boolean;
   /** One ordinary tool call, as the router makes a bot's: its result, or what that call throws. */
   call(name: string, args: Args): Promise<unknown>;

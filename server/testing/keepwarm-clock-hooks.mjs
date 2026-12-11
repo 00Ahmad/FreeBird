@@ -1,7 +1,7 @@
 import { registerHooks } from 'node:module';
 
-const dataDir = process.env.OMB_DATA_DIR;
-if (!dataDir || dataDir !== process.env.HOME || process.env.OMB_TEST_KEEPWARM_CLOCK !== '1') {
+const dataDir = process.env.FR_DATA_DIR;
+if (!dataDir || dataDir !== process.env.HOME || process.env.FR_TEST_KEEPWARM_CLOCK !== '1') {
   throw new Error('The keep-warm clock requires an explicitly isolated fixture');
 }
 const keepWarm = new URL('../cache-keepwarm.ts', import.meta.url).href;

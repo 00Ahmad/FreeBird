@@ -2,8 +2,8 @@ import { b64u, type Bytes } from "./bytes.ts";
 import { encodePayload1, MAX_RECORD_BYTES, newConn, NoiseError, phoneHello, TRANSPORT_DIRECT, TRANSPORT_RELAY, type SessionKeys } from "./noise.ts";
 import { decodeFrame, encodeFrame, GO_AWAY, Mux, PING_INTERVAL_MS, PING_TIMEOUT_MS, YamuxError, type Frame } from "./yamux.ts";
 
-export const DIRECT_PROTOCOL = "omb-e2e.v1";
-export const RELAY_PROTOCOL = "omb-relay.v1";
+export const DIRECT_PROTOCOL = "fr-e2e.v1";
+export const RELAY_PROTOCOL = "fr-relay.v1";
 
 export const CLOSE = {
   normal: 1000,
@@ -55,7 +55,7 @@ interface Timers {
 }
 
 export interface DialOptions extends Timers {
-  /** `ws://host:port/v1/e2e` for Wi-Fi and Tailscale, `wss://relayN.openmausbot.com/v1/phone` for the relay. The direct
+  /** `ws://host:port/v1/e2e` for Wi-Fi and Tailscale, `wss://relayN.freeraven.com/v1/phone` for the relay. The direct
    * route refuses any Origin header (README section 4), so a web page always goes through the relay. */
   url: string;
   /** The pinned transport key `T.pub`. */

@@ -5,13 +5,13 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { cloudPairingSignature } from "./cloud-home.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { markLeftBehind } from "./testing/cloud-left-behind.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const HOST = "omb-t-0123456789ab.fly.dev";
+const HOST = "fr-t-0123456789ab.fly.dev";
 const secret = randomBytes(32).toString("base64url");
 
 it("recovers a partially reviewed skill batch through real server restarts and resumes it once", async () => {
@@ -60,12 +60,12 @@ globalThis.fetch = async (input, init) => {
     return result;
   };
   const pairOwner = async () => {
-    const body = JSON.stringify({ label: "OpenMausBot batch restart fixture", ttlSeconds: 300 });
+    const body = JSON.stringify({ label: "FreeRaven batch restart fixture", ttlSeconds: 300 });
     const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
     const granted = await fetch(`${url}/api/cloud/pairing`, { method: "POST", headers: {
       host: HOST, "x-forwarded-for": "203.0.113.9", "x-forwarded-proto": "https", "content-type": "application/json",
-      "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce,
-      "x-omb-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}`,
+      "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce,
+      "x-fr-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}`,
     }, body });
     expect(granted.status).toBe(200);
     const { code } = await granted.json() as { code: string };
@@ -74,9 +74,9 @@ globalThis.fetch = async (input, init) => {
   const start = async () => {
     const env = {
       ...verificationServerEnvironment({ FAKE_CLAUDE_VERSION: "2.1.284" }, dataDir, port),
-      OMB_CLOUD_ROLE: "home", OMB_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93",
-      OMB_CLOUD_ADMIN_URL: "https://cloud.example.test", OMB_CLOUD_BOOTSTRAP_SECRET: secret,
-      OMB_PUBLIC_URL: `https://${HOST}`,
+      FR_CLOUD_ROLE: "home", FR_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93",
+      FR_CLOUD_ADMIN_URL: "https://cloud.example.test", FR_CLOUD_BOOTSTRAP_SECRET: secret,
+      FR_PUBLIC_URL: `https://${HOST}`,
     };
     const log = openSync(logPath, "a", 0o600);
     child = spawn(process.execPath, ["--experimental-strip-types", "--import", pathToFileURL(hook).href, ...verificationServerArgs(env)], {

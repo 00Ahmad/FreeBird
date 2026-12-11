@@ -20,7 +20,7 @@ export const MAX_COMPANION_ENDPOINTS = 8;
 export function hostedCompanionUrl(value: string | undefined): string | null {
   const configured = value?.trim();
   if (!configured) return null;
-  return companionHttpsOrigin(configured, "OMB_COMPANION_HOSTED_URL");
+  return companionHttpsOrigin(configured, "FR_COMPANION_HOSTED_URL");
 }
 
 /** One origin, or one reason it cannot be a companion route. The variable name
@@ -47,14 +47,14 @@ function companionHttpsOrigin(configured: string, name: string): string {
   return parsed.origin;
 }
 
-/** Custom HTTPS origins in `OMB_COMPANION_EXTRA_URL` (commas or newlines), for a
+/** Custom HTTPS origins in `FR_COMPANION_EXTRA_URL` (commas or newlines), for a
  * self-hosted reverse proxy in front of this companion. Empty entries are skipped. */
 export function extraCompanionUrls(value: string | undefined): string[] {
   const origins = (value ?? "")
     .split(/[\n,]/)
     .map((entry) => entry.trim())
     .filter(Boolean)
-    .map((entry) => companionHttpsOrigin(entry, "OMB_COMPANION_EXTRA_URL"));
+    .map((entry) => companionHttpsOrigin(entry, "FR_COMPANION_EXTRA_URL"));
   return [...new Set(origins)].slice(0, MAX_COMPANION_ENDPOINTS);
 }
 

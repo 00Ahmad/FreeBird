@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { apiBase, responseError } from "./composio-project.ts";
 
-export const SIGN_IN_PAGE = process.env.OMB_COMPOSIO_WEB ?? "https://dashboard.composio.dev/";
+export const SIGN_IN_PAGE = process.env.FR_COMPOSIO_WEB ?? "https://dashboard.composio.dev/";
 /** The CLI's own bound (AUTHORIZATION_TIMEOUT_MINUTES): a longer wait outlives the session it waits for. */
 export const SIGN_IN_TIMEOUT_MS = 10 * 60_000;
 /** The CLI's poll interval (AUTHORIZATION_POLL_INTERVAL_SECONDS); polls closer together reuse the last answer. */
@@ -37,7 +37,7 @@ export function createComposioSignIn(options: { now?: () => number } = {}) {
       const res = await fetch(`${apiBase()}/cli/create-session`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ scope: "user", source: "OpenMausBot", code_challenge: challenge, code_challenge_method: "S256" }),
+        body: JSON.stringify({ scope: "user", source: "FreeRaven", code_challenge: challenge, code_challenge_method: "S256" }),
         signal: AbortSignal.timeout(15_000),
       });
       if (!res.ok) throw new Error(await responseError(res, `Composio sign-in: HTTP ${res.status}`));

@@ -1,6 +1,6 @@
 // Hook point for the source-available enterprise layer (enterprise/, under its own licence), loaded only when present:
 // core never imports it statically. Its one obligation is `register()`, turning a licence key into entitlements. The key
-// comes from <data>/license.key, OMB_LICENSE_KEY or the kept copy of the last one accepted (license-source.ts), and is
+// comes from <data>/license.key, FR_LICENSE_KEY or the kept copy of the last one accepted (license-source.ts), and is
 // read again while a server install runs.
 import { timingSafeEqual } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -52,10 +52,10 @@ export const LICENSE_WARN_DAYS = 30;
 export const LICENSE_GRACE_DAYS = 14;
 const DAY_MS = 24 * 60 * 60_000;
 
-/** OMB_ENTERPRISE_DIR alone when set; else beside the server root (a checkout, the npm package), then inside it (the Docker
+/** FR_ENTERPRISE_DIR alone when set; else beside the server root (a checkout, the npm package), then inside it (the Docker
  * image and the desktop ship dist-server/ alone). */
 export function enterpriseLayerDirs(env: NodeJS.ProcessEnv = process.env, serverRoot: string = SERVER_ROOT): string[] {
-  if (env.OMB_ENTERPRISE_DIR) return [env.OMB_ENTERPRISE_DIR];
+  if (env.FR_ENTERPRISE_DIR) return [env.FR_ENTERPRISE_DIR];
   return [join(serverRoot, "..", "enterprise"), join(serverRoot, "enterprise")];
 }
 
@@ -84,7 +84,7 @@ export interface WorkspaceAccessOptions {
   cookieName: string;
   closeSessionStreams(sessionId: string): void;
   entitled(): boolean;
-  /** The `chrome-extension://` origins whose copy of MausBot may redeem an app grant here. */
+  /** The `chrome-extension://` origins whose copy of FreeRaven may redeem an app grant here. */
   extensionOrigins?(): ReadonlySet<string>;
   /** This workspace's description, returned with an app session. */
   environment?(): unknown;
@@ -100,7 +100,7 @@ export interface WorkspaceAccess {
 }
 
 export function hostedWorkspaceConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.OMB_ADMIN_URL !== undefined || env.OMB_ADMIN_WORKSPACE !== undefined || env.OMB_ADMIN_MEMBERSHIP !== undefined;
+  return env.FR_ADMIN_URL !== undefined || env.FR_ADMIN_WORKSPACE !== undefined || env.FR_ADMIN_MEMBERSHIP !== undefined;
 }
 
 /** A partial setting is never standalone. */
@@ -112,9 +112,9 @@ export function hostedWorkspaceConfiguration(env: NodeJS.ProcessEnv = process.en
       if (url.protocol !== "https:" || (raw !== url.origin && raw !== `${url.origin}/`)) throw new Error("invalid origin");
       return url;
     };
-    if (!/^[a-z][a-z0-9-]{1,30}$/.test(env.OMB_ADMIN_WORKSPACE ?? "")) return null;
-    if (env.OMB_ADMIN_MEMBERSHIP !== undefined && !["local", "portal"].includes(env.OMB_ADMIN_MEMBERSHIP)) return null;
-    return { admin: origin(env.OMB_ADMIN_URL), tenant: origin(env.OMB_PUBLIC_URL), workspace: env.OMB_ADMIN_WORKSPACE!, portalMembership: env.OMB_ADMIN_MEMBERSHIP === "portal" };
+    if (!/^[a-z][a-z0-9-]{1,30}$/.test(env.FR_ADMIN_WORKSPACE ?? "")) return null;
+    if (env.FR_ADMIN_MEMBERSHIP !== undefined && !["local", "portal"].includes(env.FR_ADMIN_MEMBERSHIP)) return null;
+    return { admin: origin(env.FR_ADMIN_URL), tenant: origin(env.FR_PUBLIC_URL), workspace: env.FR_ADMIN_WORKSPACE!, portalMembership: env.FR_ADMIN_MEMBERSHIP === "portal" };
   } catch { return null; }
 }
 
@@ -131,7 +131,7 @@ export function workspaceMembership(env: NodeJS.ProcessEnv = process.env):
 
 /** Only on a dedicated, portal-managed server; never an HTTP setting or a desktop grant. */
 export function sharedWorkspaceFullAccessConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.OMB_SHARED_WORKSPACE_FULL_ACCESS === "1" && env.OMB_DESKTOP_PARENT !== "1" &&
+  return env.FR_SHARED_WORKSPACE_FULL_ACCESS === "1" && env.FR_DESKTOP_PARENT !== "1" &&
     hostedWorkspaceConfiguration(env)?.portalMembership === true;
 }
 
@@ -150,14 +150,14 @@ function oss(notice?: string): EditionStatus {
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
 
-const LAYER_WITHOUT_KEY = "enterprise layer present but there is no licence: neither license.key nor OMB_LICENSE_KEY is set";
+const LAYER_WITHOUT_KEY = "enterprise layer present but there is no licence: neither license.key nor FR_LICENSE_KEY is set";
 /** What a notice calls the licence in force: the file a person fixes, or the environment variable. */
-const keyName = () => held && held.source !== "env" ? "license.key" : "OMB_LICENSE_KEY";
+const keyName = () => held && held.source !== "env" ? "license.key" : "FR_LICENSE_KEY";
 
 /** Never throws: a broken layer or key degrades to the open-source edition with a notice saying what to fix. With no key
  * and no hosted workspace nothing of the layer can be used, so it is not loaded. `dataDir`: where license.key and
  * license.last-good are; server/index.ts leaves it out on a desktop, a Cloud home and a hosted workspace, which read
- * OMB_LICENSE_KEY alone. */
+ * FR_LICENSE_KEY alone. */
 export async function loadEnterpriseLayer(
   options: { dir?: string; licenseKey?: string; env?: NodeJS.ProcessEnv; serverRoot?: string; dataDir?: string; serverInstall?: boolean } = {},
 ): Promise<EditionStatus> {
@@ -165,14 +165,14 @@ export async function loadEnterpriseLayer(
   lastProblem = undefined;
   lastChangeLog = Number.NEGATIVE_INFINITY;
   const dirs = options.dir ? [options.dir] : enterpriseLayerDirs(options.env, options.serverRoot);
-  const envKey = options.licenseKey ?? process.env.OMB_LICENSE_KEY;
+  const envKey = options.licenseKey ?? process.env.FR_LICENSE_KEY;
   const entry = dirs.map(layerEntry).find((candidate) => candidate !== undefined);
   const reads = await readSources(options.dataDir);
   const keyGiven = reads.file.state !== "absent" || reads.lastGood.state !== "absent" || Boolean(envKey);
   everOffered = keyGiven;
   loaded = { entry, dataDir: options.dataDir, envKey, keyAtStart: keyGiven || options.serverInstall === true };
   if (!entry) {
-    const named = reads.file.state !== "absent" ? `${licenseFilePath(options.dataDir!)} holds a licence` : "OMB_LICENSE_KEY is set";
+    const named = reads.file.state !== "absent" ? `${licenseFilePath(options.dataDir!)} holds a licence` : "FR_LICENSE_KEY is set";
     return oss(keyGiven ? `${named} but no enterprise layer exists at ${dirs.join(" or ")}` : undefined);
   }
   if (!keyGiven && !hostedWorkspaceConfigured(options.env)) return oss(LAYER_WITHOUT_KEY);
@@ -213,7 +213,7 @@ function note(problem: string, log: (line: string) => void) {
 
 /** Where a licence came from, as a person would look for it. */
 function sourceName(source: LicenseSource): string {
-  return source === "env" ? "OMB_LICENSE_KEY" : source === "file" ? "license.key" : "license.last-good";
+  return source === "env" ? "FR_LICENSE_KEY" : source === "file" ? "license.key" : "license.last-good";
 }
 
 /** Positive when `a` was issued after `b`: the issue date, then `iat` when both carry it, then the later expiry. Equal
@@ -239,7 +239,7 @@ export function licenseServerRefusal(licensed: string | undefined, own: string |
   return `the licence was issued for server ${licensed}, not this one`;
 }
 
-/** Every licence on offer (license.key, OMB_LICENSE_KEY, the kept copy), each verified by the layer; the one issued last
+/** Every licence on offer (license.key, FR_LICENSE_KEY, the kept copy), each verified by the layer; the one issued last
  * wins, and on a tie the file, then the environment. On a re-read (`keep`) a licence in force is never replaced by one
  * issued before it, nor dropped for a broken or missing file: it stays until its grace ends. */
 async function grant(reads: { file: LicenseFileRead; lastGood: LicenseFileRead }, keep: boolean, log: (line: string) => void): Promise<EditionStatus> {
@@ -408,13 +408,13 @@ export function licenseState(now: number = Date.now()): LicenseState {
 }
 
 /** Whether this server reads licence files (a server install, or a server run from a checkout or npm), so has a licence
- * card and soft seats; false on a desktop, a Cloud home and a hosted workspace, which read OMB_LICENSE_KEY alone. */
+ * card and soft seats; false on a desktop, a Cloud home and a hosted workspace, which read FR_LICENSE_KEY alone. */
 export function licenseFilesUsed(): boolean {
   return Boolean(loaded?.dataDir);
 }
 
 /** Which licence `proof` (licenseStateProof) is of: the one in force, another this server accepted at its last read, or
- * none it knows. The MausBot connector presents it to read the licence state on a server where loopback is a service. */
+ * none it knows. The FreeRaven connector presents it to read the licence state on a server where loopback is a service. */
 export function licenseProofMatch(proof: string | undefined): "in-force" | "accepted" | null {
   if (!proof || !/^[0-9a-f]{64}$/.test(proof)) return null;
   const same = (known: string) => timingSafeEqual(Buffer.from(known), Buffer.from(proof));
@@ -422,7 +422,7 @@ export function licenseProofMatch(proof: string | undefined): "in-force" | "acce
   return [...acceptedProofs].some(same) ? "accepted" : null;
 }
 
-/** Whether this server has, or has had since it started, a licence on offer: license.key, OMB_LICENSE_KEY or the kept
+/** Whether this server has, or has had since it started, a licence on offer: license.key, FR_LICENSE_KEY or the kept
  * copy, accepted or not. A server that never had one shows no licence card. */
 export function licenseEverOffered(): boolean {
   return everOffered;
@@ -452,9 +452,9 @@ export function licenseWarning(status: EditionStatus): string | null {
 export function describeEdition(status: EditionStatus): string {
   if (status.edition === "enterprise") {
     const until = status.expiresAt ? ` until ${status.expiresAt}` : "";
-    return `openmausbot enterprise edition for ${status.customer}${until}: ${status.features.join(", ") || "no features"}`;
+    return `freeraven enterprise edition for ${status.customer}${until}: ${status.features.join(", ") || "no features"}`;
   }
-  return `openmausbot open-source edition${status.notice ? ` (${status.notice})` : ""}`;
+  return `freeraven open-source edition${status.notice ? ` (${status.notice})` : ""}`;
 }
 
 /** The edition as Settings shows it: a licence block only while an Enterprise licence is near or past expiry. */

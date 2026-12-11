@@ -78,7 +78,7 @@ describe("createOpenAIChatRuntime stream truncation retry", () => {
   });
 
   it("resends a cut in a round after a tool call ran, without running the tool twice", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-chat-trunc-tool-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-chat-trunc-tool-"));
     const script = join(dir, "fake-mcp.mjs");
     const receipt = join(dir, "receipt.log");
     writeFileSync(script, `#!/usr/bin/env node

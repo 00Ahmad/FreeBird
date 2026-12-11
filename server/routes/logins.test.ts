@@ -28,10 +28,10 @@ afterEach(async () => {
 });
 
 async function serve() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-login-routes-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-login-routes-"));
   dirs.push(dir);
   const store = new VaultStore({ dataDir: dir });
-  const vaults = { v1: { title: "Shared with OMB", items: [
+  const vaults = { v1: { title: "Shared with FR", items: [
     { id: "i1", title: "Example", urls: ["https://vault.example.com"], username: "vault-user", password: VAULT_PASSWORD },
   ] } };
   let down: Error | null = null;
@@ -135,7 +135,7 @@ describe("Settings → Logins routes", () => {
     expect((await call("POST", "/api/logins/1password", { token: "eyJhbGciOiJFUzI1NiJ9.fake-connect-token" })).body.error).toBe(LOGIN_ERRORS.notServiceAccount);
     expect(store.onePasswordToken()).toBeNull();
 
-    expect(await call("POST", "/api/logins/1password", { token: TOKEN })).toMatchObject({ status: 200, body: { onePassword: { connected: true, vaults: [{ id: "v1", title: "Shared with OMB", items: 1, bots: "all" }], items: 1 } } });
+    expect(await call("POST", "/api/logins/1password", { token: TOKEN })).toMatchObject({ status: 200, body: { onePassword: { connected: true, vaults: [{ id: "v1", title: "Shared with FR", items: 1, bots: "all" }], items: 1 } } });
     expect(store.onePasswordToken()).toBe(TOKEN);
     const listed = await call("GET", "/api/logins");
     expect(listed.body.logins).toEqual([expect.objectContaining({ site: "example.com", hosts: ["vault.example.com"], username: "vault-user", source: "1password", bots: "all" })]);
@@ -155,7 +155,7 @@ describe("Settings → Logins routes", () => {
   it("checks a 1Password key without keeping it: the vaults it reads by name, or which thing is wrong with it", async () => {
     const { store, logins, call, answers, vaults, setDown } = await serve();
     const check = (token: unknown) => call("POST", "/api/logins/1password/check", { token });
-    expect(await check(TOKEN)).toEqual({ status: 200, body: { vaults: ["Shared with OMB"] }, cache: "no-store" });
+    expect(await check(TOKEN)).toEqual({ status: 200, body: { vaults: ["Shared with FR"] }, cache: "no-store" });
     expect(store.onePasswordToken(), "nothing kept").toBeNull();
     expect((await call("GET", "/api/logins")).body).toEqual({ logins: [], onePassword: { connected: false } });
     expect(logins.sitesFor("pepper"), "no item read").toEqual([]);

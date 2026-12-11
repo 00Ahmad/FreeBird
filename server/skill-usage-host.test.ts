@@ -68,7 +68,7 @@ const HANDOFF = { botId: "teammate-bot", threadId: "handoff-thread" };
 
 describe("a saved workflow run", () => {
   it("is reported for the bot and thread that started it, from a chat, a routine and a hand-off", async () => {
-    const root = join(mkdtempSync(join(tmpdir(), "omb-skill-usage-")), "skills-library");
+    const root = join(mkdtempSync(join(tmpdir(), "fr-skill-usage-")), "skills-library");
     const name = nameFor("weekly");
     saveBurger(name, root);
     const route = await runRoute(root);

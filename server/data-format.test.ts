@@ -19,7 +19,7 @@ const released = JSON.parse(readFileSync(join(import.meta.dirname, "data-format-
 const WRITES_ONE = (DATA_FORMAT.writes as number) === 1;
 const dirs: string[] = [];
 const dataDir = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-data-format-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-data-format-"));
   dirs.push(dir);
   return dir;
 };
@@ -84,7 +84,7 @@ describe("the data folder's format marker", () => {
     const dir = dataDir();
     const marker = `${JSON.stringify({ format: 3, writtenBy: "0.2.0", writtenAt: "2027-01-01T00:00:00.000Z" })}\n`;
     writeFileSync(join(dir, DATA_FORMAT_FILE), marker);
-    const refusal = `OpenMausBot startup failed: the data in ${dir} was written by a newer OpenMausBot (0.2.0), in a format this version (0.1.152) cannot read. Nothing was changed. Install OpenMausBot 0.2.0 or newer, or put back the copy of the data taken before that update.`;
+    const refusal = `FreeRaven startup failed: the data in ${dir} was written by a newer FreeRaven (0.2.0), in a format this version (0.1.152) cannot read. Nothing was changed. Install FreeRaven 0.2.0 or newer, or put back the copy of the data taken before that update.`;
     expect(() => checkDataFormat(dir, "0.1.152", 2)).toThrow(new DataFormatError(refusal));
     expect(() => stampDataFormat(dir, "0.1.152", { writes: 2, reads: 2 })).toThrow(DataFormatError);
     expect(readFileSync(join(dir, DATA_FORMAT_FILE), "utf8")).toBe(marker);
@@ -129,7 +129,7 @@ describe("the data folder's format marker", () => {
     writeFileSync(join(dir, DATA_FORMAT_FILE), `\uFEFF${JSON.stringify({ format: 1, writtenBy: "0.1.151", writtenAt: "" })}`);
     expect(readDataFormat(dir)).toMatchObject({ format: 1, writtenBy: "0.1.151" });
     writeFileSync(join(dir, DATA_FORMAT_FILE), `\uFEFF${JSON.stringify({ format: 3, writtenBy: "0.2.0", writtenAt: "" })}`);
-    expect(() => checkDataFormat(dir, "0.1.152", 1)).toThrow("written by a newer OpenMausBot (0.2.0)");
+    expect(() => checkDataFormat(dir, "0.1.152", 1)).toThrow("written by a newer FreeRaven (0.2.0)");
   });
 
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)("starts on a marker this user cannot read, and on a folder it cannot write", () => {
@@ -214,7 +214,7 @@ describe("a server starting on a data folder", () => {
         ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
         ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
         ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: dir, USERPROFILE: dir, OMB_DATA_DIR: join(dir, "data"), OMB_PORT: String(await freePortBlock([0, 1])),
+        HOME: dir, USERPROFILE: dir, FR_DATA_DIR: join(dir, "data"), FR_PORT: String(await freePortBlock([0, 1])),
       },
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -237,7 +237,7 @@ describe("a server starting on a data folder", () => {
     const { code, stderr } = await start(dir, () => false);
     expect(code).toBe(1);
     expect(stderr.trim().split("\n").at(-1)).toBe(
-      `OpenMausBot startup failed: the data in ${data} was written by a newer OpenMausBot (99.0.0), in a format this version (${VERSION}) cannot read. Nothing was changed. Install OpenMausBot 99.0.0 or newer, or put back the copy of the data taken before that update.`,
+      `FreeRaven startup failed: the data in ${data} was written by a newer FreeRaven (99.0.0), in a format this version (${VERSION}) cannot read. Nothing was changed. Install FreeRaven 99.0.0 or newer, or put back the copy of the data taken before that update.`,
     );
     expect(readdirSync(data)).toEqual([DATA_FORMAT_FILE]);
   }, 60_000);

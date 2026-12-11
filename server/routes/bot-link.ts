@@ -69,7 +69,7 @@ const NOT_OWN = "This place is no longer one person's own, so its links to that 
 
 /** Security: a server asks My Cloud over https only. Plain http to this machine only under a test's own switch, which no
  * install sets. */
-const dialOriginAllowed = (where: string): boolean => where.startsWith("https://") ? cloudOriginAllowed(where) : process.env.OMB_TEST_LOOPBACK_CLOUD === "1" && cloudOriginAllowed(where);
+const dialOriginAllowed = (where: string): boolean => where.startsWith("https://") ? cloudOriginAllowed(where) : process.env.FR_TEST_LOOPBACK_CLOUD === "1" && cloudOriginAllowed(where);
 /** What marks a session as one computer's link, in the session's `userId`. */
 const LINK_USER = "bot-link:";
 export const linkSessionUser = (computerId: string): string => `${LINK_USER}${computerId}`.slice(0, 200);

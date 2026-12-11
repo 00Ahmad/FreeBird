@@ -4,7 +4,7 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, writeFileSy
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-fr.ts";
 import { serverVersion } from "./environment.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
@@ -60,7 +60,7 @@ beforeAll(async () => {
   helper.approvalMode = "full"; helper.autoApprove = false;
   for (const task of helper.tasks) { task.approvalMode = "full"; task.autoApprove = false; }
   writeRegistry(dataDir, { bots: saved });
-  const env = { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), OMB_APP_VERSION: serverVersion() };
+  const env = { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), FR_APP_VERSION: serverVersion() };
   const log = openSync(fixture.info.logPath, "a", 0o600);
   child = spawn(process.execPath, verificationServerArgs(env), { cwd: join(import.meta.dirname, ".."), env, stdio: ["ignore", log, log] });
   closeSync(log);
@@ -83,11 +83,11 @@ it("about gives this version's docs and guide, and doctor only looks", async () 
   const backupsBefore = backups();
   const [about, doctor] = await run("ON", [step({ action: "about" }), step({ action: "doctor" })]);
   expect(about.isError).toBe(false);
-  expect(about.text.startsWith(`This is OpenMausBot ${serverVersion()}.`)).toBe(true);
+  expect(about.text.startsWith(`This is FreeRaven ${serverVersion()}.`)).toBe(true);
   expect(about.text).toContain("## Where a question goes");
-  expect(about.text).not.toContain("~/.openmausbot");
+  expect(about.text).not.toContain("~/.freeraven");
   expect(doctor.isError).toBe(false);
-  expect(doctor.text).toMatch(/^Setup check of OpenMausBot .+ It only looked: nothing was changed\./);
+  expect(doctor.text).toMatch(/^Setup check of FreeRaven .+ It only looked: nothing was changed\./);
   expect(doctor.text).toMatch(/\[(ok|problem)\] AI engines: /);
   expect(doctor.text).toMatch(/\[(ok|problem)\] Data folder: /);
   expect(readFileSync(join(dataDir, "config.json"), "utf8")).toBe(configBefore);

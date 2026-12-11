@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("puts a skill on every bot of the person's with one tool call, and takes it off them all with one more", async () => {
@@ -20,7 +20,7 @@ it("puts a skill on every bot of the person's with one tool call, and takes it o
     expect(response.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
     return result;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
   const shared = async (bot: { id: string }) => ((await api("GET", `/api/bots/${bot.id}/skills`)).skills as any[]).filter((skill) => skill.name === "client-onboarding");
   const run = async (bot: { id: string; activeTaskId: string }, text: string, steps: unknown[]) => {
     const before = providerTurns().length;

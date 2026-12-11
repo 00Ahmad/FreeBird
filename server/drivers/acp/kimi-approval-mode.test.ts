@@ -22,7 +22,7 @@ describe("Kimi approval mode", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-kimi-mode-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-kimi-mode-"));
   });
 
   afterEach(async () => {
@@ -37,7 +37,7 @@ describe("Kimi approval mode", () => {
       config: { cli: FAKE_CLI, fullAuto: false },
       environment: {
         HOME: scratch, USERPROFILE: scratch, KIMI_CODE_HOME: join(scratch, ".kimi-code"),
-        OPENMAUSBOT_PROBE_LOCAL_INJECT: "0",
+        FREERAVEN_PROBE_LOCAL_INJECT: "0",
         FAKE_ACP_DUMP: join(scratch, "launch.json"),
         FAKE_ACP_RPC_DUMP: join(scratch, "rpc.json"),
         ...environment,

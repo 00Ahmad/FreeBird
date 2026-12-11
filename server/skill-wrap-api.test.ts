@@ -139,7 +139,7 @@ serve({
   const env = (extra: Record<string, string> = {}) => ({ ...bare(), STAND_IN_KEY: "key-1", ...extra });
   const text = (result: ToolResult) => result.content.map((part) => part.text).join("\n");
 
-  it("passes MausBot's own MCP server test, the one mcp_server test runs", async () => {
+  it("passes FreeRaven's own MCP server test, the one mcp_server test runs", async () => {
     const probed = await probeMcpServer({ command: process.execPath, args: [join(folder, "server.mjs")], env: { STAND_IN_KEY: "key-1" }, enabled: true }, 15_000);
     expect(probed).toMatchObject({ ok: true });
     expect(probed.ok && probed.tools.map((tool) => tool.name)).toEqual(["search_items", "big", "missing", "elsewhere", "echo", "refuse"]);

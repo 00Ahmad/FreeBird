@@ -1,5 +1,5 @@
 // A Claude process started before its conversation's first message connects its tool servers at once. Some of
-// OpenMausBot's own servers answer `tools/list` by asking the harness with the conversation's bearer, and the harness
+// FreeRaven's own servers answer `tools/list` by asking the harness with the conversation's bearer, and the harness
 // honours a bearer only while a turn runs, so that process lists nothing from them. Before the first turn takes the
 // process it asks the CLI to connect those servers again (the SDK's `reconnectMcpServer`, answered once the server is
 // connected and listed; Claude Code 2.1.321), now that the turn stands. A CLI that does not know the request cannot be
@@ -10,7 +10,7 @@ import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 /** The tool servers whose `tools/list` the harness answers: connected apps list through it too. Started ahead, those
  * answer from their last listing (mcp-list-front.ts) and list for real once connected again. */
 const LISTED_BY_HARNESS: ReadonlySet<string> = new Set(["browser", "computer", "data", "email", "device", "composio", OWN_APPS_SERVER]);
-/** OpenMausBot's own servers among those: a pi process is not started ahead of a turn that mounts one. */
+/** FreeRaven's own servers among those: a pi process is not started ahead of a turn that mounts one. */
 export const OWN_LISTED_BY_HARNESS: ReadonlySet<string> = new Set(["browser", "computer", "data", "email", "device"]);
 const RECONNECT_WAIT_MS = 3_000;
 

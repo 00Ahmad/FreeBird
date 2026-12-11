@@ -91,7 +91,7 @@ window.fetch = async (input, init) => {
   const file = /^\/api\/threads\/([^/]+)\/messages\/([^/]+)\/file$/.exec(url.pathname);
   if (file) {
     return new Response(JSON.stringify({ url: `/api/threads/${file[1]}/messages/${file[2]}/file?media=preview`, mime: "video/webm" }),
-      { status: 200, headers: { "content-type": "application/json", "x-openmausbot-media": "1" } });
+      { status: 200, headers: { "content-type": "application/json", "x-freeraven-media": "1" } });
   }
   return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
 };

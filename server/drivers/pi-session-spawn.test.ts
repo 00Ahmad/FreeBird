@@ -25,13 +25,13 @@ describe("Pi session spawn setup", () => {
   it.skipIf(process.platform === "win32")("isolates audience/conversation sandbox plans while resuming persisted turns", async () => {
     ensureDirs();
     chmodSync(cli, 0o755);
-    const dump = join(mkdtempSync(join(tmpdir(), "omb-pi-audience-")), "rpc.jsonl");
+    const dump = join(mkdtempSync(join(tmpdir(), "fr-pi-audience-")), "rpc.jsonl");
     const instance = await PiDriver.create({ instanceId: "pi-session-spawn", displayName: undefined, enabled: true,
       environment: { FAKE_PI_DUMP: dump, FAKE_PI_PERSIST_SESSION: "1", FAKE_PI_SESSION_FILE_IN_STATE_ONLY: "1" }, config: { cli, fullAuto: false } });
     const recorder = recordEvents(instance.adapter);
     // Every turn launches its own process here, so each resume is a launch with --session.
-    const keep = process.env.OMB_PI_SESSION_KEEP;
-    process.env.OMB_PI_SESSION_KEEP = "0";
+    const keep = process.env.FR_PI_SESSION_KEEP;
+    process.env.FR_PI_SESSION_KEEP = "0";
     const spawned = vi.spyOn(procs, "spawnCli");
     let audience: "member:alice" | "member:bob" | "team" = "member:alice";
     engineHomes.start({ dataDir: DATA_DIR, audienceOf: () => audience, threads: () => [] });
@@ -47,7 +47,7 @@ describe("Pi session spawn setup", () => {
       const started = recorder.events.find((event) => event.type === "session.started" && event.turnId === turnId);
       if (started?.type !== "session.started" || !started.sessionId) throw new Error("missing session file");
       const call = spawned.mock.calls.slice(before).find(([, args]) => args.includes("--session-dir"))!;
-      expect(call[2]!.box).toEqual({ rw: [dir, expect.stringContaining("omb-pi-mcp-")], engine: "piAgent" });
+      expect(call[2]!.box).toEqual({ rw: [dir, expect.stringContaining("fr-pi-mcp-")], engine: "piAgent" });
       const setup = { dataDir: DATA_DIR, home: join(DATA_DIR, ".."), codeRoots: [], engineRoots: [], bridges: [] };
       const request = { command: cli, args: call[1], env: {}, audience: { teamReadOnly: audience !== "team" } };
       expect(visibleInBox(planBox(setup, request), dir)).toBe("none");
@@ -84,8 +84,8 @@ describe("Pi session spawn setup", () => {
       expect(piSessionPath({ resumeCursor: first }, piSessionDir({ threadId: "different-thread", botId: "bot-a" }, "pi-session-spawn"))).toBeNull();
       expect(piSessionPath({ resumeCursor: first }, dirname(first))).toBe(first);
     } finally {
-      if (keep === undefined) delete process.env.OMB_PI_SESSION_KEEP;
-      else process.env.OMB_PI_SESSION_KEEP = keep;
+      if (keep === undefined) delete process.env.FR_PI_SESSION_KEEP;
+      else process.env.FR_PI_SESSION_KEEP = keep;
       recorder.stop();
       await instance.dispose();
     }
@@ -120,7 +120,7 @@ describe("Pi session spawn setup", () => {
     try {
       await expect(instance.adapter.sendTurn({ threadId: "pi-session-setup-fails", text: "hi" }))
         .rejects.toThrow("session directory is not writable");
-      expect(vi.mocked(mkdtempSync).mock.calls.filter(([prefix]) => String(prefix).includes("omb-pi-mcp-"))).toEqual([]);
+      expect(vi.mocked(mkdtempSync).mock.calls.filter(([prefix]) => String(prefix).includes("fr-pi-mcp-"))).toEqual([]);
       expect(spawned).not.toHaveBeenCalled();
     } finally {
       await instance.dispose();

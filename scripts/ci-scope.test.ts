@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 function fixture(source = "src/page.ts") {
-  const directory = mkdtempSync(join(tmpdir(), "omb-ci-scope-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-ci-scope-"));
   temporaryDirectories.push(directory);
   const git = (...args: string[]) => execFileSync("git", args, { cwd: directory, encoding: "utf8" }).trim();
   git("init", "--quiet");
@@ -104,9 +104,9 @@ describe("vitest matrix", () => {
 describe("slow e2e files on a pull request", () => {
   // test -> own module -> server/index.ts (which reaches a server module), and the harness -> its own module.
   const edges: Record<string, string[]> = {
-    "server/slow.e2e.test.ts": ["server/feature.ts", "scripts/control-omb.ts"],
+    "server/slow.e2e.test.ts": ["server/feature.ts", "scripts/control-fr.ts"],
     "server/feature.ts": ["server/feature-helper.ts"],
-    "scripts/control-omb.ts": ["server/index.ts", "server/headless/client.ts"],
+    "scripts/control-fr.ts": ["server/index.ts", "server/headless/client.ts"],
     "server/index.ts": ["server/other.ts", "server/feature.ts"],
   };
   const graph = { closure: (entries: string[], { stop = new Set<string>() } = {}) => {
@@ -125,7 +125,7 @@ describe("slow e2e files on a pull request", () => {
     for (const file of ["server/slow.e2e.test.ts", "server/feature.ts", "server/feature-helper.ts", "server/feature-fixture.json",
       "electron/slow-main.mjs", "server/wired/part.ts"]) expect(deferred([file]), file).toBe(false);
     // What only the server it starts loads, the server's entry itself, and the harness every e2e file shares.
-    for (const file of ["server/other.ts", "server/index.ts", "scripts/control-omb.ts", "server/headless/client.ts", "src/App.tsx"]) expect(deferred([file]), file).toBe(true);
+    for (const file of ["server/other.ts", "server/index.ts", "scripts/control-fr.ts", "server/headless/client.ts", "src/App.tsx"]) expect(deferred([file]), file).toBe(true);
   });
 
   it("lists only e2e files there are, never one that caught a real break on a pull request", () => {
@@ -161,7 +161,7 @@ describe("CI path scope", () => {
 
   it("runs a test under scripts/ wherever the suite runs, and in a job only when the job runs that test", () => {
     expect(selectCiScope(["scripts/generate-locale.test.mjs"])).toEqual({ areas: ["script-tests"], checks: ["host-tests", "linux-tests"] });
-    expect(selectCiScope(["scripts/generate-locale.test.mjs", "scripts/testing/control-omb-ui.e2e.test.ts"]))
+    expect(selectCiScope(["scripts/generate-locale.test.mjs", "scripts/testing/control-fr-ui.e2e.test.ts"]))
       .toEqual({ areas: ["script-tests"], checks: ["host-tests", "linux-tests", "ui-smoke"] });
     expect(selectCiScope(["scripts/testing/browser-passkey.e2e.test.ts"]).checks).toEqual(["browser-identity", "host-tests", "linux-tests"]);
     expect(selectCiScope(["server/browser/cdp/s4-dialogs.e2e.test.ts"], { reach: reachNothing }).checks).toContain("browser-driver");
@@ -324,7 +324,7 @@ describe("CI outputs", () => {
       "server/cloud-team-inbox.e2e.test.ts",
       "server/cloud-team-inbox-reasons.e2e.test.ts",
       "server/cloud-team-included-hosting.e2e.test.ts",
-      "server/cloud-team-mausbot-reach.e2e.test.ts",
+      "server/cloud-team-freeraven-reach.e2e.test.ts",
       "server/cloud-team-member-secrets.e2e.test.ts",
       "server/cloud-team-network-connector.e2e.test.ts",
       "server/cloud-team-new-chat-private.e2e.test.ts",
@@ -411,7 +411,7 @@ describe("CI outputs", () => {
       "server/question-routing.e2e.test.ts",
       "server/team-protocol.e2e.test.ts",
       "server/team-small-fixes.e2e.test.ts",
-      "server/team-mausbot-followup.e2e.test.ts",
+      "server/team-freeraven-followup.e2e.test.ts",
       "server/team-no-ai.e2e.test.ts",
       "server/team-phone-data.e2e.test.ts",
       "server/team-refused-handoff.e2e.test.ts",
@@ -424,7 +424,7 @@ describe("CI outputs", () => {
       "server/bot-api-team.e2e.test.ts",
       "server/cloud-team-conversation-share.e2e.test.ts",
       "server/cloud-team-first-look.e2e.test.ts",
-      "server/cloud-team-mausbot-own-chat.e2e.test.ts",
+      "server/cloud-team-freeraven-own-chat.e2e.test.ts",
       "server/connector-stayed.e2e.test.ts",
       "server/email/host.test.ts",
       "server/email/inline-images.test.ts",
@@ -538,7 +538,7 @@ describe("the Linux work in the static job, on a Boat VM", () => {
     writeFileSync(eventPath, JSON.stringify({ pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } } }));
     const result = spawnSync(process.execPath, [script], {
       cwd: directory, encoding: "utf8", timeout: 5_000,
-      env: { ...process.env, GITHUB_EVENT_NAME: "pull_request", GITHUB_EVENT_PATH: eventPath, GITHUB_OUTPUT: outputPath, OMB_CI_LINUX_IN_STATIC: "true" },
+      env: { ...process.env, GITHUB_EVENT_NAME: "pull_request", GITHUB_EVENT_PATH: eventPath, GITHUB_OUTPUT: outputPath, FR_CI_LINUX_IN_STATIC: "true" },
     });
     expect(result.status, result.stderr).toBe(0);
     expect(outputs(readFileSync(outputPath, "utf8"))).toEqual(moveLinuxIntoStatic(ciOutputs(selectCiScope(["src/App.tsx"]), LINUX)));
@@ -557,7 +557,7 @@ describe("Windows on a pull request", () => {
   });
 
   it.each([
-    "build/installer.nsh", "electron-builder.yml", "maus.ps1", "scripts/build-cua-win.mjs", "electron/cua-windows-isolation.mjs",
+    "build/installer.nsh", "electron-builder.yml", "raven.ps1", "scripts/build-cua-win.mjs", "electron/cua-windows-isolation.mjs",
     "scripts/smoke-cua-win-embedded.mjs", "server/win32-paths.ts", "server/shell/windows.ts", "server/foo.win32.test.ts",
     "pnpm-lock.yaml", "pnpm-workspace.yaml", ".gitattributes", "vite.config.ts",
     "third_party/browser/agent-browser-windows-stdio.patch", ".github/workflows/ci.yml", "scripts/ci-scope.mjs",
@@ -569,7 +569,7 @@ describe("Windows on a pull request", () => {
 
   it.each([
     "server/index.ts", "src/components/WindowFrame.tsx", "server/darwin.ts", "server/twin.ts", "scripts/verify-sidebar.ts",
-    "scripts/testing/rail-preview.tsx", "scripts/control-omb.ts", ".github/workflows/boat.yml", "tsconfig.json", "server/delta-context.e2e.test.ts",
+    "scripts/testing/rail-preview.tsx", "scripts/control-fr.ts", ".github/workflows/boat.yml", "tsconfig.json", "server/delta-context.e2e.test.ts",
     // The desktop app's other code, a workflow the Windows jobs do not run, the macOS smokes and a package.json alone.
     "electron/main.mjs", "electron/chrome-rail.d.mts", ".github/workflows/package-win.yml", "scripts/smoke-approval-modes.cjs",
     "scripts/prepare-android-tools.mjs", "scripts/ci-import-graph.mjs", "package.json",
@@ -801,7 +801,7 @@ describe("jobs that load only part of the server", () => {
     const ci = parse(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8"));
     const filters = (run: string) => run.split(/\s+/).filter((word) => /^(?:scripts|server|evals)\//.test(word));
     const runOf = (job: string, name: string) => (ci.jobs[job].steps as { name?: string; run?: string }[]).find((step) => step.name === name)!.run!;
-    expect(filters(runOf("ui-smoke", "Drive the real renderer through control-omb ui"))).toEqual(JOB_TESTS["ui-smoke"]);
+    expect(filters(runOf("ui-smoke", "Drive the real renderer through control-fr ui"))).toEqual(JOB_TESTS["ui-smoke"]);
     expect(filters(runOf("browser-identity", "Drive a real Chrome through the launcher"))).toEqual(JOB_TESTS["browser-identity"]);
     expect(filters(runOf("browser-driver", "S4 on the runner's Google Chrome"))).toEqual(JOB_TESTS["browser-driver"]);
     // The container leg runs a subset of the same files.
@@ -838,7 +838,7 @@ describe("the renderer's tests on a renderer change", () => {
       for (const loader of loadedBy.get(pending.pop()!) ?? []) if (!seen.has(loader)) { seen.add(loader); pending.push(loader); }
     }
     // A test that mounts a renderer page by its entry's path ("/scripts/testing/x-preview.tsx") or a vite build.
-    const mounts = (file: string) => /mountPreview\(|["'`]\/(?:src|scripts)\/[^"'`]+\.tsx["'`]|OMB_UI_DIST/.test(readFileSync(join(ROOT, file), "utf8"));
+    const mounts = (file: string) => /mountPreview\(|["'`]\/(?:src|scripts)\/[^"'`]+\.tsx["'`]|FR_UI_DIST/.test(readFileSync(join(ROOT, file), "utf8"));
     for (const test of tests.filter(mounts)) {
       expect(VITEST_SUBSETS["web-tests"].files.some((filter) => test.includes(filter)), `${test} mounts the renderer`).toBe(true);
     }
@@ -945,7 +945,7 @@ describe("CI scope CLI", () => {
 });
 
 const pkg = (version: string, extra: Record<string, unknown> = {}) =>
-  `${JSON.stringify({ name: "openmausbot", private: true, version, scripts: { test: "vitest run" }, ...extra }, null, 2)}\n`;
+  `${JSON.stringify({ name: "freeraven", private: true, version, scripts: { test: "vitest run" }, ...extra }, null, 2)}\n`;
 
 describe("version-only package.json", () => {
   it("is only a changed top-level version", () => {
@@ -959,7 +959,7 @@ describe("version-only package.json", () => {
     ["a dependency added", pkg("0.1.100"), pkg("0.1.101", { dependencies: { zod: "4" } })],
     ["a script changed", pkg("0.1.100"), pkg("0.1.101").replace("vitest run", "vitest run --bail")],
     ["a nested version changed", pkg("0.1.100", { engines: { version: "1" } }), pkg("0.1.101", { engines: { version: "2" } })],
-    ["other keys reordered", pkg("0.1.100"), JSON.stringify({ private: true, name: "openmausbot", version: "0.1.101", scripts: { test: "vitest run" } })],
+    ["other keys reordered", pkg("0.1.100"), JSON.stringify({ private: true, name: "freeraven", version: "0.1.101", scripts: { test: "vitest run" } })],
     ["no version before", JSON.stringify({ name: "x" }), JSON.stringify({ name: "x", version: "1.0.0" })],
     ["not JSON", "{", pkg("0.1.101")],
     ["not an object", "[]", "[]"],

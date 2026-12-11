@@ -259,7 +259,7 @@ export function ShareComputerPanel({ network, advanced, onBack, onShareTailnet, 
               })}
               {picked === CUSTOM && customUsable && <div className="flex flex-col gap-1 ps-8">
                 <input id={customId} value={custom} onChange={(event) => { reset(); setCustom(event.target.value); }} aria-label={t("devices.share.kind.custom")}
-                  aria-invalid={Boolean(typedProblem) || undefined} placeholder="https://maus.example.com" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                  aria-invalid={Boolean(typedProblem) || undefined} placeholder="https://raven.example.com" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   className={cn(SETTINGS_INPUT, "font-normal")} />
                 {typedProblem && <span role="alert" className="text-[12px] leading-4 text-danger">{t(TYPED_PROBLEM[typedProblem])}</span>}
               </div>}

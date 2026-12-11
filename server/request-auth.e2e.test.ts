@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { request } from "node:http";
 import { describe, expect, it } from "vitest";
 
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-fr.ts";
 import { BROWSER_SIGN_IN } from "./request-auth.ts";
 
 /** Headers set exactly as given: Chrome's Sec-Fetch-* and Origin, which a page cannot change. */
@@ -29,7 +29,7 @@ const navigation = { "sec-fetch-site": "none", "sec-fetch-mode": "navigate", "se
 
 describe("a browser on a self-hosted server's own machine", () => {
   it("is refused until it signs in once with a pairing code, while the CLI keeps working", async () => {
-    const fixture = await launchVerificationServer({ OMB_DEV_TRUST_LOCAL_BROWSER: "0" });
+    const fixture = await launchVerificationServer({ FR_DEV_TRUST_LOCAL_BROWSER: "0" });
     const url = fixture.info.url;
     try {
       for (const headers of [fromPage(url), otherPage, navigation]) {
@@ -44,7 +44,7 @@ describe("a browser on a self-hosted server's own machine", () => {
       });
       expect(socket.status).toBe(401);
       // Public routes still answer a stranger: the sign-in page needs them.
-      expect(await raw(url, "/api/health", fromPage(url)).then((answer) => JSON.parse(answer.body))).toEqual({ app: "openmausbot" });
+      expect(await raw(url, "/api/health", fromPage(url)).then((answer) => JSON.parse(answer.body))).toEqual({ app: "freeraven" });
 
       // The CLI is Node's fetch, which sends Sec-Fetch-Mode alone.
       const cli = await fetch(`${url}/api/bots`);
@@ -68,10 +68,10 @@ describe("a browser on a self-hosted server's own machine", () => {
   it("on a packaged desktop, is not given the keys saved in an MCP server's arguments without the desktop's token", async () => {
     const owner = randomBytes(32).toString("base64url");
     const realFetch = globalThis.fetch;
-    globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-openmausbot-desktop-owner": owner } });
-    const fixture = await launchVerificationServer({ OMB_TEST_DESKTOP_OWNER_TOKEN: owner }).finally(() => { globalThis.fetch = realFetch; });
+    globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-freeraven-desktop-owner": owner } });
+    const fixture = await launchVerificationServer({ FR_TEST_DESKTOP_OWNER_TOKEN: owner }).finally(() => { globalThis.fetch = realFetch; });
     const url = fixture.info.url;
-    const asDesktop = { "x-openmausbot-desktop-owner": owner, "content-type": "application/json" };
+    const asDesktop = { "x-freeraven-desktop-owner": owner, "content-type": "application/json" };
     try {
       const saved = await fetch(`${url}/api/mcp/servers`, { method: "POST", headers: asDesktop,
         body: JSON.stringify({ name: "docs", command: "npx", args: ["-y", "docs-mcp", "--api-key", "sk-live-secret-0123456789"] }) });

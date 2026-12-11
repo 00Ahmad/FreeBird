@@ -14,7 +14,7 @@ afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: tru
 const ACME = { id: "team-acme", name: "Acme" };
 
 function waitsFor(settled: string[][]) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-bot-moves-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-bot-moves-"));
   dirs.push(dir);
   return new WaitManager({
     file: join(dir, "waits.json"), probes: { stamp: async () => null }, sourceAlive: () => true, botBusy: () => false,
@@ -105,8 +105,8 @@ describe("My Cloud holding a bot while it moves into a team", () => {
 describe("a bot moving from this computer to My Cloud", () => {
   const MY_CLOUD = { id: MY_CLOUD_TEAM, name: "My Cloud" };
   function here() {
-    const bots = new Map<string, Record<string, unknown>>([["scout", { id: "scout", name: "Scout" }], ["pip", { id: "pip", name: "Pip" }], ["maus", { id: "maus", name: "Maus", defaultBot: { v: 1 } }]]);
-    const groups = [{ id: "both", memberIds: ["scout", "pip"], dm: false }, { id: "alone", memberIds: ["scout", "maus"], dm: false }];
+    const bots = new Map<string, Record<string, unknown>>([["scout", { id: "scout", name: "Scout" }], ["pip", { id: "pip", name: "Pip" }], ["raven", { id: "raven", name: "Raven", defaultBot: { v: 1 } }]]);
+    const groups = [{ id: "both", memberIds: ["scout", "pip"], dm: false }, { id: "alone", memberIds: ["scout", "raven"], dm: false }];
     const routines = [{ id: "brief", botId: "scout", enabled: true }];
     const removed: string[] = [];
     const moves = createBotMoves({
@@ -126,7 +126,7 @@ describe("a bot moving from this computer to My Cloud", () => {
     expect(routines[0]!.enabled).toBe(false);
     expect(bots.get("scout")).toMatchObject({ hidden: true, movedTo: { state: "moved" } });
     expect(groups.find((group) => group.id === "both")!.memberIds, "the room goes on here without it").toEqual(["pip"]);
-    expect(groups.find((group) => group.id === "alone")!.memberIds, "only the helper every place has is left").toEqual(["scout", "maus"]);
+    expect(groups.find((group) => group.id === "alone")!.memberIds, "only the helper every place has is left").toEqual(["scout", "raven"]);
   });
 
   it("is here again as it went if My Cloud ends, its automations left off", async () => {
@@ -165,7 +165,7 @@ describe("a bot coming back from My Cloud to this computer, and going there agai
 
   /** One place's server: a stub of Scout (or Scout live), its routines, webhook and app event, the MCP servers it has. */
   function place({ computer = true, scout = "stub" as "stub" | "live" | "arriving" | "none", createdAt = 0, busy = false } = {}) {
-    const dir = mkdtempSync(join(tmpdir(), "omb-move-back-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-move-back-"));
     dirs.push(dir);
     let clock = 10 * MINUTE;
     const bots = new Map<string, Record<string, unknown>>();

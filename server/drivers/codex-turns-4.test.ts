@@ -21,8 +21,8 @@ describe("CodexDriver turns (fake app-server)", () => {
   const fx = useCodexTurns();
 
   it.each([
-    ["Cloud home", "OMB_CLOUD_ROLE", "home"],
-    ["hosted enterprise", "OMB_ADMIN_URL", "https://admin.example.test"],
+    ["Cloud home", "FR_CLOUD_ROLE", "home"],
+    ["hosted enterprise", "FR_ADMIN_URL", "https://admin.example.test"],
   ])("signs each added ChatGPT account in on %s with Codex's device code, in a Codex home of its own", async (_name, variable, value) => {
     vi.stubEnv(variable, value);
     const planCalls = (["models", "accessToken", "snapshot", "start", "signOut"] as const)
@@ -209,7 +209,7 @@ describe("CodexDriver turns (fake app-server)", () => {
   it("reports local ChatGPT sign-out with a warning when remote revocation is unconfirmed", async () => {
     vi.spyOn(ChatGptPlanAuthController.prototype, "models").mockResolvedValue({ default: "gpt-6.1-sol", options: [{ id: "gpt-6.1-sol", label: "GPT-6.1 Sol" }] });
     vi.spyOn(ChatGptPlanAuthController.prototype, "snapshot").mockResolvedValue({ authenticated: false });
-    const message = "Signed out locally, but remote revocation was not confirmed. Disconnect OpenMausBot in ChatGPT Settings → Usage to end access there.";
+    const message = "Signed out locally, but remote revocation was not confirmed. Disconnect FreeRaven in ChatGPT Settings → Usage to end access there.";
     vi.spyOn(ChatGptPlanAuthController.prototype, "signOut").mockRejectedValue(Object.assign(new Error(message), { code: "chatgpt_revocation_unconfirmed" }));
     await fx.create({ authMode: "chatgpt-plan" });
     await expect(fx.instance.signOut!()).resolves.toBeUndefined();
@@ -325,7 +325,7 @@ describe("CodexDriver turns (fake app-server)", () => {
   it("completes a turn whose process exit could not be confirmed without waiting for the stall watchdog", async () => {
     await fx.create();
     vi.stubEnv("FAKE_CODEX_STOP_RETRY_MS", "50");
-    vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+    vi.stubEnv("FR_CODEX_SESSION_KEEP", "0");
     const stopping = vi.spyOn(procs, "killCliTree").mockResolvedValueOnce(false);
     await fx.instance.adapter.sendTurn({ threadId: "t-stop-unconfirmed", text: "hi" });
     await expect(fx.recorder.until((e) => e.type === "turn.completed", 10_000)).resolves.toMatchObject({ ok: true, stopReason: null });
@@ -360,7 +360,7 @@ describe("CodexDriver turns (fake app-server)", () => {
   it("starts at most the host's launch slots at once and runs the rest as slots free", async () => {
     await fx.create();
     const log = join(fx.scratch, "startups.ndjson");
-    vi.stubEnv("OMB_CODEX_LAUNCH_SLOTS", "2");
+    vi.stubEnv("FR_CODEX_LAUNCH_SLOTS", "2");
     vi.stubEnv("FAKE_CODEX_STARTUP_DELAY_MS", "150");
     vi.stubEnv("FAKE_CODEX_STARTUP_LOG", log);
     const threads = Array.from({ length: 10 }, (_, index) => `t-slot-${index}`);
@@ -382,7 +382,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it("frees a launch slot once the turn is running, and a stop while waiting ends the waiting turn", async () => {
     await fx.create({ mode: "approval" });
-    vi.stubEnv("OMB_CODEX_LAUNCH_SLOTS", "1");
+    vi.stubEnv("FR_CODEX_LAUNCH_SLOTS", "1");
     vi.stubEnv("FAKE_CODEX_STARTUP_DELAY_MS", "300");
     await Promise.all(["t-slot-held-1", "t-slot-held-2"].map((threadId) => fx.instance.adapter.sendTurn({ threadId, text: "one" })));
     await expect.poll(() => fx.recorder.events.filter((e) => e.type === "request.opened").length, { timeout: 15_000 }).toBe(2);
@@ -405,9 +405,9 @@ describe("CodexDriver turns (fake app-server)", () => {
   });
 
   it("names a missing Company API key or CODEX_HOME instead of one blanket refusal", async () => {
-    await fx.create({ managed: true, environment: { OPENMAUSBOT_COMPANY_API_KEY: "" } });
+    await fx.create({ managed: true, environment: { FREERAVEN_COMPANY_API_KEY: "" } });
     await expect(fx.instance.adapter.sendTurn({ threadId: "company-no-key", text: "hi", model: "company-codex-model" }))
-      .rejects.toThrow("OPENMAUSBOT_COMPANY_API_KEY is missing");
+      .rejects.toThrow("FREERAVEN_COMPANY_API_KEY is missing");
     await fx.create({ managed: true, environment: { CODEX_HOME: "" } });
     await expect(fx.instance.adapter.sendTurn({ threadId: "company-no-home", text: "hi", model: "company-codex-model" }))
       .rejects.toThrow("CODEX_HOME is missing");
@@ -431,7 +431,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       "initialize", "initialized", "config/read", "thread/resume", "thread/start", "turn/start",
     ]);
     expect(seen.calls.find((call: { method: string }) => call.method === "thread/start").params).toMatchObject({
-      model: "company-codex-model", modelProvider: "openmaus_company", cwd: fx.scratch,
+      model: "company-codex-model", modelProvider: "freeraven_company", cwd: fx.scratch,
       developerInstructions: expect.stringContaining("Keep current bot rules."),
       approvalPolicy: "never", sandbox: "danger-full-access", ephemeral: false,
     });
@@ -439,7 +439,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       threadId: "codex-thread-1",
       input: [{ type: "text", text: recoveryText }, { type: "image", url: "data:image/png;base64,aQ==" }],
     });
-    expect(seen.argv).toContain('model_provider="openmaus_company"');
+    expect(seen.argv).toContain('model_provider="freeraven_company"');
     expect(JSON.stringify(seen.argv)).not.toContain("synthetic-company-fixture");
     expect(fx.recorder.events.filter((event) => event.type === "session.started")).toMatchObject([{ sessionId: "codex-thread-1", rebuilt: true }]);
   });
@@ -586,7 +586,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       const expectedDeveloper = system
         ? `${system}${codexSandboxSuffix}`
         : codexSandboxSuffix
-          ? `No OpenMausBot bot-specific instructions remain.${codexSandboxSuffix}`
+          ? `No FreeRaven bot-specific instructions remain.${codexSandboxSuffix}`
           : "";
       // A call naming a permission profile leaves the sandbox to that profile, so it carries no sandbox note; the
       // legacy-sandbox retry after a refused profile does.
@@ -594,7 +594,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       if (index > 0) expect(threadCalls[0].method).toBe("thread/resume");
       const updates = calls.filter((call) => call.method === "thread/inject_items");
       expect(updates).toHaveLength(index === 2 || index === 3 ? 1 : 0);
-      if (updates.length) expect(JSON.stringify(updates[0].params)).toContain(system || "No OpenMausBot bot-specific instructions remain.");
+      if (updates.length) expect(JSON.stringify(updates[0].params)).toContain(system || "No FreeRaven bot-specific instructions remain.");
       for (const call of calls.filter((call) => call.method === "turn/start")) {
         expect(call.params.input).toEqual([{ type: "text", text: `message-${index}` }]);
       }
@@ -621,7 +621,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       expect(calls.find((call: { method: string }) => call.method === "thread/start").params.developerInstructions).toBe(`Bot rules.${modeSuffix}\n\nPrivate native rules.`);
       const updates = calls.filter((call: { method: string }) => call.method === "thread/inject_items");
       expect(updates).toHaveLength(index ? 1 : 0);
-      if (index) expect(JSON.stringify(updates[0].params)).toContain(JSON.stringify(`No OpenMausBot bot-specific instructions remain.${modeSuffix}\n\nPrivate native rules.`).slice(1, -1));
+      if (index) expect(JSON.stringify(updates[0].params)).toContain(JSON.stringify(`No FreeRaven bot-specific instructions remain.${modeSuffix}\n\nPrivate native rules.`).slice(1, -1));
       expect(calls.filter((call: { method: string }) => call.method === "turn/start").at(-1).params.input).toEqual([{ type: "text", text: `message-${index}` }]);
     }
     const nativeLog = readFileSync(join(NATIVE_DIR, `${threadId}.ndjson`), "utf8");
@@ -849,14 +849,14 @@ describe("CodexDriver turns (fake app-server)", () => {
       requestType: "question",
       tool: "ask_user",
       summary: "Which source should I use?",
-      choices: ["Directly in OpenMausBot", "The official server in Executor"],
-      questions: [{ question: "Which source should I use?", options: [{ label: "Directly in OpenMausBot" }, { label: "The official server in Executor" }] }],
+      choices: ["Directly in FreeRaven", "The official server in Executor"],
+      questions: [{ question: "Which source should I use?", options: [{ label: "Directly in FreeRaven" }, { label: "The official server in Executor" }] }],
     });
     expect(fx.recorder.events.find((e) => e.type === "item.completed" && e.itemType === "assistant_text")).toMatchObject({
-      text: "Which source should I use?\n- Directly in OpenMausBot\n- The official server in Executor",
+      text: "Which source should I use?\n- Directly in FreeRaven\n- The official server in Executor",
     });
 
-    const answer = "The user answered your questions.\n\nQ: Which source should I use?\nA: Directly in OpenMausBot";
+    const answer = "The user answered your questions.\n\nQ: Which source should I use?\nA: Directly in FreeRaven";
     await expect(fx.instance.adapter.respondToRequest("t-async-question", opened.requestId!, { behavior: "answer", message: answer })).resolves.toBe("answered");
     expect(await fx.recorder.until((e) => e.type === "request.resolved")).toMatchObject({ requestId: opened.requestId, behavior: "answer", source: "user" });
     expect(JSON.parse(readFileSync(dump, "utf8")).calls.find((c: any) => c.method === "turn/steer")?.params?.input).toEqual([{ type: "text", text: answer }]);

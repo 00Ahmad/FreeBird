@@ -40,7 +40,7 @@ describe("buildSrcdoc", () => {
   it("puts the theme style and the helper after the meta, before the content, only for bot HTML", () => {
     const bot = buildSrcdoc({ html: "<p>x</p>", csp: CSP, botHelper: true });
     expect(bot).toBe(`${head}<style>${APP_THEME_STYLE}</style><script>${APP_HELPER_SOURCE}</script><script>${APP_POINT_SOURCE}</script><p>x</p>`);
-    expect(buildSrcdoc({ html: "<p>x</p>", csp: CSP })).not.toContain("mausbot");
+    expect(buildSrcdoc({ html: "<p>x</p>", csp: CSP })).not.toContain("freeraven");
   });
 
   it.each([
@@ -126,10 +126,10 @@ describe("a bot page's declared uses", () => {
     const script = /<script>(.*?)<\/script>/.exec(html)![1]!;
     const window: Record<string, unknown> = { matchMedia: () => ({ matches: false }), open: () => null };
     new Function("window", "matchMedia", script)(window, window.matchMedia);
-    const mausbot = window.mausbot as { data: { query(): Promise<unknown> }; state: { set(): Promise<unknown> }; connectors: { call(): Promise<unknown>; list(): Promise<unknown> } };
-    await expect(mausbot.connectors.call()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
-    await expect(mausbot.connectors.list()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
-    await expect(mausbot.data.query()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
-    await expect(mausbot.state.set()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
+    const freeraven = window.freeraven as { data: { query(): Promise<unknown> }; state: { set(): Promise<unknown> }; connectors: { call(): Promise<unknown>; list(): Promise<unknown> } };
+    await expect(freeraven.connectors.call()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
+    await expect(freeraven.connectors.list()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
+    await expect(freeraven.data.query()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
+    await expect(freeraven.state.set()).rejects.toThrow(PUBLISHED_PAGE_NO_BOT);
   });
 });

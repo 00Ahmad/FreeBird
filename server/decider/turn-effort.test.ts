@@ -95,8 +95,8 @@ describe("automatic turn effort", () => {
   });
 
   it("stays off for Cloud's included decisions, which the relay does not accept", () => {
-    vi.stubEnv("OMB_CLOUD_DECIDER_URL", "https://cloud.example.test/api/cloud/services/decider");
-    vi.stubEnv("OMB_CLOUD_DECIDER_TOKEN", "included-token");
+    vi.stubEnv("FR_CLOUD_DECIDER_URL", "https://cloud.example.test/api/cloud/services/decider");
+    vi.stubEnv("FR_CLOUD_DECIDER_TOKEN", "included-token");
     try {
       expect(deciderAccount({}, "turnEffort")).toBeNull();
       expect(turnEffortLevels({}, { model: "m" }, instance())).toBeUndefined();

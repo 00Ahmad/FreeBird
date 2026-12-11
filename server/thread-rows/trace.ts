@@ -1,4 +1,4 @@
-// Trace mode of the thread rows' naming check (OMB_THREAD_ROWS_CHECK=trace; docs/design/threads-in-sqlite.md, section
+// Trace mode of the thread rows' naming check (FR_THREAD_ROWS_CHECK=trace; docs/design/threads-in-sqlite.md, section
 // 4 (b)): every thread the Store loads, or writes, has each of its fields turned into a recording accessor on the same
 // object, so a set records the field and a short stack until the next write. When the naming check fires it prints the
 // stack of the field that differs: the line that made the change.

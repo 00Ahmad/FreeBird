@@ -1,6 +1,6 @@
-// Where the enterprise licence comes from: `<data>/license.key`, OMB_LICENSE_KEY, and `<data>/license.last-good` (the
+// Where the enterprise licence comes from: `<data>/license.key`, FR_LICENSE_KEY, and `<data>/license.last-good` (the
 // last licence this server accepted, so a restart with a broken or missing file keeps a licence still in its paid period).
-// A pasted licence and one the MausBot connector refreshes land in license.key and take effect without a restart: on a
+// A pasted licence and one the FreeRaven connector refreshes land in license.key and take effect without a restart: on a
 // server install the file is checked once a minute (size, change time, inode; never its folder, where the databases
 // write constantly) and read every hour. Reading never throws or hangs; which licence wins is decided in enterprise.ts.
 import { constants } from "node:fs";
@@ -20,7 +20,7 @@ export const LICENSE_MIN_GAP_MS = 30_000;
 /** A licence is well under 1 KB; anything bigger than this is not one, and is not read past it. */
 export const MAX_LICENSE_BYTES = 64 * 1024;
 
-/** Where licence files are used. `none`: a desktop, a Cloud home or a hosted workspace, which read OMB_LICENSE_KEY alone,
+/** Where licence files are used. `none`: a desktop, a Cloud home or a hosted workspace, which read FR_LICENSE_KEY alone,
  * as before licence files existed. `server`: the Docker image or the rootless Podman service, as the installer sets a
  * server up (installKind, the same marker the Update server button goes by): the minute check runs even before any
  * licence exists, because a bought server's first licence arrives through the connector after it is installed. `files`:

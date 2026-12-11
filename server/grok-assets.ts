@@ -8,7 +8,7 @@ import type { ChatApps } from "./chat-apps.ts";
 import { grokPageSlug, type MoveAsset } from "./grok-move-mcp.ts";
 import { containedBy } from "./pages/bundle.ts";
 import type { Store } from "./store.ts";
-import type { MausColor } from "../shared/wire.ts";
+import type { RavenColor } from "../shared/wire.ts";
 
 export const GROK_PAGES_TITLE = "Pages from Grok Bot";
 export const GROK_FOLDER = "from-grok";
@@ -57,7 +57,7 @@ export async function importGrokAssets(host: GrokAssetsHost, botId: string, asse
 
 type Page = Extract<MoveAsset, { kind: "page" }>;
 
-async function showPage(host: GrokAssetsHost, bot: { id: string; name: string; color: MausColor }, threadId: string, workspace: string, root: string, page: Page): Promise<boolean> {
+async function showPage(host: GrokAssetsHost, bot: { id: string; name: string; color: RavenColor }, threadId: string, workspace: string, root: string, page: Page): Promise<boolean> {
   const folder = `pages/${grokPageSlug(page.title)}`;
   const original = page.source && (/^\s*(?:import|export)\b/m.test(page.source) ? "source.canvas.tsx" : "source.md");
   const written = writeInside(root, `${folder}/index.html`, jsxFolderPageHtml({ title: page.title, file: GROK_PAGE_FILE }))

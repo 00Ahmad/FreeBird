@@ -190,8 +190,8 @@ describe("ClaudeDriver turns (fake CLI)", () => {
   it("closes an idle session after the configured window", async () => {
     // Ten seconds is the floor. The clock runs as it does, but jumps the window once the turn is done, so the test
     // does not sit through it; then poll the native log for the close.
-    process.env.OMB_CLAUDE_SESSION_IDLE_MIN_MS = "10000";
-    process.env.OMB_CLAUDE_SESSION_IDLE_MS = "10000";
+    process.env.FR_CLAUDE_SESSION_IDLE_MIN_MS = "10000";
+    process.env.FR_CLAUDE_SESSION_IDLE_MS = "10000";
     vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["setTimeout", "clearTimeout", "Date"] });
     try {
       await fx.create();
@@ -562,7 +562,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.instance.adapter.interruptTurn("t-perm-stop");
     const resolved = await fx.recorder.until((e) => e.type === "request.resolved" && e.requestId === opened.requestId);
     expect(resolved).toMatchObject({ behavior: "deny", source: "system" });
-    await expect.poll(() => askAnswers(log)[0]?.answer).toMatchObject({ behavior: "deny", message: "OpenMausBot: the turn ended" });
+    await expect.poll(() => askAnswers(log)[0]?.answer).toMatchObject({ behavior: "deny", message: "FreeRaven: the turn ended" });
     await fx.recorder.until((e) => e.type === "turn.completed");
     await expect(fx.instance.adapter.respondToRequest("t-perm-stop", opened.requestId, { behavior: "allow" })).resolves.toBe("unavailable");
   });
@@ -574,7 +574,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.instance.adapter.sendTurn({ threadId: "t-question-stop", text: "go" });
     await fx.recorder.until((e) => e.type === "request.opened");
     await fx.instance.adapter.interruptTurn("t-question-stop");
-    await expect.poll(() => askAnswers(log)[0]?.answer).toEqual({ ok: true, content: [{ type: "text", text: "OpenMausBot: the turn is ending — wrap up." }] });
+    await expect.poll(() => askAnswers(log)[0]?.answer).toEqual({ ok: true, content: [{ type: "text", text: "FreeRaven: the turn is ending — wrap up." }] });
     await fx.recorder.until((e) => e.type === "turn.completed");
   });
 
@@ -609,7 +609,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.create(undefined, { CLAUDE_CONFIG_DIR: instanceConfigDir });
     const dump = join(fx.scratch, "generate-text-env.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
-    const names = ["XAI_API_KEY", "COMPOSIO_API_KEY", "BOX_TOKEN", "OPENCODE_API_KEY", "OMB_TTS_KEY"] as const;
+    const names = ["XAI_API_KEY", "COMPOSIO_API_KEY", "BOX_TOKEN", "OPENCODE_API_KEY", "FR_TTS_KEY"] as const;
     for (const name of names) process.env[name] = `${name}-must-not-leak`;
 
     await expect(fx.instance.generateText?.("summarize safely")).resolves.toBe("fake generated text");
@@ -642,7 +642,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.argv).toContain("--strict-mcp-config");
     expect(seen.argv[seen.argv.indexOf("--setting-sources") + 1]).toBe("project");
     expect(seen.argv).toContain("--no-session-persistence");
-    expect(seen.cwd).toContain("omb-claude-background-");
+    expect(seen.cwd).toContain("fr-claude-background-");
     expect(existsSync(seen.cwd)).toBe(false);
   });
 

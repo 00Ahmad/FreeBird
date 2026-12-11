@@ -23,7 +23,7 @@ export const ANTIGRAVITY_CLI_TOOL_BUDGET = 55_000;
  * server prefixes. Sessions that only just pass the budget keep every tool, as the CLI does. */
 export const TOOL_KEEP_HEADROOM = 2_000;
 
-/** The value of OMB_TOOL_SCHEMA_PROFILE that gives a server its share of a session's budget, in bytes. */
+/** The value of FR_TOOL_SCHEMA_PROFILE that gives a server its share of a session's budget, in bytes. */
 const SHARE_PREFIX = "listShare:";
 
 export function toolListShareProfile(bytes: number): string {
@@ -263,7 +263,7 @@ export function unfitNote(fitted: Pick<FittedToolList<unknown>, "bytes" | "left"
   return `tool list is over its ${share}-byte share of the session's tool budget at its shortest: left out ${fitted.left.length} tool(s), largest first (${fitted.left.join(", ") || "none"})${over}`;
 }
 
-/** A tools/list `tools` array under OMB_TOOL_SCHEMA_PROFILE `profile`: fitted when the profile is a share, else as it came. */
+/** A tools/list `tools` array under FR_TOOL_SCHEMA_PROFILE `profile`: fitted when the profile is a share, else as it came. */
 export function toolsForShareProfile<T extends ListedTool>(tools: readonly T[], profile: unknown, log?: (line: string) => void): readonly T[] {
   const share = toolListShare(profile);
   if (share === undefined) return tools;

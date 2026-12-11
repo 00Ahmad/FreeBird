@@ -66,8 +66,8 @@ function ask(conn: Socket, id: string, command: string): { answered: () => boole
 posixOnly("a steered message does not lift the unattended mark on its own", () => {
   beforeAll(async () => {
     chmodSync(FAKE_CLAUDE, 0o755);
-    home = mkdtempSync(join(tmpdir(), "omb-steer-unattended-"));
-    const data = join(home, ".openmausbot");
+    home = mkdtempSync(join(tmpdir(), "fr-steer-unattended-"));
+    const data = join(home, ".freeraven");
     mkdirSync(data, { recursive: true });
     finishGate = join(home, "finish.gate");
     writeFileSync(join(data, "config.json"), JSON.stringify({
@@ -75,7 +75,7 @@ posixOnly("a steered message does not lift the unattended mark on its own", () =
         claude: {
           driver: "claudeAgent",
           environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: finishGate, FAKE_CLAUDE_DUMP: join(home, "dump.json") },
-          // acceptEdits: a Bash ask reaches OpenMausBot through the SDK, as a real tool call's would.
+          // acceptEdits: a Bash ask reaches FreeRaven through the SDK, as a real tool call's would.
           config: { cli: FAKE_CLAUDE, permissionMode: "acceptEdits" },
         },
       },
@@ -89,8 +89,8 @@ posixOnly("a steered message does not lift the unattended mark on its own", () =
         ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
         HOME: home,
         USERPROFILE: home,
-        OMB_PORT: String(port),
-        OMB_WEBHOOK_PORT: String(port + 1),
+        FR_PORT: String(port),
+        FR_WEBHOOK_PORT: String(port + 1),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -124,7 +124,7 @@ posixOnly("a steered message does not lift the unattended mark on its own", () =
       name: "Nightly build",
       prompt: "Handle the incoming build event",
       botId: bot.id,
-      runOn: "maus",
+      runOn: "raven",
     });
     expect(hook.status).toBe(201);
     const delivered = await fetch(hook.body.credential.url, {

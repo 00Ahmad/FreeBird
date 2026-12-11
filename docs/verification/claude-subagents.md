@@ -20,7 +20,7 @@ own native session ID. The tool heartbeat remains visible as activity.
 
 The end-to-end test launches the standard verification server in a disposable
 home and data directory. It creates one fixture bot, sends and waits through
-`runControlOmb` with that fixture's explicit URL, then reads the same message API
+`runControlFr` with that fixture's explicit URL, then reads the same message API
 as the frontend. After the initial greeting, there must be exactly one bot reply
 and no internal report marker. Both early and late reports must still be present
 in the native log. The fixture closes and removes its data in `finally`.

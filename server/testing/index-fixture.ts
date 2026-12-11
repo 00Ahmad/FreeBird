@@ -66,7 +66,7 @@ export async function mintTestCapability(
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-openmausbot-test-capability": TEST_CAPABILITY_KEY,
+      "x-freeraven-test-capability": TEST_CAPABILITY_KEY,
     },
     body: JSON.stringify({
       botId,
@@ -81,7 +81,7 @@ export async function mintTestCapability(
 }
 
 export const PHONE_SECRET_TEST_IDENTITY = {
-  type: "openmausbot:phone-secret-key",
+  type: "freeraven:phone-secret-key",
   version: 1,
   keyId: "taWSR_nZ7ojlH_0Z3tar6Q",
   privateKey: {
@@ -176,7 +176,7 @@ export let browserRegisterDelayMs = 0;
 
 export const managedBoatNameForFixture = (botId: string): string => {
   // boat.ts scopes provider names to the server installation, whose HOME differs from this process's: derive the row from its id.
-  const environmentId = readFileSync(join(home, ".openmausbot", "environment-id"), "utf8").trim();
+  const environmentId = readFileSync(join(home, ".freeraven", "environment-id"), "utf8").trim();
   const environmentScope = createHash("sha256").update(environmentId).digest("hex").slice(0, 12);
   const botPrefix = botId.slice(0, 8).toLowerCase().replace(/[^a-z0-9]/g, "") || "bot";
   const botHash = createHash("sha256").update(botId).digest("hex").slice(0, 6);
@@ -186,7 +186,7 @@ export const managedBoatNameForFixture = (botId: string): string => {
 export const managedVpsNameForFixture = (botId: string): string => {
   const botPrefix = botId.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || "bot";
   const botHash = createHash("sha256").update(botId).digest("hex").slice(0, 12);
-  return `openmausbot-vps-${botPrefix}-${botHash}`;
+  return `freeraven-vps-${botPrefix}-${botHash}`;
 };
 
 export const expectStoppedTestServerCleanly = (serverChild: ChildProcess, capturedStderr: string): void => {
@@ -217,7 +217,7 @@ export const waitForIsolatedServer = async (
       if (response.status === 200) {
         const health = await response.json() as { app?: unknown; pid?: unknown; static?: unknown };
         lastObservedHealth = JSON.stringify(health);
-        if (health.app === "openmausbot" && health.pid === serverChild.pid && health.static === true) return;
+        if (health.app === "freeraven" && health.pid === serverChild.pid && health.static === true) return;
       }
     } catch {
     }
@@ -242,7 +242,7 @@ export const api = async (method: string, path: string, body?: unknown): Promise
 /** A conversation's saved title: a bot's main thread shows as Main on the wire until a person names it. */
 export const storedTitle = (botId: string, threadId: string): string | undefined => {
   try {
-    return storedThread(join(home, ".openmausbot"), botId, threadId)?.title;
+    return storedThread(join(home, ".freeraven"), botId, threadId)?.title;
   } catch {
     return undefined;
   }
@@ -335,14 +335,14 @@ export const delayedJsonBody = async (
 
 export const claudePrompts = (file = fakeClaudePrompts): string[] =>
   existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
-export const COMPUTER_FREE_NOTE = "OpenMausBot computer update: the computer this conversation waited for is free again. Continue the task that parked waiting for it.";
+export const COMPUTER_FREE_NOTE = "FreeRaven computer update: the computer this conversation waited for is free again. Continue the task that parked waiting for it.";
 
 /** The running turn's first screen call, which is what takes a cloud computer; the answer waits while another turn has it. */
 export const reachForComputer = async () => {
   const dump = await readJsonFileWhenReady<{ mcpConfig: { mcpServers: { computer: { env: Record<string, string> } } } }>(fakeClaudeDump);
   const env = dump.mcpConfig.mcpServers.computer.env;
-  return fetch(`${env.OMB_HARNESS_URL}/api/internal/computer/mcp`, {
-    method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${env.OMB_MCP_TOKEN_COMPUTER}` },
+  return fetch(`${env.FR_HARNESS_URL}/api/internal/computer/mcp`, {
+    method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${env.FR_MCP_TOKEN_COMPUTER}` },
     body: JSON.stringify({ method: "tools/call", params: { name: "screenshot", arguments: {} } }),
   }).catch(() => undefined);
 };
@@ -361,7 +361,7 @@ export const readJsonFileWhenReady = async <T = unknown>(file: string, timeout =
 };
 
 export const storedMessageCount = (threadId: string): number => {
-  const db = new DatabaseSync(join(home, ".openmausbot", "messages.db"), { readOnly: true });
+  const db = new DatabaseSync(join(home, ".freeraven", "messages.db"), { readOnly: true });
   try {
     const row = z.object({ count: z.number() }).parse(
       db.prepare("SELECT COUNT(*) AS count FROM messages WHERE thread_id = ?").get(threadId),
@@ -403,7 +403,7 @@ export const statusWithHeaders = (headers: Record<string, string>): Promise<numb
  * asks for the starter as it comes (`starterChief`), as index.test.ts does since that test is its own. */
 export function useIndexServer(options: { starterChief?: boolean } = {}): void {
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), "omb-api-test-"));
+    home = mkdtempSync(join(tmpdir(), "fr-api-test-"));
     writeFileSync(join(home, "fake-agent-browser"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     staticDir = join(home, "static");
     fakeClaudeDump = join(home, "fake-claude-dump.json");
@@ -415,11 +415,11 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
     setupAnswersDump = join(home, "fake-claude-setup-answers-dump.json");
     const fakeDockerDir = join(home, "fake-docker-bin");
     const fakeDockerProgram = join(fakeDockerDir, "docker-empty.mjs");
-    fakeDockerFixture = join(home, ".openmausbot", "fake-unmanaged-container");
-    fakeVpsFixture = join(home, ".openmausbot", "fake-vps-container.json");
-    fakeDockerLog = join(home, ".openmausbot", "fake-docker-calls.log");
-    fakeSshLog = join(home, ".openmausbot", "fake-ssh-calls.log");
-    fakeSshUnavailable = join(home, ".openmausbot", "fake-ssh-unavailable");
+    fakeDockerFixture = join(home, ".freeraven", "fake-unmanaged-container");
+    fakeVpsFixture = join(home, ".freeraven", "fake-vps-container.json");
+    fakeDockerLog = join(home, ".freeraven", "fake-docker-calls.log");
+    fakeSshLog = join(home, ".freeraven", "fake-ssh-calls.log");
+    fakeSshUnavailable = join(home, ".freeraven", "fake-ssh-unavailable");
     mkdirSync(fakeDockerDir, { recursive: true });
     writeFileSync(fakeDockerProgram, [
       'import { appendFileSync, existsSync, readFileSync, rmSync } from "node:fs";',
@@ -432,7 +432,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       '  const spec = JSON.parse(readFileSync(vpsFixture, "utf8"));',
       '  if (args[2] === "container" && args[3] === "ls") { process.stdout.write(`${spec.id.slice(0, 12)}\\n`); process.exit(0); }',
       '  if (args[2] === "container" && args[3] === "inspect") {',
-      '    process.stdout.write(JSON.stringify([{ Id: spec.id, Name: `/${spec.name}`, Config: { Labels: { "com.openmausbot.vps": "1", "com.openmausbot.container": spec.name } }, State: { Status: "exited", Running: false } }]));',
+      '    process.stdout.write(JSON.stringify([{ Id: spec.id, Name: `/${spec.name}`, Config: { Labels: { "com.freeraven.vps": "1", "com.freeraven.container": spec.name } }, State: { Status: "exited", Running: false } }]));',
       '    process.exit(0);',
       '  }',
       '  if (args[2] === "rm" && args[3] === "-f" && args[4] === spec.id) { rmSync(vpsFixture, { force: true }); process.exit(0); }',
@@ -445,7 +445,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       '  const expected = spec?.name ?? raw;',
       '  if (args[0] === "info") { process.stdout.write("29\\n"); process.exit(0); }',
       '  if (args[0] === "inspect" && args[1] === expected) {',
-      '    const labels = spec?.managed ? { "com.openmausbot.local-vm": "1", "com.openmausbot.workspace": "1", "com.openmausbot.local-vm-target": spec.targetLabel } : {};',
+      '    const labels = spec?.managed ? { "com.freeraven.local-vm": "1", "com.freeraven.workspace": "1", "com.freeraven.local-vm-target": spec.targetLabel } : {};',
       '    process.stdout.write(JSON.stringify([{ Config: { Image: "fixture", Labels: labels }, State: { Running: false }, Mounts: spec?.workspace ? [{ Type: "bind", Source: spec.workspace, Destination: "/home/cua/workspace", RW: true }] : [] }]));',
       '    process.exit(0);',
       '  }',
@@ -486,13 +486,13 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       );
     }
     // a fleet of exactly one unknown driver: no CLI probes, no network
-    mkdirSync(join(home, ".openmausbot"), { recursive: true });
+    mkdirSync(join(home, ".freeraven"), { recursive: true });
     mkdirSync(join(staticDir, "assets"), { recursive: true });
-    writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Packaged OpenMausBot</title>");
+    writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Packaged FreeRaven</title>");
     writeFileSync(join(staticDir, "manifest.webmanifest"), '{"name":"Fixture web app","display":"standalone","start_url":"/"}');
     writeFileSync(join(staticDir, "assets", "smoke.css"), "body { color: white; }");
     writeFileSync(
-      join(home, ".openmausbot", "config.json"),
+      join(home, ".freeraven", "config.json"),
       JSON.stringify({
         // this suite owns the one-shot's reply file (FAKE_CLAUDE_TEXT_FILE below); the setup card's tests turn its answers on
         features: { browser: false, smartSetupChoices: false },
@@ -507,7 +507,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       }),
     );
     writeFileSync(
-      join(home, ".openmausbot", "groups.json"),
+      join(home, ".freeraven", "groups.json"),
       JSON.stringify([
         {
           id: "test-dm",
@@ -578,7 +578,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       ]),
     );
     writeFileSync(
-      join(home, ".openmausbot", "bots.json"),
+      join(home, ".freeraven", "bots.json"),
       JSON.stringify([
         {
           id: "test-bot-seed",
@@ -631,7 +631,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       ]),
     );
     writeFileSync(
-      join(home, ".openmausbot", "messages-test-bot-seed-thread.json"),
+      join(home, ".freeraven", "messages-test-bot-seed-thread.json"),
       JSON.stringify({
         activeLeafId: "test-bot-seed-greeting",
         messages: [{
@@ -645,10 +645,10 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       }),
     );
 
-    const linkedWorkspace = join(home, ".openmausbot", "workspaces", "test-bot-a");
+    const linkedWorkspace = join(home, ".freeraven", "workspaces", "test-bot-a");
     const linkedFile = join(linkedWorkspace, "phone report.md");
     const linkedImage = join(linkedWorkspace, "preview.png");
-    const privateAttachments = join(home, ".openmausbot", "attachments");
+    const privateAttachments = join(home, ".freeraven", "attachments");
     const userAttachment = join(privateAttachments, "shared-notes.pdf");
     const generatedImage = join(privateAttachments, "generated.png");
     mkdirSync(linkedWorkspace, { recursive: true });
@@ -666,7 +666,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
     writeFileSync(outsideImage, "outside photo bytes");
     writeFileSync(deliveredImage, "delivered photo bytes");
     writeFileSync(
-      join(home, ".openmausbot", "messages-test-linked-file-room-thread.json"),
+      join(home, ".freeraven", "messages-test-linked-file-room-thread.json"),
       JSON.stringify({
         activeLeafId: "user-outside-file-message",
         messages: [
@@ -766,7 +766,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
 
     // Goal orchestration is process-local: this durable card stands for a goal whose process exited before it settled.
     writeFileSync(
-      join(home, ".openmausbot", "messages-test-goal-restart-thread.json"),
+      join(home, ".freeraven", "messages-test-goal-restart-thread.json"),
       JSON.stringify({
         activeLeafId: "settled-routine-goal-card",
         messages: [
@@ -810,7 +810,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       }),
     );
     writeFileSync(
-      join(home, ".openmausbot", "routines.json"),
+      join(home, ".freeraven", "routines.json"),
       JSON.stringify({
         version: 1,
         routines: [],
@@ -823,7 +823,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
           goalStatus: "completed",
           groupId: "test-goal-restart-room",
           botId: "test-bot-a",
-          runOn: "maus",
+          runOn: "raven",
           scheduledFor: 5,
           status: "completed",
           manual: false,
@@ -839,7 +839,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
 
     // An approval that outlived its turn: the card is durable, but busyBotId is in-memory only.
     writeFileSync(
-      join(home, ".openmausbot", "messages-test-stranded-room-thread.json"),
+      join(home, ".freeraven", "messages-test-stranded-room-thread.json"),
       JSON.stringify({
         activeLeafId: "stranded-card",
         messages: [
@@ -865,7 +865,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
 
     // An unanswered approval, so "Cancel turn" has something open to close.
     writeFileSync(
-      join(home, ".openmausbot", "messages-test-cancel-room-thread.json"),
+      join(home, ".freeraven", "messages-test-cancel-room-thread.json"),
       JSON.stringify({
         activeLeafId: "cancel-question-card",
         messages: [
@@ -1246,7 +1246,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
       const spawn = childProcess.spawn;
       const base = ${JSON.stringify(home)};
       childProcess.spawn = function(command, args, options) {
-        if (command !== process.env.OMB_AGENT_BROWSER_PATH) return spawn(command, args, options);
+        if (command !== process.env.FR_AGENT_BROWSER_PATH) return spawn(command, args, options);
         const program = 'const fs = require("node:fs"); const path = require("node:path"); '
           + 'const base = ' + JSON.stringify(base) + '; '
           + 'fs.appendFileSync(path.join(base, "browser-calls.jsonl"), JSON.stringify({args: process.argv.slice(1), session: process.env.AGENT_BROWSER_SESSION}) + "\\\\n"); '
@@ -1279,20 +1279,20 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
         ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
         HOME: home,
         USERPROFILE: home,
-        OMB_PORT: String(PORT),
-        OMB_WEBHOOK_PORT: String(WEBHOOK_PORT),
-        OMB_EXTRA_PATH: fakeDockerDir,
-        OMB_BOAT_API: `http://127.0.0.1:${boatStubPort}`,
-        OMB_COMPOSIO_API: `http://127.0.0.1:${boatStubPort}/api/v3.1`,
-        OMB_COMPOSIO_TOOLKITS_API: `http://127.0.0.1:${boatStubPort}/api/v3`,
+        FR_PORT: String(PORT),
+        FR_WEBHOOK_PORT: String(WEBHOOK_PORT),
+        FR_EXTRA_PATH: fakeDockerDir,
+        FR_BOAT_API: `http://127.0.0.1:${boatStubPort}`,
+        FR_COMPOSIO_API: `http://127.0.0.1:${boatStubPort}/api/v3.1`,
+        FR_COMPOSIO_TOOLKITS_API: `http://127.0.0.1:${boatStubPort}/api/v3`,
         // A managed connected-apps broker on the stub, so relayed MCP frames are observable without any network.
-        OMB_COMPOSIO_BROKER_URL: `http://127.0.0.1:${boatStubPort}/broker`,
-        OMB_COMPOSIO_BROKER_TOKEN: "a".repeat(64),
-        OMB_STATIC_DIR: staticDir,
+        FR_COMPOSIO_BROKER_URL: `http://127.0.0.1:${boatStubPort}/broker`,
+        FR_COMPOSIO_BROKER_TOKEN: "a".repeat(64),
+        FR_STATIC_DIR: staticDir,
         // A stand-in binary the fake engines never run: the turn only has to mount it.
-        OMB_AGENT_BROWSER_PATH: join(home, "fake-agent-browser"),
+        FR_AGENT_BROWSER_PATH: join(home, "fake-agent-browser"),
         // Production uses 15 s; the real timer path stays, but fast.
-        OMB_SSE_HEARTBEAT_MS: "50",
+        FR_SSE_HEARTBEAT_MS: "50",
         FAKE_CLAUDE_MODE: "hang",
         FAKE_CLAUDE_DUMP: fakeClaudeDump,
         FAKE_CLAUDE_PROMPTS: fakeClaudePrompts,
@@ -1304,7 +1304,7 @@ export function useIndexServer(options: { starterChief?: boolean } = {}): void {
         FAKE_CLAUDE_SETUP_DUMP: setupAnswersDump,
         // the real CLI runs Manual for these even when asked for auto
         FAKE_CLAUDE_AUTO_UNAVAILABLE_MODELS: "claude-haiku-4-5",
-        OMB_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY,
+        FR_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -1406,7 +1406,7 @@ export async function drainSharedServer(): Promise<void> {
     if (config.vps?.configured) await api("PUT", "/api/config", { vps: { sshAlias: "" } }).catch(() => undefined);
 }
 
-// The computer wait ceiling the two parking tests' own servers run (OMB_COMPUTER_WAIT_MAX_MS); the server's least.
+// The computer wait ceiling the two parking tests' own servers run (FR_COMPUTER_WAIT_MAX_MS); the server's least.
 export const COMPUTER_WAIT_CEILING_MS = 1_000;
 
 export const imagePromptText = (prompt: { message: { content: string | Array<{ type: string; text?: string }> } }) =>

@@ -40,7 +40,7 @@ async function internalRoutes(answer: (seen: Seen) => unknown): Promise<{ port: 
 const routine = { id: "r1", botId: "bot-1" } as Routine;
 
 function host(port: number, over: { browserToken?: string | null } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-au-tools-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-au-tools-"));
   dirs.push(dir);
   const opened: Array<{ botId: string; threadId: string }> = [];
   const closed: ScriptRunTurn[] = [];

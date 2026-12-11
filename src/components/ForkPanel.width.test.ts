@@ -58,11 +58,11 @@ it("widens beside the Inbox when the edge is dragged, and keeps that width for t
 });
 
 it("starts beside the Inbox at the narrower width already chosen without it", () => {
-  localStorage.setItem("omb-thread-panel-width", "360");
+  localStorage.setItem("fr-thread-panel-width", "360");
   inbox.open = true;
   render();
   expect(panelWidth()).toBe("360px");
-  localStorage.setItem("omb-thread-panel-width", "700");
+  localStorage.setItem("fr-thread-panel-width", "700");
   act(() => root.unmount());
   root = createRoot(container);
   render();

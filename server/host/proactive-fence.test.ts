@@ -24,7 +24,7 @@ const CLAUDE: ModelSelection = { instanceId: "claude", model: "claude-haiku-5-5"
 const CODEX: ModelSelection = { instanceId: "codex", model: "gpt-6" };
 
 function fencedFor(botModel: ModelSelection, routineModel?: (routine: Routine) => ModelSelection | undefined) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-proactive-fence-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-proactive-fence-"));
   dirs.push(dir);
   const store = new Store(() => botModel);
   const chief = store.createBot({ name: "Chief" });

@@ -1,4 +1,4 @@
-// Whether a Grok Build key's account has a plan that runs apps like MausBot. Grok Build's servers refuse a Free account
+// Whether a Grok Build key's account has a plan that runs apps like FreeRaven. Grok Build's servers refuse a Free account
 // (one a SuperGrok subscription includes, too) for every app through `@cursor/sdk`, so it is asked of the account's own
 // identity route before a turn shows it, and learned again from any model list or turn that says so.
 import { createHash } from "node:crypto";

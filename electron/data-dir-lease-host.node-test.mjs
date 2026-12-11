@@ -11,12 +11,12 @@ import test from "node:test";
 import { acquireDataDirLease, consumeHostIdentity, creationTimeNeeded } from "./data-dir-lease.mjs";
 
 const MODULE_URL = new URL("./data-dir-lease.mjs", import.meta.url).href;
-const LEASE_NAME = "openmausbot-server.lease";
+const LEASE_NAME = "freeraven-server.lease";
 const roots = [];
 test.after(() => { for (const root of roots) rmSync(root, { recursive: true, force: true }); });
 
 function temporaryDirectory() {
-  const root = mkdtempSync(path.join(tmpdir(), "omb-electron-lease-host-"));
+  const root = mkdtempSync(path.join(tmpdir(), "fr-electron-lease-host-"));
   roots.push(root);
   return { dataDir: path.join(root, "data") };
 }
@@ -47,8 +47,8 @@ test("a delegated child takes the parent's boot and machine ids from its environ
       const { acquireDataDirLeaseForProcess } = await import(${JSON.stringify(MODULE_URL)});
       const lease = acquireDataDirLeaseForProcess(${JSON.stringify(dataDir)});
       const { readFileSync } = await import("node:fs");
-      const own = JSON.parse(readFileSync(${JSON.stringify(path.join(dataDir, ".openmausbot-server-child", LEASE_NAME))}, "utf8"));
-      process.stdout.write(JSON.stringify({ boot: own.boot, machine: own.machine, left: Object.keys(process.env).filter((name) => name.startsWith("OPENMAUSBOT_INTERNAL")) }));
+      const own = JSON.parse(readFileSync(${JSON.stringify(path.join(dataDir, ".freeraven-server-child", LEASE_NAME))}, "utf8"));
+      process.stdout.write(JSON.stringify({ boot: own.boot, machine: own.machine, left: Object.keys(process.env).filter((name) => name.startsWith("FREERAVEN_INTERNAL")) }));
       lease.release();
     `, handed);
     assert.equal(child.code, 0, child.stderr);
@@ -60,7 +60,7 @@ test("a delegated child takes the parent's boot and machine ids from its environ
 });
 
 test("a handed host identity is taken only when well formed, and is removed from the environment", () => {
-  const name = "OPENMAUSBOT_INTERNAL_DATA_DIR_HOST";
+  const name = "FREERAVEN_INTERNAL_DATA_DIR_HOST";
   const boot = randomUUID(), machine = "a".repeat(32);
   const environment = { [name]: `${boot} ${machine}` };
   assert.deepEqual(consumeHostIdentity(environment), { boot, machine });

@@ -12,7 +12,7 @@
 //     the one of the engine account the process runs is masked, as are the folders only the server reads (sign-in-masks.ts);
 //   - put back inside that empty folder: this turn's working folder, the bot's own folder (workspaces/<bot>) and what the
 //     caller names (the turn's permission socket, a read-only file the command line points at); and, read-only, the
-//     bot's own SOUL.md (bots/<bot>/SOUL.md, which it may read but never write) and the engines OpenMausBot installed
+//     bot's own SOUL.md (bots/<bot>/SOUL.md, which it may read but never write) and the engines FreeRaven installed
 //     there, whole, since npm's bin links point into the prefix by relative paths; on a Team Cloud a turn that is not the
 //     team's has the bot's own folder read-only and of a process its conversations share only those it may read
 //     (BoxAudience);
@@ -45,7 +45,7 @@ export interface BoxSetup {
   home: string;
   /** Folders of code the box may read: the server's own files, the bots' browser. */
   codeRoots: readonly string[];
-  /** Folders of engine code OpenMausBot installed in the data folder, read-only at their own paths; absent ones are skipped. */
+  /** Folders of engine code FreeRaven installed in the data folder, read-only at their own paths; absent ones are skipped. */
   engineRoots: readonly string[];
   /** Host unix sockets bridged to loopback ports inside the box, when the box has its own network. */
   bridges: readonly BoxBridge[];
@@ -66,7 +66,7 @@ export interface BoxRequest {
   /** The environment the caller built for the process; the plan keeps only the allowed names (env.ts). */
   env: Record<string, string | undefined>;
   /** Names of `env` this process keeps although the allow-list or the workspace-credential deny would drop them: the keys
-   * the person saved for this engine. Never a never-list or `OMB_` name. */
+   * the person saved for this engine. Never a never-list or `FR_` name. */
   allowEnv?: readonly string[];
   /** More read-write paths: a permission socket, a browser profile. */
   rw?: readonly string[];
@@ -88,7 +88,7 @@ export interface BoxRequest {
    * the link reaches it and an engine can rename a refresh into it. */
   signInFolders?: ReadonlyArray<{ source: string; target: string }>;
   /** The command, its arguments and its environment are a server someone configured (an MCP server a bot may have
-   * added), not ones OpenMausBot built. Security: none of them puts anything of the data folder in the box but the
+   * added), not ones FreeRaven built. Security: none of them puts anything of the data folder in the box but the
    * bot's own folders, so an environment value naming a folder there is not made writable. */
   configured?: boolean;
   /** A host unix socket the box dials out to, so the server can reach a port the engine listens on inside the box's own
@@ -153,9 +153,9 @@ export interface BoxPlan {
   botId: string | null;
 }
 
-export const IN_BOX_SOCKET_DIR = "/run/omb";
+export const IN_BOX_SOCKET_DIR = "/run/fr";
 export const RELAY_SOCKET_NAME = "relay";
-export const BOX_HOSTNAME = "omb-box";
+export const BOX_HOSTNAME = "fr-box";
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 /** `child` is `parent` or below it. */
@@ -217,7 +217,7 @@ export const CPU_LIST_FILES = ["/sys/devices/system/cpu/possible", "/sys/devices
  * installed Google Chrome. /opt and /var/lib are not bound whole: on a self-hosted host they hold other
  * services' files a bot must not read. What an install needs beyond the browser is the server's own code, which
  * `codeRoots` already carries. */
-export const BROWSER_ROOTS = ["/opt/openmausbot-browser", "/opt/google/chrome"] as const;
+export const BROWSER_ROOTS = ["/opt/freeraven-browser", "/opt/google/chrome"] as const;
 
 /** Folders the box always has its own copy of, so no setting may put the host's back. */
 const PRIVATE_INSIDE = ["/tmp", "/var/tmp", "/run", "/dev", "/proc"];

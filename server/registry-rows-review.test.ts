@@ -81,8 +81,8 @@ function rowsMatchFiles(): void {
 describe("thread rows: the cases the stage (b) review found", () => {
   beforeEach(() => {
     fresh();
-    process.env.OMB_THREAD_ROWS = "shadow";
-    process.env.OMB_THREAD_ROWS_CHECK = "1";
+    process.env.FR_THREAD_ROWS = "shadow";
+    process.env.FR_THREAD_ROWS_CHECK = "1";
     rowFaults.failNext = null;
     rowFaults.beforeCommit = null;
   });
@@ -127,7 +127,7 @@ describe("thread rows: the cases the stage (b) review found", () => {
   });
 
   it("R4: a thread id held by two bots does not flap, and when one drops it the row follows the other", () => {
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS_CHECK = "";
     const { store, rows } = open();
     const a = store.createBot({ name: "A" }, { seedMessages: false }), b = store.createBot({ name: "B" }, { seedMessages: false });
     store.createTask(a.id, "Shared", false);
@@ -167,7 +167,7 @@ describe("thread rows: the cases the stage (b) review found", () => {
   });
 
   it("R7: a drift on one thread is repaired in the first pass even while another thread of the owner is named", () => {
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS_CHECK = "";
     const { store, rows } = open();
     const { bot } = seed(store);
     rows.startNow();
@@ -205,7 +205,7 @@ describe("thread rows: the cases the stage (b) review found", () => {
   });
 
   it("a refreshed remote flag that turns rows off for this version stops them at once, without a restart", () => {
-    delete process.env.OMB_THREAD_ROWS; // the environment would take precedence
+    delete process.env.FR_THREAD_ROWS; // the environment would take precedence
     const { store, rows } = open();
     seed(store);
     rows.startNow();
@@ -220,7 +220,7 @@ describe("thread rows: the cases the stage (b) review found", () => {
   });
 
   it("R9: a save that lands while a sliced repair serializes the owner is in the rows afterwards, never behind the file under a matching identity", async () => {
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS_CHECK = "";
     const { store, rows } = open();
     const bot = bigBot(store, 11168);
     rows.startNow();
@@ -248,7 +248,7 @@ describe("thread rows: the cases the stage (b) review found", () => {
   }, 60_000);
 
   it("R10: saves (rename, create, delete, a room) between the slices of a first backfill, and a close in the middle: the rows end equal to the files", async () => {
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS_CHECK = "";
     const { store, rows } = open();
     const bot = bigBot(store, 11168);
     const room = store.createGroup("Room", [bot.id]);

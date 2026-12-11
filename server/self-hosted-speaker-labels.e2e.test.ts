@@ -3,7 +3,7 @@
 // they are, so their earlier reactions stay theirs as people come and go. The chat names the others' lines.
 import { describe, expect, it } from "vitest";
 
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-fr.ts";
 
 const REMOTE = { "x-forwarded-for": "198.51.100.21", "x-forwarded-proto": "https" };
 

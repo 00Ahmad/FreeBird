@@ -97,10 +97,10 @@ describe("CI concurrency", () => {
     const run = (workflow.jobs.vitest.steps as { name?: string; run?: string; env?: Record<string, string> }[])
       .find((step) => step.name === "Run tests")!;
     expect(run.run).toContain("pnpm exec vitest run ${{ matrix.files }} --shard=${{ matrix.shard }}/${{ matrix.shards }} ");
-    expect(run.env?.OMB_VITEST_E2E).toBe("${{ matrix.e2e }}");
-    expect(run.env?.OMB_VITEST_SUBSET).toBe("${{ matrix.files }}");
-    expect(run.env?.OMB_VITEST_SKIP).toBe("${{ matrix.skip }}");
-    expect(run.env?.OMB_VITEST_WORKERS).toBe("${{ matrix.workers }}");
+    expect(run.env?.FR_VITEST_E2E).toBe("${{ matrix.e2e }}");
+    expect(run.env?.FR_VITEST_SUBSET).toBe("${{ matrix.files }}");
+    expect(run.env?.FR_VITEST_SKIP).toBe("${{ matrix.skip }}");
+    expect(run.env?.FR_VITEST_WORKERS).toBe("${{ matrix.workers }}");
     const { include } = vitestMatrix(["macos-latest", "ubuntu-latest", "windows-latest"]);
     for (const os of ["macos-latest", "ubuntu-latest", "windows-latest"]) {
       const shards = include.filter((entry) => entry.os === os);
@@ -189,7 +189,7 @@ describe("CI concurrency", () => {
     // Windows jobs when it carries the windows label.
     expect(workflow.jobs.static.permissions).toEqual({ contents: "read", actions: "read", "pull-requests": "read" });
     const scope = workflow.jobs.static.steps.find((step: { id?: string }) => step.id === "scope");
-    expect(scope.env).toEqual({ GH_TOKEN: "${{ github.token }}", OMB_CI_LINUX_IN_STATIC: "${{ runner.environment == 'self-hosted' }}" });
+    expect(scope.env).toEqual({ GH_TOKEN: "${{ github.token }}", FR_CI_LINUX_IN_STATIC: "${{ runner.environment == 'self-hosted' }}" });
     for (const [name, job] of Object.entries(workflow.jobs) as [string, { permissions?: unknown }][]) {
       if (name !== "static") expect(job.permissions, name).toBeUndefined();
     }
@@ -204,7 +204,7 @@ describe("CI concurrency", () => {
     // The runner context exists only at step level, never in a job's env.
     expect(workflow.jobs.vitest.env).toBeUndefined();
     for (const step of [steps[tests]!, steps[report]!]) {
-      expect(step.env?.OMB_VITEST_RETRY_LOG).toBe("${{ runner.temp }}/vitest-retries.jsonl");
+      expect(step.env?.FR_VITEST_RETRY_LOG).toBe("${{ runner.temp }}/vitest-retries.jsonl");
     }
     expect(readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8")).toContain('runner: "./scripts/testing/ci-retry-runner.ts"');
   });
@@ -284,7 +284,7 @@ describe("CI concurrency", () => {
     expect(buildRuns.slice(0, 4)).toEqual(["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm check:electron", "pnpm exec vite build"]);
     // Then the one test that needs root on a real kernel (the browsers' memory limit), which fails rather than skips there.
     expect(buildRuns).toHaveLength(5);
-    expect(buildRuns[4]).toMatch(/sudo setpriv .*--bounding-set=-sys_admin.*OMB_CGROUP_TEST=require .*vitest run server\/browser\/memory-cgroup\.linux\.test\.ts/s);
+    expect(buildRuns[4]).toMatch(/sudo setpriv .*--bounding-set=-sys_admin.*FR_CGROUP_TEST=require .*vitest run server\/browser\/memory-cgroup\.linux\.test\.ts/s);
     for (const run of ["pnpm typecheck", "pnpm check:electron", "pnpm exec vite build"]) {
       expect((workflow.jobs.static.steps as { run?: string }[]).some((step) => step.run === run), run).toBe(false);
     }
@@ -306,13 +306,13 @@ describe("CI concurrency", () => {
         expect(check.id).toBe("token");
         expect(check.env).toEqual({
           CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}",
-          UPSTREAM: "${{ github.repository == 'milind-soni/OpenMausBot' }}",
+          UPSTREAM: "${{ github.repository == 'milind-soni/FreeRaven' }}",
         });
         expect(check.run).toContain("::warning");
         expect(check.run).toMatch(/elif \[ "\$UPSTREAM" = "true" \]; then\n\s*echo "::error[^\n]*\n\s*exit 1\n/);
         for (const step of rest) expect(step.if).toBe("steps.token.outputs.present == 'true'");
         // The deploy stops while a database migration is unapplied, and names the commit it deploys.
-        const migrations = rest.findIndex((step) => step.run?.includes("d1 migrations list openmausbot-composio --remote"));
+        const migrations = rest.findIndex((step) => step.run?.includes("d1 migrations list freeraven-composio --remote"));
         const deployStep = rest.find((step) => (step as { uses?: string }).uses?.startsWith("cloudflare/wrangler-action@")) as { with?: Record<string, string> } | undefined;
         expect(migrations).toBeGreaterThan(-1);
         expect(migrations).toBeLessThan(rest.indexOf(deployStep as never));
@@ -362,13 +362,13 @@ describe("CI concurrency", () => {
 type Step = { id?: string; name?: string; if?: string; run?: string; uses?: string; shell?: string; env?: Record<string, string> };
 
 /** The contexts a run's static job is routed by: a pull request from `author`, a push, a merge group or a scheduled run. */
-function runContext({ boat = "on", event = "pull_request", actor = "milind-soni", triggering = actor, author = actor, head = "milind-soni/OpenMausBot" }: {
+function runContext({ boat = "on", event = "pull_request", actor = "milind-soni", triggering = actor, author = actor, head = "milind-soni/FreeRaven" }: {
   boat?: string | null; event?: string; actor?: string; triggering?: string; author?: string; head?: string | null;
 } = {}) {
   return {
     vars: boat === null ? {} : { BOAT_CI: boat },
     github: {
-      event_name: event, actor, triggering_actor: triggering, repository: "milind-soni/OpenMausBot", repository_owner: "milind-soni",
+      event_name: event, actor, triggering_actor: triggering, repository: "milind-soni/FreeRaven", repository_owner: "milind-soni",
       event: event === "pull_request" ? { pull_request: { user: { login: author }, head: { repo: head === null ? null : { full_name: head } } } } : {},
     },
   };
@@ -394,8 +394,8 @@ describe("CI on Boat", () => {
   it.each([
     ["while BOAT_CI is not set", { boat: null }, 15],
     ["while BOAT_CI is off", { boat: "off" }, 15],
-    ["for a fork's pull request", { head: "someone/OpenMausBot", author: "someone", actor: "someone" }, 45],
-    ["for a fork's pull request the owner started", { head: "someone/OpenMausBot", author: "someone" }, 45],
+    ["for a fork's pull request", { head: "someone/FreeRaven", author: "someone", actor: "someone" }, 45],
+    ["for a fork's pull request the owner started", { head: "someone/FreeRaven", author: "someone" }, 45],
     ["for a deleted fork's pull request", { head: null }, 45],
     ["for a teammate's pull request on this repository", { author: "teammate", actor: "teammate" }, 45],
     ["for the owner's pull request that a teammate pushed to", { actor: "teammate" }, 45],
@@ -415,7 +415,7 @@ describe("CI on Boat", () => {
       "${{ !cancelled() && steps.scope.outputs.linux_lanes }}", "failure() && steps.scope.outputs.linux_lanes",
     ]);
     const lanes = boatOnly.find((step) => step.run === "node scripts/ci-linux-lanes.mjs")!;
-    expect(lanes.env).toMatchObject({ OMB_CI_LINUX_LANES: "${{ steps.scope.outputs.linux_lanes }}", LANG: "C.UTF-8", LC_ALL: "C.UTF-8", TZ: "UTC" });
+    expect(lanes.env).toMatchObject({ FR_CI_LINUX_LANES: "${{ steps.scope.outputs.linux_lanes }}", LANG: "C.UTF-8", LC_ALL: "C.UTF-8", TZ: "UTC" });
     expect(lanes.shell).toBe("setpriv --inh-caps=-all --ambient-caps=-all -- env -u DISPLAY -u XAUTHORITY bash --noprofile --norc -eo pipefail {0}");
     expect(boatOnly.find((step) => step.run?.startsWith("sudo rm -f "))!.run).toContain("/usr/bin/bwrap");
     // The same report and artifact as the vitest and behavior-evals jobs.

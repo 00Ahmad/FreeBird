@@ -137,7 +137,7 @@ function finalReply(messages: readonly Rec[] | undefined): { text: string; from?
   return reply ? { text: reply.text, ...(reply.from?.name ? { from: reply.from.name } : {}), files: messageFileTargets(reply.text) } : undefined;
 }
 
-const waitAgain = (watching: Watching): string => `openmausbot wait --thread ${watching.threadId}${watching.since !== undefined ? ` --since ${watching.since}` : ""}`;
+const waitAgain = (watching: Watching): string => `freeraven wait --thread ${watching.threadId}${watching.since !== undefined ? ` --since ${watching.since}` : ""}`;
 
 function report(waited: Waited, threadId: string, extra: Rec = {}): { result: Rec; human: string[] } {
   const { result, exitCode } = waited;
@@ -160,7 +160,7 @@ function report(waited: Waited, threadId: string, extra: Rec = {}): { result: Re
 
 const interrupted = (watching: Watching): HeadlessError =>
   new HeadlessError("stopped waiting; the work keeps running", EXIT.interrupted,
-    watching.threadId ? `wait again: ${waitAgain(watching)}` : "openmausbot wait TARGET picks it up again");
+    watching.threadId ? `wait again: ${waitAgain(watching)}` : "freeraven wait TARGET picks it up again");
 
 export async function runVerb(ctx: VerbContext): Promise<VerbOutcome> {
   const named = Boolean(flag(ctx.flags, "bot") ?? flag(ctx.flags, "channel") ?? flag(ctx.flags, "thread"));
@@ -170,7 +170,7 @@ export async function runVerb(ctx: VerbContext): Promise<VerbOutcome> {
   waitPolicy(ctx);
   const out = flag(ctx.flags, "export")?.trim();
   // --wait none returns before the job ends, so nothing would ever be exported: refuse it before sending.
-  if (out && mode === "none") throw usageError("--export needs --wait job or --wait turn", "run openmausbot help run");
+  if (out && mode === "none") throw usageError("--export needs --wait job or --wait turn", "run freeraven help run");
   if (out) exportFolder(out, ctx.flags.force === true);
   const task = flag(ctx.flags, "task")?.trim() || (flag(ctx.flags, "thread") ? undefined : "new");
   const target = await resolveTarget({ ...ctx, flags: { ...ctx.flags, task: undefined } }, named ? undefined : first);
@@ -198,7 +198,7 @@ export async function runVerb(ctx: VerbContext): Promise<VerbOutcome> {
     return {
       result: { ok: true, exitCode: EXIT.done, threadId, sendId, since, ...sent },
       exitCode: EXIT.done,
-      human: [`Sent. Thread: ${threadId}`, `Wait for it with: openmausbot wait --thread ${threadId} --since ${since}`],
+      human: [`Sent. Thread: ${threadId}`, `Wait for it with: freeraven wait --thread ${threadId} --since ${since}`],
     };
   }
   let waited: Waited;
@@ -242,6 +242,6 @@ export async function waitVerb(ctx: VerbContext): Promise<VerbOutcome> {
     throw error;
   }
   const { human } = report(waited, waited.result.taskId);
-  // control-omb and MCP read the tool's own result: keep it as it came.
+  // control-fr and MCP read the tool's own result: keep it as it came.
   return { result: waited.stopped ? { ...waited.result, stopped: waited.stopped } : waited.result, exitCode: waited.exitCode, human };
 }

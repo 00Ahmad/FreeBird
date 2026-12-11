@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { digestPinnedOnly } from "../src/images.ts";
 
-const HOME = `ghcr.io/milind-soni/openmausbot-cloud-home@sha256:${"a".repeat(64)}`;
-const CONNECTOR = `ghcr.io/milind-soni/mausbot-connector@sha256:${"b".repeat(64)}`;
+const HOME = `ghcr.io/milind-soni/freeraven-cloud-home@sha256:${"a".repeat(64)}`;
+const CONNECTOR = `ghcr.io/milind-soni/freeraven-connector@sha256:${"b".repeat(64)}`;
 
 describe("the check a caller gets when it names none", () => {
   it("accepts a home image pinned by digest, and the connector's own", async () => {
@@ -13,10 +13,10 @@ describe("the check a caller gets when it names none", () => {
 
   it("refuses a tag, another registry, another repository and a short digest", async () => {
     const refused = [
-      "ghcr.io/milind-soni/openmausbot-cloud-home:latest",
-      `docker.io/milind-soni/openmausbot-cloud-home@sha256:${"a".repeat(64)}`,
-      `ghcr.io/attacker/openmausbot-cloud-home@sha256:${"a".repeat(64)}`,
-      "ghcr.io/milind-soni/openmausbot-cloud-home@sha256:abc",
+      "ghcr.io/milind-soni/freeraven-cloud-home:latest",
+      `docker.io/milind-soni/freeraven-cloud-home@sha256:${"a".repeat(64)}`,
+      `ghcr.io/attacker/freeraven-cloud-home@sha256:${"a".repeat(64)}`,
+      "ghcr.io/milind-soni/freeraven-cloud-home@sha256:abc",
       HOME.toUpperCase(),
     ];
     for (const image of refused) {

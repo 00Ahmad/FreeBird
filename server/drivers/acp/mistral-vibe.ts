@@ -11,7 +11,7 @@
 //     account's own Vibe home ($VIBE_HOME, default ~/.vibe).
 //   - A browser sign-in leaves a populated `$VIBE_HOME/whoami_cache.json`; `MISTRAL_API_KEY`
 //     (Settings → Connections → Model providers, plan key) works with no sign-in.
-//   - session/new exposes three config options: `mode` (MausBot's approval modes map there),
+//   - session/new exposes three config options: `mode` (FreeRaven's approval modes map there),
 //     `model`, and `thinking`. 3.1.2 offers off | low | high | xhigh | max, starting on the chosen
 //     model's own current level, so it rides the session as a model variant (`modelVariants`);
 //     discovery leaves variants off rather than switching through every model to read them.
@@ -203,9 +203,9 @@ export const mistralVibeSupport: AcpSupport = {
   isAuthenticated: (env) => vibeSignedIn(env),
 
   // vibe-acp 3.1.2 opens every session in config.toml's `default_agent`: "accept-edits" unless set, which writes files
-  // without a permission request; "auto-approve" also runs shell commands without one. Every level OMB offers for
+  // without a permission request; "auto-approve" also runs shell commands without one. Every level FR offers for
   // Vibe maps to "ask" by exact id, not the generic ACP aliases: a custom Vibe agent named "default" can have any
-  // policy. OMB answers the requests itself.
+  // policy. FR answers the requests itself.
   async configureSession({ request, sessionId, sessionModes, config, turn }) {
     const modeId = "ask";
     // vibe-acp 3.1.2 answers session/set_mode for a mode it does not offer (`disabled_agents`) with success and keeps its own.

@@ -4,7 +4,7 @@
 const SLOTS = 32;
 
 // On a Boat VM the Linux shards run side by side as lanes of one machine (scripts/ci-linux-lanes.mjs), each with
-// workers 1..n of its own: OMB_TEST_WORKER_BASE numbers a lane's workers after every lane before it, and the slots
+// workers 1..n of its own: FR_TEST_WORKER_BASE numbers a lane's workers after every lane before it, and the slots
 // widen so that all of them (8 shards of 4, the evals and the packaged server) fit. A lane's command outside a worker
 // (`pnpm eval`) counts as its first worker: a lane runs its commands one after another.
 const LANE_SLOTS = 128;
@@ -12,7 +12,7 @@ const LANE_SLOTS = 128;
 export function forWorker(
   port: number,
   poolId: string | undefined = process.env.VITEST_POOL_ID,
-  laneBase: string | undefined = process.env.OMB_TEST_WORKER_BASE,
+  laneBase: string | undefined = process.env.FR_TEST_WORKER_BASE,
 ): number {
   const base = laneBase === undefined || laneBase === "" ? NaN : Number(laneBase);
   const inLane = Number.isSafeInteger(base) && base >= 0;

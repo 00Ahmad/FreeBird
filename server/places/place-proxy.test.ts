@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { json, readBody } from "../harness/http.ts";
 import { createPlaceProxy, frameForBot, listenPlacePort, parsePlaceSession, placedPath, placedRequest, relayFrames, type PlaceProxy } from "./place-proxy.ts";
 
-const TOKEN = "omb_sess_test-token-0123456789";
+const TOKEN = "fr_sess_test-token-0123456789";
 const OWNER = "o".repeat(43);
 
 interface Seen { method: string; url: string; authorization: string | undefined; body: string; background?: string; range?: string }
@@ -35,7 +35,7 @@ beforeEach(async () => {
   streamTo = null;
   callerAuth = { kind: "loopback", scopes: [] };
   answerWith = (req, res) => {
-    if (req.url?.startsWith("/api/bots/scout")) return void res.writeHead(200, { "content-type": "application/json", "set-cookie": "omb_session=secret" }).end(JSON.stringify({ bot: scout }));
+    if (req.url?.startsWith("/api/bots/scout")) return void res.writeHead(200, { "content-type": "application/json", "set-cookie": "fr_session=secret" }).end(JSON.stringify({ bot: scout }));
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ok: true }));
   };
   cloud = createServer((req, res) => {
@@ -43,7 +43,7 @@ beforeEach(async () => {
     req.on("data", (chunk) => { body += chunk; });
     req.on("end", () => {
       seen.push({ method: req.method!, url: req.url!, authorization: req.headers.authorization, body,
-        ...(req.headers["x-omb-background"] ? { background: String(req.headers["x-omb-background"]) } : {}), ...(req.headers.range ? { range: String(req.headers.range) } : {}) });
+        ...(req.headers["x-fr-background"] ? { background: String(req.headers["x-fr-background"]) } : {}), ...(req.headers.range ? { range: String(req.headers.range) } : {}) });
       if (req.url?.startsWith("/api/events") && streamTo) return streamTo(res, req);
       answerWith(req, res, body);
     });
@@ -68,7 +68,7 @@ afterEach(async () => {
 });
 
 const ask = (path: string, init: RequestInit = {}, owner: string | null = OWNER) =>
-  fetch(`${localUrl}${path}`, { ...init, headers: { ...(owner ? { "x-openmausbot-desktop-owner": owner } : {}), ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
+  fetch(`${localUrl}${path}`, { ...init, headers: { ...(owner ? { "x-freeraven-desktop-owner": owner } : {}), ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
 
 describe("the conversation of a My Cloud bot, through this computer's server", () => {
   it("reads it in My Cloud's ids and hands it back in the page's, files included, with no session or cookie in it", async () => {
@@ -149,10 +149,10 @@ describe("the conversation of a My Cloud bot, through this computer's server", (
   });
 
   it("says a sleeping My Cloud, a sign-in it refused and a route it lacks as My Cloud's, never as this server's own", async () => {
-    answerWith = (_req, res) => void res.writeHead(503, { "content-type": "application/json", "x-omb-cloud-power": "asleep" }).end(JSON.stringify({ error: "asleep" }));
+    answerWith = (_req, res) => void res.writeHead(503, { "content-type": "application/json", "x-fr-cloud-power": "asleep" }).end(JSON.stringify({ error: "asleep" }));
     let answer = await ask("/api/bots/cloud:scout/messages", { method: "POST", body: "{}" });
     expect(answer.status).toBe(503);
-    expect(answer.headers.get("x-omb-cloud-power")).toBeNull();
+    expect(answer.headers.get("x-fr-cloud-power")).toBeNull();
     expect(await codeOf(answer)).toBe("place_asleep");
 
     answerWith = (_req, res) => void res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ error: "unauthorized" }));
@@ -242,11 +242,11 @@ describe("pieces", () => {
   });
 
   it("takes a session only as main sends it", () => {
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "https://c.example", token: TOKEN })).toEqual({ origin: "https://c.example", token: TOKEN });
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", token: null })).toBeNull();
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "https://c.example/path", token: TOKEN })).toBeUndefined();
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "file:///x", token: TOKEN })).toBeUndefined();
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "https://c.example", token: "nope" })).toBeUndefined();
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: "cloud", origin: "https://c.example", token: TOKEN })).toEqual({ origin: "https://c.example", token: TOKEN });
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: "cloud", token: null })).toBeNull();
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: "cloud", origin: "https://c.example/path", token: TOKEN })).toBeUndefined();
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: "cloud", origin: "file:///x", token: TOKEN })).toBeUndefined();
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: "cloud", origin: "https://c.example", token: "nope" })).toBeUndefined();
     expect(parsePlaceSession({ type: "other" })).toBeUndefined();
   });
 
@@ -281,10 +281,10 @@ describe("what the fix round closed", () => {
     seen.length = 0;
     // What the gallery does for a video: ask for a link (the answer says it is one), check it is this message's own
     // route, then let the <video> element fetch it in ranges.
-    answerWith = (_req, res) => void res.writeHead(200, { "content-type": "application/json", "x-openmausbot-media": "1" }).end(JSON.stringify({ url: "/api/threads/t1/messages/m1/file?media=abc-123", mime: "video/mp4" }));
+    answerWith = (_req, res) => void res.writeHead(200, { "content-type": "application/json", "x-freeraven-media": "1" }).end(JSON.stringify({ url: "/api/threads/t1/messages/m1/file?media=abc-123", mime: "video/mp4" }));
     const linked = await ask("/api/threads/cloud%3At1/messages/m1/file", { method: "POST", body: JSON.stringify({ path: "cloud--aa11-bb22.png", media: true }) });
     expect(linked.status).toBe(200);
-    expect(linked.headers.get("x-openmausbot-media")).toBe("1");
+    expect(linked.headers.get("x-freeraven-media")).toBe("1");
     const link = await linked.json() as { url: string; mime: string };
     expect(link).toEqual({ url: "/api/threads/cloud%3At1/messages/m1/file?media=abc-123", mime: "video/mp4" });
     const route = `/api/threads/${encodeURIComponent("cloud:t1")}/messages/${encodeURIComponent("m1")}/file?media=`;
@@ -297,9 +297,9 @@ describe("what the fix round closed", () => {
     expect(played.headers.get("content-range")).toBe("bytes 0-2/10");
     expect(seen.at(-1)).toMatchObject({ url: "/api/threads/t1/messages/m1/file?media=abc-123", range: "bytes=0-2" });
     // A folder a message names comes back as its list, still marked as one.
-    answerWith = (_req, res) => void res.writeHead(200, { "content-type": "application/json", "x-openmausbot-folder": "1" }).end(JSON.stringify({ entries: [] }));
+    answerWith = (_req, res) => void res.writeHead(200, { "content-type": "application/json", "x-freeraven-folder": "1" }).end(JSON.stringify({ entries: [] }));
     const folder = await ask("/api/threads/cloud%3At1/messages/m1/file", { method: "POST", body: JSON.stringify({ path: "/data/out", listFolder: true }) });
-    expect(folder.headers.get("x-openmausbot-folder")).toBe("1");
+    expect(folder.headers.get("x-freeraven-folder")).toBe("1");
   });
 
   it("serves My Cloud's bytes so this origin never runs or sniffs them: only raster pictures and sound are inline", async () => {
@@ -332,7 +332,7 @@ describe("what the fix round closed", () => {
     // Same character count as the capability, more bytes: compared as bytes, never a crash.
     const { request } = await import("node:http");
     const status = await new Promise<number>((done, fail) => {
-      const sent = request(`${localUrl}/api/bots/cloud:scout`, { headers: { "x-openmausbot-desktop-owner": `é${"o".repeat(42)}` } }, (res) => { res.resume(); done(res.statusCode!); });
+      const sent = request(`${localUrl}/api/bots/cloud:scout`, { headers: { "x-freeraven-desktop-owner": `é${"o".repeat(42)}` } }, (res) => { res.resume(); done(res.statusCode!); });
       sent.on("error", fail);
       sent.end();
     });
@@ -458,8 +458,8 @@ describe("places by key", () => {
     let listener!: (event: { data?: unknown }) => void;
     listenPlacePort({ on: (_event, next) => { listener = next; } }, proxy);
     // Nothing but main's private port sets one: a key alone, a made-up key and a bad token set nothing.
-    listener({ data: { type: "openmausbot:place-session", place: "elsewhere", origin: cloudUrl, token: TOKEN } });
-    listener({ data: { type: "openmausbot:place-session", place: SERVER, origin: cloudUrl, token: "not-a-token" } });
+    listener({ data: { type: "freeraven:place-session", place: "elsewhere", origin: cloudUrl, token: TOKEN } });
+    listener({ data: { type: "freeraven:place-session", place: SERVER, origin: cloudUrl, token: "not-a-token" } });
     expect(proxy.setSession({ origin: cloudUrl, token: TOKEN }, "elsewhere")).toBe(false);
     expect(proxy.hasSession(SERVER)).toBe(false);
     expect(proxy.hasSession()).toBe(true);
@@ -469,14 +469,14 @@ describe("places by key", () => {
       expect(await codeOf(answer), path).toBe("place_unsupported");
     }
     expect(seen).toEqual([]);
-    listener({ data: { type: "openmausbot:place-session", place: SERVER, token: null } });
+    listener({ data: { type: "freeraven:place-session", place: SERVER, token: null } });
     expect(proxy.hasSession()).toBe(true);
     expect((await ask("/api/bots/cloud%3Ascout")).status).toBe(200);
     expect(seen.map((one) => one.url)).toEqual(["/api/bots/scout"]);
   });
 
   it("forwards a server's bot once main set its session: to that server alone, with its own token, in its own ids", async () => {
-    const SERVER_TOKEN = "omb_sess_server-token-abcdefgh", OTHER = "sfeedbeef";
+    const SERVER_TOKEN = "fr_sess_server-token-abcdefgh", OTHER = "sfeedbeef";
     const asked: Array<{ url: string; authorization: string | undefined }> = [];
     const server = createServer((req, res) => {
       asked.push({ url: req.url!, authorization: req.headers.authorization });
@@ -488,7 +488,7 @@ describe("places by key", () => {
     try {
       let listener!: (event: { data?: unknown }) => void;
       listenPlacePort({ on: (_event, next) => { listener = next; } }, proxy);
-      listener({ data: { type: "openmausbot:place-session", place: SERVER, origin: serverUrl, token: SERVER_TOKEN, name: "Mac mini" } });
+      listener({ data: { type: "freeraven:place-session", place: SERVER, origin: serverUrl, token: SERVER_TOKEN, name: "Mac mini" } });
       expect(proxy.hasSession(SERVER)).toBe(true);
 
       const answer = await ask(`/api/bots/${SERVER}%3Ascout?messages=80`);
@@ -522,7 +522,7 @@ describe("places by key", () => {
       expect(asked).toHaveLength(1);
 
       // Main takes the session away: the key is no place again, at once.
-      listener({ data: { type: "openmausbot:place-session", place: SERVER, token: null } });
+      listener({ data: { type: "freeraven:place-session", place: SERVER, token: null } });
       expect(proxy.hasSession(SERVER)).toBe(false);
       const after = await ask(`/api/bots/${SERVER}:scout`);
       expect(after.status).toBe(404);
@@ -534,7 +534,7 @@ describe("places by key", () => {
 
       // A session the server no longer takes (the person signed out there, or removed the device) is dropped at the
       // first refusal and never sent again; My Cloud's is left as it is.
-      listener({ data: { type: "openmausbot:place-session", place: SERVER, origin: serverUrl, token: SERVER_TOKEN, name: "Mac mini" } });
+      listener({ data: { type: "freeraven:place-session", place: SERVER, origin: serverUrl, token: SERVER_TOKEN, name: "Mac mini" } });
       expect(await ask(`/api/bots/${SERVER}:gone`).then((gone) => gone.json())).toMatchObject({ code: "place_signin", errorKey: "serverError.place.signInAt", errorParams: { place: "Mac mini" } });
       expect(proxy.hasSession(SERVER)).toBe(false);
       expect(await codeOf(await ask(`/api/bots/${SERVER}:scout`))).toBe("place_unsupported");
@@ -547,7 +547,7 @@ describe("places by key", () => {
   });
 
   it("lists a server's models only through that server's own session, and drops the session it refuses", async () => {
-    const SERVER_TOKEN = "omb_sess_server-token-abcdefgh";
+    const SERVER_TOKEN = "fr_sess_server-token-abcdefgh";
     const asked: Array<{ url: string; authorization: string | undefined }> = [];
     let status = 200;
     const server = createServer((req, res) => {
@@ -576,7 +576,7 @@ describe("places by key", () => {
   });
 
   it("makes a new bot on a server only through its own session, from the app's window, by name at most, and hands it back in the page's ids", async () => {
-    const SERVER_TOKEN = "omb_sess_server-token-abcdefgh";
+    const SERVER_TOKEN = "fr_sess_server-token-abcdefgh";
     const asked: Array<{ method: string; url: string; authorization: string | undefined; body: string }> = [];
     let status = 201;
     const server = createServer((req, res) => {
@@ -645,15 +645,15 @@ describe("places by key", () => {
   });
 
   it("keeps a place's name out of My Cloud's session and to a short line", () => {
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: "cloud", origin: "https://mine.example", token: TOKEN, name: "Mine" })).toEqual({ origin: "https://mine.example", token: TOKEN });
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: SERVER, origin: "http://127.0.0.1:4010", token: TOKEN, name: ` ${"n".repeat(200)} ` })).toEqual({ origin: "http://127.0.0.1:4010", token: TOKEN, name: "n".repeat(80) });
-    expect(parsePlaceSession({ type: "openmausbot:place-session", place: SERVER, origin: "http://127.0.0.1:4010/path", token: TOKEN })).toBeUndefined();
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: "cloud", origin: "https://mine.example", token: TOKEN, name: "Mine" })).toEqual({ origin: "https://mine.example", token: TOKEN });
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: SERVER, origin: "http://127.0.0.1:4010", token: TOKEN, name: ` ${"n".repeat(200)} ` })).toEqual({ origin: "http://127.0.0.1:4010", token: TOKEN, name: "n".repeat(80) });
+    expect(parsePlaceSession({ type: "freeraven:place-session", place: SERVER, origin: "http://127.0.0.1:4010/path", token: TOKEN })).toBeUndefined();
   });
 
   it("ends My Cloud's session over the port as before", () => {
     let listener!: (event: { data?: unknown }) => void;
     listenPlacePort({ on: (_event, next) => { listener = next; } }, proxy);
-    listener({ data: { type: "openmausbot:place-session", place: "cloud", token: null } });
+    listener({ data: { type: "freeraven:place-session", place: "cloud", token: null } });
     expect(proxy.hasSession()).toBe(false);
   });
 });
@@ -704,7 +704,7 @@ describe("the model of a conversation opened in place", () => {
 
   it("reads it as background work when the page says so, and only ever reads", async () => {
     listEngines();
-    await ask("/api/places/cloud/models", { headers: { "x-omb-background": "1" } });
+    await ask("/api/places/cloud/models", { headers: { "x-fr-background": "1" } });
     expect(seen[0]).toMatchObject({ url: "/api/instances", background: "1" });
     seen.length = 0;
     for (const method of ["POST", "PATCH", "PUT", "DELETE"]) expect((await ask("/api/places/cloud/models", { method, body: JSON.stringify({ instanceId: "claude" }) })).status).toBe(405);
@@ -726,7 +726,7 @@ describe("the model of a conversation opened in place", () => {
   });
 
   it("says a sleeping place, one that can't be reached and one whose answer is no list, so the page keeps its plain pill", async () => {
-    answerWith = (_req, res) => res.writeHead(503, { "content-type": "application/json", "x-omb-cloud-power": "asleep" }).end("{}");
+    answerWith = (_req, res) => res.writeHead(503, { "content-type": "application/json", "x-fr-cloud-power": "asleep" }).end("{}");
     expect(await codeOf(await ask("/api/places/cloud/models"))).toBe("place_asleep");
     answerWith = (_req, res) => res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
     expect(await codeOf(await ask("/api/places/cloud/models"))).toBe("place_unsupported");

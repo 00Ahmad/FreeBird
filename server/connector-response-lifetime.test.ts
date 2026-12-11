@@ -40,7 +40,7 @@ it.each([
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("fixture did not listen");
   child = spawn(process.execPath, ["--experimental-strip-types", ENTRY], {
-    env: { ...process.env, OMB_CONNECTOR_UPSTREAM_URL: `http://127.0.0.1:${address.port}` },
+    env: { ...process.env, FR_CONNECTOR_UPSTREAM_URL: `http://127.0.0.1:${address.port}` },
     stdio: ["pipe", "pipe", "pipe"],
   });
   const lines = createInterface({ input: child.stdout });

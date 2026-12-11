@@ -87,7 +87,7 @@ it("cancels the same flow, then offers one action: try again", async () => {
 });
 
 it("shows a failed start in one line and offers to try again", async () => {
-  fixture.api.mockRejectedValueOnce(new Error("Grok Build's engine files are missing from this install. Reinstall OpenMausBot, then try again."));
+  fixture.api.mockRejectedValueOnce(new Error("Grok Build's engine files are missing from this install. Reinstall FreeRaven, then try again."));
   await button().props.onClick!();
   await flush();
   const tree = render();

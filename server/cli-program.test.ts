@@ -11,7 +11,7 @@ afterEach(async () => { for (const dir of scratch.splice(0)) await removeTempDir
 
 describe("the program file a CLI runs", () => {
   it("is found on the PATH given, or as given when it is a path, and only when it is a file", () => {
-    const bin = mkdtempSync(join(tmpdir(), "omb-cli-program-"));
+    const bin = mkdtempSync(join(tmpdir(), "fr-cli-program-"));
     scratch.push(bin);
     const exe = process.platform === "win32" ? ".exe" : "";
     writeFileSync(join(bin, `opencode${exe}`), "");

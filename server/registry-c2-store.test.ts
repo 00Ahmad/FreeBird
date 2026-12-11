@@ -65,14 +65,14 @@ describe("a real Store on a hand-flipped folder", () => {
   });
 
   it("no switch turns the rows off on a flipped folder", () => {
-    const was = process.env.OMB_THREAD_ROWS;
-    process.env.OMB_THREAD_ROWS = "off";
+    const was = process.env.FR_THREAD_ROWS;
+    process.env.FR_THREAD_ROWS = "off";
     try {
       const { store, before } = flippedStore();
       expect(activeFlippedRegistry()).not.toBeNull();
       expect(persisted(store)).toEqual(before);
     } finally {
-      if (was === undefined) delete process.env.OMB_THREAD_ROWS; else process.env.OMB_THREAD_ROWS = was;
+      if (was === undefined) delete process.env.FR_THREAD_ROWS; else process.env.FR_THREAD_ROWS = was;
     }
   });
 

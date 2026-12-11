@@ -33,21 +33,21 @@ const fetchFrom = (routes) => async (url) => {
 };
 
 test("a check sorts a server into connected, a passing problem, or one that needs the person", async () => {
-  const ok = await checkServer("https://maus.example.com", fetchFrom({ "/.well-known/openmausbot/environment": () => descriptor(), "/api/auth/session": () => new Response("{}") }));
+  const ok = await checkServer("https://raven.example.com", fetchFrom({ "/.well-known/freeraven/environment": () => descriptor(), "/api/auth/session": () => new Response("{}") }));
   assert.deepEqual(ok, { kind: "ok", version: "0.1.140", install: "docker" });
-  assert.deepEqual(await checkServer("https://maus.example.com", fetchFrom({})), { kind: "transient", cause: "refused" });
-  assert.deepEqual(await checkServer("https://maus.example.com", fetchFrom({ "/.well-known/openmausbot/environment": () => new Response("", { status: 502 }) })), { kind: "transient", cause: "proxy" });
-  assert.deepEqual(await checkServer("https://maus.example.com", fetchFrom({ "/.well-known/openmausbot/environment": () => new Response("<html>", { status: 200 }) })), { kind: "transient", cause: "notMausBot" });
+  assert.deepEqual(await checkServer("https://raven.example.com", fetchFrom({})), { kind: "transient", cause: "refused" });
+  assert.deepEqual(await checkServer("https://raven.example.com", fetchFrom({ "/.well-known/freeraven/environment": () => new Response("", { status: 502 }) })), { kind: "transient", cause: "proxy" });
+  assert.deepEqual(await checkServer("https://raven.example.com", fetchFrom({ "/.well-known/freeraven/environment": () => new Response("<html>", { status: 200 }) })), { kind: "transient", cause: "notFreeRaven" });
   const failing = (error) => async () => { throw error; };
   assert.deepEqual(await checkServer("http://studio.tail4c2e.ts.net:8799", failing(new Error("net::ERR_NAME_NOT_RESOLVED"))), { kind: "transient", cause: "dns" });
   assert.deepEqual(await checkServer("http://192.168.1.20:8799", failing(Object.assign(new Error("timed out"), { name: "TimeoutError" }))), { kind: "transient", cause: "timeout" });
   assert.deepEqual(await checkServer("http://192.168.1.20:8799", failing(new Error("net::ERR_ADDRESS_UNREACHABLE"))), { kind: "transient", cause: "noRoute" });
-  assert.deepEqual(await checkServer("https://maus.example.com", fetchFrom({ "/.well-known/openmausbot/environment": () => descriptor(), "/api/auth/session": () => new Response("", { status: 401 }) })),
+  assert.deepEqual(await checkServer("https://raven.example.com", fetchFrom({ "/.well-known/freeraven/environment": () => descriptor(), "/api/auth/session": () => new Response("", { status: 401 }) })),
     { kind: "blocked", reason: "signedOut" });
   let asked = 0;
   assert.deepEqual(await checkServer("http://203.0.113.9:8799", async () => { asked++; return descriptor(); }), { kind: "blocked", reason: "insecure" });
   assert.equal(asked, 0, "nothing is sent to a public http address");
-  assert.equal((await checkServer("http://192.168.1.20:8799", fetchFrom({ "/.well-known/openmausbot/environment": () => descriptor(), "/api/auth/session": () => new Response("{}") }))).kind, "ok");
+  assert.equal((await checkServer("http://192.168.1.20:8799", fetchFrom({ "/.well-known/freeraven/environment": () => descriptor(), "/api/auth/session": () => new Response("{}") }))).kind, "ok");
 });
 
 function clock() {
@@ -73,7 +73,7 @@ function clock() {
   };
 }
 
-function harness(results, entries = [{ id: "vps", origin: "https://maus.example.com" }]) {
+function harness(results, entries = [{ id: "vps", origin: "https://raven.example.com" }]) {
   const c = clock();
   const checks = [];
   let changes = 0;
@@ -148,7 +148,7 @@ test("a reachable server is checked again each minute, and a network change or f
 });
 
 test("a finished update or an opened tunnel looks again at once, not a minute later, and only once checks have started", async () => {
-  const entries = [{ id: "vps", origin: "https://maus.example.com" }];
+  const entries = [{ id: "vps", origin: "https://raven.example.com" }];
   const h = harness([{ kind: "ok", version: "0.1.140", install: "npx" }, { kind: "ok", version: "0.1.147", install: "npx" }], entries);
   h.status.recheck("vps");
   await settle();

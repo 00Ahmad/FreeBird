@@ -22,7 +22,7 @@ const list = (value) => (Array.isArray(value) ? value : []);
 const ID = /^[\w-]{1,128}$/u;
 const KEY = /^s[0-9a-f]{8}$/u;
 const COMPUTER = "computer", CLOUD = "cloud";
-const ENVIRONMENT = "/.well-known/openmausbot/environment";
+const ENVIRONMENT = "/.well-known/freeraven/environment";
 /** The switch, and each place's word on whether it moves one bot, are read at most this often. */
 const KNOWN_MS = 60_000;
 const ASK_MS = 10_000;
@@ -146,7 +146,7 @@ export function installPlaceMove({ ipcMain, cloudPage, localRequest, fetch: fetc
     if (self || selfAsking) return selfAsking;
     selfAsking = (async () => {
       try {
-        const [described, connections, mine] = await Promise.all([local("/.well-known/openmausbot/environment"), local("/api/cloud-connections").catch(() => null), installation()]);
+        const [described, connections, mine] = await Promise.all([local("/.well-known/freeraven/environment"), local("/api/cloud-connections").catch(() => null), installation()]);
         const environmentId = described?.environmentId;
         if (typeof environmentId !== "string" || !mine) return;
         self = computerPlace({ localRequest, installation: mine, environmentId, name: String(connections?.computer?.label ?? "").trim().slice(0, 80) || t("place.local") });
@@ -237,7 +237,7 @@ export function installPlaceMove({ ipcMain, cloudPage, localRequest, fetch: fetc
     let state = "offline";
     if (place) {
       try {
-        const described = await answer(await place.read("/.well-known/openmausbot/environment", { timeoutMs: ASK_MS }));
+        const described = await answer(await place.read("/.well-known/freeraven/environment", { timeoutMs: ASK_MS }));
         if (described.ok && described.body?.environmentId === place.environmentId) {
           if (Number(described.body.capabilities?.botMove) >= 1) state = "ready";
           else {

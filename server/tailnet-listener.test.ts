@@ -32,8 +32,8 @@ describe("a tailnet share's configuration", () => {
     expect(readTailnetShare({ name: "mini.example.internal" })).toBeNull();
     expect(readTailnetShare({ name: "mini.example.internal" }, undefined, { allowCustomDomain: true }))
       .toEqual({ name: "mini.example.internal", addresses: "interface", customDomain: true });
-    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: "mini.example.internal" })).toBeNull();
-    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: "mini.example.internal", OMB_TAILNET_CUSTOM_DOMAIN: "1" }))
+    expect(tailnetShareFromEnv({ FR_TAILNET_NAME: "mini.example.internal" })).toBeNull();
+    expect(tailnetShareFromEnv({ FR_TAILNET_NAME: "mini.example.internal", FR_TAILNET_CUSTOM_DOMAIN: "1" }))
       .toEqual({ name: "mini.example.internal", addresses: "interface", customDomain: true });
   });
 
@@ -42,18 +42,18 @@ describe("a tailnet share's configuration", () => {
     expect(readTailnetShare({ name: NAME, addresses: ["192.168.1.21"] }, "192.168.1.20")).toBeNull();
   });
 
-  it("reads the environment openmausbot serve --tailscale sets", () => {
+  it("reads the environment freeraven serve --tailscale sets", () => {
     expect(tailnetShareFromEnv({})).toBeNull();
-    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: NAME, OMB_TAILNET_ADDRESSES: "100.101.102.103, fd7a:115c:a1e0::1" }))
+    expect(tailnetShareFromEnv({ FR_TAILNET_NAME: NAME, FR_TAILNET_ADDRESSES: "100.101.102.103, fd7a:115c:a1e0::1" }))
       .toEqual({ name: NAME, addresses: ["100.101.102.103", "fd7a:115c:a1e0::1"] });
-    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: NAME })).toEqual({ name: NAME, addresses: "interface" });
-    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: NAME, OMB_TAILNET_SERVED: `https://${NAME}` })).toEqual({ name: NAME, served: `https://${NAME}` });
+    expect(tailnetShareFromEnv({ FR_TAILNET_NAME: NAME })).toEqual({ name: NAME, addresses: "interface" });
+    expect(tailnetShareFromEnv({ FR_TAILNET_NAME: NAME, FR_TAILNET_SERVED: `https://${NAME}` })).toEqual({ name: NAME, served: `https://${NAME}` });
   });
 
-  it("keeps listening on the tailnet when openmausbot serve --tailscale lands on 8443 because 443 is taken", () => {
-    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: NAME, OMB_TAILNET_SERVED: `https://${NAME}:8443` }))
+  it("keeps listening on the tailnet when freeraven serve --tailscale lands on 8443 because 443 is taken", () => {
+    expect(tailnetShareFromEnv({ FR_TAILNET_NAME: NAME, FR_TAILNET_SERVED: `https://${NAME}:8443` }))
       .toEqual({ name: NAME, served: `https://${NAME}:8443`, addresses: "interface" });
-    expect(tailnetShareFromEnv({ OMB_TAILNET_NAME: NAME, OMB_TAILNET_SERVED: `https://${NAME}:443` })).toEqual({ name: NAME, served: `https://${NAME}` });
+    expect(tailnetShareFromEnv({ FR_TAILNET_NAME: NAME, FR_TAILNET_SERVED: `https://${NAME}:443` })).toEqual({ name: NAME, served: `https://${NAME}` });
   });
 });
 
@@ -197,9 +197,9 @@ describe("the listeners", () => {
     share = createTailnetShare({ port: port, handle: async () => {}, attach: () => {} });
     await share.start();
     const answers: object[] = [];
-    expect(share.receive({ type: "openmausbot:other" }, (answer) => answers.push(answer))).toBe(false);
-    const replied = new Promise<object>((resolve) => share!.receive({ type: "openmausbot:tailnet-share", share: { name: NAME, served: `https://${NAME}` } }, resolve));
-    expect(await replied).toEqual({ type: "openmausbot:tailnet-share-state", origin: `https://${NAME}`, listening: [], error: null });
+    expect(share.receive({ type: "freeraven:other" }, (answer) => answers.push(answer))).toBe(false);
+    const replied = new Promise<object>((resolve) => share!.receive({ type: "freeraven:tailnet-share", share: { name: NAME, served: `https://${NAME}` } }, resolve));
+    expect(await replied).toEqual({ type: "freeraven:tailnet-share-state", origin: `https://${NAME}`, listening: [], error: null });
     expect(answers).toEqual([]);
   });
 });

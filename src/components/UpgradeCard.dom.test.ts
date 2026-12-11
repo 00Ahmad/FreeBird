@@ -176,7 +176,7 @@ describe("the upgrade card in a chat", () => {
     expect(card(), "the sidebar's room card is about the disk").toBeNull();
     await act(async () => root.unmount()); root = createRoot(container);
     sidebar.innerHTML = '<section data-cloud-usage-card="near"><div data-meter="computerHours"></div></section>';
-    localStorage.setItem("openmausbot.usageCard.dismissed.v1", `${usage.resetsAt}:near`);
+    localStorage.setItem("freeraven.usageCard.dismissed.v1", `${usage.resetsAt}:near`);
     await show(bridge(), []);
     expect(card(), "the person hid the usage card for this period: the chat doesn't say it instead").toBeNull();
     await act(async () => root.unmount()); root = createRoot(container); localStorage.clear();
@@ -198,14 +198,14 @@ describe("the upgrade card in a chat", () => {
   it("a hide dated a year ahead by a clock that was wrong is saved as made now, in the record and in this page's storage", async () => {
     const ahead = Date.now() + 365 * DAY;
     store.config.onboarding.hintsSeen = ["met-chief", `upc-memory-x${ahead}`];
-    localStorage.setItem("openmausbot.upgradeCards.v1", JSON.stringify([`upc-memory-x${ahead}`]));
+    localStorage.setItem("freeraven.upgradeCards.v1", JSON.stringify([`upc-memory-x${ahead}`]));
     await show(bridge());
     expect(card(), "hidden as of now").toBeNull();
     expect(store.saved).toHaveLength(1);
     const [kept, mark] = store.saved[0]!;
     expect(kept).toBe("met-chief"); expect(mark).toMatch(HIDDEN);
     expect(Number(mark!.slice("upc-memory-x".length))).toBeLessThanOrEqual(Date.now());
-    expect(Number(JSON.parse(localStorage.getItem("openmausbot.upgradeCards.v1")!)[0].slice("upc-memory-x".length))).toBeLessThanOrEqual(Date.now());
+    expect(Number(JSON.parse(localStorage.getItem("freeraven.upgradeCards.v1")!)[0].slice("upc-memory-x".length))).toBeLessThanOrEqual(Date.now());
   });
 
   it("a paying account whose record keeps an old trial end still sees the card", async () => {
@@ -217,7 +217,7 @@ describe("the upgrade card in a chat", () => {
   it("an app from before the catalog shows nothing: its main would refuse this card's upgrade", async () => {
     snapshot = { status: "paid", tier: "starter", usage, room: { id: "offer-1", cause: { kind: "disk", usedGb: 9, capGb: 10 },
       plan: { tier: "pro", amount: 4900, memoryMb: 4096, fromMemoryMb: 2048, diskGb: 100, fromDiskGb: 10 } } };
-    localStorage.setItem("openmausbot.roomCard.hidden.v1", "offer-1");
+    localStorage.setItem("freeraven.roomCard.hidden.v1", "offer-1");
     const old = bridge(); delete (old as { plans?: unknown }).plans;
     await show(old);
     expect(container.innerHTML, "though the room offer has the numbers").toBe(""); expect(store.saved).toEqual([]);

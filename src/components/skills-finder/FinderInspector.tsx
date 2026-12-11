@@ -7,7 +7,7 @@ import { Switch } from "../SettingsPrimitives";
 import { readSkillFileApi } from "./finder-api";
 import { SkillFileTree } from "./SkillFileTree";
 
-const WIDTH_PREF_KEY = "omb-skills-finder-inspector-w";
+const WIDTH_PREF_KEY = "fr-skills-finder-inspector-w";
 const DEFAULT_WIDTH = 380;
 const MIN_WIDTH = 280;
 const MAX_WIDTH = 640;

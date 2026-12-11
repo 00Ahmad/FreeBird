@@ -24,14 +24,14 @@ function world(servers) {
     const at = new URL(url), server = w.servers[at.origin], route = `${init.method ?? "GET"} ${at.pathname}`;
     w.asked.push({ origin: at.origin, route, credentials: init.credentials, authorization: init.headers?.authorization ?? null, body: init.body ? JSON.parse(init.body) : null });
     if (!server || server.down) throw new Error("unreachable");
-    if (route === "GET /.well-known/openmausbot/environment") return response(200, { environmentId: server.environmentId, capabilities: {} });
+    if (route === "GET /.well-known/freeraven/environment") return response(200, { environmentId: server.environmentId, capabilities: {} });
     if (route === "GET /api/auth/session") return server.signedOut ? response(401, { error: "unauthorized" }) : response(200, { kind: "session", environmentId: server.environmentId, ...(server.own === false ? {} : { own: true }) });
     if (route === "GET /api/bots") return response(200, { bots: server.bots ?? [bot("ada", "Ada")], sections: [], together: { newBot: true } });
     if (route === "POST /api/auth/pairing") return init.credentials === "include" && !server.signedOut ? response(200, { id: "p1", code: `CODE-${w.minted + 1}` }) : response(401, {});
     if (route === "POST /api/auth/pair") {
       if (server.pair) return server.pair();
       w.minted += 1;
-      return response(200, { token: `omb_sess_minted-token-${w.minted}`, session: { id: `device-${w.minted}` }, environment: { environmentId: server.pairedAs ?? server.environmentId } });
+      return response(200, { token: `fr_sess_minted-token-${w.minted}`, session: { id: `device-${w.minted}` }, environment: { environmentId: server.pairedAs ?? server.environmentId } });
     }
     if ((init.method ?? "GET") === "DELETE" && at.pathname.startsWith("/api/auth/sessions/")) return init.credentials === "include" && !server.signedOut ? response(server.gone?.includes(at.pathname) ? 404 : 200, { ok: true }) : response(401, {});
     if (route === "POST /api/auth/logout") return response(200, { ok: true });
@@ -65,15 +65,15 @@ test("a server's session is minted on the click with this window's sign-in there
   await settle();
   assert.deepEqual([f.w.asked, f.told], [[], []], "nothing at start");
   assert.deepEqual(await f.chat.ensure({ place: KEY_A }), { ok: true });
-  assert.deepEqual(f.w.asked.map((one) => one.route).sort(), ["GET /.well-known/openmausbot/environment", "GET /.well-known/openmausbot/environment", "GET /api/auth/session", "POST /api/auth/pair", "POST /api/auth/pairing"]);
-  assert.deepEqual([f.w.asked[0].route, f.w.asked[0].credentials], ["GET /.well-known/openmausbot/environment", "omit"], "who it is, asked first and without any sign-in");
+  assert.deepEqual(f.w.asked.map((one) => one.route).sort(), ["GET /.well-known/freeraven/environment", "GET /.well-known/freeraven/environment", "GET /api/auth/session", "POST /api/auth/pair", "POST /api/auth/pairing"]);
+  assert.deepEqual([f.w.asked[0].route, f.w.asked[0].credentials], ["GET /.well-known/freeraven/environment", "omit"], "who it is, asked first and without any sign-in");
   const [pairing] = f.w.of(A, "POST /api/auth/pairing"), [pair] = f.w.of(A, "POST /api/auth/pair");
   assert.equal(pairing.credentials, "include", "the code is made as the window's own sign-in");
   assert.deepEqual(pairing.body, { label: PLACE_CHAT_LABEL }, "the owner's own scopes: no narrower, no access token");
   assert.equal(pair.credentials, "omit");
   assert.deepEqual(pair.body, { code: "CODE-1", label: PLACE_CHAT_LABEL });
   assert.ok(f.w.asked.findIndex((one) => one.route === "GET /api/auth/session") < f.w.asked.findIndex((one) => one.route === "POST /api/auth/pairing"), "who it is, asked before the code is made");
-  assert.deepEqual(f.told, [{ type: "openmausbot:place-session", place: KEY_A, origin: A, token: "omb_sess_minted-token-1", name: "Mac mini" }]);
+  assert.deepEqual(f.told, [{ type: "freeraven:place-session", place: KEY_A, origin: A, token: "fr_sess_minted-token-1", name: "Mac mini" }]);
   assert.equal(f.chat.open(KEY_A), true);
   assert.equal(f.chat.open(), false, "My Cloud's session is its own");
   assert.equal(f.grants, 0, "the Admin is never asked for a server");
@@ -103,14 +103,14 @@ test("a server that is not this person's own right now, or not the one listed, i
 test("another server answering at a listed address is never sent this window's sign-in: it is asked who it is first, with none", async () => {
   const f = chat({ servers: { [A]: { environmentId: ID_B } } });
   assert.deepEqual(await f.chat.ensure({ place: KEY_A }), { ok: false });
-  assert.deepEqual(f.w.of(A).map((one) => [one.route, one.credentials, one.authorization]), [["GET /.well-known/openmausbot/environment", "omit", null]]);
+  assert.deepEqual(f.w.of(A).map((one) => [one.route, one.credentials, one.authorization]), [["GET /.well-known/freeraven/environment", "omit", null]]);
   // The same holds for a look at a held session after the address changed hands.
   const g = chat();
   await g.chat.ensure({ place: KEY_A });
   g.w.servers[A] = { environmentId: ID_B };
   g.w.asked.length = 0;
   await g.chat.recheck(KEY_A);
-  assert.deepEqual(g.w.of(A).map((one) => [one.route, one.credentials, one.authorization]), [["GET /.well-known/openmausbot/environment", "omit", null]]);
+  assert.deepEqual(g.w.of(A).map((one) => [one.route, one.credentials, one.authorization]), [["GET /.well-known/freeraven/environment", "omit", null]]);
 });
 
 test("a mint keeps the session's id, never its token, and the next one removes what this computer left there before", async () => {
@@ -118,7 +118,7 @@ test("a mint keeps the session's id, never its token, and the next one removes w
   const f = chat({ made });
   await f.chat.ensure({ place: KEY_A });
   assert.deepEqual(made.value, { v: 1, made: { [KEY_A]: ["device-1"] } });
-  assert.equal(JSON.stringify(made.value).includes("omb_sess_"), false);
+  assert.equal(JSON.stringify(made.value).includes("fr_sess_"), false);
   // The app is killed: nothing signs the session out. The next run's first click removes it before making its own.
   const next = chat({ made });
   next.w.minted = 1;
@@ -158,8 +158,8 @@ test("the window signing out at a server, wherever it does, takes the session fo
   f.timers.shift()();
   await settle();
   assert.deepEqual([f.chat.open(KEY_A), f.chat.open(KEY_B)], [false, true]);
-  assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-session", place: KEY_A, token: null });
-  assert.deepEqual(f.w.of(A, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer omb_sess_minted-token-1"], "and it is signed out there");
+  assert.deepEqual(f.told.at(-1), { type: "freeraven:place-session", place: KEY_A, token: null });
+  assert.deepEqual(f.w.of(A, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer fr_sess_minted-token-1"], "and it is signed out there");
   assert.deepEqual(f.w.of(B), [], "the other server is not asked");
 });
 
@@ -170,7 +170,7 @@ test("a token another server answered with is not kept, told or sent anywhere", 
   assert.deepEqual(f.told, []);
   assert.equal(f.chat.open(KEY_A), false);
   // The server at that address still says it is the listed one, so the token made there is signed out there.
-  assert.deepEqual(f.w.tokensSentTo(A), ["Bearer omb_sess_minted-token-1"]);
+  assert.deepEqual(f.w.tokensSentTo(A), ["Bearer fr_sess_minted-token-1"]);
   assert.equal(f.w.of(A, "POST /api/auth/logout").length, 1);
 });
 
@@ -187,13 +187,13 @@ test("a server set up over ssh is used only while its tunnel is up, and loses it
   f.tunnels.a = "down";
   f.w.asked.length = 0;
   await f.chat.reconcile();
-  assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-session", place: KEY_A, token: null });
+  assert.deepEqual(f.told.at(-1), { type: "freeraven:place-session", place: KEY_A, token: null });
   assert.equal(f.chat.open(KEY_A), false);
   assert.deepEqual(f.w.asked, [], "no sign-out, and no token, is sent to the port");
   // It is back, and still that server: the sign-out it was owed is sent now.
   f.tunnels.a = "up";
   await f.chat.reconcile();
-  assert.deepEqual(f.w.of(TUNNEL).map((one) => [one.route, one.authorization]), [["GET /.well-known/openmausbot/environment", null], ["POST /api/auth/logout", "Bearer omb_sess_minted-token-1"]]);
+  assert.deepEqual(f.w.of(TUNNEL).map((one) => [one.route, one.authorization]), [["GET /.well-known/freeraven/environment", null], ["POST /api/auth/logout", "Bearer fr_sess_minted-token-1"]]);
   f.w.asked.length = 0;
   await f.chat.reconcile();
   assert.deepEqual(f.w.asked, [], "and only once");
@@ -205,8 +205,8 @@ test("a place main no longer lists loses its session: signed out at the server i
   f.w.asked.length = 0;
   delete f.places[KEY_A];
   await f.chat.reconcile();
-  assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-session", place: KEY_A, token: null });
-  assert.deepEqual(f.w.of(A).map((one) => [one.route, one.authorization]), [["GET /.well-known/openmausbot/environment", null], ["POST /api/auth/logout", "Bearer omb_sess_minted-token-1"]]);
+  assert.deepEqual(f.told.at(-1), { type: "freeraven:place-session", place: KEY_A, token: null });
+  assert.deepEqual(f.w.of(A).map((one) => [one.route, one.authorization]), [["GET /.well-known/freeraven/environment", null], ["POST /api/auth/logout", "Bearer fr_sess_minted-token-1"]]);
 
   // Another server answers at the address now: main drops the place, and that server never sees the token.
   const g = chat();
@@ -216,7 +216,7 @@ test("a place main no longer lists loses its session: signed out at the server i
   delete g.places[KEY_A];
   await g.chat.reconcile();
   await g.chat.reconcile();
-  assert.deepEqual(g.told.at(-1), { type: "openmausbot:place-session", place: KEY_A, token: null });
+  assert.deepEqual(g.told.at(-1), { type: "freeraven:place-session", place: KEY_A, token: null });
   assert.deepEqual(g.w.tokensSentTo(A), [], "no token, in a sign-out or anything else");
   assert.deepEqual(g.w.of(A, "POST /api/auth/logout"), []);
   // The pinned identity under the same key at another address is another server to the session too.
@@ -235,12 +235,12 @@ test("a server this window is signed out of loses its session, and a later click
   f.w.servers[A].signedOut = true;
   await f.chat.reconcile();
   assert.equal(f.chat.open(KEY_A), false);
-  assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-session", place: KEY_A, token: null });
+  assert.deepEqual(f.told.at(-1), { type: "freeraven:place-session", place: KEY_A, token: null });
   assert.deepEqual(await f.chat.ensure({ place: KEY_A }), { ok: false }, "no session while signed out");
   f.places[KEY_A] = { ...f.places[KEY_A], state: "ready" };
   f.w.servers[A].signedOut = false;
   assert.deepEqual(await f.chat.ensure({ place: KEY_A }), { ok: true });
-  assert.equal(f.told.at(-1).token, "omb_sess_minted-token-2");
+  assert.equal(f.told.at(-1).token, "fr_sess_minted-token-2");
 });
 
 test("a session the server refused is replaced when asked, and one made for a place that changed meanwhile is not kept", async () => {
@@ -249,8 +249,8 @@ test("a session the server refused is replaced when asked, and one made for a pl
   f.w.asked.length = 0;
   assert.deepEqual(await f.chat.ensure({ place: KEY_A, fresh: true }), { ok: true });
   await settle();
-  assert.equal(f.told.at(-1).token, "omb_sess_minted-token-2");
-  assert.deepEqual(f.w.of(A, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer omb_sess_minted-token-1"]);
+  assert.equal(f.told.at(-1).token, "fr_sess_minted-token-2");
+  assert.deepEqual(f.w.of(A, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer fr_sess_minted-token-1"]);
 
   let release;
   const g = chat();
@@ -258,19 +258,19 @@ test("a session the server refused is replaced when asked, and one made for a pl
   const opening = g.chat.ensure({ place: KEY_A });
   await settle();
   delete g.places[KEY_A];
-  release(response(200, { token: "omb_sess_late-token-1", environment: { environmentId: ID_A } }));
+  release(response(200, { token: "fr_sess_late-token-1", environment: { environmentId: ID_A } }));
   assert.deepEqual(await opening, { ok: false });
   await settle();
   assert.deepEqual(g.told, []);
   assert.equal(g.chat.open(KEY_A), false);
-  assert.deepEqual(g.w.of(A, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer omb_sess_late-token-1"]);
+  assert.deepEqual(g.w.of(A, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer fr_sess_late-token-1"]);
 });
 
 test("letting go of one place leaves the others; letting go of all (the lists dropped, the app quitting) signs out of each", async () => {
-  const f = chat({ servers: { [A]: { environmentId: ID_A }, [B]: { environmentId: ID_B }, [CLOUD]: { environmentId: SELF, pair: () => response(200, { token: "omb_sess_cloud-token-1" }) } },
+  const f = chat({ servers: { [A]: { environmentId: ID_A }, [B]: { environmentId: ID_B }, [CLOUD]: { environmentId: SELF, pair: () => response(200, { token: "fr_sess_cloud-token-1" }) } },
     places: { [KEY_A]: { id: "a", origin: A, name: "Mac mini", environmentId: ID_A, state: "ready" }, [KEY_B]: { id: "b", origin: B, name: "VPS", environmentId: ID_B, state: "ready" } } });
   assert.deepEqual([await f.chat.ensure(), await f.chat.ensure({ place: KEY_A }), await f.chat.ensure({ place: KEY_B })], [{ ok: true }, { ok: true }, { ok: true }]);
-  assert.deepEqual(f.told[0], { type: "openmausbot:place-session", place: "cloud", origin: CLOUD, token: "omb_sess_cloud-token-1" }, "My Cloud's message is as it always was");
+  assert.deepEqual(f.told[0], { type: "freeraven:place-session", place: "cloud", origin: CLOUD, token: "fr_sess_cloud-token-1" }, "My Cloud's message is as it always was");
   const tokenA = f.told[1].token, tokenB = f.told[2].token;
   assert.notEqual(tokenA, tokenB);
   assert.deepEqual(f.w.tokensSentTo(A), [], "no place's token goes to another place");
@@ -280,7 +280,7 @@ test("letting go of one place leaves the others; letting go of all (the lists dr
   await f.chat.close();
   assert.deepEqual([f.chat.open(), f.chat.open(KEY_A), f.chat.open(KEY_B)], [false, false, false]);
   assert.deepEqual(f.w.of(B, "POST /api/auth/logout").map((one) => one.authorization), [`Bearer ${tokenB}`]);
-  assert.deepEqual(f.w.of(CLOUD, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer omb_sess_cloud-token-1"]);
+  assert.deepEqual(f.w.of(CLOUD, "POST /api/auth/logout").map((one) => one.authorization), ["Bearer fr_sess_cloud-token-1"]);
   assert.deepEqual(new Set(f.w.tokensSentTo(A)), new Set([`Bearer ${tokenA}`]));
   assert.deepEqual(new Set(f.w.tokensSentTo(B)), new Set([`Bearer ${tokenB}`]));
 });
@@ -291,7 +291,7 @@ test("a session let go while its server is still listed is signed out there at o
   f.w.asked.length = 0;
   void f.chat.close();
   await new Promise((done) => setImmediate(done));
-  assert.deepEqual(f.w.asked.map((one) => [one.route, one.authorization]), [["POST /api/auth/logout", "Bearer omb_sess_minted-token-1"]]);
+  assert.deepEqual(f.w.asked.map((one) => [one.route, one.authorization]), [["POST /api/auth/logout", "Bearer fr_sess_minted-token-1"]]);
 });
 
 /** Main's own wiring: the places it lists (own-places.mjs), the sessions made at them, and the channels a page uses. */
@@ -307,7 +307,7 @@ function app(over = {}) {
   f.together = createPlacesTogether({
     pref: { read: () => f.switch, write: (value) => { f.switch = value; } },
     cloud: () => ({ origin: f.cloud, account: "acct-a", asleep: false }), computer: () => "computer:/data", powerChecked: async () => true,
-    local: async (route) => (route === "/api/config" ? response(200, { features: { allPlaces: f.flag } }) : route === "/.well-known/openmausbot/environment" ? response(200, { environmentId: SELF }) : response(200, { bots: [] })),
+    local: async (route) => (route === "/api/config" ? response(200, { features: { allPlaces: f.flag } }) : route === "/.well-known/freeraven/environment" ? response(200, { environmentId: SELF }) : response(200, { bots: [] })),
     cloudFetch: async () => response(200, { bots: [bot("nova", "Nova")] }),
     shown: () => "computer", focused: () => true, openPlace: () => new Promise(() => {}), send: () => {}, changed: () => {},
     now: () => f.clock, setTimer: (run) => { f.tick = run; return {}; }, clearTimer: () => {}, later: () => ({}), cancelLater: () => {}, startQuietMs: 0,
@@ -336,7 +336,7 @@ test("a page opens in place only a bot main listed for that server, only from th
   assert.deepEqual(await f.together.openInPlace("computer", "bo", { place: KEY_B }), { ok: true });
   assert.deepEqual(f.told.map((message) => [message.place, message.origin, message.name]), [[KEY_A, A, "Mac mini"], [KEY_B, B, "VPS"]]);
   assert.notEqual(f.told[0].token, f.told[1].token);
-  assert.equal(JSON.stringify(f.together.state("computer")).includes("omb_sess_"), false, "no token in what a page is given");
+  assert.equal(JSON.stringify(f.together.state("computer")).includes("fr_sess_"), false, "no token in what a page is given");
   assert.equal(JSON.stringify(f.together.state("computer")).includes(A), false, "and no address");
 });
 
@@ -361,7 +361,7 @@ test("a server that stops being the person's own, or answers as another server, 
     f.later();
     f.w.asked.length = 0;
     const state = await f.look();
-    assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-session", place: KEY_A, token: null });
+    assert.deepEqual(f.told.at(-1), { type: "freeraven:place-session", place: KEY_A, token: null });
     assert.equal(f.chat.open(KEY_A), false);
     assert.equal(state.places.some((place) => place.key === KEY_A), false);
     assert.deepEqual(await f.together.openInPlace("computer", "ada", { place: KEY_A }), { ok: false });
@@ -397,7 +397,7 @@ test("the tunnel of an ssh server going down takes its session at once, through 
   f.w.asked.length = 0;
   f.together.reconcile();
   await settle();
-  assert.deepEqual(f.told.at(-1), { type: "openmausbot:place-session", place: KEY_A, token: null });
+  assert.deepEqual(f.told.at(-1), { type: "freeraven:place-session", place: KEY_A, token: null });
   assert.deepEqual(f.w.asked, []);
   assert.deepEqual(await f.together.openInPlace("computer", "ada", { place: KEY_A }), { ok: false });
 });

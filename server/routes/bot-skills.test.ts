@@ -192,7 +192,7 @@ describe("importing a chosen skill folder", () => {
     const base = await serve(botId);
     const files = [{ path: "SKILL.md", base64: Buffer.from(SKILL).toString("base64"), executable: false }];
     const fromPhone = await fetch(`${base}/api/bots/${botId}/skills?from=folder`, {
-      method: "POST", headers: { "content-type": "application/json", "x-openmausbot-companion": "1" }, body: JSON.stringify({ files }),
+      method: "POST", headers: { "content-type": "application/json", "x-freeraven-companion": "1" }, body: JSON.stringify({ files }),
     });
     expect(fromPhone.status).toBe(403);
     expect(listSkills(botId)).toEqual([]);

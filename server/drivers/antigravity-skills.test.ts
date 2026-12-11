@@ -24,7 +24,7 @@ describe("Antigravity skill staging", () => {
     const staged = stageAntigravitySkills(turn, cwd);
     const target = JSON.parse(staged.text.slice(5)) as string;
     expect(relative(realpathSync.native(cwd), realpathSync.native(target)).split(sep)).toEqual([
-      "antigravity-acp", "omb-skills", expect.stringMatching(/^[a-f0-9]{64}$/), "SKILL.md",
+      "antigravity-acp", "fr-skills", expect.stringMatching(/^[a-f0-9]{64}$/), "SKILL.md",
     ]);
     expect(readFileSync(target, "utf8")).toBe("Read references/guide.md.");
     expect(readFileSync(join(target, "..", "references", "guide.md"), "utf8")).toBe("Reviewed reference");
@@ -65,7 +65,7 @@ describe("Antigravity skill staging", () => {
     expect(() => stageAntigravitySkills(turn, cwd)).toThrow("unsafe file");
   });
 
-  it.each(["antigravity-acp", "antigravity-acp/omb-skills"])("rejects a link at %s before staging", (path) => {
+  it.each(["antigravity-acp", "antigravity-acp/fr-skills"])("rejects a link at %s before staging", (path) => {
     const { cwd, file } = fixture(join("staging-links", path));
     const outside = join(cwd, "..", "outside");
     const link = join(cwd, path);
@@ -111,11 +111,11 @@ describe("Antigravity skill staging", () => {
     const outside = join(DATA_DIR, "race-outside");
     mkdirSync(task, { recursive: true });
     mkdirSync(outside, { recursive: true });
-    symlinkSync(outside, join(task, ".omb-skills"), process.platform === "win32" ? "junction" : "dir");
+    symlinkSync(outside, join(task, ".fr-skills"), process.platform === "win32" ? "junction" : "dir");
     const staged = stageAntigravitySkills({ threadId: "thread", text: "Read " + JSON.stringify(file), skillFiles: [file], cwd: task }, cwd);
-    expect(staged.text).toContain("omb-skills");
+    expect(staged.text).toContain("fr-skills");
     expect(readdirSync(outside)).toEqual([]);
-    expect(existsSync(join(task, "omb-skills"))).toBe(false);
+    expect(existsSync(join(task, "fr-skills"))).toBe(false);
   });
 
   it.each(["file", "link", "folder"])("rejects an unexpected %s in a reused staged copy", (kind) => {

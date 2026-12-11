@@ -56,14 +56,14 @@ function install(tailscaleProblem?: CompanionState["tailscaleProblem"]) {
   };
   saved = [
     { id: "local", kind: "local", name: "This computer" },
-    { id: "home", kind: "remote", name: "Ada’s Cloud", origin: "https://ada.mausbot.cloud", home: true },
-    { id: "vps", kind: "remote", name: "Hetzner box", origin: "https://maus.example.com" },
+    { id: "home", kind: "remote", name: "Ada’s Cloud", origin: "https://ada.freeraven.cloud", home: true },
+    { id: "vps", kind: "remote", name: "Hetzner box", origin: "https://raven.example.com" },
   ];
   environments = {
     state: vi.fn(async () => ({ localOrigin: "http://127.0.0.1:8799", remote: false, packaged: true, activeId: "local", environments: [...saved] })),
     status: vi.fn(async () => {
       const status = { id: "vps", state: vpsState, since: NOW, version: "0.1.180", behind: false, install: "docker", ...(vpsCause ? { cause: vpsCause } : {}) };
-      const reach = placeReach({ origin: "https://maus.example.com", status });
+      const reach = placeReach({ origin: "https://raven.example.com", status });
       return [{ ...status, ...(reach ? { reach } : {}) }];
     }),
     switch: vi.fn(async () => {}), forget: vi.fn(async () => {}), retry: vi.fn(async () => {}),
@@ -229,7 +229,7 @@ describe("the Devices page", () => {
   it("names a phone's way in only while that way is on", async () => {
     companion = { ...companion, routes: { wifi: off, relay: { on: true, since: NOW }, tailscale: off, https: off } };
     await render();
-    expect($("[data-device-row='phone:iphone'] [data-device-route]")?.textContent).toBe("Anywhere, through MausBot");
+    expect($("[data-device-row='phone:iphone'] [data-device-route]")?.textContent).toBe("Anywhere, through FreeRaven");
   });
 
   it("names no way for a phone kept to home whose ways are off, while Anywhere is on, and asks nothing of the person", async () => {
@@ -286,14 +286,14 @@ describe("the Devices page", () => {
   });
 
   it("asks before Uninstall on a server set up over ssh, and uninstalls only on yes", async () => {
-    saved = [...saved, { id: "garage", kind: "remote", name: "Garage NUC", origin: "http://127.0.0.1:47011", ssh: { target: "ada@192.168.1.40", remotePort: 8799, localPort: 47011, folder: ".openmausbot-server" } } as (typeof saved)[number]];
+    saved = [...saved, { id: "garage", kind: "remote", name: "Garage NUC", origin: "http://127.0.0.1:47011", ssh: { target: "ada@192.168.1.40", remotePort: 8799, localPort: 47011, folder: ".freeraven-server" } } as (typeof saved)[number]];
     const uninstall = vi.fn(async () => ({ ok: true as const }));
     (window as unknown as { ogb: Record<string, unknown> }).ogb.serverInstall = { uninstall, onTunnels: (cb: (view: unknown) => void) => { cb({ garage: { state: "up" } }); return () => {}; } };
     await render({ here: true });
     await click("[data-device-node='place:garage']");
     await click("[data-device-details='place:garage'] [data-device-action=uninstall]");
     const dialog = $("[role=alertdialog]");
-    expect(dialog?.querySelector("h2")?.textContent).toBe("Uninstall MausBot from Garage NUC?");
+    expect(dialog?.querySelector("h2")?.textContent).toBe("Uninstall FreeRaven from Garage NUC?");
     expect(dialog?.textContent).toContain("This stops it and removes the program. Your bots and data on that machine are kept.");
     const buttons = () => [...document.querySelectorAll<HTMLButtonElement>("[role=alertdialog] button")];
     expect(buttons().map((button) => button.textContent)).toEqual(["Cancel", "Uninstall"]);
@@ -413,7 +413,7 @@ describe("the Devices page", () => {
     botRows = [
       { botId: "b1", kind: "local", computerId: "local", name: null, state: "ready", stateAt: NOW },
       { botId: "b2", kind: "cloud", computerId: "cloud:b2", name: null, state: "asleep", stateAt: NOW },
-      { botId: "b3", kind: "vps", computerId: "vps:gpu/omb-b3", name: "GPU box", state: "ready", stateAt: NOW, vps: { serverId: "vps:gpu", alias: "gpu", container: "omb-b3" } },
+      { botId: "b3", kind: "vps", computerId: "vps:gpu/fr-b3", name: "GPU box", state: "ready", stateAt: NOW, vps: { serverId: "vps:gpu", alias: "gpu", container: "fr-b3" } },
     ];
     await render();
     expect(requests).toContain("GET /api/computers/bots");
@@ -648,7 +648,7 @@ describe("Add a device, in the page", () => {
   it("goes straight to the phone's code when a way in is already on, asking the phone link for it once", async () => {
     companion = { ...companion, lan: "192.168.1.5", hosts: ["192.168.1.5"] };
     bridge.pairing.mockImplementation(async (open: boolean) => {
-      companion = { ...companion, pairing: open ? { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
+      companion = { ...companion, pairing: open ? { code: "482913", token: `fr_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
       return companion;
     });
     await render();
@@ -665,7 +665,7 @@ describe("Add a device, in the page", () => {
   it("offers Copy link and until when the encrypted QR works, which has no code to type", async () => {
     companion = { ...companion, lan: "192.168.1.5", hosts: ["192.168.1.5"], e2e: { enabled: true, relay: "connected", node: "relay1", descriptor: null } };
     bridge.pairing.mockImplementation(async (open: boolean) => {
-      companion = { ...companion, pairing: open ? { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
+      companion = { ...companion, pairing: open ? { code: "482913", token: `fr_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
       return companion;
     });
     await render();
@@ -682,7 +682,7 @@ describe("Add a device, in the page", () => {
   });
 
   it("says when ufw likely drops the phone on Wi-Fi and gives the command, only for a Wi-Fi-only code", async () => {
-    const relayed = { v: 1 as const, k: "k", h: "h", r: ["relay1.openmausbot.com"] };
+    const relayed = { v: 1 as const, k: "k", h: "h", r: ["relay1.freeraven.com"] };
     const hosted = [{ url: "https://c-ada.example.com", kind: "hosted" as const, priority: 0 }];
     const cases = [
       { name: "Wi-Fi only", shows: true, over: { e2e: { enabled: true, relay: "off" as const, node: null, descriptor: { v: 1 as const, k: "k" } } } },
@@ -694,7 +694,7 @@ describe("Add a device, in the page", () => {
       // Windows' Public-network note stays out of this card, as before.
       companion = { ...base, port: 8810, lan: "192.168.1.5", hosts: ["192.168.1.5"], hostFirewall: "ufw", publicNetwork: "Wi-Fi", ...over };
       bridge.pairing.mockImplementation(async (open: boolean) => {
-        companion = { ...companion, pairing: open ? { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
+        companion = { ...companion, pairing: open ? { code: "482913", token: `fr_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } : null };
         return companion;
       });
       // oxlint-disable-next-line eslint/no-await-in-loop -- one page per case.
@@ -778,21 +778,21 @@ describe("Add a device, in the page", () => {
     await click("[data-add-device]");
     await click("[data-add-kind=server]");
     expect([...document.querySelectorAll("[data-server-command]")].map((line) => line.textContent)).toEqual([
-      "npx openmausbot account login && npx openmausbot serve --tunnel", "npx openmausbot serve --tailscale",
+      "npx freeraven account login && npx freeraven serve --tunnel", "npx freeraven serve --tailscale",
     ]);
     const why = $("[data-add-server-why]")!;
-    expect(why.textContent).toBe("These start MausBot on that machine. They need Node.js 24 or later; a terminal is the window where you type commands.");
+    expect(why.textContent).toBe("These start FreeRaven on that machine. They need Node.js 24 or later; a terminal is the window where you type commands.");
     expect(why.compareDocumentPosition($("[data-server-command]")!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect($("[data-add-panel] [data-place-add=own-server]")).not.toBeNull();
     expect(layers()).toBe(0);
-    await type("[data-own-server-link]", "https://maus.example.org/pair#code=7KQ2-M9XD-H4TP");
+    await type("[data-own-server-link]", "https://raven.example.org/pair#code=7KQ2-M9XD-H4TP");
     await wait(500);
     expect($("[data-connect-found]")?.textContent).toContain("Garage NUC");
     expect($("[data-lend-add]")?.getAttribute("data-lend-add")).toBe("off");
     await click("[data-lend-add] [role=switch]");
-    expect(lendWish).toHaveBeenLastCalledWith("https://maus.example.org/pair#code=7KQ2-M9XD-H4TP", true);
+    expect(lendWish).toHaveBeenLastCalledWith("https://raven.example.org/pair#code=7KQ2-M9XD-H4TP", true);
     await click("[data-own-server-connect]");
-    expect(workspaces.add).toHaveBeenCalledWith("link", "https://maus.example.org/pair#code=7KQ2-M9XD-H4TP", "");
+    expect(workspaces.add).toHaveBeenCalledWith("link", "https://raven.example.org/pair#code=7KQ2-M9XD-H4TP", "");
     expect($("[data-add-connected='place:nuc']")?.textContent).toContain("Garage NUC is connected");
   });
 
@@ -882,11 +882,11 @@ describe("phones and how they reach this computer, on Devices", () => {
   });
 
   it("lists a code still open above the phones, with Revoke", async () => {
-    companion = { ...companion, pairing: { code: "482913", token: `omb_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } };
+    companion = { ...companion, pairing: { code: "482913", token: `fr_pair_${"a".repeat(43)}`, expiresAt: NOW + 600_000 } };
     await render();
     expect($("[data-settings-block=phones] [data-open-code]")).not.toBeNull();
     await click("[data-open-code] button");
-    expect(bridge.pairing).toHaveBeenCalledWith(false, `omb_pair_${"a".repeat(43)}`);
+    expect(bridge.pairing).toHaveBeenCalledWith(false, `fr_pair_${"a".repeat(43)}`);
   });
 
   it("says once, under Phones and tablets, that an organization turned remote access off, and offers no Add a phone", async () => {
@@ -1267,7 +1267,7 @@ describe("Add a computer's words", () => {
     await click("[data-add-group=computers]");
     await openShareComputerStep();
     expect([...document.querySelectorAll("[data-step]")].map((step) => step.getAttribute("data-step-state"))).toEqual(["done", "now", "now"]);
-    expect($("[data-step='2']")?.textContent).toContain("On the other computer, install MausBot and Tailscale");
+    expect($("[data-step='2']")?.textContent).toContain("On the other computer, install FreeRaven and Tailscale");
     expect($("[data-add-install-why]")?.textContent).toContain("another computer reaches this one only through Tailscale");
     expect($("[data-add-network-why]")).toBeNull();
     expect($("[data-step='3'] [data-copy-link]")?.className).toContain("ui-button-primary");
@@ -1279,8 +1279,8 @@ describe("the inline server form's one error", () => {
   const openForm = async () => { await render(); await click("[data-add-device]"); await click("[data-add-kind=server]"); };
   it("puts an address problem under the address, with no code field until the server is found", async () => {
     await openForm();
-    workspaces.probe.mockImplementation(async () => ({ outcome: "problem", problem: "unreachable", host: "maus.example.org" }));
-    await type("[data-own-server-link]", "https://maus.example.org");
+    workspaces.probe.mockImplementation(async () => ({ outcome: "problem", problem: "unreachable", host: "raven.example.org" }));
+    await type("[data-own-server-link]", "https://raven.example.org");
     await wait(500);
     const problem = $("[data-connect-problem]")!;
     expect(problem.getAttribute("data-connect-problem")).toBe("address");
@@ -1296,9 +1296,9 @@ describe("the inline server form's one error", () => {
   it("asks for the code once the server is found, and puts a code problem under the code", async () => {
     await openForm();
     workspaces.probe.mockImplementation(async (_address: string, code: string) => (code
-      ? { outcome: "problem", problem: "oldCode", host: "maus.example.org" }
+      ? { outcome: "problem", problem: "oldCode", host: "raven.example.org" }
       : { outcome: "found", label: "Garage NUC", version: "0.1.180", transport: "https" }));
-    await type("[data-own-server-link]", "https://maus.example.org");
+    await type("[data-own-server-link]", "https://raven.example.org");
     await wait(500);
     expect($("[data-own-server-code]")).not.toBeNull();
     await type("[data-own-server-code]", "123456");
@@ -1659,7 +1659,7 @@ describe("sharing this computer", () => {
 
   it("lists each computer, browser and open link with Remove, and leaves out phones", async () => {
     sessions = [
-      { id: "s-mac", label: "MausBot on Mac", scopes: ["admin", "client"], createdAt: NOW - 9e8, lastSeenAt: NOW - 60_000, expiresAt: NOW + 9e8, audience: "own", pairedAgainAt: NOW - 60_000 },
+      { id: "s-mac", label: "FreeRaven on Mac", scopes: ["admin", "client"], createdAt: NOW - 9e8, lastSeenAt: NOW - 60_000, expiresAt: NOW + 9e8, audience: "own", pairedAgainAt: NOW - 60_000 },
       { id: "s-phone", label: "Ada’s iPhone", scopes: ["admin", "client"], createdAt: NOW - 9e8, lastSeenAt: NOW, expiresAt: NOW + 9e8, deviceKind: "phone" },
     ];
     const seen: Array<{ method: string; path: string; body: string }> = [];

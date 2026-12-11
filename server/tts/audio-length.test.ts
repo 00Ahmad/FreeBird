@@ -9,7 +9,7 @@ import { AUDIO_FORMATS, audioSeconds, mp3Seconds } from "./audio-length.ts";
 
 const MP3 = AUDIO_FORMATS["audio/mpeg"]!;
 const WAV = AUDIO_FORMATS["audio/wav"]!;
-const NO_FFPROBE = "omb-no-such-ffprobe";
+const NO_FFPROBE = "fr-no-such-ffprobe";
 
 /** MPEG 2 Layer III, 48 kb/s, 24 kHz, mono: 144 bytes and 576 samples a frame. */
 const MPEG2_MONO = [0xff, 0xf3, 0x64, 0xc0];
@@ -35,7 +35,7 @@ describe("an MP3's length from its frames", () => {
 });
 
 describe("an audio file's length", () => {
-  const scratch = () => mkdtempSync(join(tmpdir(), "omb-audio-length-"));
+  const scratch = () => mkdtempSync(join(tmpdir(), "fr-audio-length-"));
 
   it("decodes the header when ffprobe cannot run", async () => {
     const dir = scratch();

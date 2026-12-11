@@ -4,12 +4,12 @@ import { createServer } from "node:http";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 // Deliberate opt-in: never discover the user's CLI. The supplied OpenCode 2 binary reaches only an owned loopback
 // stand-in for the Copilot API, through a synthetic credential imported into the disposable home.
-const cli = process.env.OMB_OPENCODE2_E2E_CLI;
+const cli = process.env.FR_OPENCODE2_E2E_CLI;
 const test = cli ? it : it.skip;
 
 type Receipt = { endpoint: string; model?: string; marker?: string; effort?: string };
@@ -98,19 +98,19 @@ test("offers Copilot models' efforts through OpenCode 2 and sends each turn's ch
     return result;
   };
   const control = async (args: string[]) => {
-    const result = await runControlOmb([...args, "--url", url]) as any;
+    const result = await runControlFr([...args, "--url", url]) as any;
     evidence.push({ command: args, result });
     return result;
   };
   const isolatedEnv: NodeJS.ProcessEnv = {
     ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
-    HOME: dataDir, USERPROFILE: dataDir, OMB_DATA_DIR: dataDir,
+    HOME: dataDir, USERPROFILE: dataDir, FR_DATA_DIR: dataDir,
     APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
     XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
     XDG_DATA_HOME: join(dataDir, ".local", "share"), XDG_STATE_HOME: join(dataDir, ".local", "state"),
     HERMES_HOME: join(dataDir, ".hermes"),
     TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
-    OMB_PORT: new URL(url).port, OMB_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
+    FR_PORT: new URL(url).port, FR_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
     PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
   };
   for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
@@ -149,10 +149,10 @@ test("offers Copilot models' efforts through OpenCode 2 and sends each turn's ch
     ].join("\n"), { mode: 0o700 });
     // The shared launcher installs only Claude: seed this fixture's optional instance while stopped.
     await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const ombConfigPath = join(dataDir, "config.json");
-    const ombConfig = JSON.parse(readFileSync(ombConfigPath, "utf8"));
-    ombConfig.instances.opencodeGo = { driver: "opencodeGo", displayName: "OpenCode fixture", config: { cli: wrapper } };
-    writeFileSync(ombConfigPath, JSON.stringify(ombConfig));
+    const frConfigPath = join(dataDir, "config.json");
+    const frConfig = JSON.parse(readFileSync(frConfigPath, "utf8"));
+    frConfig.instances.opencodeGo = { driver: "opencodeGo", displayName: "OpenCode fixture", config: { cli: wrapper } };
+    writeFileSync(frConfigPath, JSON.stringify(frConfig));
     const log = openSync(logPath, "a", 0o600);
     restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
       cwd: fileURLToPath(new URL("..", import.meta.url)), env: isolatedEnv, stdio: ["ignore", log, log],

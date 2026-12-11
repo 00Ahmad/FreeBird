@@ -16,8 +16,8 @@ import { escapeHtml as escapeText } from "./error-pages.mjs";
 export const REGISTRY_STOP_FILE = "registry-stop.json";
 export const REGISTRY_STOP_EXIT_CODE = 78;
 export const REGISTRY_RETRY_EXIT_CODE = 74;
-export const REGISTRY_RECOVERY_ENV = "OMB_REGISTRY_RECOVERY";
-export const RECOVERY_SCHEME = "omb-recovery://";
+export const REGISTRY_RECOVERY_ENV = "FR_REGISTRY_RECOVERY";
+export const RECOVERY_SCHEME = "fr-recovery://";
 export const RECOVERY_CHOICES = ["put-back", "restore-copy", "before-rows", "take-inline", "keep-rows"];
 const RETRY_REASONS = ["busy", "read_only", "no_space", "unexpected"];
 const CHOICE_REASONS = ["records_unreadable", "db_missing", "db_damaged", "db_newer_version", "db_not_flipped", "missing_active_thread", "newer_record", "newer_generation"];
@@ -55,7 +55,7 @@ export function readRegistryStop(dataDir) {
   }
 }
 
-/** `omb-recovery://<token>/<action>[/<choice>]` as its parts, or null. */
+/** `fr-recovery://<token>/<action>[/<choice>]` as its parts, or null. */
 export function parseRecoveryUrl(rawUrl) {
   if (typeof rawUrl !== "string" || !rawUrl.startsWith(RECOVERY_SCHEME)) return null;
   const [token, action, choice, ...rest] = rawUrl.slice(RECOVERY_SCHEME.length).split(/[?#]/, 1)[0].split("/");

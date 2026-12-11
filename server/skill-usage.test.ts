@@ -9,7 +9,7 @@ import { recordSkillUse, recordSkillUses, renameSkillUsage, skillsUsedByTools, s
 const T0 = Date.now();
 
 function library(...names: string[]): string {
-  const root = join(mkdtempSync(join(tmpdir(), "omb-skill-usage-")), "skills-library");
+  const root = join(mkdtempSync(join(tmpdir(), "fr-skill-usage-")), "skills-library");
   for (const name of names) {
     const installed = installLibrarySkill({ name, instructions: `---\nname: ${name}\ndescription: ${name} skill\n---\nDo ${name}.`, source: "test", reviewState: "approved", root });
     if ("error" in installed) throw new Error(installed.error);
@@ -43,10 +43,10 @@ describe("skill usage", () => {
   });
 
   it("counts a Windows SKILL.md read from its stored JSON preview", () => {
-    const root = "C:\\Users\\Owner\\AppData\\Roaming\\OpenMausBot\\skills-library";
-    const input = JSON.stringify({ file_path: "C:\\Users\\owner\\AppData\\Roaming\\OpenMausBot\\skills-library\\skills\\alpha\\SKILL.md" });
-    const truncated = `${JSON.stringify({ file_path: "C:/Users/Owner/AppData/Roaming/OpenMausBot/skills-library/skills/beta/SKILL.md", limit: 1 }).slice(0, -3)}`;
-    const privateCopy = JSON.stringify({ file_path: "C:\\Users\\Owner\\OpenMausBot\\bots\\b1\\skills\\gamma\\SKILL.md" });
+    const root = "C:\\Users\\Owner\\AppData\\Roaming\\FreeRaven\\skills-library";
+    const input = JSON.stringify({ file_path: "C:\\Users\\owner\\AppData\\Roaming\\FreeRaven\\skills-library\\skills\\alpha\\SKILL.md" });
+    const truncated = `${JSON.stringify({ file_path: "C:/Users/Owner/AppData/Roaming/FreeRaven/skills-library/skills/beta/SKILL.md", limit: 1 }).slice(0, -3)}`;
+    const privateCopy = JSON.stringify({ file_path: "C:\\Users\\Owner\\FreeRaven\\bots\\b1\\skills\\gamma\\SKILL.md" });
     expect(skillsUsedByTools([
       { name: "Read", input },
       { name: "Read", input: truncated },
@@ -56,8 +56,8 @@ describe("skill usage", () => {
 
   it("counts a read of a staged copy (Antigravity) as a use of the library skill it was staged from", () => {
     const root = library("alpha");
-    const copy = join(tmpdir(), "profile", "antigravity-acp", "omb-skills", "a".repeat(64), "SKILL.md");
-    const privateCopy = join(tmpdir(), "profile", "antigravity-acp", "omb-skills", "b".repeat(64), "SKILL.md");
+    const copy = join(tmpdir(), "profile", "antigravity-acp", "fr-skills", "a".repeat(64), "SKILL.md");
+    const privateCopy = join(tmpdir(), "profile", "antigravity-acp", "fr-skills", "b".repeat(64), "SKILL.md");
     const staged = new Map([[copy, join(root, "skills", "alpha", "SKILL.md")], [privateCopy, join(tmpdir(), "bot", "skills", "alpha", "SKILL.md")]]);
     const known = new Set(["alpha"]);
     expect(skillsUsedByTools([{ name: "read_file", input: JSON.stringify({ path: copy }) }], known, root, staged)).toEqual(["alpha"]);

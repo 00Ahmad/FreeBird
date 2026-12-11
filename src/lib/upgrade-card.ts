@@ -157,7 +157,7 @@ export function upgradeCardPatch(record: OnboardingStatus | undefined, kind: Upg
   return { onboarding: { hintsSeen: [...kept, `${prefix(kind, mark)}${now}`] } };
 }
 
-const LOCAL_KEY = "openmausbot.upgradeCards.v1";
+const LOCAL_KEY = "freeraven.upgradeCards.v1";
 function marksHere(): string[] {
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "[]");

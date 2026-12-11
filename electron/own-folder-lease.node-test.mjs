@@ -12,15 +12,15 @@ import { acquireOwnFolderLease, ownFolder } from "./own-folder-lease.mjs";
 
 // "This computer" on the rail that never opens, at every start: its profile's folder holds a lease record another
 // machine wrote (the home folder came from another computer), which the lease refuses for good.
-const LEASE_NAME = "openmausbot-server.lease";
-const CHILD_DIR = ".openmausbot-server-child";
+const LEASE_NAME = "freeraven-server.lease";
+const CHILD_DIR = ".freeraven-server-child";
 /** This machine's id and another's, as the lease records them (hashed), for a test that must not depend on its runner having one. */
 const HERE = "a".repeat(32), THERE = "b".repeat(32);
 
 function computer(t) {
-  const parent = mkdtempSync(path.join(tmpdir(), "omb-own-lease-"));
+  const parent = mkdtempSync(path.join(tmpdir(), "fr-own-lease-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
-  const dataDir = path.join(parent, ".openmausbot");
+  const dataDir = path.join(parent, ".freeraven");
   mkdirSync(dataDir, { recursive: true });
   return { parent, dataDir, profile: profileDir(dataDir, "default"), logs: [] };
 }
@@ -77,7 +77,7 @@ test("a profile's folder holding a lease another machine left: the lease alone r
   const lease = take(w, w.profile, true);
   assert.equal(JSON.parse(readFileSync(file, "utf8")).pid, process.pid, "the lease is this app's now");
   assert.equal(w.logs.length, 1);
-  assert.match(w.logs[0], /removed .*openmausbot-server\.lease, left by another computer \(old-mac\.example\.test, process \d+\)/);
+  assert.match(w.logs[0], /removed .*freeraven-server\.lease, left by another computer \(old-mac\.example\.test, process \d+\)/);
   assert.equal(lease.release(), true);
 });
 

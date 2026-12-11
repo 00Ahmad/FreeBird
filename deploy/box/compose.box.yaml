@@ -7,14 +7,14 @@
 #
 # No --privileged and no added capability: a seccomp profile and an AppArmor profile that allow bubblewrap's namespaces
 # and mounts and refuse what it never needs, /proc without Docker's masks (a sandbox's own /proc cannot be mounted beside
-# them; the AppArmor profile denies what they hid), and no new privileges. The same settings the MausBot connector gives a
+# them; the AppArmor profile denies what they hid), and no new privileges. The same settings the FreeRaven connector gives a
 # Cloud's home container (connector/src/home.ts).
 services:
-  omb:
+  fr:
     security_opt:
-      - seccomp=/etc/mausbot/seccomp-omb-home.json
-      - apparmor=omb-home-narrow
+      - seccomp=/etc/freeraven/seccomp-fr-home.json
+      - apparmor=fr-home-narrow
       - systempaths=unconfined
       - no-new-privileges=true
     environment:
-      OMB_BOT_BOX: required
+      FR_BOT_BOX: required

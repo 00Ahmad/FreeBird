@@ -17,7 +17,7 @@ import { acceptTarget, allowed, lingeringLinks, link, MAX_UNSENT, MESSAGE_COST, 
 const cleanup: Array<() => unknown> = [];
 afterEach(async () => { for (const step of cleanup.splice(0).reverse()) await step(); });
 
-const temp = () => { const dir = mkdtempSync(join(tmpdir(), "omb-net-conn-")); cleanup.push(() => rmSync(dir, { recursive: true, force: true })); return dir; };
+const temp = () => { const dir = mkdtempSync(join(tmpdir(), "fr-net-conn-")); cleanup.push(() => rmSync(dir, { recursive: true, force: true })); return dir; };
 const noLookup = async (host: string): Promise<string[]> => { throw new Error(`looked up ${host}`); };
 const NOT_CANONICAL = ["10.10.010.5", "127.0.010.1", "010.10.10.5", "0x0a.10.10.5", "10.10.10.05", "0xa0a0a05", "168430085", "10.10.10.5..", "10.10.10.5 x"];
 
@@ -247,7 +247,7 @@ it("enrols without following a redirect, and leaves the saved secret readable on
 
 it("asks whether its secret was refused without following a redirect", async () => {
   const elsewhere: Array<string | undefined> = [];
-  const other = createHttpServer((req, res) => { elsewhere.push(req.headers["x-omb-connector-secret"] as string | undefined); res.writeHead(401).end(); });
+  const other = createHttpServer((req, res) => { elsewhere.push(req.headers["x-fr-connector-secret"] as string | undefined); res.writeHead(401).end(); });
   const otherPort = await listening(other);
   // Every link attempt and every "was I refused?" question is sent on to another server.
   const cloud = createHttpServer((req, res) => res.writeHead(302, { location: `http://127.0.0.1:${otherPort}${req.url}` }).end());

@@ -31,9 +31,9 @@ is "The call id and the call row" in
 
 Live calls need no plan, from any client: the desktop app, a web browser, or a
 phone through the companion. Each call uses the person's own OpenAI key: the
-separate Live key when one is saved (`live.key`, `OMB_OPENAI_LIVE_KEY`, or the
+separate Live key when one is saved (`live.key`, `FR_OPENAI_LIVE_KEY`, or the
 desktop credential `openaiLiveKey`), else the OpenAI API key from Settings →
-API keys (`openai.key`, `OMB_OPENAI_API_KEY`); `liveCallKey` in
+API keys (`openai.key`, `FR_OPENAI_API_KEY`); `liveCallKey` in
 `server/live-settings.ts`. `GET /api/config` reports `live.configured` and
 `live.keySource` (`live` or `openai`), never the key. Without either key,
 `POST /api/live/session` answers
@@ -86,16 +86,16 @@ sign-in." and no call opens.
 
 ## Azure OpenAI as the Live provider
 
-With `live.provider: "azure"` (`OMB_LIVE_PROVIDER=azure`) a call creates its
+With `live.provider: "azure"` (`FR_LIVE_PROVIDER=azure`) a call creates its
 GPT-Live session on the person's Azure OpenAI / Foundry resource:
 `POST {endpoint}/openai/v1/live/sessions` with the deployment name
-(`live.azureDeployment`, `OMB_AZURE_OPENAI_LIVE_DEPLOYMENT`, default
+(`live.azureDeployment`, `FR_AZURE_OPENAI_LIVE_DEPLOYMENT`, default
 `gpt-live-1`) as `session.model`, and the sideband attaches to
 `wss://{endpoint}/openai/v1/live/sessions/{id}/attach`. Both send the resource
 key as `api-key`, never as a bearer token, and the session request refuses a
 redirect, since `fetch` would carry `api-key` to another host. The key is only
 `live.key`; the OpenAI API key is never used for Azure. `live.azureEndpoint`
-(`OMB_AZURE_OPENAI_LIVE_ENDPOINT`) must be `https` on an Azure OpenAI host
+(`FR_AZURE_OPENAI_LIVE_ENDPOINT`) must be `https` on an Azure OpenAI host
 (`azureOpenAiRoot` in `server/live-call.ts`), and `PATCH /api/live/settings`
 refuses any other.
 
@@ -107,8 +107,8 @@ Service or changing the endpoint's host, through `PATCH /api/live/settings` or
 back (`liveSavePatch`). A new path or deployment on the same host keeps it.
 `keyFor` is never taken from a request. A key saved with Azure chosen and no
 endpoint answers `400`. A key with no `keyFor` is from before Azure was offered,
-so OpenAI's. In the environment, `OMB_OPENAI_LIVE_KEY` with `OMB_LIVE_PROVIDER=azure`
-and `OMB_AZURE_OPENAI_LIVE_ENDPOINT` is the operator's own pairing, unless the
+so OpenAI's. In the environment, `FR_OPENAI_LIVE_KEY` with `FR_LIVE_PROVIDER=azure`
+and `FR_AZURE_OPENAI_LIVE_ENDPOINT` is the operator's own pairing, unless the
 file already says where the key may go. So a key the app forgot stays forgotten
 until one is saved again, including the desktop's copy in the OS store, and a
 different key in the environment takes no pairing from the file.
@@ -152,13 +152,13 @@ so a caller who gets through stops at the setup prompt.
 
 ## A custom endpoint as the Live provider
 
-With `live.provider: "custom"` (`OMB_LIVE_PROVIDER=custom`) a call goes to a
+With `live.provider: "custom"` (`FR_LIVE_PROVIDER=custom`) a call goes to a
 server the person names that speaks OpenAI's GPT-Live API, such as their own
 gateway: `POST {endpoint}/live/sessions` with `live.customModel`
-(`OMB_CUSTOM_LIVE_MODEL`, default `gpt-live-1`) as `session.model`, and the
+(`FR_CUSTOM_LIVE_MODEL`, default `gpt-live-1`) as `session.model`, and the
 sideband attaches to `wss://{endpoint}/live/sessions/{id}/attach`. The request
 is OpenAI's own: the key goes as a bearer token and `session.client` is sent.
-`live.customEndpoint` (`OMB_CUSTOM_LIVE_ENDPOINT`) is read by
+`live.customEndpoint` (`FR_CUSTOM_LIVE_ENDPOINT`) is read by
 `customLiveApiBase` in `server/live-call.ts`: `https` on any host, or `http`
 only on loopback (`127.0.0.1`, `localhost`, `[::1]`); no user name, password,
 query or fragment; a bare host or one ending in `/live/sessions` becomes
@@ -180,18 +180,18 @@ pnpm exec vitest run server/live-custom.test.ts server/live-call-controller.test
 
 ## Fish Audio Live 3 as the Live provider
 
-With `live.provider: "fish"` (`OMB_LIVE_PROVIDER=fish`) a call uses the Fish
-Audio key from Settings → API keys (`tts.fishKey`, `OMB_FISH_AUDIO_API_KEY`),
+With `live.provider: "fish"` (`FR_LIVE_PROVIDER=fish`) a call uses the Fish
+Audio key from Settings → API keys (`tts.fishKey`, `FR_FISH_AUDIO_API_KEY`),
 the same key Fish voices use; nothing else is asked. On the first call the
 harness sets up an agent on that key's account (`server/live-fish.ts`
 `setUpFishAgent`): a client tool `delegate` (`POST /v1/agent/tools`), an agent
-named "<product> Live calls" (`productName` in `server/brand.ts`: MausBot, or a
+named "<product> Live calls" (`productName` in `server/brand.ts`: FreeRaven, or a
 white-label brand's name) on the `live3` engine in English with that tool (`POST /v1/agent/agents`),
 `overrides_allowed: ["system_prompt"]` (`PATCH /v1/agent/agents/{id}`), and a
 publish. It saves the agent as `live.fishAgentId` with `live.fishAgentFor`, a
 short SHA-256 print of the key, so a key for another account sets up its own
 agent. A saved agent that Fish answers `404` for is set up again once.
-`OMB_FISH_LIVE_AGENT_ID` names an operator's own agent, used with any key and
+`FR_FISH_LIVE_AGENT_ID` names an operator's own agent, used with any key and
 never replaced. A Fish key saved as the Live key (`keyFor: "fish"`) is read as
 the Fish Audio key while none is saved.
 
@@ -201,7 +201,7 @@ redirects refused. Fish answers with a LiveKit token, which goes to the client
 as `transport: { type: "fish", session, relayToken }`; the client joins with
 `@fishaudio/agent-client` 1.0.0, which holds the microphone and the agent's
 audio. The agent's voice is its own; the Voice setting is hidden. Hanging up
-also calls `POST /v1/agent/sessions/{id}/end`. `OMB_FISH_LIVE_URL` points the
+also calls `POST /v1/agent/sessions/{id}/end`. `FR_FISH_LIVE_URL` points the
 harness at a fake Fish for tests and is honoured only as `http://127.0.0.1:<port>`;
 anything else falls back to Fish's own host.
 
@@ -216,7 +216,7 @@ same route for the bot's answers. `FishRelay` (`server/live-fish.ts`) turns the
 reports into the GPT-Live sideband events `LiveCallController` already reads
 and the controller's appends into commands the client hands the agent: the
 answer to a pending `delegate` call as its tool result, anything later as a
-user message prefixed `[OpenMausBot]`. Every report is a strict, bounded zod
+user message prefixed `[FreeRaven]`. Every report is a strict, bounded zod
 shape; a wrong token or session answers `404`; the route needs the admin scope.
 The `delegate` tool's arguments are ignored: the request is what the client
 heard, as on GPT-Live.
@@ -284,8 +284,8 @@ the person talking over it.
 `live.standby` in config.json (or `PATCH /api/live/settings`; there is no control in the app yet) opts direct OpenAI GPT-Live WebRTC calls into standby. It sends `session.wake_policy.type: "speech"` and `session.idle_timeout_s` (`live.standbyIdleSeconds`: whole seconds, 5–60; default 15), as [OpenAI documents](https://developers.openai.com/api/docs/guides/live-conversations#configure-standby). Standby is off by default and does not apply to Azure or custom endpoints. The microphone track and WebRTC session remain connected; `idleMinutes` still controls the app's own idle hang-up.
 
 ```sh
-OMB_VITEST_WORKERS=3 pnpm exec vitest run server/live-call.test.ts server/live-settings.test.ts server/routes/live.test.ts server/config.test.ts server/live-call-controller.test.ts src/components/LiveCallBar.render.test.ts
-OMB_VITEST_WORKERS=3 pnpm exec vitest run server/live-call.e2e.test.ts
+FR_VITEST_WORKERS=3 pnpm exec vitest run server/live-call.test.ts server/live-settings.test.ts server/routes/live.test.ts server/config.test.ts server/live-call-controller.test.ts src/components/LiveCallBar.render.test.ts
+FR_VITEST_WORKERS=3 pnpm exec vitest run server/live-call.e2e.test.ts
 pnpm typecheck
 pnpm i18n:check
 ```
@@ -333,17 +333,17 @@ standalone fake cannot be scripted from the shell, so nothing is asked on it:
 node --experimental-strip-types server/testing/fake-openai-live.ts
 # terminal 2: the renderer fixture, pointed at it (the key only ever reaches
 # the fake)
-OMB_OPENAI_LIVE_URL=http://127.0.0.1:FAKE_PORT OMB_OPENAI_LIVE_KEY=sk-fake \
-  node --experimental-strip-types scripts/control-omb.ts ui launch
+FR_OPENAI_LIVE_URL=http://127.0.0.1:FAKE_PORT FR_OPENAI_LIVE_KEY=sk-fake \
+  node --experimental-strip-types scripts/control-fr.ts ui launch
 # terminal 3, with the url, botId and ui handle it prints
-pnpm control:omb messages --bot BOT_ID --url http://127.0.0.1:PORT
+pnpm control:fr messages --bot BOT_ID --url http://127.0.0.1:PORT
 curl -s -X POST http://127.0.0.1:PORT/api/live/session -H 'content-type: application/json' \
   -d '{"botId":"BOT_ID","sdp":"v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\n","client":"desktop"}'
 curl -s http://127.0.0.1:PORT/api/live/call
 curl -s -X POST http://127.0.0.1:PORT/api/live/call/end -H 'content-type: application/json' \
   -d '{"callId":"CALL_ID"}'
-pnpm control:omb ui wait-settle --ui /tmp/openmausbot-verify-data-XXXXXX/ui.json --timeout 60
-pnpm control:omb ui snapshot --ui /tmp/openmausbot-verify-data-XXXXXX/ui.json
+pnpm control:fr ui wait-settle --ui /tmp/freeraven-verify-data-XXXXXX/ui.json --timeout 60
+pnpm control:fr ui snapshot --ui /tmp/freeraven-verify-data-XXXXXX/ui.json
 curl -s "http://127.0.0.1:PORT/api/threads/THREAD_ID/messages?limit=20"
 ```
 
@@ -358,7 +358,7 @@ no `title`, because nothing was asked; and the snapshot's transcript has
 
 ## Gotchas
 
-- `pnpm control:omb messages` projects a fixed set of fields: it shows the
+- `pnpm control:fr messages` projects a fixed set of fields: it shows the
   row's `kind` and its text, but not `via`, `callId` or `call`. Read the last
   command above for those.
 - A call is titled only from what was asked on it: a call where nothing was asked is never titled.
@@ -370,9 +370,9 @@ no `title`, because nothing was asked; and the snapshot's transcript has
   upgrade and the retry is accepted.
 - Only one call runs at a time: while one is open, another start answers `409`.
   End a call a failed run left open, or restart the fixture.
-- `OMB_OPENAI_LIVE_URL` crosses into a fixture only when it is a loopback
-  `http://127.0.0.1:PORT`, and `OMB_OPENAI_LIVE_KEY` only with it.
-- Without `OMB_OPENAI_LIVE_KEY` the fixture answers every start with `409`
+- `FR_OPENAI_LIVE_URL` crosses into a fixture only when it is a loopback
+  `http://127.0.0.1:PORT`, and `FR_OPENAI_LIVE_KEY` only with it.
+- Without `FR_OPENAI_LIVE_KEY` the fixture answers every start with `409`
   `needsKey`, and the desktop shows "Live calls use your own OpenAI key" with
   **Open API keys** under the call button. That is the way to see it by hand.
 
@@ -388,7 +388,7 @@ no `title`, because nothing was asked; and the snapshot's transcript has
   Electron shell. The e2e is POSIX-only (its fakes are shebang scripts), so
   Windows is not exercised.
 - Phone builds read the same wire fields and, when they do not know the kind,
-  the row's text; their own record is verified in SupaMaus/mausbot-mobile.
+  the row's text; their own record is verified in SupaRaven/freeraven-mobile.
 - Approval lines in a record ("Allowed", "Denied", "Expired", "by voice"), a
   hang-up while a turn is still working, a step that never reported how it went
   (running only while the chat works) and a call that began before the loaded

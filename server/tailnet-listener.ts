@@ -40,7 +40,7 @@ function servedOrigin(name: string, value: unknown): string | null {
  * `input` when opted in) for Headscale / custom MagicDNS suffixes. */
 export function readTailnetShare(
   input: unknown,
-  standIn = process.env.OMB_TEST_TAILNET_STAND_IN,
+  standIn = process.env.FR_TEST_TAILNET_STAND_IN,
   options: { allowCustomDomain?: boolean } = {},
 ): TailnetShareConfig | null {
   if (!input || typeof input !== "object") return null;
@@ -63,19 +63,19 @@ export function readTailnetShare(
     : null;
 }
 
-/** `OMB_TAILNET_NAME`, set by `openmausbot serve --tailscale`, follows Tailscale's interface. With `OMB_TAILNET_SERVED`
+/** `FR_TAILNET_NAME`, set by `freeraven serve --tailscale`, follows Tailscale's interface. With `FR_TAILNET_SERVED`
  * (the HTTPS origin `tailscale serve` gives it) nothing is bound on 443, and on another port (8443, 10000) the interface is
- * listened on too; `OMB_TAILNET_ADDRESSES` (a comma list) pins the addresses.
- * Set `OMB_TAILNET_CUSTOM_DOMAIN=1` to allow Headscale / custom MagicDNS suffixes. */
+ * listened on too; `FR_TAILNET_ADDRESSES` (a comma list) pins the addresses.
+ * Set `FR_TAILNET_CUSTOM_DOMAIN=1` to allow Headscale / custom MagicDNS suffixes. */
 export function tailnetShareFromEnv(env: NodeJS.ProcessEnv): TailnetShareConfig | null {
-  if (!env.OMB_TAILNET_NAME) return null;
-  const addresses = env.OMB_TAILNET_ADDRESSES?.split(",").map((part) => part.trim()).filter(Boolean);
-  const allowCustomDomain = env.OMB_TAILNET_CUSTOM_DOMAIN === "1" || env.OMB_TAILNET_CUSTOM_DOMAIN === "true";
+  if (!env.FR_TAILNET_NAME) return null;
+  const addresses = env.FR_TAILNET_ADDRESSES?.split(",").map((part) => part.trim()).filter(Boolean);
+  const allowCustomDomain = env.FR_TAILNET_CUSTOM_DOMAIN === "1" || env.FR_TAILNET_CUSTOM_DOMAIN === "true";
   // readTailnetShare keeps `addresses: "interface"` beside a served origin only when that origin has a port of its own.
-  const listen = addresses?.length ? { addresses } : env.OMB_TAILNET_SERVED ? { addresses: "interface" } : {};
+  const listen = addresses?.length ? { addresses } : env.FR_TAILNET_SERVED ? { addresses: "interface" } : {};
   return readTailnetShare(
-    { name: env.OMB_TAILNET_NAME, ...(env.OMB_TAILNET_SERVED ? { served: env.OMB_TAILNET_SERVED } : {}), ...listen },
-    env.OMB_TEST_TAILNET_STAND_IN ?? process.env.OMB_TEST_TAILNET_STAND_IN,
+    { name: env.FR_TAILNET_NAME, ...(env.FR_TAILNET_SERVED ? { served: env.FR_TAILNET_SERVED } : {}), ...listen },
+    env.FR_TEST_TAILNET_STAND_IN ?? process.env.FR_TEST_TAILNET_STAND_IN,
     { allowCustomDomain },
   );
 }
@@ -130,7 +130,7 @@ export function createTailnetShare(options: TailnetShareOptions) {
     const answer = JSON.stringify(share.state());
     if (!tellParent || answer === toldParent) return;
     toldParent = answer;
-    tellParent({ type: "openmausbot:tailnet-share-state", ...share.state() });
+    tellParent({ type: "freeraven:tailnet-share-state", ...share.state() });
   }
 
   const guarded: Handle = async (req, res) => {
@@ -242,12 +242,12 @@ export function createTailnetShare(options: TailnetShareOptions) {
     },
     /** The desktop app's private message; anything else is not ours. Replies with the state once it is applied. */
     receive(message: unknown, reply: (answer: object) => void): boolean {
-      if (!message || typeof message !== "object" || (message as { type?: unknown }).type !== "openmausbot:tailnet-share") return false;
+      if (!message || typeof message !== "object" || (message as { type?: unknown }).type !== "freeraven:tailnet-share") return false;
       tellParent = reply;
       const config = readTailnetShare((message as { share?: unknown }).share);
       void share.apply(config).then(() => {
         toldParent = JSON.stringify(share.state());
-        reply({ type: "openmausbot:tailnet-share-state", ...share.state() });
+        reply({ type: "freeraven:tailnet-share-state", ...share.state() });
       });
       return true;
     },

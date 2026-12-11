@@ -11,7 +11,7 @@ const STATUS = "/api/updates/server";
 const ENGINES = "/api/updates/engines";
 const HOLD = "/api/updates/hold";
 const ENGINE_STATES = new Set(["current", "behind", "updating", "updated", "waiting", "failed"]);
-const DESCRIPTOR = "/.well-known/openmausbot/environment";
+const DESCRIPTOR = "/.well-known/freeraven/environment";
 const FAILED_RUNS = new Set(["rolled-back", "rollback-failed", "not-changed", "not-started"]);
 /** The desktop's clock and a server's may differ; a run asked for this long before a request with no answer is older. */
 const CLOCK_SLACK_MS = 5 * 60_000;

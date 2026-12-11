@@ -166,7 +166,7 @@ const samePoint = (a: unknown, b: unknown) => {
   return keys.length === Object.keys(q).length && keys.every((k) => Object.is(p[k], q[k]));
 };
 
-/** MausBot: whether `next` changes nothing in `opts`; `lookAt` and `view` compare by value. */
+/** FreeRaven: whether `next` changes nothing in `opts`; `lookAt` and `view` compare by value. */
 export function sameOptions(opts: AvatarOptions, next: Partial<AvatarOptions>): boolean {
   for (const key of Object.keys(next) as (keyof AvatarOptions)[]) {
     const same = key === 'lookAt' || key === 'view' ? samePoint(opts[key], next[key]) : Object.is(opts[key], next[key]);
@@ -263,7 +263,7 @@ export function mountAvatar(host: HTMLElement, initial: AvatarOptions): MountedA
     lastStill = '';
   };
 
-  /** Whether the avatar is painted with a lit finish (MausBot: fluffy, matte or metallic): on a canvas, live or still. */
+  /** Whether the avatar is painted with a lit finish (FreeRaven: fluffy, matte or metallic): on a canvas, live or still. */
   const fluffy = () => opts.material !== undefined && opts.material !== 'flat' && opts.renderer !== 'scene' && canvasSupported();
 
   const canvasFor = (p: AvatarOptions): CanvasSurface => {
@@ -273,7 +273,7 @@ export function mountAvatar(host: HTMLElement, initial: AvatarOptions): MountedA
     return surface;
   };
 
-  /** MausBot: what a still with a lit finish shows, as a key for the still cache; null when the theme resolves its colors. */
+  /** FreeRaven: what a still with a lit finish shows, as a key for the still cache; null when the theme resolves its colors. */
   const litStillKey = (p: AvatarOptions): string | null => {
     if (!isHex(p.color) || !isHex(p.eyeColor)) return null;
     const look = resolveLook({ state: p.state, mood: p.mood, motion: p.mood });
@@ -312,7 +312,7 @@ export function mountAvatar(host: HTMLElement, initial: AvatarOptions): MountedA
         };
         if (fluffy()) {
           // Nothing to paint until the host has a size; the resize that gives it one redraws.
-          // MausBot: a look painted before is copied back rather than rendered again.
+          // FreeRaven: a look painted before is copied back rather than rendered again.
           if (size > 0) {
             const key = litStillKey(p);
             if (!restoreStill(key, canvasFor(p)) && paint(p, { ...options, size })) keepStill(key, surface);
@@ -395,7 +395,7 @@ export function mountAvatar(host: HTMLElement, initial: AvatarOptions): MountedA
 
   return {
     update(next) {
-      // MausBot: a host that re-renders hands over the same options; only a change redraws (a still
+      // FreeRaven: a host that re-renders hands over the same options; only a change redraws (a still
       // with a lit finish repaints through WebGL).
       if (sameOptions(opts, next)) return;
       opts = { ...opts, ...next };

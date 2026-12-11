@@ -7,7 +7,7 @@ import { splitTranscriptAttachments } from "@/lib/composer-attachments";
 import { opensRowMenuFromKey } from "@/lib/bulk-select";
 import { plainPreviewText } from "@/lib/plain-preview";
 import { intlLocale, t } from "@/lib/i18n";
-import { MAUS_COLOR_NAMES } from "@/lib/mascot";
+import { RAVEN_COLOR_NAMES } from "@/lib/mascot";
 import { WORK_INK, type WorkStatus } from "@/lib/room-work";
 import type { Bot, RoomThreadOwner, ThreadCloser } from "@/state/store";
 import { stripLeakedSystemHarnessMessages } from "../../../shared/system-message-guard.ts";
@@ -85,7 +85,7 @@ function Face({ who: speaker, size }: { who: Who; size: number }) {
 
 function Name({ who: speaker }: { who: Who }) {
   const color = speaker.bot?.color;
-  const known = (MAUS_COLOR_NAMES as readonly string[]).includes(color ?? "");
+  const known = (RAVEN_COLOR_NAMES as readonly string[]).includes(color ?? "");
   return <span dir="auto" data-bot-color={known ? color : undefined}
     className={cn("min-w-0 truncate text-[13px] font-semibold leading-[18px]", known ? "bot-identity" : "text-ink-secondary")}>{speaker.name}</span>;
 }

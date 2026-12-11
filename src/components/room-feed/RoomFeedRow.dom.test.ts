@@ -70,7 +70,7 @@ describe("a room feed row", () => {
 
   it("leaves out a quote the reply's clip cut short instead of showing its code", () => {
     render(row({ replies: 1, lastReplyAt: NOW - 60_000, repliers: [{ person: { name: "Ana" } }], latest: [
-      { text: "See this\n<!--omb-citation-v1:eyJraW5kIjoiY2l0YXRp", clipped: true, speaker: { person: { name: "Ana" } }, at: NOW - 60_000 },
+      { text: "See this\n<!--fr-citation-v1:eyJraW5kIjoiY2l0YXRp", clipped: true, speaker: { person: { name: "Ana" } }, at: NOW - 60_000 },
     ] }));
     expect(item().querySelector("[data-feed-latest] li")!.lastElementChild?.textContent).toBe("Ana See this…");
   });
@@ -139,7 +139,7 @@ describe("a room feed row", () => {
     expect(body.className).toContain("mask-image");
     expect(body.textContent?.endsWith("…")).toBe(true);
     act(() => root!.unmount());
-    render(row({ text: '<attached-image path="/tmp/omb-uploads/a.png" name="a.png" />' }));
+    render(row({ text: '<attached-image path="/tmp/fr-uploads/a.png" name="a.png" />' }));
     expect(item().textContent).toContain("An attachment");
   });
 

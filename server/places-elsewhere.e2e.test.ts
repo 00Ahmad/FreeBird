@@ -15,9 +15,9 @@ let fx: OwnHomeFixture;
 let garage: OwnServer, family: OwnServer;
 
 beforeAll(async () => {
-  fx = await launchOwnHomeFixture({ env: { OMB_TEST_INTERNAL_CAPABILITY_KEY: KEY } });
+  fx = await launchOwnHomeFixture({ env: { FR_TEST_INTERNAL_CAPABILITY_KEY: KEY } });
   garage = await fx.addServer("Garage server", { FAKE_CLAUDE_DUMP: join(fx.root, "garage-turn.json") });
-  family = await fx.addServer("Family server", { OMB_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
+  family = await fx.addServer("Family server", { FR_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
 }, hostTimeout(120_000));
 afterAll(async () => { await fx?.close(); });
 
@@ -30,7 +30,7 @@ async function made(side: Side, name: string): Promise<Bot> {
 }
 /** A turn of `bot`'s on the server at `base` calls one of its internal routes. */
 async function internal(base: string, bot: Bot, path: string, body?: unknown): Promise<{ status: number; body: any }> {
-  const minted = await fetch(`${base}/api/testing/internal-capability`, { method: "POST", headers: { "content-type": "application/json", "x-openmausbot-test-capability": KEY },
+  const minted = await fetch(`${base}/api/testing/internal-capability`, { method: "POST", headers: { "content-type": "application/json", "x-freeraven-test-capability": KEY },
     body: JSON.stringify({ botId: bot.id, threadId: bot.threadId }) });
   const { token } = await minted.json() as { token: string };
   const asked = await fetch(`${base}${path}`, { method: body === undefined ? "GET" : "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -61,7 +61,7 @@ it("a bot asking for a teammate on the person's other place hears where it lives
   const lastRead = { read: () => read.value, write: (value: unknown) => { read.value = value; } };
   const main = installTwoPlacesMain({
     ipcMain: { handle: () => {} }, guard: (_channel: string, handler: (...args: unknown[]) => unknown) => handler,
-    localRequest: (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-openmausbot-desktop-owner": fx.ownerCapability } }),
+    localRequest: (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-freeraven-desktop-owner": fx.ownerCapability } }),
     fetch: fx.windowFetch, environments: () => [garage.place, family.place], cloud: () => ({ origin: null, asleep: false }),
     oneHome: { journal: () => null, keep: { state: () => ({ shown: false, on: false, moved: false }), set: async () => {} } },
     ownHome: fx.main, tell: () => {}, lastRead,
@@ -95,7 +95,7 @@ it("a bot asking for a teammate on the person's other place hears where it lives
   // The app opens again while Garage server can't be read: this computer still holds Ledger, never an empty list.
   const offline = installTwoPlacesMain({
     ipcMain: { handle: () => {} }, guard: (_channel: string, handler: (...args: unknown[]) => unknown) => handler,
-    localRequest: (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-openmausbot-desktop-owner": fx.ownerCapability } }),
+    localRequest: (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-freeraven-desktop-owner": fx.ownerCapability } }),
     fetch: async () => { throw new Error("offline"); }, environments: () => [garage.place], cloud: () => ({ origin: null, asleep: false }),
     oneHome: { journal: () => null, keep: { state: () => ({ shown: false, on: false, moved: false }), set: async () => {} } },
     ownHome: fx.main, tell: () => {}, lastRead, dismissed: { read: () => null, write: () => {} },
@@ -132,7 +132,7 @@ it("a bot asking for a teammate on the person's other place hears where it lives
     "Scout lives on Work laptop, so that mention didn't reach it: bots work together only within one place. To bring your bots together on Garage server, in the desktop app, right-click Garage server's icon on the left of the app and choose \"Make Garage server my home\".",
   ]);
 
-  // The person's own MausBot, a chief, sees the same line in its roster.
+  // The person's own FreeRaven, a chief, sees the same line in its roster.
   await expect.poll(idle, { timeout: 60_000, interval: 200 }).toBe(true);
   const bots = (await garage.as("GET", "/api/bots")).body.bots as Array<{ id: string; threadId: string; name: string; defaultBot?: boolean; chiefOfStaff?: boolean }>;
   const chief = bots.find((bot) => bot.defaultBot || bot.chiefOfStaff);

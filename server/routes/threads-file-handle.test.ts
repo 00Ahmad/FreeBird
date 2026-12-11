@@ -145,7 +145,7 @@ describe("POST /api/threads/:threadId/messages/:messageId/file", () => {
     const store = new Store(() => sonnet);
     const bot = store.createBot({ name: "Scout" }, { seedMessages: false });
     const root = join(DATA_DIR, "task-workspaces", bot.id, bot.threadId);
-    const outsideDir = join(tmpdir(), `omb-route-outside-${Date.now()}`);
+    const outsideDir = join(tmpdir(), `fr-route-outside-${Date.now()}`);
     mkdirSync(root, { recursive: true });
     mkdirSync(outsideDir, { recursive: true });
     const outsideFile = join(outsideDir, "shared-plan.md");

@@ -22,8 +22,8 @@ export function GithubMark({ className = "size-10", plate = true }: { className?
   return <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-[8px] bg-raised text-ink", className)}>{mark}</span>;
 }
 
-const SOURCE: Record<"mausbot" | "token" | "cli", LocaleKey> = {
-  mausbot: "githubSignIn.source.mausbot",
+const SOURCE: Record<"freeraven" | "token" | "cli", LocaleKey> = {
+  freeraven: "githubSignIn.source.freeraven",
   cli: "githubSignIn.source.cli",
   token: "githubSignIn.source.token",
 };

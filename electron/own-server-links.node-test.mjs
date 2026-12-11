@@ -6,13 +6,13 @@ import { createBotLinkMain } from "./bot-link-main.mjs";
 import { createLinkCommandsFact } from "./link-commands-fact.mjs";
 import { SERVER_OUTDATED_MS, SERVER_RETRY_MS } from "./own-server-links.mjs";
 
-const CLOUD = "https://omb-u-1.fly.dev";
+const CLOUD = "https://fr-u-1.fly.dev";
 const SERVER = "https://box.example.test";
 const TUNNEL = "http://127.0.0.1:47011";
 const SELF = "11111111-1111-4111-8111-111111111111";
 const ID_A = "a3f1c2d4-0000-4000-8000-000000000001", ID_B = "a3f1c2d4-0000-4000-8000-000000000002";
 const KEY_A = `s${placeKey(ID_A)}`;
-const IDENTITY = "/.well-known/openmausbot/environment";
+const IDENTITY = "/.well-known/freeraven/environment";
 
 const answer = (status, value) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
 const settle = () => new Promise((resolve) => setImmediate(resolve));

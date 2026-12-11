@@ -1,4 +1,4 @@
-// What the desktop runs on a machine of the person's own to install MausBot's server there over ssh: the host list from
+// What the desktop runs on a machine of the person's own to install FreeRaven's server there over ssh: the host list from
 // ~/.ssh/config, the checks, the install, start, uninstall scripts, and how to read what they print. Pure: no processes.
 //
 // Security invariant: the remote login shell only ever sees the constant command `sh -s`. Each script goes over stdin,
@@ -16,10 +16,10 @@ export const NODE_PIN = {
   },
 };
 
-export const DEFAULT_INSTALL_FOLDER = ".openmausbot-server";
+export const DEFAULT_INSTALL_FOLDER = ".freeraven-server";
 export const DEFAULT_REMOTE_PORT = 8799;
-export const SYSTEMD_USER_UNIT = "openmausbot-server.service";
-export const LAUNCHD_SERVER_LABEL = "com.openmausbot.server";
+export const SYSTEMD_USER_UNIT = "freeraven-server.service";
+export const LAUNCHD_SERVER_LABEL = "com.freeraven.server";
 /** Free space the install needs: Node.js, the server package and room for its data to start. */
 export const MIN_FREE_MB = 1024;
 
@@ -255,11 +255,11 @@ export function preflightScript({ folder = DEFAULT_INSTALL_FOLDER, port = DEFAUL
     "  if have loginctl; then fact linger \"$(loginctl show-user \"$(id -un)\" -p Linger --value 2>/dev/null || echo unknown)\"; else fact linger unknown; fi",
     "fi",
     "if have tailscale; then fact tailscale yes; else fact tailscale no; fi",
-    "if [ -f \"$ROOT/current/node_modules/openmausbot/package.json\" ]; then",
-    "  fact installed \"$(sed -n 's/^ *\"version\": *\"\\([0-9A-Za-z.+-]*\\)\".*/\\1/p' \"$ROOT/current/node_modules/openmausbot/package.json\" | head -n 1)\"",
+    "if [ -f \"$ROOT/current/node_modules/freeraven/package.json\" ]; then",
+    "  fact installed \"$(sed -n 's/^ *\"version\": *\"\\([0-9A-Za-z.+-]*\\)\".*/\\1/p' \"$ROOT/current/node_modules/freeraven/package.json\" | head -n 1)\"",
     "else fact installed none; fi",
     "if [ -f \"$ROOT/port\" ]; then fact port \"$(cat \"$ROOT/port\")\"; P=$(cat \"$ROOT/port\"); else fact port none; P=$PORT; fi",
-    "if health \"$P\" | grep -q '\"app\":\"openmausbot\"'; then fact running yes; else fact running no; fi",
+    "if health \"$P\" | grep -q '\"app\":\"freeraven\"'; then fact running yes; else fact running no; fi",
     "say done",
   ].join("\n") + "\n";
 }
@@ -355,13 +355,13 @@ export function installScript({ folder = DEFAULT_INSTALL_FOLDER, version, platfo
     // npm's cache stays in the install folder, never the person's own ~/.npm, and goes once the install is done.
     "npm_config_cache=\"$ROOT/npm-cache\"; export npm_config_cache",
     ...PRUNE_FUNCTIONS,
-    "present() { [ -f \"$ROOT/app/$1/node_modules/openmausbot/dist-server/openmausbot.js\" ]; }",
+    "present() { [ -f \"$ROOT/app/$1/node_modules/freeraven/dist-server/freeraven.js\" ]; }",
     // `atleast a b`: a is b or newer, by the same semver order as here.
     `atleast() { node -e ${shellQuote(`process.exit((${compareVersions.toString()})(process.argv[1], process.argv[2]) >= 0 ? 0 : 1);`)} "$1" "$2"; }`,
     // An app version not on npm yet (a release still publishing) installs the newest one there instead, never one older
     // than the version there now: that one is repaired as it is, or the run stops when it can't be.
-    "if ! present \"$VERSION\" && ! npm view \"openmausbot@$VERSION\" version 2>/dev/null | grep -q .; then",
-    "  V=$(npm view openmausbot version 2>/dev/null)",
+    "if ! present \"$VERSION\" && ! npm view \"freeraven@$VERSION\" version 2>/dev/null | grep -q .; then",
+    "  V=$(npm view freeraven version 2>/dev/null)",
     "  isversion \"$V\" || V=",
     "  if [ -n \"$V\" ] && { [ -z \"$FLOOR\" ] || atleast \"$V\" \"$FLOOR\"; }; then VERSION=$V",
     "  elif [ -n \"$FLOOR\" ] && present \"$FLOOR\"; then VERSION=$FLOOR",
@@ -374,7 +374,7 @@ export function installScript({ folder = DEFAULT_INSTALL_FOLDER, version, platfo
     // Room first: versions nothing points at go before the new one comes in.
     "  prune \"$VERSION\"",
     "  rm -rf \"$APP.partial\"; mkdir -p \"$APP.partial\"",
-    "  (trap '' HUP; exec npm install --prefix \"$APP.partial\" \"openmausbot@$VERSION\" --no-audit --no-fund --omit=dev --loglevel=error) >\"$ROOT/logs/install.log\" 2>&1 || fail package \"$(tail -n 4 \"$ROOT/logs/install.log\")\"",
+    "  (trap '' HUP; exec npm install --prefix \"$APP.partial\" \"freeraven@$VERSION\" --no-audit --no-fund --omit=dev --loglevel=error) >\"$ROOT/logs/install.log\" 2>&1 || fail package \"$(tail -n 4 \"$ROOT/logs/install.log\")\"",
     "  rm -rf \"$APP\"; mv \"$APP.partial\" \"$APP\" || fail package \"Couldn't finish the install\"",
     "fi",
     // Nobody is there any more to start it and check it answers: leave app/$VERSION ready for the next run.
@@ -424,8 +424,8 @@ export function serviceLayout({ home, folder = DEFAULT_INSTALL_FOLDER, port }) {
   const dataDir = `${root}/data`;
   return {
     root, dataDir,
-    command: [node, `${root}/current/node_modules/openmausbot/dist-server/openmausbot.js`, "serve", "--port", String(port), "--data-dir", dataDir],
-    env: { HOME: home, OMB_DATA_DIR: dataDir, OMB_INSTALLED_BY: "desktop-ssh", PATH: `${root}/node/${NODE_PIN.version}/bin:${home}/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin` },
+    command: [node, `${root}/current/node_modules/freeraven/dist-server/freeraven.js`, "serve", "--port", String(port), "--data-dir", dataDir],
+    env: { HOME: home, FR_DATA_DIR: dataDir, FR_INSTALLED_BY: "desktop-ssh", PATH: `${root}/node/${NODE_PIN.version}/bin:${home}/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin` },
     log: `${root}/logs/service.log`,
   };
 }
@@ -433,9 +433,9 @@ export function serviceLayout({ home, folder = DEFAULT_INSTALL_FOLDER, port }) {
 /** A systemd user unit: runs as the person, needs no root, starts with their user manager (at boot once linger is on). */
 export function userSystemdUnit(layout) {
   return [
-    "# Written by the MausBot app. Setting the server up again from the app rewrites it.",
+    "# Written by the FreeRaven app. Setting the server up again from the app rewrites it.",
     "[Unit]",
-    "Description=MausBot server",
+    "Description=FreeRaven server",
     "After=network-online.target",
     "",
     "[Service]",
@@ -525,7 +525,7 @@ export function startScript({ keep, layout, port, waitSeconds = 120 }) {
     : "$(tail -n 6 \"$LOG\" 2>/dev/null)";
   lines.push(
     "say step wait",
-    `answers() { i=0; while [ $i -lt $1 ]; do H=$(health "$P"); case "$H" in *'"app":"openmausbot"'*) fact health "$H"; return 0;; esac; sleep 2; i=$((i+1)); done; return 1; }`,
+    `answers() { i=0; while [ $i -lt $1 ]; do H=$(health "$P"); case "$H" in *'"app":"freeraven"'*) fact health "$H"; return 0;; esac; sleep 2; i=$((i+1)); done; return 1; }`,
     `if answers ${Math.max(1, Math.round(waitSeconds / 2))}; then say done; exit 0; fi`,
     `TAIL="${logTail}"`,
     // An update whose new version doesn't start goes back to the version that ran before it.
@@ -581,7 +581,7 @@ export function parseLine(line) {
 /** Pairing codes, session and pairing tokens out of anything shown or copied. */
 export function redact(text) {
   return String(text)
-    .replace(/\bomb_[a-z]+_[A-Za-z0-9_-]{8,}/g, "omb_…")
+    .replace(/\bomb_[a-z]+_[A-Za-z0-9_-]{8,}/g, "fr_…")
     .replace(/\b[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/g, "····-····-····");
 }
 

@@ -141,7 +141,7 @@ describe("the stored choice", () => {
     expect(fresh.analyticsEnabled()).toBe(false);
     await fresh.initAnalytics();
     expect(ph.loads).toBe(0);
-    expect(store.get("omb-installed")).toBeUndefined();
+    expect(store.get("fr-installed")).toBeUndefined();
   });
 
   it("treats unusable storage as a fresh install rather than failing", () => {
@@ -160,7 +160,7 @@ describe("the stored choice", () => {
 
 describe("initAnalytics while opted out", () => {
   it("returns before loading the client or touching the install marker", async () => {
-    store.set("omb-analytics-opt-out", "1");
+    store.set("fr-analytics-opt-out", "1");
     const fresh = await freshAnalytics();
 
     expect(fresh.analyticsEnabled()).toBe(false);
@@ -169,7 +169,7 @@ describe("initAnalytics while opted out", () => {
 
     expect(ph.loads).toBe(0);
     expect(ph.calls).toEqual([]);
-    expect(store.get("omb-installed")).toBeUndefined();
+    expect(store.get("fr-installed")).toBeUndefined();
   });
 });
 
@@ -225,22 +225,22 @@ describe("loading the client", () => {
     await fresh.initAnalytics();
     expect(ph.options[0]).toMatchObject({ save_referrer: false, save_campaign_params: false, disable_capture_url_hashes: true });
     const beforeSend = ph.options[0]!.before_send as (event: unknown) => unknown;
-    const page = "https://ada-tenant.mausbot.cloud/?share-computer=cmp_123&utm_source=hn#copy-to";
+    const page = "https://ada-tenant.freeraven.cloud/?share-computer=cmp_123&utm_source=hn#copy-to";
     const event = {
       uuid: "u", event: "app_snapshot",
       properties: {
         token: "phc_token", distinct_id: "d", app_version: "0.1.111", surface: "server", bots: 3, key_providers: ["boat"], $os: "Mac OS X",
-        $current_url: page, $host: "ada-tenant.mausbot.cloud", $pathname: "/", $referrer: "https://www.google.com/?q=ada", $referring_domain: "www.google.com",
+        $current_url: page, $host: "ada-tenant.freeraven.cloud", $pathname: "/", $referrer: "https://www.google.com/?q=ada", $referring_domain: "www.google.com",
         $search_engine: "google", ph_keyword: "ada", utm_source: "hn", utm_campaign: "launch", gclid: "g1", fbclid: "f1", gad_source: "1",
-        $session_entry_url: page, $session_entry_host: "ada-tenant.mausbot.cloud", $session_entry_pathname: "/", $session_entry_referrer: "https://www.google.com/",
+        $session_entry_url: page, $session_entry_host: "ada-tenant.freeraven.cloud", $session_entry_pathname: "/", $session_entry_referrer: "https://www.google.com/",
         $session_entry_referring_domain: "www.google.com", $session_entry_utm_source: "hn", $session_entry_gclid: "g1", $prev_pageview_pathname: "/old",
         $set: { email: "ada@example.com", $current_url: page },
       },
       $set: { email: "ada@example.com", $current_url: page, $pathname: "/", $referrer: "https://www.google.com/", $referring_domain: "www.google.com" },
       $set_once: {
-        $initial_current_url: page, $initial_host: "ada-tenant.mausbot.cloud", $initial_pathname: "/", $initial_referrer: "https://www.google.com/",
+        $initial_current_url: page, $initial_host: "ada-tenant.freeraven.cloud", $initial_pathname: "/", $initial_referrer: "https://www.google.com/",
         $initial_referring_domain: "www.google.com", $initial_utm_source: "hn", $initial_gclid: "g1", $initial_search_engine: "google", $initial_ph_keyword: "ada",
-        $current_url: page, $host: "ada-tenant.mausbot.cloud", $referrer: "https://www.google.com/", utm_medium: "social",
+        $current_url: page, $host: "ada-tenant.freeraven.cloud", $referrer: "https://www.google.com/", utm_medium: "social",
       },
     };
     const sent = beforeSend(structuredClone(event));
@@ -250,7 +250,7 @@ describe("loading the client", () => {
       $set: { email: "ada@example.com" },
       $set_once: {},
     });
-    expect(JSON.stringify(sent)).not.toMatch(/mausbot\.cloud|google|share-computer|cmp_123|hn|g1|f1/);
+    expect(JSON.stringify(sent)).not.toMatch(/freeraven\.cloud|google|share-computer|cmp_123|hn|g1|f1/);
     expect(beforeSend(null)).toBeNull();
   });
 
@@ -279,7 +279,7 @@ describe("loading the client", () => {
     await loading;
 
     expect(ph.calls).toEqual([]);
-    expect(store.get("omb-installed")).toBeUndefined();
+    expect(store.get("fr-installed")).toBeUndefined();
 
     fresh.setAnalyticsEnabled(true);
     await fresh.initAnalytics();
@@ -404,7 +404,7 @@ describe("Off the grid", () => {
     await fresh.initAnalytics();
     fresh.track("onboarding_step");
     expect([ph.loads, fresh.analyticsEnabled(), fresh.remoteIconsAllowed()]).toEqual([0, false, false]);
-    expect(store.get("omb-analytics-opt-out")).toBeUndefined();
+    expect(store.get("fr-analytics-opt-out")).toBeUndefined();
     fresh.serverPrivacyArrived(OFF);
     await vi.waitFor(() => expect(ph.calls).toEqual(OPENED));
     expect(fresh.remoteIconsAllowed()).toBe(true);
@@ -426,7 +426,7 @@ describe("a first run, before the welcome's question is answered", () => {
     await fresh.initAnalytics();
     fresh.track("onboarding_step", { step: "meet" });
     expect(ph.loads).toBe(0);
-    expect(store.get("omb-installed")).toBeUndefined();
+    expect(store.get("fr-installed")).toBeUndefined();
     fresh.setAnalyticsEnabled(true);
     await vi.waitFor(() => expect(ph.calls).toEqual([...OPENED, "capture onboarding_step"]));
   });
@@ -440,7 +440,7 @@ describe("a first run, before the welcome's question is answered", () => {
     fresh.analyticsOnboardingPassed();
     await fresh.initAnalytics();
     expect(ph.loads).toBe(0);
-    expect(store.get("omb-analytics-opt-out")).toBe("1");
+    expect(store.get("fr-analytics-opt-out")).toBe("1");
   });
 
   it("sends them when the welcome ends without asking, keeping the choice so far as the answer", async () => {
@@ -450,22 +450,22 @@ describe("a first run, before the welcome's question is answered", () => {
     fresh.track("onboarding_completed");
     fresh.settleAnalyticsChoice();
     await vi.waitFor(() => expect(ph.calls).toEqual([...OPENED, "capture onboarding_completed"]));
-    expect(store.get("omb-analytics-opt-out")).toBe("0");
+    expect(store.get("fr-analytics-opt-out")).toBe("0");
   });
 
   it("never turns a kept opt-out back on when the welcome ends without asking", async () => {
-    store.set("omb-analytics-opt-out", "1");
+    store.set("fr-analytics-opt-out", "1");
     const fresh = await freshAnalytics({ ready: false });
     fresh.serverPrivacyArrived(undefined);
     await fresh.initAnalytics();
     fresh.settleAnalyticsChoice();
     await fresh.initAnalytics();
-    expect(store.get("omb-analytics-opt-out")).toBe("1");
+    expect(store.get("fr-analytics-opt-out")).toBe("1");
     expect(ph.loads).toBe(0);
   });
 
   it("does not wait on a page that already kept a choice", async () => {
-    store.set("omb-analytics-opt-out", "0");
+    store.set("fr-analytics-opt-out", "0");
     const fresh = await freshAnalytics({ ready: false });
     fresh.serverPrivacyArrived(undefined);
     await fresh.initAnalytics();

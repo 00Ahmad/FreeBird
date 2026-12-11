@@ -12,7 +12,7 @@ import { offeredHost, parseSshG, sshConfigHosts, sshConfigIncludes } from "./ser
 export function sshConfigText(home, systemConfig = "/etc/ssh/ssh_config", exists = existsSync) {
   const user = join(home, ".ssh", "config");
   return [
-    "# Written by the MausBot app for the servers it sets up. Regenerated; your own ~/.ssh/config wins.",
+    "# Written by the FreeRaven app for the servers it sets up. Regenerated; your own ~/.ssh/config wins.",
     ...(exists(user) ? [`Include ${JSON.stringify(user)}`] : []),
     ...(exists(systemConfig) ? [`Include ${JSON.stringify(systemConfig)}`] : []),
     "",
@@ -23,7 +23,7 @@ export function sshConfigText(home, systemConfig = "/etc/ssh/ssh_config", exists
 function controlDirectory(platform) {
   if (platform === "win32") return null;
   const uid = process.getuid?.() ?? 0;
-  const dir = `/tmp/omb-sshi-${uid}-${createHash("sha256").update(resolve(osHomedir())).digest("hex").slice(0, 8)}`;
+  const dir = `/tmp/fr-sshi-${uid}-${createHash("sha256").update(resolve(osHomedir())).digest("hex").slice(0, 8)}`;
   try { mkdirSync(dir, { mode: 0o700 }); } catch (error) { if (error?.code !== "EEXIST") return null; }
   try {
     const stat = lstatSync(dir);

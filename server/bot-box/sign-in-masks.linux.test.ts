@@ -10,12 +10,12 @@ import { detectBox } from "./detect.ts";
 import { bwrapArgs, planBox, type BoxRequest } from "./plan.ts";
 import { signInMasks } from "./sign-in-masks.ts";
 
-const detection = detectBox({ env: { ...process.env, OMB_BOT_BOX: "1" } });
+const detection = detectBox({ env: { ...process.env, FR_BOT_BOX: "1" } });
 const available = detection.box === "bwrap" && detection.tools !== null;
-const root = realpathSync(mkdtempSync(join(tmpdir(), "omb-sign-in-box-")));
+const root = realpathSync(mkdtempSync(join(tmpdir(), "fr-sign-in-box-")));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-const home = join(root, "home"), dataDir = join(home, ".openmausbot");
+const home = join(root, "home"), dataDir = join(home, ".freeraven");
 const cwd = join(dataDir, "task-workspaces", "bot-a", "t-1");
 const claude = join(home, ".claude", ".credentials.json"), codex = join(home, ".codex", "auth.json");
 const put = (path: string, text: string) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); };
@@ -32,7 +32,7 @@ describe.skipIf(!available)(`sign-in masks in a real box (${available ? "bubblew
   beforeAll(() => {
     put(claude, '{"claudeAiOauth":{"accessToken":"claude-secret"}}');
     put(codex, '{"tokens":{"access_token":"codex-1"}}');
-    put(join(home, ".omb-edge", "caddy", "site.key"), "edge-secret");
+    put(join(home, ".fr-edge", "caddy", "site.key"), "edge-secret");
     mkdirSync(cwd, { recursive: true });
     mkdirSync(join(dataDir, "workspaces", "bot-a"), { recursive: true });
   });
@@ -41,7 +41,7 @@ describe.skipIf(!available)(`sign-in masks in a real box (${available ? "bubblew
     const before = readdirSync(home).sort();
     const output = runInBox("codex", [
       `cat "${claude}"; echo " CLAUDE-END"`,
-      `grep -r edge-secret "${home}/.omb-edge" 2>/dev/null || echo EDGE-UNREADABLE`,
+      `grep -r edge-secret "${home}/.fr-edge" 2>/dev/null || echo EDGE-UNREADABLE`,
       `printf x > "${claude}" 2>/dev/null || echo MASK-NOT-WRITABLE`,
       `mv "${claude}" "${home}/stolen" 2>/dev/null || echo MASK-NOT-MOVABLE`,
       `printf x > "${home}/.claude/.next" && mv "${home}/.claude/.next" "${claude}" 2>/dev/null || echo MASK-NOT-REPLACEABLE`,

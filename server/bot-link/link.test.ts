@@ -156,7 +156,7 @@ function place(label: string, bots: Bot[], version?: number) {
     http = createServer((req, res) => {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       requests.push(`${req.method} ${url.pathname}${url.searchParams.has("probe") ? "?probe" : ""}`);
-      if (url.pathname === SYNC_PATH) syncs.push({ background: req.headers["x-omb-background"] === "1" });
+      if (url.pathname === SYNC_PATH) syncs.push({ background: req.headers["x-fr-background"] === "1" });
       // As server/index.ts does: every request is seen first, and a signed-in one is someone using the home unless it is background.
       const who = auth(req);
       power?.arrived(url.pathname, req.headers);

@@ -192,7 +192,7 @@ export function loadMessageVideo(
 /** The link a clip plays from without being downloaded first; null when this server has none for it. */
 export async function messageVideoLink(file: GalleryFile, message: MessageAttachmentContext, signal: AbortSignal): Promise<string | null> {
   const response = await requestMessageFile(file.path, message, signal, { mediaLink: true });
-  if (response.headers.get("x-openmausbot-media") !== "1") {
+  if (response.headers.get("x-freeraven-media") !== "1") {
     await response.body?.cancel();
     return null;
   }
@@ -207,7 +207,7 @@ async function readMessageVideo(
 ): Promise<Blob | string> {
   const response = await requestMessageFile(file.path, message, signal, { mediaLink: true });
   progress();
-  if (response.headers.get("x-openmausbot-media") === "1") return messageMediaLink(await response.json().catch(() => null), message, VIDEO_MIMES, t("attach.videoUnavailable"));
+  if (response.headers.get("x-freeraven-media") === "1") return messageMediaLink(await response.json().catch(() => null), message, VIDEO_MIMES, t("attach.videoUnavailable"));
   const mime = response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
   if (!mime || !VIDEO_MIMES.includes(mime)) {
     await response.body?.cancel();
@@ -451,7 +451,7 @@ async function readMessageAudio(
     return requestMessageFile(file.path, message, signal);
   });
   progress();
-  if (response.headers.get("x-openmausbot-media") === "1") return messageMediaLink(await response.json().catch(() => null), message, AUDIO_MIMES, t("attach.audioUnavailable"));
+  if (response.headers.get("x-freeraven-media") === "1") return messageMediaLink(await response.json().catch(() => null), message, AUDIO_MIMES, t("attach.audioUnavailable"));
   const mime = response.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
   if (!mime || !AUDIO_MIMES.includes(mime)) {
     await response.body?.cancel();

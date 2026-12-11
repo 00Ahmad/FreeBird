@@ -128,11 +128,11 @@ beforeAll(async () => {
     return json(404, { error: { message: "not found" } });
   });
   await new Promise<void>((resolve) => api.listen(0, "127.0.0.1", resolve));
-  process.env.OMB_COMPOSIO_API = `http://127.0.0.1:${(api.address() as { port: number }).port}/api/v3.1`;
+  process.env.FR_COMPOSIO_API = `http://127.0.0.1:${(api.address() as { port: number }).port}/api/v3.1`;
 });
 
 afterAll(async () => {
-  delete process.env.OMB_COMPOSIO_API;
+  delete process.env.FR_COMPOSIO_API;
   await new Promise<void>((resolve) => api.close(() => resolve()));
 });
 
@@ -232,7 +232,7 @@ describe("one Composio user holds the project's apps", () => {
     accounts = [account("default", "gmail")];
     await saveKeyThroughConfigRoute(KEY, undefined, true);
     expect(accountQueries).toEqual([]);
-    expect(sessionPosts.map((post) => post.user_id)).toEqual([expect.stringMatching(/^openmausbot_/u)]);
+    expect(sessionPosts.map((post) => post.user_id)).toEqual([expect.stringMatching(/^freeraven_/u)]);
   });
 });
 
@@ -243,20 +243,20 @@ describe("several Composio users hold apps", () => {
     accounts.push(account("pg-test-other", "slack"));
     forgetDiscoveries();
 
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     const { call, switched } = routes(cfg);
     const listed = await call("GET");
     expect(listed.status).toBe(200);
     expect(listed.body).toMatchObject({
       available: true,
-      current: { userId: "openmausbot_this", apps: [], foreign: false },
+      current: { userId: "freeraven_this", apps: [], foreign: false },
       others: [{ userId: "pg-test-member", apps: ["figma", "linear", "notion"], accounts: 3 }, { userId: "default", apps: ["gmail"], accounts: 1 }, { userId: "pg-test-other" }],
       choose: true,
     });
 
     const picked = await call("POST", { userId: "pg-test-member" });
     expect(picked.status).toBe(200);
-    expect(picked.body).toMatchObject({ current: { userId: "pg-test-member", apps: ["figma", "linear", "notion"], foreign: true }, previous: "openmausbot_this" });
+    expect(picked.body).toMatchObject({ current: { userId: "pg-test-member", apps: ["figma", "linear", "notion"], foreign: true }, previous: "freeraven_this" });
     expect(switched).toHaveLength(1);
     expect(cfg.composio?.userId).toBe("pg-test-member");
     expect(sessionPosts.at(-1)!.user_id).toBe("pg-test-member");
@@ -271,41 +271,41 @@ describe("several Composio users hold apps", () => {
   });
 
   it("refuses a user the project does not list, and a Team member's user", async () => {
-    accounts = [account("default", "gmail"), account("omb_member_abc", "slack")];
-    const cfg = await installed("openmausbot_this");
+    accounts = [account("default", "gmail"), account("fr_member_abc", "slack")];
+    const cfg = await installed("freeraven_this");
     const { call } = routes(cfg);
     expect((await call("GET")).body).toMatchObject({ others: [{ userId: "default" }] });
-    expect((await call("POST", { userId: "omb_member_abc" })).status).toBe(400);
+    expect((await call("POST", { userId: "fr_member_abc" })).status).toBe(400);
     expect((await call("POST", { userId: "someone" })).status).toBe(400);
-    expect(cfg.composio?.userId).toBe("openmausbot_this");
+    expect(cfg.composio?.userId).toBe("freeraven_this");
   });
 
   it("switches back to the user it used before", async () => {
     accounts = [account("default", "gmail"), account("other", "slack")];
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     const { call } = routes(cfg);
     await call("POST", { userId: "default" });
-    const back = await call("POST", { userId: "openmausbot_this" });
+    const back = await call("POST", { userId: "freeraven_this" });
     expect(back.status).toBe(200);
-    expect(cfg.composio?.userId).toBe("openmausbot_this");
-    expect(back.body).toMatchObject({ current: { userId: "openmausbot_this", foreign: false }, previous: "default" });
+    expect(cfg.composio?.userId).toBe("freeraven_this");
+    expect(back.body).toMatchObject({ current: { userId: "freeraven_this", foreign: false }, previous: "default" });
     expect(deletes).toEqual([]);
   });
 });
 
 describe("an installation whose own user already has apps", () => {
   it("keeps it when the key is saved again, while the others stay offered in Settings", async () => {
-    accounts = [account("openmausbot_mine", "gmail"), account("default", "slack")];
-    const current = { apiKey: KEY, userId: "openmausbot_mine" };
+    accounts = [account("freeraven_mine", "gmail"), account("default", "slack")];
+    const current = { apiKey: KEY, userId: "freeraven_mine" };
     expect(await userForSavedKey(KEY, current)).toEqual({ current, discovered: true });
-    const cfg = await installed("openmausbot_mine");
-    expect((await routes(cfg).call("GET")).body).toMatchObject({ current: { userId: "openmausbot_mine", apps: ["gmail"] }, others: [{ userId: "default" }] });
+    const cfg = await installed("freeraven_mine");
+    expect((await routes(cfg).call("GET")).body).toMatchObject({ current: { userId: "freeraven_mine", apps: ["gmail"] }, others: [{ userId: "default" }] });
   });
 
   it("adopts no one while several users hold apps, and only from a complete listing", () => {
-    const users = [{ userId: "pg-test-1", apps: ["gmail"], accounts: 1, overCap: [] }, { userId: "openmausbot_earlier", apps: ["slack"], accounts: 1, overCap: [] }];
-    expect(decideUser({ users, truncated: false, unattributed: 0 }, "openmausbot_new")).toEqual({ kind: "ask" });
-    expect(decideUser({ users: users.slice(0, 1), truncated: false, unattributed: 0 }, "openmausbot_new")).toEqual({ kind: "adopt", userId: "pg-test-1" });
+    const users = [{ userId: "pg-test-1", apps: ["gmail"], accounts: 1, overCap: [] }, { userId: "freeraven_earlier", apps: ["slack"], accounts: 1, overCap: [] }];
+    expect(decideUser({ users, truncated: false, unattributed: 0 }, "freeraven_new")).toEqual({ kind: "ask" });
+    expect(decideUser({ users: users.slice(0, 1), truncated: false, unattributed: 0 }, "freeraven_new")).toEqual({ kind: "adopt", userId: "pg-test-1" });
     expect(decideUser({ users: users.slice(0, 1), truncated: true, unattributed: 0 }, undefined)).toEqual({ kind: "ask" });
     expect(decideUser({ users: users.slice(0, 1), truncated: false, unattributed: 2 }, undefined)).toEqual({ kind: "ask" });
   });
@@ -315,62 +315,62 @@ describe("the dashboard's user, default", () => {
   const listed = (...ids: string[]) => ids.map((userId) => ({ userId, apps: ["gmail"], accounts: 1, overCap: [] }));
 
   it("is no more preferred than any other user that holds apps", () => {
-    expect(decideUser({ users: listed("default", "openmausbot_earlier", "pg-test-1"), truncated: false, unattributed: 0 }, undefined)).toEqual({ kind: "ask" });
+    expect(decideUser({ users: listed("default", "freeraven_earlier", "pg-test-1"), truncated: false, unattributed: 0 }, undefined)).toEqual({ kind: "ask" });
     expect(decideUser({ users: listed("default"), truncated: true, unattributed: 4 }, undefined)).toEqual({ kind: "ask" });
     expect(decideUser({ users: listed("default"), truncated: false, unattributed: 0 }, undefined)).toEqual({ kind: "adopt", userId: "default" });
   });
 
   it("never replaces a current user that holds apps, one the person picked, or one whose apps a cut-short listing may have missed", () => {
-    expect(decideUser({ users: listed("default", "openmausbot_mine"), truncated: false, unattributed: 0 }, "openmausbot_mine")).toEqual({ kind: "keep" });
-    expect(decideUser({ users: listed("default"), truncated: false, unattributed: 0 }, "openmausbot_mine", "openmausbot_mine")).toEqual({ kind: "keep" });
-    expect(decideUser({ users: listed("default"), truncated: true, unattributed: 0 }, "openmausbot_mine")).toEqual({ kind: "ask" });
-    expect(decideUser({ users: listed("default"), truncated: false, unattributed: 1 }, "openmausbot_mine")).toEqual({ kind: "ask" });
+    expect(decideUser({ users: listed("default", "freeraven_mine"), truncated: false, unattributed: 0 }, "freeraven_mine")).toEqual({ kind: "keep" });
+    expect(decideUser({ users: listed("default"), truncated: false, unattributed: 0 }, "freeraven_mine", "freeraven_mine")).toEqual({ kind: "keep" });
+    expect(decideUser({ users: listed("default"), truncated: true, unattributed: 0 }, "freeraven_mine")).toEqual({ kind: "ask" });
+    expect(decideUser({ users: listed("default"), truncated: false, unattributed: 1 }, "freeraven_mine")).toEqual({ kind: "ask" });
   });
 
   it("asks on the Apps page only while other users hold apps and the person has not picked the current one", () => {
-    const users = listed("default", "openmausbot_mine");
-    expect(offersChoice({ users }, "openmausbot_mine", undefined)).toBe(true);
-    expect(offersChoice({ users }, "openmausbot_mine", "openmausbot_mine")).toBe(false);
+    const users = listed("default", "freeraven_mine");
+    expect(offersChoice({ users }, "freeraven_mine", undefined)).toBe(true);
+    expect(offersChoice({ users }, "freeraven_mine", "freeraven_mine")).toBe(false);
     expect(offersChoice({ users }, "default", undefined)).toBe(false);
-    expect(offersChoice({ users: listed("default", "pg-test-1") }, "openmausbot_empty", undefined)).toBe(true);
-    expect(offersChoice({ users: listed("openmausbot_mine") }, "openmausbot_mine", undefined)).toBe(false);
+    expect(offersChoice({ users: listed("default", "pg-test-1") }, "freeraven_empty", undefined)).toBe(true);
+    expect(offersChoice({ users: listed("freeraven_mine") }, "freeraven_mine", undefined)).toBe(false);
   });
 
   it("is not picked at a key save while another user holds apps too", async () => {
-    accounts = [account("default", "gmail"), account("openmausbot_earlier", "slack")];
+    accounts = [account("default", "gmail"), account("freeraven_earlier", "slack")];
     const replies = await saveKeyThroughConfigRoute(KEY, undefined);
     expect(replies[0]?.status).not.toBe(400);
-    expect(sessionPosts.map((post) => post.user_id)).toEqual([expect.stringMatching(/^openmausbot_/u)]);
+    expect(sessionPosts.map((post) => post.user_id)).toEqual([expect.stringMatching(/^freeraven_/u)]);
   });
 
   it("is listed on the Apps page with its apps beside the others, and one click switches, keeping the old one to go back to", async () => {
-    accounts = [account("openmausbot_mine", "slack"), account("default", "gmail"), account("default", "github"), account("pg-test-1", "notion")];
-    const cfg = await installed("openmausbot_mine");
+    accounts = [account("freeraven_mine", "slack"), account("default", "gmail"), account("default", "github"), account("pg-test-1", "notion")];
+    const cfg = await installed("freeraven_mine");
     const { call, switched } = routes(cfg);
     const opened = await call("POST", undefined, "/api/connectors/composio-users/refresh");
     expect(opened.body).toMatchObject({
-      current: { userId: "openmausbot_mine", apps: ["slack"] },
+      current: { userId: "freeraven_mine", apps: ["slack"] },
       others: [{ userId: "default", apps: ["github", "gmail"], accounts: 2 }, { userId: "pg-test-1", apps: ["notion"], accounts: 1 }],
       choose: true,
     });
-    expect(cfg.composio?.userId).toBe("openmausbot_mine");
+    expect(cfg.composio?.userId).toBe("freeraven_mine");
     expect(switched).toEqual([]);
     const used = await call("POST", { userId: "default" });
-    expect(used.body).toMatchObject({ current: { userId: "default", apps: ["github", "gmail"] }, previous: "openmausbot_mine", choose: false });
-    expect(accounts.filter((held) => held.user_id === "openmausbot_mine")).toHaveLength(1);
+    expect(used.body).toMatchObject({ current: { userId: "default", apps: ["github", "gmail"] }, previous: "freeraven_mine", choose: false });
+    expect(accounts.filter((held) => held.user_id === "freeraven_mine")).toHaveLength(1);
     expect(deletes).toEqual([]);
   });
 
   it("is offered, never switched to, when the Apps page opens after apps were connected on the dashboard, and used once chosen", async () => {
-    const cfg = await installed("openmausbot_empty");
+    const cfg = await installed("freeraven_empty");
     const { call, switched } = routes(cfg);
-    expect((await call("POST", undefined, "/api/connectors/composio-users/refresh")).body).toMatchObject({ current: { userId: "openmausbot_empty", apps: [] } });
+    expect((await call("POST", undefined, "/api/connectors/composio-users/refresh")).body).toMatchObject({ current: { userId: "freeraven_empty", apps: [] } });
     accounts = [account("default", "gmail")];
     forgetDiscoveries();
     const opened = await call("POST", undefined, "/api/connectors/composio-users/refresh");
-    expect(opened.body).toMatchObject({ current: { userId: "openmausbot_empty", apps: [] }, others: [{ userId: "default", apps: ["gmail"] }], choose: true });
+    expect(opened.body).toMatchObject({ current: { userId: "freeraven_empty", apps: [] }, others: [{ userId: "default", apps: ["gmail"] }], choose: true });
     expect(opened.body).not.toHaveProperty("adopted");
-    expect(cfg.composio?.userId).toBe("openmausbot_empty");
+    expect(cfg.composio?.userId).toBe("freeraven_empty");
     expect(switched).toEqual([]);
     expect((await call("POST", { userId: "default" })).status).toBe(200);
     expect(cfg.composio?.userId).toBe("default");
@@ -381,15 +381,15 @@ describe("the dashboard's user, default", () => {
 describe("an install upgraded from v0.1.195", () => {
   it("keeps its own Composio user with no apps at every restart read and Apps open, while another user holds the only apps", async () => {
     accounts = [account("someone-else", "gmail"), account("someone-else", "slack")];
-    const cfg = await installed("openmausbot_mine");
+    const cfg = await installed("freeraven_mine");
     sessionPosts.length = 0;
     for (let open = 0; open < 3; open += 1) {
       forgetDiscoveries();
       const state = await rediscoverUser(cfg);
-      expect(state.current.userId).toBe("openmausbot_mine");
+      expect(state.current.userId).toBe("freeraven_mine");
       expect(state.choose).toBe(true);
     }
-    expect(cfg.composio?.userId).toBe("openmausbot_mine");
+    expect(cfg.composio?.userId).toBe("freeraven_mine");
     expect(sessionPosts).toEqual([]);
     expect(usedUsers()).not.toContain("someone-else");
   });
@@ -398,44 +398,44 @@ describe("an install upgraded from v0.1.195", () => {
 describe("a switch", () => {
   it("is not undone by the next Apps refresh after the person switches back to a user with no apps", async () => {
     accounts = [account("default", "gmail")];
-    const cfg = await installed("openmausbot_empty");
+    const cfg = await installed("freeraven_empty");
     const { call } = routes(cfg);
     expect((await call("POST", { userId: "default" })).status).toBe(200);
     expect(cfg.composio?.userId).toBe("default");
-    expect((await call("POST", { userId: "openmausbot_empty" })).status).toBe(200);
+    expect((await call("POST", { userId: "freeraven_empty" })).status).toBe(200);
     forgetUserChoices();
     forgetDiscoveries();
     const opened = await call("POST", undefined, "/api/connectors/composio-users/refresh");
     expect(opened.body).not.toHaveProperty("adopted");
-    expect(cfg.composio?.userId).toBe("openmausbot_empty");
+    expect(cfg.composio?.userId).toBe("freeraven_empty");
   });
 
   it("reads shared accounts, and keeps a current user that holds only a shared one", async () => {
-    accounts = [account("default", "gmail"), account("openmausbot_mine", "slack", { experimental: { account_type: "SHARED" } })];
-    const cfg = await installed("openmausbot_mine");
+    accounts = [account("default", "gmail"), account("freeraven_mine", "slack", { experimental: { account_type: "SHARED" } })];
+    const cfg = await installed("freeraven_mine");
     await rediscoverUser(cfg);
     expect(accountQueries.find((query) => !query.has("user_ids"))?.get("account_type")).toBe("ALL");
-    expect(cfg.composio?.userId).toBe("openmausbot_mine");
+    expect(cfg.composio?.userId).toBe("freeraven_mine");
   });
 
   it("is never saved when another key was saved while it waited on Composio", async () => {
     accounts = [account("default", "gmail")];
-    const cfg = await installed("openmausbot_empty");
+    const cfg = await installed("freeraven_empty");
     let release!: () => void;
     holdAccounts = new Promise<void>((resolve) => { release = resolve; });
     const pending = switchUser(cfg, "default");
     await new Promise((resolve) => setTimeout(resolve, 20));
-    saveConfig({ composio: { apiKey: "ak_newer", userId: "openmausbot_newer", sessionId: "trs_newer" } });
-    cfg.composio = { apiKey: "ak_newer", userId: "openmausbot_newer", sessionId: "trs_newer" };
+    saveConfig({ composio: { apiKey: "ak_newer", userId: "freeraven_newer", sessionId: "trs_newer" } });
+    cfg.composio = { apiKey: "ak_newer", userId: "freeraven_newer", sessionId: "trs_newer" };
     holdAccounts = null;
     release();
     await expect(pending).rejects.toMatchObject({ status: 409 });
-    expect(cfg.composio).toEqual({ apiKey: "ak_newer", userId: "openmausbot_newer", sessionId: "trs_newer" });
+    expect(cfg.composio).toEqual({ apiKey: "ak_newer", userId: "freeraven_newer", sessionId: "trs_newer" });
   });
 
   it("runs one at a time, each from the user the one before left", async () => {
     accounts = [account("default", "gmail"), account("pg-test-1", "slack")];
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     const first = switchUser(cfg, "default");
     const second = switchUser(cfg, "pg-test-1");
     await expect(first).resolves.toMatchObject({ current: { userId: "default" } });
@@ -445,7 +445,7 @@ describe("a switch", () => {
 
   it("is not saved when the server became one several people sign in to while it waited on Composio", async () => {
     accounts = [account("default", "gmail")];
-    const cfg = await installed("openmausbot_empty");
+    const cfg = await installed("freeraven_empty");
     let shared = false;
     let release!: () => void;
     holdAccounts = new Promise<void>((resolve) => { release = resolve; });
@@ -455,7 +455,7 @@ describe("a switch", () => {
     holdAccounts = null;
     release();
     expect((await pending).status).toBe(403);
-    expect(cfg.composio?.userId).toBe("openmausbot_empty");
+    expect(cfg.composio?.userId).toBe("freeraven_empty");
   });
 });
 
@@ -512,9 +512,9 @@ describe("removing an app that belongs to the person's own Composio user", () =>
   });
 
   it("still revokes an account of this app's own user, as before", async () => {
-    const slack = account("openmausbot_mine", "slack");
+    const slack = account("freeraven_mine", "slack");
     accounts = [slack];
-    const cfg = await installed("openmausbot_mine");
+    const cfg = await installed("freeraven_mine");
     expect(await composio.removeService(cfg, "slack")).toEqual({ removed: 1 });
     expect(deletes).toEqual([slack.id]);
   });
@@ -529,9 +529,9 @@ describe("removing an app that belongs to the person's own Composio user", () =>
 
   it("does not let a bot remove any account, the person's own or this app's own users'", async () => {
     await installed("default");
-    await installed("openmausbot_mine");
+    await installed("freeraven_mine");
     expect(sessionPosts.map((post) => [post.user_id, (post.manage_connections as { enable_connection_removal: boolean }).enable_connection_removal]))
-      .toEqual([["default", false], ["openmausbot_mine", false]]);
+      .toEqual([["default", false], ["freeraven_mine", false]]);
   });
 
   it("keeps using the app, and says so, when Composio refuses a Session that leaves it out", async () => {
@@ -552,7 +552,7 @@ describe("an app connected with the person's own auth config", () => {
       { id: "ac_newer_xero", type: "custom", status: "ENABLED", is_composio_managed: false, is_enabled_for_tool_router: true, created_at: "2026-06-01", toolkit: { slug: "xero" } },
     ];
     accounts = [account("default", "xero", { auth_config: { id: "ac_own_xero", is_composio_managed: false } }), account("other", "gmail")];
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     const { call } = routes(cfg);
     const switched = await call("POST", { userId: "default" });
     expect(switched.body).not.toHaveProperty("unaligned");
@@ -566,7 +566,7 @@ describe("an app connected with the person's own auth config", () => {
 describe("limits", () => {
   it("says when a user has more accounts of one app than a Session may use", async () => {
     accounts = Array.from({ length: 11 }, () => account("default", "gmail"));
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     expect((await routes(cfg).call("GET")).body).toMatchObject({ others: [{ userId: "default", overCap: ["gmail"], accounts: 11 }] });
   });
 
@@ -585,13 +585,13 @@ describe("limits", () => {
     expect(discovery.users.map((user) => user.userId)).toEqual(["pg-test-1"]);
     expect(discovery.unattributed).toBe(2);
     expect((await userForSavedKey(KEY, undefined)).current).toBeUndefined();
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     expect((await routes(cfg).call("GET")).body).toMatchObject({ unattributed: true, others: [{ userId: "pg-test-1" }] });
   });
 
   it("never sends an account's credentials to the client", async () => {
     accounts = [account("default", "gmail"), account("other", "slack")];
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     const { call } = routes(cfg);
     for (const reply of [await call("GET"), await call("POST", { userId: "default" })]) {
       const text = JSON.stringify(reply.body);
@@ -618,13 +618,13 @@ describe("where it is off", () => {
 
   it("refuses on a server several people share, before any call to Composio", async () => {
     accounts = [account("default", "gmail")];
-    const cfg = await installed("openmausbot_this");
+    const cfg = await installed("freeraven_this");
     accountQueries.length = 0;
     const { call } = routes(cfg, true);
     expect((await call("GET")).status).toBe(403);
     expect((await call("POST", { userId: "default" })).status).toBe(403);
     expect(accountQueries).toEqual([]);
-    expect(cfg.composio?.userId).toBe("openmausbot_this");
+    expect(cfg.composio?.userId).toBe("freeraven_this");
   });
 
   it("says nothing with the managed connection service", async () => {
@@ -642,7 +642,7 @@ describe("where it is off", () => {
     const broken = "ak_secret_part\nX-Injected: 1";
     const replies = await saveKeyThroughConfigRoute(broken, undefined);
     expect(replies).toEqual([{ status: 400, body: { error: expect.stringMatching(/line break/u) } }]);
-    const { call } = routes({ composio: { apiKey: broken, userId: "openmausbot_this" } });
+    const { call } = routes({ composio: { apiKey: broken, userId: "freeraven_this" } });
     for (const reply of [await call("POST", undefined, "/api/connectors/composio-users/refresh"), await call("POST", { userId: "default" }), await call("GET")]) {
       expect(reply.status).toBe(400);
       expect(JSON.stringify(reply.body)).not.toContain("secret_part");

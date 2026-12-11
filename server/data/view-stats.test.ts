@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 async function serve() {
-  const root = mkdtempSync(join(tmpdir(), "omb-view-stats-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-view-stats-"));
   roots.push(root);
   const source = join(root, "counts.csv");
   writeFileSync(source, "id,amount\n1,1\n2,\n");

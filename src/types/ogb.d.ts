@@ -176,7 +176,7 @@ const __APP_VERSION__: string;
       desktopProfile?: { systemName(): Promise<string | null> };
       desktopAnalytics?: import("../../electron/desktop-prefs.mjs").DesktopAnalyticsBridge;
       desktopLanguage?: import("../../electron/desktop-prefs.mjs").DesktopLanguageBridge;
-      /** This computer's page and My Cloud's own page: the one-time "Get MausBot updates?" answer. */
+      /** This computer's page and My Cloud's own page: the one-time "Get FreeRaven updates?" answer. */
       updatesConsent?: import("../../electron/updates-consent.mjs").UpdatesConsentBridge;
       companyBackups?: {
         state(): Promise<CompanyBackupState>;
@@ -215,7 +215,7 @@ const __APP_VERSION__: string;
          * address, `code` the pairing code typed apart; without `link`, the clipboard's), or type its address. With `code`
          * (even empty) it resolves with the outcome; without, false when the person cancels Connect. */
         add?: (choice: "cloud" | "link" | "address", link?: string, code?: string) => Promise<import("../../electron/server-probe.mjs").ConnectOutcome | boolean | void>;
-        /** Finds the MausBot server at what the Connect sheet holds, without connecting. Absent on an older app. */
+        /** Finds the FreeRaven server at what the Connect sheet holds, without connecting. Absent on an older app. */
         probe?: (address: string, code?: string) => Promise<import("../../electron/server-probe.mjs").ServerProbe>;
       tailscalePeers?: () => Promise<{
         tailnet: { name: string | null; magicDnsSuffix: string | null } | null;
@@ -457,13 +457,13 @@ const __APP_VERSION__: string;
         state(): Promise<{ maximized: boolean }>;
         onMaximizedChanged(cb: (maximized: boolean) => void): () => void;
       };
-      /** Receives a GitHub package URL opened through openmausbot://install. */
+      /** Receives a GitHub package URL opened through freeraven://install. */
       onPackageInstall?(cb: (url: string) => void): () => void;
-      /** Receives a chat link (openmausbot://thread/… or openmausbot://bot/…)
+      /** Receives a chat link (freeraven://thread/… or freeraven://bot/…)
        * opened from outside the app. */
       onChatLink?(cb: (link: string) => void): () => void;
       /** A saved app in a window of its own, on the server this window shows; true once it is open. `openChat` brings
-       * the main window to a chat link (openmausbot://thread/…) from an app's own window. */
+       * the main window to a chat link (freeraven://thread/…) from an app's own window. */
       localApps?: {
         openWindow(id: string): Promise<boolean>;
         openChat(link: string): Promise<boolean>;
@@ -471,11 +471,11 @@ const __APP_VERSION__: string;
       /** The desktop shell's app-menu Preferences… item was activated; open
        * app Settings. Every server's page in the window receives it, and the
        * bridge is absent in the browser. "cloud" is the
-       * openmausbot://cloud link (Settings → OMB Cloud, opened by the link). */
+       * freeraven://cloud link (Settings → FR Cloud, opened by the link). */
       onOpenAppSettings?(cb: (section?: "organization" | "cloud" | "cloud-settings" | "cloud-add" | "cloud-add-howto" | "phone" | import("../state/store").SettingsPageId) => void): () => void;
       /** Updates the native Dock/taskbar unread indicator. */
       setUnreadCount?(count: number): void;
-      /** Opens a live desktop as a sandboxed window owned by OpenMausBot. */
+      /** Opens a live desktop as a sandboxed window owned by FreeRaven. */
       desktopViewer?: {
         open(url: string, title: string, contextId: string): Promise<boolean>;
         /** Closes the live-desktop window, but only when it belongs to this bot. */
@@ -524,7 +524,7 @@ const __APP_VERSION__: string;
       /** Writes the redacted diagnostics report to a user-chosen file;
        * resolves the path, or null when cancelled. */
       exportDiagnostics?(): Promise<string | null>;
-      /** Asks where to save a bot-created file (inside ~/.openmausbot), copies
+      /** Asks where to save a bot-created file (inside ~/.freeraven), copies
        * it there and reveals it. Resolves the chosen path, or null if the
        * user cancelled the dialog. */
       saveFile?(filePath: string): Promise<string | null>;
@@ -577,8 +577,8 @@ const __APP_VERSION__: string;
         retry(id: string): Promise<import("../../electron/update-all-run.mjs").UpdateAllView>;
         onState(cb: (view: import("../../electron/update-all-run.mjs").UpdateAllView) => void): () => void;
       };
-      /** MausBot, the Chrome extension, signing in through this app, this computer's own page only: `connect(id, code)`
-       * allows waiting request `id` once `code` is the one MausBot shows (the server checks it; a few wrong ones deny it),
+      /** FreeRaven, the Chrome extension, signing in through this app, this computer's own page only: `connect(id, code)`
+       * allows waiting request `id` once `code` is the one FreeRaven shows (the server checks it; a few wrong ones deny it),
        * with grants main gathers from the saved places. Absent in older desktop builds and on any other page. */
       extensionLogin?: {
         connect(id: string, code: string): Promise<{ ok: true } | { ok: false; reason: "gone" | "failed" | "wrong-code"; left?: number }>;
@@ -596,8 +596,8 @@ const __APP_VERSION__: string;
         onTunnels(cb: (view: Record<string, import("../../shared/server-setup.ts").TunnelState>) => void): () => void;
       };
       /** Saved apps as launchers on this computer (electron/app-install/), this computer's own page only: a bundle in
-       * ~/Applications/MausBot Apps (macOS), a Start menu shortcut (Windows), a desktop entry (Linux), each opening
-       * openmausbot://app/<id>?window=1 (the app in its own window). Installing again replaces the launcher; a new name
+       * ~/Applications/FreeRaven Apps (macOS), a Start menu shortcut (Windows), a desktop entry (Linux), each opening
+       * freeraven://app/<id>?window=1 (the app in its own window). Installing again replaces the launcher; a new name
        * replaces the old one. Absent in older desktop builds and on any other page. */
       appInstall?: {
         install(input: { id: string; name: string; iconPng?: Uint8Array; desktopShortcut?: boolean }): Promise<

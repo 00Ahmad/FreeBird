@@ -2,7 +2,7 @@ import type { Action, AppState, Group } from "@/state/store";
 import { openFeedThread, roomFeedShows } from "./room-feed";
 
 type Viewer = string | null | undefined;
-const key = (viewer: string | null, roomId: string) => `omb.lastRoomThread:${JSON.stringify([viewer, roomId])}`;
+const key = (viewer: string | null, roomId: string) => `fr.lastRoomThread:${JSON.stringify([viewer, roomId])}`;
 
 export function rememberRoomThread(viewer: Viewer, roomId: string, threadId: string | null): void {
   if (viewer === undefined) return;

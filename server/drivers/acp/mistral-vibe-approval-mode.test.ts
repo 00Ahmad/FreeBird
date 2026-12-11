@@ -22,7 +22,7 @@ describe("Mistral Vibe approval mode", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-vibe-mode-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-vibe-mode-"));
   });
 
   afterEach(async () => {
@@ -37,7 +37,7 @@ describe("Mistral Vibe approval mode", () => {
       config: { cli: FAKE_CLI, fullAuto: false },
       environment: {
         HOME: scratch, USERPROFILE: scratch, VIBE_HOME: join(scratch, ".vibe"), MISTRAL_API_KEY: "fixture-key",
-        VIBE_KEYCHAIN_SERVICE: "omb-test-no-such-entry",
+        VIBE_KEYCHAIN_SERVICE: "fr-test-no-such-entry",
         FAKE_ACP_DUMP: join(scratch, "launch.json"),
         FAKE_ACP_RPC_DUMP: join(scratch, "rpc.json"),
         ...environment,

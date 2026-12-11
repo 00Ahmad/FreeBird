@@ -16,7 +16,7 @@ export const BOX_DENY_ENV: ReadonlySet<string> = new Set([...WORKSPACE_CREDENTIA
 
 /** For the image's CI only (.github/workflows/docker.yml): weakens the boot self-check's own fixture boxes, never a bot's,
  * so a required box shows it refuses turns when a must-pass check fails. It can only make the self-check fail. */
-export const SELF_CHECK_MUTATE_ENV = "OMB_BOX_SELF_CHECK_MUTATE";
+export const SELF_CHECK_MUTATE_ENV = "FR_BOX_SELF_CHECK_MUTATE";
 
 export function selfCheckMutations(env: Record<string, string | undefined> = process.env): Set<BoxMutation> | undefined {
   const named = (env[SELF_CHECK_MUTATE_ENV] ?? "").split(",").map((item) => item.trim()).filter((item): item is BoxMutation => (BOX_MUTATIONS as readonly string[]).includes(item));

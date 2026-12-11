@@ -167,7 +167,7 @@ const CHOICES = Object.freeze(["cloud", "link", "address"]);
  * `acts(event, id)`: who may rename or remove the place with that circle: the rail's page, and this computer's own
  * page for a place its list shows (places-together.mjs `listsCircle`), whose header carries the circle's menu.
  * `places()` is railPlaces' list now; `open(id)` main's own switch; `add` the ＋ sheet's fixed actions; `account()` the
- * MausBot Cloud sign-in; `targets()` the pages told when something changed; `makeHome(id)` starts the move to a server
+ * FreeRaven Cloud sign-in; `targets()` the pages told when something changed; `makeHome(id)` starts the move to a server
  * of the person's own (own-home-main.mjs `start`). `switchAccount(id)`: that account becomes the one in use (cloud-accounts.mjs).
  * `rename(id, name)`: a server saved by hand takes that name on this computer: true when saved, false for a name that is blank; a throw is a failed save.
  * `openProfile(id)`: the window shows that workspace of this computer's own (local-profiles.mjs `open`). `local`: those

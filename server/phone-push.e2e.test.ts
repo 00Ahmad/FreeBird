@@ -2,7 +2,7 @@
 // closed-app alerts; a finished reply and a question reach, as content-free pushes carrying the stream's own
 // identifier, only the phone that holds no live event stream; signing a phone out unregisters its token; a phone whose
 // stream closes gets the next one, and so does one that says it is away with its stream still open. Phone push is on by default, yet with no phone paired that server calls the control
-// plane not once, at start or after an alert. Two more servers, switched off in config.json and by OMB_PHONE_PUSH=0, keep
+// plane not once, at start or after an alert. Two more servers, switched off in config.json and by FR_PHONE_PUSH=0, keep
 // nothing and call nobody.
 import { spawn, type ChildProcess } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -34,8 +34,8 @@ let envOff: Fixture;
 const streams: SseRecorder[] = [];
 
 async function boot(env: Record<string, string>, features: Record<string, boolean> = {}): Promise<Fixture> {
-  const home = mkdtempSync(join(tmpdir(), "omb-phone-push-"));
-  const data = join(home, ".openmausbot");
+  const home = mkdtempSync(join(tmpdir(), "fr-phone-push-"));
+  const data = join(home, ".freeraven");
   mkdirSync(data, { recursive: true });
   writeFileSync(join(data, "config.json"), JSON.stringify({
     features: { smartSetupChoices: false, ...features },
@@ -55,8 +55,8 @@ async function boot(env: Record<string, string>, features: Record<string, boolea
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       HOME: home,
       USERPROFILE: home,
-      OMB_PORT: String(port),
-      OMB_WEBHOOK_PORT: String(port + 1),
+      FR_PORT: String(port),
+      FR_WEBHOOK_PORT: String(port + 1),
       ...env,
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -86,7 +86,7 @@ const pair = async (fixture: Fixture, label: string) => {
   const opened = await api(fixture, "POST", "/api/auth/pairing", { label, scopes: ["admin", "client"] });
   expect(opened.status).toBe(200);
   const paired = await api(fixture, "POST", "/api/auth/pair", { code: opened.body.code });
-  expect(paired.body.token).toMatch(/^omb_sess_/u);
+  expect(paired.body.token).toMatch(/^fr_sess_/u);
   return paired.body as { token: string; session: { id: string } };
 };
 
@@ -107,9 +107,9 @@ beforeAll(async () => {
   const offCredential = offStub.seedInstallation("phone push off fixture");
   // `on` has no switch at all: phone push is on by default.
   [on, off, envOff] = await Promise.all([
-    boot({ OMB_CONTROL_PLANE_URL: stub.url, OMB_PUSH_CREDENTIAL: credential }),
-    boot({ OMB_CONTROL_PLANE_URL: offStub.url, OMB_PUSH_CREDENTIAL: offCredential }, { phonePush: false }),
-    boot({ OMB_PHONE_PUSH: "0", OMB_CONTROL_PLANE_URL: offStub.url, OMB_PUSH_CREDENTIAL: offCredential }),
+    boot({ FR_CONTROL_PLANE_URL: stub.url, FR_PUSH_CREDENTIAL: credential }),
+    boot({ FR_CONTROL_PLANE_URL: offStub.url, FR_PUSH_CREDENTIAL: offCredential }, { phonePush: false }),
+    boot({ FR_PHONE_PUSH: "0", FR_CONTROL_PLANE_URL: offStub.url, FR_PUSH_CREDENTIAL: offCredential }),
   ]);
 }, 60_000);
 
@@ -140,7 +140,7 @@ describe("phone push on by default, with no phone paired", () => {
 });
 
 describe("phone push switched off", () => {
-  it("in config.json or by OMB_PHONE_PUSH=0: answers off, keeps nothing and calls no relay", async () => {
+  it("in config.json or by FR_PHONE_PUSH=0: answers off, keeps nothing and calls no relay", async () => {
     for (const fixture of [off, envOff]) {
       const phone = await pair(fixture, "Off phone");
       expect(await api(fixture, "PUT", "/api/push/device", { platform: "apns", token: APNS_A }, phone.token)).toEqual({ status: 200, body: { push: "off", relay: "off", device: null } });
@@ -176,7 +176,7 @@ describe("phone push on by default, with phones paired", () => {
       v: 1,
       token: FCM_B,
       pairing: "pair-tag-bbbb",
-      collapseId: `openmaus.${herald.threadId}.${done.seq}`,
+      collapseId: `freeraven.${herald.threadId}.${done.seq}`,
       notification: { kind: "done", title: "Herald finished", botId: herald.id, botName: "Herald", threadId: herald.threadId },
     });
     const raw = JSON.stringify(stub.pushes);
@@ -187,7 +187,7 @@ describe("phone push on by default, with phones paired", () => {
     expect((await api(on, "POST", `/api/bots/${sage.id}/messages`, { text: "pick a colour for the banner" })).status).toBe(202);
     const question = await streamA.until((frame) => frame.kind === "notify" && frame.notification?.kind === "question" && frame.notification?.botId === sage.id, 30_000);
     await expect.poll(() => sends().length, { timeout: 15_000 }).toBe(2);
-    expect(sends()[1]!.body).toMatchObject({ token: FCM_B, collapseId: `openmaus.${question.notification.threadId}.${question.seq}`, notification: { kind: "question", title: "Sage has a question" } });
+    expect(sends()[1]!.body).toMatchObject({ token: FCM_B, collapseId: `freeraven.${question.notification.threadId}.${question.seq}`, notification: { kind: "question", title: "Sage has a question" } });
     await api(on, "POST", `/api/bots/${sage.id}/interrupt`, {}).catch(() => undefined);
 
     expect((await api(on, "POST", "/api/auth/logout", {}, phoneB.token)).status).toBe(200);
@@ -215,7 +215,7 @@ describe("a phone off screen with its stream still open", () => {
       const bot = await createBot(on, name, "quick", "claude-sonnet-5");
       expect((await api(on, "POST", `/api/bots/${bot.id}/messages`, { text: "done yet?" })).status).toBe(202);
       const done = await stream.until((frame) => frame.kind === "notify" && frame.notification?.kind === "done" && frame.notification?.botId === bot.id, 30_000);
-      const reached = (token: string) => sends().filter((push) => push.body.token === token && push.body.collapseId === `openmaus.${bot.threadId}.${done.seq}`).length;
+      const reached = (token: string) => sends().filter((push) => push.body.token === token && push.body.collapseId === `freeraven.${bot.threadId}.${done.seq}`).length;
       await expect.poll(() => reached(WITNESS), { timeout: 15_000 }).toBe(1);
       await new Promise((resolve) => setTimeout(resolve, 500));
       return reached(APNS_D);
@@ -247,7 +247,7 @@ describe("Live Activities by push", () => {
     const pip = await createBot(on, "Pip", "slow", "claude-sonnet-5");
     expect((await api(on, "PUT", "/api/push/device", { platform: "apns", token: "c3".repeat(32) }, phone.token)).status).toBe(200);
     const registered = await api(on, "PUT", "/api/push/activity", {
-      scheme: "openmausbot",
+      scheme: "freeraven",
       headlines: { needsYou: "{name} braucht dich", working: "{name} arbeitet" },
       statuses: { working: "Arbeitet", needsYou: { approval: "Braucht deine Freigabe", question: "Hat eine Frage", signIn: "Braucht deine Anmeldung", other: "Braucht dich" } },
       activities: [{ botId: pip.id, token: ACTIVITY }],
@@ -267,7 +267,7 @@ describe("Live Activities by push", () => {
       token: ACTIVITY,
       event: "update",
       activity: {
-        botId: pip.id, botName: "Pip", kind: "working", headline: "Pip arbeitet", since: expect.any(Number), link: `openmausbot://chat/${pip.threadId}`, color: "#7C5CFF", gradient: ["#B9A9FF", "#7C5CFF"], body: "round",
+        botId: pip.id, botName: "Pip", kind: "working", headline: "Pip arbeitet", since: expect.any(Number), link: `freeraven://chat/${pip.threadId}`, color: "#7C5CFF", gradient: ["#B9A9FF", "#7C5CFF"], body: "round",
         version: 1, ask: "other", status: "Arbeitet", waiting: 0,
       },
     });

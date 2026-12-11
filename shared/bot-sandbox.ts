@@ -1,5 +1,5 @@
 // The bots' sandbox (server/bot-box) as a self-hosted server's admin sees it in Settings: GET /api/config `botSandbox`,
-// sent only by a server in the published server image or one told OMB_BOT_BOX=required.
+// sent only by a server in the published server image or one told FR_BOT_BOX=required.
 
 /**
  * `on`: every bot spawn runs in the sandbox. `off`: bots run beside the server, as its own user, able to read its
@@ -8,17 +8,17 @@
  */
 export type BotSandboxState = "on" | "off" | "refusing";
 
-/** Why it is not on: `switched-off` (OMB_BOT_BOX=0, which the installer's --no-sandbox sets), `not-linux`, `no-bwrap`
+/** Why it is not on: `switched-off` (FR_BOT_BOX=0, which the installer's --no-sandbox sets), `not-linux`, `no-bwrap`
  * (the image has no bubblewrap), `userns-refused` (the host or the container's settings do not let it make its
  * namespaces: the host was not prepared), `start-failed` (it was found but could not open its gates),
  * `self-check-failed` (it started, and its own self-check failed a check that must pass), `podman` (the server image
- * under Podman, where it is not tried unless OMB_BOT_BOX says so). */
+ * under Podman, where it is not tried unless FR_BOT_BOX says so). */
 export type BotSandboxReason = "switched-off" | "not-linux" | "no-bwrap" | "userns-refused" | "not-cloud" | "start-failed" | "self-check-failed" | "podman";
 
 export interface BotSandboxStatus {
   state: BotSandboxState;
   reason: BotSandboxReason | null;
-  /** OMB_BOT_BOX=required: the installer's compose.box.yaml says the sandbox may never be skipped. */
+  /** FR_BOT_BOX=required: the installer's compose.box.yaml says the sandbox may never be skipped. */
   required: boolean;
   /** The sandbox's own self-check, a few seconds after start: null until it ran. `failed` holds every check that did not
    * pass; `warned` is the part of it that only warns (BOX_WARN_ONLY_CHECKS). */

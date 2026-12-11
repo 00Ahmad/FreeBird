@@ -14,9 +14,9 @@ import { BOX_BRIDGE_SCRIPT, writeSeccompFile } from "./box.ts";
 import { detectBox } from "./detect.ts";
 import { runBoxSelfCheck } from "./self-check.ts";
 
-const detection = detectBox({ env: { ...process.env, OMB_BOT_BOX: "1" } });
+const detection = detectBox({ env: { ...process.env, FR_BOT_BOX: "1" } });
 const available = detection.box === "bwrap" && detection.tools !== null;
-const root = mkdtempSync(join(tmpdir(), "omb-box-real-"));
+const root = mkdtempSync(join(tmpdir(), "fr-box-real-"));
 /** The CPU list is checked only where the host has one to put in the box. */
 const cpuList = existsSync("/sys/devices/system/cpu/possible");
 /** Warn-only, and failing wherever the box lets a bot make user namespaces (today: everywhere; docs/bot-box.md, Limits). */
@@ -42,7 +42,7 @@ describe.skipIf(!available)(`the real box (${detection.box === "bwrap" ? "bubble
     const electron = createRequire(import.meta.url)("electron") as string;
     const entry = fileURLToPath(new URL("./box-check.ts", import.meta.url));
     const child = spawnSync(electron, ["--experimental-strip-types", entry, `--root=${root}`, "--public=none"], {
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: root, ELECTRON_RUN_AS_NODE: "1", OMB_BOT_BOX: "required" },
+      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: root, ELECTRON_RUN_AS_NODE: "1", FR_BOT_BOX: "required" },
       encoding: "utf8", timeout: 90_000,
     });
     expect(child.error).toBeUndefined();

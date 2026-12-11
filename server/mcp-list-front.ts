@@ -1,6 +1,6 @@
 // The Claude CLI waits for every MCP server to answer `initialize` and its lists before it sends the first request, so one
 // slow server (connected apps listing over the network, the host computer's driver, a person's own server) holds the
-// first reply. This front sits in OpenMausBot's own stdio proxy, between the CLI and that server, and answers the CLI
+// first reply. This front sits in FreeRaven's own stdio proxy, between the CLI and that server, and answers the CLI
 // at once from what the same server answered last time, kept on disk per bot and per configuration, while the real
 // server starts behind it. Everything else the CLI sends waits until the real server has answered its own `tools/list`;
 // a list that came out different replaces the saved one and the CLI is told (`notifications/tools/list_changed`, which
@@ -17,13 +17,13 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, wri
 import { basename, dirname, join } from "node:path";
 
 /** The file this mount's answers are kept in; set by the server only for the mounts it serves this way. */
-export const LIST_CACHE_ENV = "OMB_MCP_LIST_CACHE";
+export const LIST_CACHE_ENV = "FR_MCP_LIST_CACHE";
 /** How long a call waits for the real server, in ms (tests shorten it). */
-export const LIST_WAIT_ENV = "OMB_MCP_LIST_WAIT_MS";
+export const LIST_WAIT_ENV = "FR_MCP_LIST_WAIT_MS";
 export const LIST_MAX_AGE_MS = 7 * 24 * 60 * 60_000;
 const DEFAULT_WAIT_MS = 90_000;
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
-const OWN_ID = "omb-list-front-";
+const OWN_ID = "fr-list-front-";
 /** What the CLI asks as it connects a server, before its first request. */
 const CONNECT = ["server/discover", "initialize", "tools/list", "prompts/list", "resources/list", "resources/templates/list"] as const;
 type ConnectMethod = (typeof CONNECT)[number];

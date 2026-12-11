@@ -75,7 +75,7 @@ describe("the sandbox a published site runs in", () => {
   it("never frames the app's own origin or anything that is not a plain web address", async () => {
     const own = window.location.origin;
     for (const url of [`${own}/`, `${own}/api/bots`, "javascript:alert(document.cookie)", "data:text/html,<script>parent.ogb</script>", "file:///etc/passwd", "blob:https://x.test/1",
-      "about:srcdoc", "openmausbot://bot/pepper", "https://user:pw@bright-bakery.netlify.app/", "not a url", ""]) {
+      "about:srcdoc", "freeraven://bot/pepper", "https://user:pw@bright-bakery.netlify.app/", "not a url", ""]) {
       expect(showable(url, own), url).toBe(false);
       await frame({ url });
       expect(host.querySelector("iframe"), url).toBeNull();
@@ -96,7 +96,7 @@ describe("the sandbox a published site runs in", () => {
     listen.mockRestore();
     for (const file of ["SiteFrame.tsx", "SiteThumb.tsx", "AppPreviewPanel.tsx", "use-framing.ts", "PublishedSiteCards.tsx"]) {
       const text = source(`src/components/published-apps/${file}`);
-      for (const bridge of ["postMessage", "contentWindow", "contentDocument", "window.ogb", "srcDoc", "mausbot.", "<webview"]) expect(text, `${file}: ${bridge}`).not.toContain(bridge);
+      for (const bridge of ["postMessage", "contentWindow", "contentDocument", "window.ogb", "srcDoc", "freeraven.", "<webview"]) expect(text, `${file}: ${bridge}`).not.toContain(bridge);
     }
   });
 
@@ -122,10 +122,10 @@ describe("an owner-only page in the preview", () => {
 
   it("loads through a one-time code on the app's own address, in a frame that never gets the app's origin", async () => {
     fixture.api.mockImplementation(async (path: string) => path === `/api/published-pages/${PAGE}/open`
-      ? { url: `${LINK}?omb_page_code=first` } : { framing: "blocked" });
+      ? { url: `${LINK}?fr_page_code=first` } : { framing: "blocked" });
     await frame({ url: LINK });
     const iframe = host.querySelector("iframe")!;
-    expect(iframe.getAttribute("src")).toBe(`${window.location.origin}/api/published-pages/${PAGE}/?omb_page_code=first`);
+    expect(iframe.getAttribute("src")).toBe(`${window.location.origin}/api/published-pages/${PAGE}/?fr_page_code=first`);
     expect(tokens(iframe.getAttribute("sandbox"))).toEqual(["allow-forms", "allow-popups", "allow-scripts"]);
     expect(OWNER_PAGE_FRAME_SANDBOX).not.toContain("allow-same-origin");
     expect(fixture.api.mock.calls.map(([path]) => path)).toEqual([`/api/published-pages/${PAGE}/open`]);
@@ -133,10 +133,10 @@ describe("an owner-only page in the preview", () => {
 
   it("asks for a fresh code on Reload, since a code opens the page once", async () => {
     let n = 0;
-    fixture.api.mockImplementation(async () => ({ url: `/api/published-pages/${PAGE}/?omb_page_code=c${++n}` }));
+    fixture.api.mockImplementation(async () => ({ url: `/api/published-pages/${PAGE}/?fr_page_code=c${++n}` }));
     await frame({ url: LINK });
     await act(async () => root.render(createElement(SiteFrame, { title: "Bakery", attempt: 1, url: LINK })));
-    expect(host.querySelector("iframe")!.getAttribute("src")).toBe(`${window.location.origin}/api/published-pages/${PAGE}/?omb_page_code=c2`);
+    expect(host.querySelector("iframe")!.getAttribute("src")).toBe(`${window.location.origin}/api/published-pages/${PAGE}/?fr_page_code=c2`);
   });
 
   it("falls back to Open in browser when the server gives no code", async () => {

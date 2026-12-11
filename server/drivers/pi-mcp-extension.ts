@@ -1,5 +1,5 @@
 // pi's MCP client: pi core ships none ("does not include built-in MCP"), so this extension, loaded with
-// `-e`, mounts every server in the OMB_MCP_CONFIG file as pi tools. OpenMausBot's proxies speak raw
+// `-e`, mounts every server in the FR_MCP_CONFIG file as pi tools. FreeRaven's proxies speak raw
 // JSON-RPC 2.0 over stdio, one frame per line, without Content-Length framing.
 import { Type, type TObjectOptions, type TSchema, type TSchemaOptions } from "typebox";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
@@ -258,7 +258,7 @@ export class StdioMcp {
     const handshake = {
       protocolVersion: "2024-11-05",
       capabilities: {},
-      clientInfo: { name: "openmausbot-pi", version: "1" },
+      clientInfo: { name: "freeraven-pi", version: "1" },
     };
     if (advertiseUi) {
       try {
@@ -611,16 +611,16 @@ function askUserTool(allowed: () => boolean): PiToolDefinition {
 }
 
 export default async function (pi: PiExtensionApi): Promise<void> {
-  const configPath = process.env.OMB_MCP_CONFIG;
+  const configPath = process.env.FR_MCP_CONFIG;
   if (!configPath) return;
 
   let config: McpConfig;
   try {
     config = JSON.parse(readFileSync(configPath, "utf8")) as McpConfig;
   } catch {
-    throw new Error("OpenMausBot Pi MCP configuration could not be read");
+    throw new Error("FreeRaven Pi MCP configuration could not be read");
   }
-  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("OpenMausBot Pi MCP configuration is invalid");
+  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("FreeRaven Pi MCP configuration is invalid");
   const parsed = parseToolScope(config.toolScope);
   if (!parsed.ok) throw new Error(parsed.error);
   const scope = parsed.scope;
@@ -717,7 +717,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
         return { serverName, def, client, tools: await client.listTools() };
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        process.stderr.write(`[openmausbot-pi-mcp] ${serverName}: ${message}\n`);
+        process.stderr.write(`[freeraven-pi-mcp] ${serverName}: ${message}\n`);
         client?.dispose();
         return { serverName };
       }
@@ -759,7 +759,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
     const { serverName, def } = mount;
     const tools = mount.tools.filter((tool) => {
       if (!tool || typeof tool.name !== "string" || !tool.name.trim()) {
-        process.stderr.write(`[openmausbot-pi-mcp] ${serverName}: skipped a tool with no valid name\n`);
+        process.stderr.write(`[freeraven-pi-mcp] ${serverName}: skipped a tool with no valid name\n`);
         return false;
       }
       // App-only tools (`_meta.ui.visibility: ["app"]`) are for the app's own view, never the model.
@@ -800,7 +800,7 @@ export default async function (pi: PiExtensionApi): Promise<void> {
         kept.add(mount.client);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        process.stderr.write(`[openmausbot-pi-mcp] ${serverName}:${toolName}: ${message}\n`);
+        process.stderr.write(`[freeraven-pi-mcp] ${serverName}:${toolName}: ${message}\n`);
       }
     }
   }

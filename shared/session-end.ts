@@ -1,4 +1,4 @@
-/** A copy of MausBot, the Chrome extension: `mbx_` and 128 random bits, base64url. Not a secret: it attributes a copy's
+/** A copy of FreeRaven, the Chrome extension: `mbx_` and 128 random bits, base64url. Not a secret: it attributes a copy's
  * sessions and lets a place remove them together. Bound to every code issued for that copy. */
 export const INSTALLATION_PATTERN = /^mbx_[A-Za-z0-9_-]{22}$/;
 

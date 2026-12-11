@@ -12,7 +12,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 function tools() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-board-tools-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-board-tools-"));
   dirs.push(dir);
   const room = { id: "mkt", name: "Marketing", memberIds: ["echo", "quill"] };
   const threads = new Set(["mkt-thread"]);

@@ -16,7 +16,7 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const SERVER_DIR = fileURLToPath(new URL("./", import.meta.url));
-const HOST = "omb-t-5a4b3c2d1e0f.fly.dev";
+const HOST = "fr-t-5a4b3c2d1e0f.fly.dev";
 const MACHINE = "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f";
 const TEAM = { id: "team-sign-in-1", name: "Quayside" };
 const OWNER = { email: "owner@quayside.test", role: "owner" as const };
@@ -39,17 +39,17 @@ async function admin(method: "GET" | "POST", path: string, body = "") {
   const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
   const response = await fetch(`${base}${path}`, { method, ...(method === "POST" ? { body } : {}), headers: {
     ...EDGE, ...(method === "POST" ? { "content-type": "application/json" } : {}),
-    "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${cloudRequestSignature(secret, timestamp, nonce, method, path, body)}`,
+    "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce, "x-fr-cloud-signature": `v1=${cloudRequestSignature(secret, timestamp, nonce, method, path, body)}`,
   } });
   return { status: response.status, body: await response.json().catch(() => null) as any };
 }
 const askToSleep = () => admin("POST", "/api/cloud/power/sleep", JSON.stringify({ v: 1 }));
 
 async function pair() {
-  const body = JSON.stringify({ label: "OpenMausBot app (Team Cloud)", ttlSeconds: 300, team: TEAM, member: OWNER });
+  const body = JSON.stringify({ label: "FreeRaven app (Team Cloud)", ttlSeconds: 300, team: TEAM, member: OWNER });
   const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
   const minted = await fetch(`${base}/api/cloud/pairing`, { method: "POST", body, headers: { ...EDGE, "content-type": "application/json",
-    "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}` } });
+    "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce, "x-fr-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}` } });
   expect(minted.status, log.slice(-2000)).toBe(200);
   const { code } = await minted.json() as { code: string };
   const paired = await fetch(`${base}/api/auth/pair`, { method: "POST", headers: { ...EDGE, "content-type": "application/json" }, body: JSON.stringify({ code }) });
@@ -62,10 +62,10 @@ async function boot() {
     cwd: join(SERVER_DIR, ".."),
     env: {
       ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
-      PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}), HOME: home, USERPROFILE: home, OMB_DATA_DIR: home,
-      OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_CLOUD_ROLE: "team", OMB_CLOUD_TEAM_ID: TEAM.id, OMB_CLOUD_TEAM_NAME: TEAM.name,
-      OMB_CLOUD_MACHINE_ID: MACHINE, OMB_CLOUD_ADMIN_URL: "https://cloud.example.test", OMB_CLOUD_BOOTSTRAP_SECRET: secret, OMB_PUBLIC_URL: `https://${HOST}`,
-      OMB_TEST_POWER_CLOCK: "1",
+      PATH: process.env.PATH, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}), HOME: home, USERPROFILE: home, FR_DATA_DIR: home,
+      FR_PORT: String(port), FR_WEBHOOK_PORT: String(port + 1), FR_CLOUD_ROLE: "team", FR_CLOUD_TEAM_ID: TEAM.id, FR_CLOUD_TEAM_NAME: TEAM.name,
+      FR_CLOUD_MACHINE_ID: MACHINE, FR_CLOUD_ADMIN_URL: "https://cloud.example.test", FR_CLOUD_BOOTSTRAP_SECRET: secret, FR_PUBLIC_URL: `https://${HOST}`,
+      FR_TEST_POWER_CLOCK: "1",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -91,7 +91,7 @@ async function sleepsWithin(ms: number) {
 }
 
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), "omb-cloud-sign-in-"));
+  home = mkdtempSync(join(tmpdir(), "fr-cloud-sign-in-"));
   const cli = join(home, "fixture-claude.mjs");
   // Claude signed out: `auth login` shows its link and waits for the pasted code; anything else is the synthetic engine.
   writeFileSync(cli, `#!/usr/bin/env node

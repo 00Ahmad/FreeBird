@@ -4,7 +4,7 @@
 import type { PrivacyStatus, UsageDataForcedBy } from "../../shared/privacy";
 
 // Read before init(): an opted-out install must never call posthog.init(), so no request leaves the machine.
-export const OPT_OUT_KEY = "omb-analytics-opt-out";
+export const OPT_OUT_KEY = "fr-analytics-opt-out";
 // The desktop app's own page is served on whichever of its ports was free, and each port has its own storage.
 export const desktopSwitch = () => globalThis.window?.ogb?.desktopAnalytics;
 
@@ -33,7 +33,7 @@ export function usageDataOn(): boolean {
   return server?.usageData !== false && localUsageChoice();
 }
 
-/** Off the grid is on for this page's server: MausBot sends nothing about the person, whatever the detailed switches say. */
+/** Off the grid is on for this page's server: FreeRaven sends nothing about the person, whatever the detailed switches say. */
 export const offTheGrid = (): boolean => server?.offTheGrid === true;
 
 /** The server's environment variable holding usage data off for every page of it, if one does. */

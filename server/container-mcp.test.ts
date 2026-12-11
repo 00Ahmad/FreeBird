@@ -20,7 +20,7 @@ const posixOnly = describe.skipIf(process.platform === "win32");
 
 posixOnly("Local VM Cua MCP bridge", () => {
   it("passes MCP bytes unchanged to cua-driver mcp over the container runtime", async () => {
-    const bin = await mkdtemp(join(tmpdir(), "openmausbot-container-mcp-"));
+    const bin = await mkdtemp(join(tmpdir(), "freeraven-container-mcp-"));
     temporary.push(bin);
     const fakeDocker = join(bin, "docker");
     await writeFile(
@@ -36,7 +36,7 @@ posixOnly("Local VM Cua MCP bridge", () => {
         process.execPath,
         [fileURLToPath(new URL("./container-mcp.ts", import.meta.url)), "docker", CONTAINER, CUA_SOCKET],
         {
-          env: { ...process.env, OMB_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" },
+          env: { ...process.env, FR_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" },
           stdio: ["pipe", "pipe", "pipe"],
         },
       );
@@ -59,7 +59,7 @@ posixOnly("Local VM Cua MCP bridge", () => {
   });
 
   it("answers ping locally so the bundled cua-driver is not invoked", async () => {
-    const bin = await mkdtemp(join(tmpdir(), "openmausbot-container-mcp-ping-"));
+    const bin = await mkdtemp(join(tmpdir(), "freeraven-container-mcp-ping-"));
     temporary.push(bin);
     const fakeDocker = join(bin, "docker");
     await writeFile(
@@ -85,7 +85,7 @@ posixOnly("Local VM Cua MCP bridge", () => {
         process.execPath,
         [fileURLToPath(new URL("./container-mcp.ts", import.meta.url)), "docker", CONTAINER, CUA_SOCKET],
         {
-          env: { ...process.env, OMB_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" },
+          env: { ...process.env, FR_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" },
           stdio: ["pipe", "pipe", "pipe"],
         },
       );
@@ -112,7 +112,7 @@ posixOnly("Local VM Cua MCP bridge", () => {
     );
   });
   it("explains unconfirmed accessibility input without changing other tool results", async () => {
-    const bin = await mkdtemp(join(tmpdir(), "openmausbot-container-mcp-input-"));
+    const bin = await mkdtemp(join(tmpdir(), "freeraven-container-mcp-input-"));
     temporary.push(bin);
     const receipts = [
       ["Typed 14 character(s) (via targeted AT-SPI).", "unverifiable", "accessibility"],
@@ -125,7 +125,7 @@ posixOnly("Local VM Cua MCP bridge", () => {
     const child = spawn(
       process.execPath,
       [fileURLToPath(new URL("./container-mcp.ts", import.meta.url)), "docker", CONTAINER, CUA_SOCKET],
-      { env: { ...process.env, OMB_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" }, stdio: ["pipe", "pipe", "pipe"] },
+      { env: { ...process.env, FR_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" }, stdio: ["pipe", "pipe", "pipe"] },
     );
     const calls = ["type_text", "set_value", "click", "type_text"].map((name, id) => JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: {} } }));
     let stdout = "";
@@ -148,7 +148,7 @@ posixOnly("Local VM Cua MCP bridge", () => {
   });
 
   it("never hands an engine an error result that carries a screenshot", async () => {
-    const bin = await mkdtemp(join(tmpdir(), "openmausbot-container-mcp-error-"));
+    const bin = await mkdtemp(join(tmpdir(), "freeraven-container-mcp-error-"));
     temporary.push(bin);
     const fakeDocker = join(bin, "docker");
     // cua-driver 0.37.0 answers a refused action with its error text plus a screenshot; success keeps its screenshot.
@@ -173,7 +173,7 @@ posixOnly("Local VM Cua MCP bridge", () => {
         process.execPath,
         [fileURLToPath(new URL("./container-mcp.ts", import.meta.url)), "docker", CONTAINER, CUA_SOCKET],
         {
-          env: { ...process.env, OMB_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" },
+          env: { ...process.env, FR_EXTRA_PATH: bin, NODE_NO_WARNINGS: "1" },
           stdio: ["pipe", "pipe", "pipe"],
         },
       );

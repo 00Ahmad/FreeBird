@@ -1,8 +1,8 @@
-# Phones through MausBot Relay on a self-hosted server
+# Phones through FreeRaven Relay on a self-hosted server
 
-`openmausbot serve --relay` lets the MausBot phone app pair with a server on a
+`freeraven serve --relay` lets the FreeRaven phone app pair with a server on a
 VPS by scanning a QR code, from anywhere: no domain, no open port, no VPN and
-no tunnel address. The server dials out to MausBot Relay, the phone dials the
+no tunnel address. The server dials out to FreeRaven Relay, the phone dials the
 relay, and the relay passes sealed bytes it cannot open. It is the same
 end-to-end encrypted connection the desktop app gives phones; the wire spec is
 [`companion/src/e2e/README.md`](../companion/src/e2e/README.md).
@@ -11,41 +11,41 @@ It is off unless asked for, and it changes nothing about `--tunnel`, your own
 domain, `--public-url`, `--lan` or `--tailscale`.
 
 **In this release `--relay` is only for a machine that has no tunnel address**,
-signed in with `openmausbot login --relay`. A server says it is one
+signed in with `freeraven login --relay`. A server says it is one
 (`kind: "server"`) when it registers, asks for its address and asks for a relay
 token, and the hosted control plane never gives a server's tunnel to the relay.
 A control plane that predates that rule gives back the tunnel of any
 installation that took a relay token in the last two days and then refuses it a
 tunnel for good, and a server may be pointed at one. So the server still keeps
 the relay off, and says why, when it serves `--tunnel`, runs on a fleet
-credential (`OMB_INSTALLATION_CREDENTIAL`), or holds a tunnel address from a
-plain `openmausbot account login`.
+credential (`FR_INSTALLATION_CREDENTIAL`), or holds a tunnel address from a
+plain `freeraven account login`.
 
 ## Use it
 
 ```sh
-npx openmausbot login --relay   # once: an emailed code signs this machine in; no tunnel address is reserved
-npx openmausbot serve --relay   # prints a QR for the phone app once the relay connects
-npx openmausbot pair --phone    # a QR for another phone, later
-npx openmausbot devices         # every paired device; `devices revoke ID` removes one
+npx freeraven login --relay   # once: an emailed code signs this machine in; no tunnel address is reserved
+npx freeraven serve --relay   # prints a QR for the phone app once the relay connects
+npx freeraven pair --phone    # a QR for another phone, later
+npx freeraven devices         # every paired device; `devices revoke ID` removes one
 ```
 
 `--relay` can join `--domain`, `--public-url`, `--tailscale` or `--lan`: those
 stay the way in for browsers and the desktop app, and the QR also names the
 server's HTTPS address for a phone app that has no encrypted connection yet. It
 cannot join `--tunnel`, and `start --relay` refuses when the saved startup
-choice is a tunnel. As a service: `openmausbot service install --relay`. A
+choice is a tunnel. As a service: `freeraven service install --relay`. A
 service prints no pairing QR into its log (the credential would sit in the
 journal); `serve --relay` shows it only at a terminal, and `pair --phone` makes
 one whenever asked.
 
-With Docker, set `OMB_PHONE_RELAY=1` in `.env` (`deploy/docker-compose.yml`,
+With Docker, set `FR_PHONE_RELAY=1` in `.env` (`deploy/docker-compose.yml`,
 the root `compose.yaml` and the compose file the installer writes all pass it to
 the server container), `docker compose up -d`, then:
 
 ```sh
-docker compose exec omb openmausbot login --relay
-docker compose exec omb openmausbot pair --phone
+docker compose exec fr freeraven login --relay
+docker compose exec fr freeraven pair --phone
 ```
 
 A phone code is chat and approvals only (`pair --phone`), as on every other way
@@ -69,7 +69,7 @@ same code, imported from `companion/src/e2e/`) and hands each stream to its own
 request handler. It adds the `e2e` descriptor to the `/api/pair` answer and
 answers `/api/companion/endpoints` itself, as the sidecar does.
 
-The QR is the desktop's: an `openmausbot://pair` link with the one-time pairing
+The QR is the desktop's: an `freeraven://pair` link with the one-time pairing
 credential and `e2e={v:1,k,h,r}` (the server's connection key, its relay host
 id and the relay nodes). With a public HTTPS address it has the shape of the
 desktop's default QR: that address as the hosted endpoint, which a phone
@@ -129,8 +129,8 @@ declarations only.
 
 ## The control plane
 
-`openmausbot account login` registers the server as an installation (its platform, and
-`appVersion` the npm package's version) and keeps its `omb_install_…`
+`freeraven account login` registers the server as an installation (its platform, and
+`appVersion` the npm package's version) and keeps its `fr_install_…`
 credential in `tunnel-account.json`, mode 0600. Plain `login` also reserves a
 tunnel address; `login --relay` reserves none (the account service's on-demand
 path, the one the desktop takes when the relay carries its phones), so a
@@ -153,7 +153,7 @@ A server qualifies today; no control plane change is needed to get a token:
 **Servers keep their tunnel.** A server's tunnel serves browsers and the
 desktop app, not only phones. The server sends `kind: "server"` on
 `POST /v1/installations`, `POST .../self/endpoint` and `POST .../self/relay-token`
-(`openmausbot account login`, `serve --tunnel`, a fleet container and `serve --relay`
+(`freeraven account login`, `serve --tunnel`, a fleet container and `serve --relay`
 alike); the desktop app sends nothing new. The hosted control plane stores it,
 never marks a server's tunnel for the relay (`relay_proven`, `legacy_cutoff`)
 and never answers a server `relay_capable` (its README, "Self-hosted servers").
@@ -198,7 +198,7 @@ Unset, which is the default, browsers stay refused. It is for the phone web
 app over the relay, which is not built yet.
 
 **Pairing proves the owner.** The QR carries a 256-bit, single-use pairing
-credential that only the owner can mint: `openmausbot pair --phone` on the
+credential that only the owner can mint: `freeraven pair --phone` on the
 machine (the owner, or on a shared server the per-launch owner token `serve`
 holds), or a signed-in admin in the web UI. It is both the handshake's key and
 the credential `/api/pair` redeems, so only someone holding the QR completes a
@@ -211,7 +211,7 @@ not paired.
 **Not a way around the server's sign-in.** A relayed request reaches the
 server's request handler with no peer address, which `request-auth.ts` always
 treats as remote; its `Host`, proxy headers, cookies and every
-`x-openmausbot-*` header are replaced or removed first. So it is never loopback,
+`x-freeraven-*` header are replaced or removed first. So it is never loopback,
 never owner or service trust: it needs a session bearer, the session's scopes
 apply (a chat-only phone stays chat-only), and a Team server's per-person rules
 apply. Inside one encrypted session only the session whose key opened it is
@@ -223,7 +223,7 @@ refused without being spent); before pairing, only `POST /api/pair` and
 signing the machine in to a different account gives it a new one, and phones
 paired before then pair again. Signing in again to the same account keeps it.
 
-**Removal.** `openmausbot devices revoke ID` (or the web UI) ends the session,
+**Removal.** `freeraven devices revoke ID` (or the web UI) ends the session,
 and the phone hears GoAway(3) inside the encryption, then 4001; the relay stops
 admitting it at once. A session that expires is removed the same way.
 
@@ -242,7 +242,7 @@ Each stream must send complete request headers within 30 seconds of opening or
 of its last answer, and a request's whole body within 5 minutes, or it is
 closed. The control plane: 60 relay tokens an hour per installation.
 
-It never runs on a MausBot Cloud, a hosted workspace or the desktop app (whose
+It never runs on a FreeRaven Cloud, a hosted workspace or the desktop app (whose
 companion already carries phones), whatever the environment says.
 
 ## When the relay cannot be reached
@@ -252,24 +252,24 @@ The server keeps working on every other way in; the relay only adds one. What
 
 | Situation | Line |
 |---|---|
-| The machine serves a tunnel, runs on a fleet credential or holds a tunnel address | MausBot Relay stays off here: (why). A relay token would make that tunnel go for good; use the relay on a machine signed in with `openmausbot login --relay`. |
-| Not signed in, or the sign-in expired | MausBot Relay needs this machine signed in to a MausBot account: `openmausbot login --relay` |
-| The control plane says no (rollout, blocked, switched off) | MausBot Relay is not available for this machine right now. The server keeps working here; it asks again every half hour. |
-| The control plane does not answer | The MausBot account service did not answer. The server keeps working here and keeps trying. |
-| The relay does not answer | Can't reach MausBot Relay yet. The server keeps working here and keeps trying; phones pair once it connects. |
+| The machine serves a tunnel, runs on a fleet credential or holds a tunnel address | FreeRaven Relay stays off here: (why). A relay token would make that tunnel go for good; use the relay on a machine signed in with `freeraven login --relay`. |
+| Not signed in, or the sign-in expired | FreeRaven Relay needs this machine signed in to a FreeRaven account: `freeraven login --relay` |
+| The control plane says no (rollout, blocked, switched off) | FreeRaven Relay is not available for this machine right now. The server keeps working here; it asks again every half hour. |
+| The control plane does not answer | The FreeRaven account service did not answer. The server keeps working here and keeps trying. |
+| The relay does not answer | Can't reach FreeRaven Relay yet. The server keeps working here and keeps trying; phones pair once it connects. |
 
 The server log says `phone relay: connecting`, `phone relay: connected via
-relay2.openmausbot.com` and `phone relay: relay token …`. It redials at once,
+relay2.freeraven.com` and `phone relay: relay token …`. It redials at once,
 then backs off to a minute, moves to the next node on a restart or refusal, and
 renews its token hourly; sessions already open survive a token renewal. A phone
-that cannot reach the relay shows "Can't reach MausBot Relay right now. Trying
+that cannot reach the relay shows "Can't reach FreeRaven Relay right now. Trying
 again…".
 
 ## Not yet
 
 - The web UI: a relay QR in the server's own Settings → Devices, and the
   relay's state there. Medium.
-- `openmausbot setup` and `start` offering the relay, `status` showing it, and
+- `freeraven setup` and `start` offering the relay, `status` showing it, and
   saving it with the startup choices. Small.
 - Moving a phone already paired over HTTPS onto the relay without pairing
   again (trust on first use of `k` from `/api/companion/endpoints`). Small to

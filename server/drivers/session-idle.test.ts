@@ -23,42 +23,42 @@ describe("sessionIdlePolicy", () => {
     expect(sessionIdlePolicy("ACP", {}, 2.5 * GB).idleMs).toBe(SMALL_BOX_IDLE_MS);
     expect(sessionIdlePolicy("ACP", {}, 2.5 * GB + 1).idleMs).toBe(10 * 60_000);
     expect(sessionIdlePolicy("ACP", {}, 3 * GB).idleMs).toBe(10 * 60_000);
-    expect(sessionIdlePolicy("CLAUDE", { OMB_SESSION_IDLE_MS: "600000" }, GB).idleMs).toBe(600_000);
-    expect(sessionIdlePolicy("ACP", { OMB_ACP_SESSION_IDLE_MIN_MS: "200000" }, GB)).toEqual({ idleMs: 200_000, minimumMs: 200_000 });
+    expect(sessionIdlePolicy("CLAUDE", { FR_SESSION_IDLE_MS: "600000" }, GB).idleMs).toBe(600_000);
+    expect(sessionIdlePolicy("ACP", { FR_ACP_SESSION_IDLE_MIN_MS: "200000" }, GB)).toEqual({ idleMs: 200_000, minimumMs: 200_000 });
   });
 
   it("honors each harness's own legacy names", () => {
-    expect(sessionIdlePolicy("CLAUDE", { OMB_CLAUDE_SESSION_IDLE_MS: "120000" }).idleMs).toBe(120_000);
-    expect(sessionIdlePolicy("ACP", { OMB_ACP_SESSION_IDLE_MS: "120000" }).idleMs).toBe(120_000);
-    expect(sessionIdlePolicy("CLAUDE", { OMB_CLAUDE_SESSION_IDLE_MIN_MS: "30000" }).minimumMs).toBe(30_000);
-    expect(sessionIdlePolicy("ACP", { OMB_ACP_SESSION_IDLE_MIN_MS: "30000" }).minimumMs).toBe(30_000);
+    expect(sessionIdlePolicy("CLAUDE", { FR_CLAUDE_SESSION_IDLE_MS: "120000" }).idleMs).toBe(120_000);
+    expect(sessionIdlePolicy("ACP", { FR_ACP_SESSION_IDLE_MS: "120000" }).idleMs).toBe(120_000);
+    expect(sessionIdlePolicy("CLAUDE", { FR_CLAUDE_SESSION_IDLE_MIN_MS: "30000" }).minimumMs).toBe(30_000);
+    expect(sessionIdlePolicy("ACP", { FR_ACP_SESSION_IDLE_MIN_MS: "30000" }).minimumMs).toBe(30_000);
   });
 
   it("lets the unified names set every harness at once, below a per-harness override", () => {
-    expect(sessionIdlePolicy("CLAUDE", { OMB_SESSION_IDLE_MS: "90000" }).idleMs).toBe(90_000);
-    expect(sessionIdlePolicy("ACP", { OMB_SESSION_IDLE_MS: "90000", OMB_ACP_SESSION_IDLE_MS: "120000" }).idleMs).toBe(120_000);
-    expect(sessionIdlePolicy("ACP", { OMB_SESSION_IDLE_MIN_MS: "4000", OMB_ACP_SESSION_IDLE_MIN_MS: "30000" }).minimumMs).toBe(30_000);
-    expect(sessionIdlePolicy("CLAUDE", { OMB_SESSION_IDLE_MIN_MS: "4000" }).minimumMs).toBe(10_000);
+    expect(sessionIdlePolicy("CLAUDE", { FR_SESSION_IDLE_MS: "90000" }).idleMs).toBe(90_000);
+    expect(sessionIdlePolicy("ACP", { FR_SESSION_IDLE_MS: "90000", FR_ACP_SESSION_IDLE_MS: "120000" }).idleMs).toBe(120_000);
+    expect(sessionIdlePolicy("ACP", { FR_SESSION_IDLE_MIN_MS: "4000", FR_ACP_SESSION_IDLE_MIN_MS: "30000" }).minimumMs).toBe(30_000);
+    expect(sessionIdlePolicy("CLAUDE", { FR_SESSION_IDLE_MIN_MS: "4000" }).minimumMs).toBe(10_000);
   });
 
   it("never floors below ten seconds, however low the configured minimum", () => {
-    expect(sessionIdlePolicy("CLAUDE", { OMB_CLAUDE_SESSION_IDLE_MIN_MS: "2000" }).minimumMs).toBe(10_000);
+    expect(sessionIdlePolicy("CLAUDE", { FR_CLAUDE_SESSION_IDLE_MIN_MS: "2000" }).minimumMs).toBe(10_000);
     expect(
-      sessionIdlePolicy("CLAUDE", { OMB_CLAUDE_SESSION_IDLE_MS: "15000", OMB_CLAUDE_SESSION_IDLE_MIN_MS: "2000" }).idleMs,
+      sessionIdlePolicy("CLAUDE", { FR_CLAUDE_SESSION_IDLE_MS: "15000", FR_CLAUDE_SESSION_IDLE_MIN_MS: "2000" }).idleMs,
     ).toBe(15_000);
     expect(
-      sessionIdlePolicy("ACP", { OMB_ACP_SESSION_IDLE_MS: "1", OMB_ACP_SESSION_IDLE_MIN_MS: "2000" }).idleMs,
+      sessionIdlePolicy("ACP", { FR_ACP_SESSION_IDLE_MS: "1", FR_ACP_SESSION_IDLE_MIN_MS: "2000" }).idleMs,
     ).toBe(10_000);
-    expect(sessionIdlePolicy("ACP", { OMB_SESSION_IDLE_MIN_MS: "-5" }).minimumMs).toBe(10_000);
+    expect(sessionIdlePolicy("ACP", { FR_SESSION_IDLE_MIN_MS: "-5" }).minimumMs).toBe(10_000);
   });
 
   it("rejects unusable delays before the floor instead of coercing them to a 1 ms timer", () => {
     for (const raw of ["not-a-number", "0", "-5", "", "Infinity", "1e309", "2147483648"]) {
-      expect(sessionIdlePolicy("CLAUDE", { OMB_CLAUDE_SESSION_IDLE_MS: raw }, DESKTOP).idleMs).toBe(10 * 60_000);
-      expect(sessionIdlePolicy("ACP", { OMB_SESSION_IDLE_MS: raw }, DESKTOP).idleMs).toBe(10 * 60_000);
+      expect(sessionIdlePolicy("CLAUDE", { FR_CLAUDE_SESSION_IDLE_MS: raw }, DESKTOP).idleMs).toBe(10 * 60_000);
+      expect(sessionIdlePolicy("ACP", { FR_SESSION_IDLE_MS: raw }, DESKTOP).idleMs).toBe(10 * 60_000);
     }
-    expect(sessionIdlePolicy("CLAUDE", { OMB_CLAUDE_SESSION_IDLE_MS: "2147483647" }).idleMs).toBe(2_147_483_647);
-    expect(sessionIdlePolicy("ACP", { OMB_ACP_SESSION_IDLE_MIN_MS: "Infinity" }).minimumMs).toBe(10_000);
+    expect(sessionIdlePolicy("CLAUDE", { FR_CLAUDE_SESSION_IDLE_MS: "2147483647" }).idleMs).toBe(2_147_483_647);
+    expect(sessionIdlePolicy("ACP", { FR_ACP_SESSION_IDLE_MIN_MS: "Infinity" }).minimumMs).toBe(10_000);
   });
 });
 
@@ -239,22 +239,22 @@ describe("the cap on idle engines", () => {
     forgetPresence();
   });
 
-  it("is one idle engine per 2 GB between four and eight, one on a small box, or OMB_IDLE_ENGINES_MAX", () => {
+  it("is one idle engine per 2 GB between four and eight, one on a small box, or FR_IDLE_ENGINES_MAX", () => {
     expect(SMALL_BOX_BYTES).toBe(2.5 * GB);
     expect(idleEngineCap({}, 2 * GB)).toBe(1);
     expect(idleEngineCap({}, 2.5 * GB)).toBe(1);
     expect(idleEngineCap({}, 2.5 * GB + 1)).toBe(4);
     expect(idleEngineCap({}, 3 * GB)).toBe(4);
-    expect(idleEngineCap({ OMB_IDLE_ENGINES_MAX: "3" }, 2 * GB)).toBe(3);
+    expect(idleEngineCap({ FR_IDLE_ENGINES_MAX: "3" }, 2 * GB)).toBe(3);
     expect(idleEngineCap({}, 4 * GB)).toBe(4);
     expect(idleEngineCap({}, 8 * GB)).toBe(4);
     expect(idleEngineCap({}, 12 * GB)).toBe(6);
     expect(idleEngineCap({}, DESKTOP)).toBe(8);
     expect(idleEngineCap({}, 64 * GB)).toBe(8);
     expect(idleEngineCap({}, SMALL_BOX_BYTES)).toBe(SMALL_BOX_IDLE_ENGINES);
-    expect(idleEngineCap({ OMB_IDLE_ENGINES_MAX: "12" }, DESKTOP)).toBe(12);
-    expect(idleEngineCap({ OMB_IDLE_ENGINES_MAX: "1" }, GB)).toBe(1);
-    for (const unusable of ["0", "-2", "2.5", "many", ""]) expect(idleEngineCap({ OMB_IDLE_ENGINES_MAX: unusable }, DESKTOP)).toBe(8);
+    expect(idleEngineCap({ FR_IDLE_ENGINES_MAX: "12" }, DESKTOP)).toBe(12);
+    expect(idleEngineCap({ FR_IDLE_ENGINES_MAX: "1" }, GB)).toBe(1);
+    for (const unusable of ["0", "-2", "2.5", "many", ""]) expect(idleEngineCap({ FR_IDLE_ENGINES_MAX: unusable }, DESKTOP)).toBe(8);
   });
 
   it("closes the least recently used idle engines past the cap, on a box with room to spare", () => {
@@ -361,7 +361,7 @@ describe("engines started before a first message", () => {
     expect(prestartAllowed({ bytes: 4 * GB }, { enabled: false }, () => 0.41 * GB + PRESTART_ENGINE_BYTES, undefined)).toBe(true);
   });
 
-  it("are off with OMB_ENGINE_PRESTART=0, and skip only the free-memory reading when it is `unmetered`", () => {
+  it("are off with FR_ENGINE_PRESTART=0, and skip only the free-memory reading when it is `unmetered`", () => {
     const short = () => 0;
     expect(prestartAllowed({ bytes: DESKTOP }, { enabled: false }, () => 8 * GB, "0")).toBe(false);
     expect(prestartAllowed({ bytes: DESKTOP }, { enabled: false }, short, "unmetered")).toBe(true);
@@ -414,8 +414,8 @@ describe("an engine whose cold start is expensive", () => {
   it("is kept longer only by drivers that say so, never when an idle time is configured or on a box of 1.5 GB or less", () => {
     expect(sessionIdlePolicy("ACP", {}, small, "expensive")).toEqual({ idleMs: 10 * 60_000, minimumMs: 10_000, expensiveIdleMs: EXPENSIVE_IDLE_MS });
     expect(sessionIdlePolicy("ACP", {}, small)).toEqual({ idleMs: 10 * 60_000, minimumMs: 10_000 });
-    expect(sessionIdlePolicy("ACP", { OMB_ACP_SESSION_IDLE_MS: "120000" }, small, "expensive").expensiveIdleMs).toBeUndefined();
-    expect(sessionIdlePolicy("ACP", { OMB_SESSION_IDLE_MS: "120000" }, small, "expensive").expensiveIdleMs).toBeUndefined();
+    expect(sessionIdlePolicy("ACP", { FR_ACP_SESSION_IDLE_MS: "120000" }, small, "expensive").expensiveIdleMs).toBeUndefined();
+    expect(sessionIdlePolicy("ACP", { FR_SESSION_IDLE_MS: "120000" }, small, "expensive").expensiveIdleMs).toBeUndefined();
     expect(sessionIdlePolicy("ACP", {}, 1.5 * GB, "expensive").expensiveIdleMs).toBeUndefined();
   });
 

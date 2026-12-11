@@ -51,7 +51,7 @@ export const HOLD_RENEW_MS = 5 * 60_000;
 const WORDS = Object.freeze({ moving: "place-moving", returning: "place-returning", moved: "place-moved", arrived: "place-arrived" });
 const CLOUD_WORDS = Object.freeze({ moving: "moving", returning: "returning", moved: "moved", arrived: "arrived" });
 const wordsAt = (key) => (key === "cloud" ? CLOUD_WORDS : WORDS);
-const ENVIRONMENT = "/.well-known/openmausbot/environment";
+const ENVIRONMENT = "/.well-known/freeraven/environment";
 const CARRIED = new Set(["bot", "skill", "routine", "webhook", "imported-skill", "library-skill"]);
 const AUTOMATION = /^(?:routine|webhook):[\w-]{1,128}$/u;
 

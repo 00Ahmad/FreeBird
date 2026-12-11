@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("turns named skills on and off across a Chief's teammates with one call, and one Undo puts them all back", async () => {
@@ -21,7 +21,7 @@ it("turns named skills on and off across a Chief's teammates with one call, and 
     expect(response.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
     return result;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
   const enabled = async (bot: { id: string }, name: string) =>
     ((await api("GET", `/api/bots/${bot.id}/skills`)).skills as any[]).find((skill) => skill.name === name)?.enabled;
   const run = async (bot: { id: string; activeTaskId: string }, text: string, steps: unknown[], ends = "settled") => {

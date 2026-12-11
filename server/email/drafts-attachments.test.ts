@@ -107,7 +107,7 @@ describe("the host", () => {
   const dirs: string[] = [];
   afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
   async function host(openFile?: EmailFileReader) {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-mail-drafts-")); dirs.push(dataDir);
+    const dataDir = mkdtempSync(join(tmpdir(), "fr-mail-drafts-")); dirs.push(dataDir);
     const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard, discover: { fetchText: async () => null, mx: async () => [], srv: async () => [], cname: async () => [], reverse: async () => [] }, test: { mailbox: (async () => ({ messages: 1 })) as never, sending: (async () => {}) as never } });
     await service.connect({ address: "me@shop.example", password: "fake-mailbox-password-1" });
     const rows: unknown[] = [];

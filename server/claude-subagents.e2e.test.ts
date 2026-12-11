@@ -3,7 +3,7 @@ import { closeSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
@@ -16,7 +16,7 @@ it("persists parallel Claude subagents with parent links and redaction across a 
   let restarted: ChildProcess | undefined;
   try {
     const { url, dataDir } = session.info;
-    const control = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+    const control = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
     const bot = (await control("new-bot", "--name", "Parent")).bot as any;
     const threadId = bot.activeTaskId as string;
     await control("send", "--bot", bot.id, "--text", "inspect and plan");

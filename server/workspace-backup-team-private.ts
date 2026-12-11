@@ -17,7 +17,7 @@ const IN_CHUNK = 500;
 export interface TeamPrivacy {
   /** The conversations that are one member's alone. */
   threads: ReadonlySet<string>;
-  /** Each member's own MausBot: everything of it is theirs. */
+  /** Each member's own FreeRaven: everything of it is theirs. */
   bots: ReadonlySet<string>;
   /** Files in attachments/ only those conversations, or a member's unsent uploads, use. */
   attachments: ReadonlySet<string>;
@@ -37,7 +37,7 @@ const ownBot = (bot: Row): boolean => record(bot.defaultBot) && typeof bot.defau
 
 /** What a Team Cloud's export must leave out; null anywhere else, where nothing is left out. */
 export function teamPrivateThreads(files: { starters: string; registry: RegistryFolder }, env: NodeJS.ProcessEnv = process.env): TeamPrivacy | null {
-  if (env.OMB_CLOUD_ROLE !== "team") return null;
+  if (env.FR_CLOUD_ROLE !== "team") return null;
   const rooms = new Set<string>();
   for (const group of rows(roster(files.registry, "rooms"))) {
     if (typeof group.threadId === "string") rooms.add(group.threadId);
@@ -196,4 +196,4 @@ export function stripTeamPrivate(snapshot: { messages: string; runtime: string }
   });
 }
 
-export const TEAM_PRIVATE_NOTE = "Members' private chats are theirs alone and are not in this export: their conversations, what bots remember from them, their own MausBot and their About you stay out, and so do the bots' Data tables, which don't record whose chat loaded them.";
+export const TEAM_PRIVATE_NOTE = "Members' private chats are theirs alone and are not in this export: their conversations, what bots remember from them, their own FreeRaven and their About you stay out, and so do the bots' Data tables, which don't record whose chat loaded them.";

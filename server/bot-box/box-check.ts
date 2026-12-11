@@ -2,7 +2,7 @@
 // Runs the box self-check (self-check.ts) on this machine and prints its JSON: what the Admin's `checks: n/n` counts,
 // runnable by hand on a Cloud home or a test machine, with mutations to prove each check has teeth.
 // `node dist-server/bot-box/box-check.js --exec -- COMMAND [ARGS...]` runs one command in a box planned as a bot's turn is
-// in this server's own layout (OMB_DATA_DIR and HOME as the server has them, a bot folder of its own, no network) and
+// in this server's own layout (FR_DATA_DIR and HOME as the server has them, a bot folder of its own, no network) and
 // exits with its code: what a test proves a bot can and cannot reach on this very server.
 import { spawn } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, rmSync } from "node:fs";
@@ -16,7 +16,7 @@ import { boxWanted, detectBox, serverImage } from "./detect.ts";
 import { BOX_MUTATIONS, type BoxMutation } from "./plan.ts";
 import { runBoxSelfCheck } from "./self-check.ts";
 
-export const CHECK_DENY_ENV: ReadonlySet<string> = new Set(["COMPOSIO_API_KEY", "OMB_COMPOSIO_BROKER_TOKEN"]);
+export const CHECK_DENY_ENV: ReadonlySet<string> = new Set(["COMPOSIO_API_KEY", "FR_COMPOSIO_BROKER_TOKEN"]);
 
 /** The bot the `--exec` box is planned for: its folder is made for the run and removed after, when the run made it. */
 export const EXEC_BOT = "box-check-exec";
@@ -24,10 +24,10 @@ export const EXEC_BOT = "box-check-exec";
 /** One command in a bot's box in this server's real layout; resolves to its exit code (126 when the box could not start). */
 export async function boxExec(command: readonly string[], env: Record<string, string | undefined> = process.env, out: { stdio?: "inherit" | "pipe" } = {}): Promise<{ code: number; stdout: string; stderr: string }> {
   if (!command.length) throw new Error("--exec needs a command after --");
-  if (!env.OMB_DATA_DIR) throw new Error("--exec needs OMB_DATA_DIR, the server's data folder");
-  const detection = detectBox({ env: { ...env, OMB_BOT_BOX: "1" } });
+  if (!env.FR_DATA_DIR) throw new Error("--exec needs FR_DATA_DIR, the server's data folder");
+  const detection = detectBox({ env: { ...env, FR_BOT_BOX: "1" } });
   if (detection.box !== "bwrap" || !detection.tools) throw new Error(`the box cannot start here (${detection.reason})`);
-  const dataDir = env.OMB_DATA_DIR, home = env.HOME ?? homedir();
+  const dataDir = env.FR_DATA_DIR, home = env.HOME ?? homedir();
   const here = dirname(fileURLToPath(import.meta.url));
   const sibling = (name: string) => existsSync(join(here, `${name}.ts`)) ? join(here, `${name}.ts`) : join(here, `${name}.js`);
   const root = join(dataDir, "box");
@@ -70,7 +70,7 @@ export async function boxCheckMain(argv: readonly string[], env: Record<string, 
   }
   const mutate = new Set<BoxMutation>();
   let publicTarget: string | null | undefined;
-  let root = env.OMB_DATA_DIR ? join(env.OMB_DATA_DIR, "box") : join(tmpdir(), "omb-box-check");
+  let root = env.FR_DATA_DIR ? join(env.FR_DATA_DIR, "box") : join(tmpdir(), "fr-box-check");
   for (const arg of argv) {
     const [name, value = ""] = arg.split("=", 2) as [string, string?];
     if (name === "--mutate") for (const item of value.split(",").filter(Boolean)) {
@@ -80,7 +80,7 @@ export async function boxCheckMain(argv: readonly string[], env: Record<string, 
     else if (name === "--root") root = value;
     else throw new Error(`unknown argument ${arg}`);
   }
-  const detection = detectBox({ env: { ...env, OMB_BOT_BOX: env.OMB_BOT_BOX ?? "1" } });
+  const detection = detectBox({ env: { ...env, FR_BOT_BOX: env.FR_BOT_BOX ?? "1" } });
   if (detection.box !== "bwrap" || !detection.tools) {
     process.stdout.write(`${JSON.stringify({ box: detection.box, reason: detection.reason })}\n`);
     return 2;

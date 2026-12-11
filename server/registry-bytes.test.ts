@@ -8,7 +8,7 @@
 // the test checks in trace mode): the rows must never change a byte of the files, nor what a failed save leaves in
 // memory; and two seeds with rows switched off, the plain JsonRegistry.
 // Re-record only when a change of the bytes is the point of the PR, from the commit before it:
-//   OMB_RECORD_REGISTRY_GOLDEN=1 pnpm vitest run server/registry-bytes.test.ts
+//   FR_RECORD_REGISTRY_GOLDEN=1 pnpm vitest run server/registry-bytes.test.ts
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
@@ -21,7 +21,7 @@ import { installRegistryFaults } from "./testing/registry-faults.ts";
 import { driveRegistry, pinRegistryClock, REGISTRY_SELECTION, registryDigest, seededRandom, seedRegistry, type RegistrySubject } from "./testing/registry-diff.ts";
 
 const GOLDEN = new URL("./testing/goldens/registry-bytes.json", import.meta.url);
-const RECORD = process.env.OMB_RECORD_REGISTRY_GOLDEN === "1";
+const RECORD = process.env.FR_RECORD_REGISTRY_GOLDEN === "1";
 const SEEDS = [1, 7, 42, 2026, 31337, 90210];
 const STEPS = 400;
 
@@ -81,9 +81,9 @@ describe("the registry files are byte for byte what main writes", () => {
 
   for (const seed of RECORD ? [] : SEEDS) {
     it(`seed ${seed} with thread rows on: the same bytes and the same memory after every step`, () => {
-      const was = { rows: process.env.OMB_THREAD_ROWS, check: process.env.OMB_THREAD_ROWS_CHECK };
-      process.env.OMB_THREAD_ROWS = "shadow";
-      process.env.OMB_THREAD_ROWS_CHECK = "trace"; // both checks, with each traced field recording the line that set it
+      const was = { rows: process.env.FR_THREAD_ROWS, check: process.env.FR_THREAD_ROWS_CHECK };
+      process.env.FR_THREAD_ROWS = "shadow";
+      process.env.FR_THREAD_ROWS_CHECK = "trace"; // both checks, with each traced field recording the line that set it
       try {
         const lines = run(seed, true);
         const expected = golden[seed]!;
@@ -91,7 +91,7 @@ describe("the registry files are byte for byte what main writes", () => {
         expect(first === -1 ? null : { step: first, main: expected[first], now: lines[first] }).toBeNull();
         expect(lines.length).toBe(expected.length);
       } finally {
-        for (const [key, value] of [["OMB_THREAD_ROWS", was.rows], ["OMB_THREAD_ROWS_CHECK", was.check]] as const) if (value === undefined) delete process.env[key]; else process.env[key] = value;
+        for (const [key, value] of [["FR_THREAD_ROWS", was.rows], ["FR_THREAD_ROWS_CHECK", was.check]] as const) if (value === undefined) delete process.env[key]; else process.env[key] = value;
         activeThreadRows()?.retire();
       }
     });
@@ -99,8 +99,8 @@ describe("the registry files are byte for byte what main writes", () => {
 
   for (const seed of RECORD ? [] : SEEDS.slice(0, 2)) {
     it(`seed ${seed} with thread rows switched off (today's JsonRegistry alone): the same bytes`, () => {
-      const was = process.env.OMB_THREAD_ROWS;
-      process.env.OMB_THREAD_ROWS = "off";
+      const was = process.env.FR_THREAD_ROWS;
+      process.env.FR_THREAD_ROWS = "off";
       try {
         const lines = run(seed);
         expect(activeThreadRows(), "no rows registry at all").toBeNull();
@@ -108,7 +108,7 @@ describe("the registry files are byte for byte what main writes", () => {
         const first = lines.findIndex((line, index) => line !== expected[index]);
         expect(first === -1 ? null : { step: first, main: expected[first], now: lines[first] }).toBeNull();
       } finally {
-        if (was === undefined) delete process.env.OMB_THREAD_ROWS; else process.env.OMB_THREAD_ROWS = was;
+        if (was === undefined) delete process.env.FR_THREAD_ROWS; else process.env.FR_THREAD_ROWS = was;
       }
     });
   }

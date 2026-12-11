@@ -1,7 +1,7 @@
 # Provider images, authentication and thread approvals
 
 Every command below uses a disposable home. No real account, API key,
-provider charge, deployment, or running OpenMausBot workspace is involved.
+provider charge, deployment, or running FreeRaven workspace is involved.
 
 ## Real CLI transport checks
 
@@ -20,8 +20,8 @@ node --experimental-strip-types scripts/verify-opencode-permissions.ts /absolute
   outside the turn's folder, must run its Stop hook in that folder, and a field
   in it Claude Code would refuse must not cost the turn its authentication
   (Claude Code drops a whole settings file over one such field, and the bot's
-  settings ride in OMB's own `--settings` file). OMB retains project settings but
-  projects only account authentication from personal settings. Explicit OMB
+  settings ride in FR's own `--settings` file). FR retains project settings but
+  projects only account authentication from personal settings. Explicit FR
   credentials/endpoints take precedence as a pair.
 - OpenCode must actually read a synthetic file **outside** its workspace in
   Full mode without a permission request. The same native session resumes in
@@ -38,7 +38,7 @@ node --experimental-strip-types scripts/verify-opencode-permissions.ts /absolute
 These prove transport/auth integration, not hosted image interpretation,
 subscription entitlement, Console-profile availability, or production API
 uptime. If Claude still reports signed out, compare its `/status` Profile
-and the account selected in OMB; never request the user's keys or tokens.
+and the account selected in FR; never request the user's keys or tokens.
 
 ## ACP internal-error recovery
 
@@ -49,7 +49,7 @@ pnpm exec vitest run server/drivers/acp/acp.test.ts server/acp-recovery.e2e.test
 The ACP transport fixture injects an internal RPC error, including one after
 partial output. The failed turn completes once without automatically resending
 it. The failed process is retired; a subsequent explicit turn resumes the durable
-session on a fresh process and can complete in the same OMB thread. Where a
+session on a fresh process and can complete in the same FR thread. Where a
 native session can no longer be loaded, the replacement receives the canonical
 conversation history rather than only the latest message.
 
@@ -96,7 +96,7 @@ fake Claude, Codex and Antigravity providers. Assertions cover:
   safety error explains the restriction and does not offer Retry.
 
 For a UI-only rerun use `--ui-only` instead of `--ui`. Screenshots are written
-to `.omb-scratch/verify-evidence/provider-fixes/`. The fixture exits and removes
+to `.fr-scratch/verify-evidence/provider-fixes/`. The fixture exits and removes
 its own disposable server/browser data; the screenshots remain.
 
 ## Regression checks

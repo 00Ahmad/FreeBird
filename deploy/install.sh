@@ -1,16 +1,16 @@
 #!/bin/sh
-# MausBot on a server of your own: checks the server, then installs the MausBot server with HTTPS on your domain.
+# FreeRaven on a server of your own: checks the server, then installs the FreeRaven server with HTTPS on your domain.
 # Running it again repairs or updates the install and never touches your data.
 #
-#   curl -fsSL https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com
-#   ... | sudo sh -s -- --check --domain maus.example.com    only checks the server; changes nothing
+#   curl -fsSL https://raw.githubusercontent.com/milind-soni/FreeRaven/main/deploy/install.sh | sudo sh -s -- --domain raven.example.com
+#   ... | sudo sh -s -- --check --domain raven.example.com    only checks the server; changes nothing
 #   ... | sudo sh -s -- --uninstall                          stops the server; keeps your data
-#   ... | sudo sh -s -- --domain maus.example.com <code>     also connects the server to MausBot with a one-time code
-#   ... | sudo OMB_LICENSE_KEY="$(cat licence.txt)" sh -s -- --domain maus.example.com   also gives it its licence (kept in .env)
+#   ... | sudo sh -s -- --domain raven.example.com <code>     also connects the server to FreeRaven with a one-time code
+#   ... | sudo FR_LICENSE_KEY="$(cat licence.txt)" sh -s -- --domain raven.example.com   also gives it its licence (kept in .env)
 #
-# A licence can also be put in later: the server reads license.key in its data folder (and OMB_LICENSE_KEY), checks the
+# A licence can also be put in later: the server reads license.key in its data folder (and FR_LICENSE_KEY), checks the
 # file once a minute and takes a newer licence without a restart. From a file, so the licence stays out of your history:
-#   cd /opt/openmausbot && sudo docker compose exec -T omb sh -c 'umask 077; cat > "$OMB_DATA_DIR/license.key"' < licence.txt
+#   cd /opt/freeraven && sudo docker compose exec -T fr sh -c 'umask 077; cat > "$FR_DATA_DIR/license.key"' < licence.txt
 #
 # Nothing runs until the last line calls main, so a download that is cut off part-way runs nothing. It sends no
 # telemetry. The addresses it contacts are the ones the checks name: the image registries, Let's Encrypt, GitHub's
@@ -18,39 +18,39 @@
 set -eu
 
 settings() {
-  SYSROOT="${OMB_INSTALL_SYSROOT:-}"
-  INSTALL_DIR="${OMB_INSTALL_DIR:-/opt/openmausbot}"
-  IMAGE_REPO=milind-soni/openmausbot
-  RELEASES_URL=https://api.github.com/repos/milind-soni/OpenMausBot/releases/latest
-  ADMIN_URL="${MAUSBOT_ADMIN_URL:-https://cloud.openmausbot.com}"
-  SCRIPT_URL=https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/deploy/install.sh
+  SYSROOT="${FR_INSTALL_SYSROOT:-}"
+  INSTALL_DIR="${FR_INSTALL_DIR:-/opt/freeraven}"
+  IMAGE_REPO=milind-soni/freeraven
+  RELEASES_URL=https://api.github.com/repos/milind-soni/FreeRaven/releases/latest
+  ADMIN_URL="${FREERAVEN_ADMIN_URL:-https://cloud.freeraven.com}"
+  SCRIPT_URL=https://raw.githubusercontent.com/milind-soni/FreeRaven/main/deploy/install.sh
   # Where the files this installer places come from: this repository at the tag of the version it installs, and at
-  # main when that tag does not have them. OMB_INSTALL_SOURCE names one copy to use instead (https://… or file:///…).
-  REPOSITORY_FILES=https://raw.githubusercontent.com/milind-soni/OpenMausBot
-  SOURCE_ASKED="${OMB_INSTALL_SOURCE:-}"
+  # main when that tag does not have them. FR_INSTALL_SOURCE names one copy to use instead (https://… or file:///…).
+  REPOSITORY_FILES=https://raw.githubusercontent.com/milind-soni/FreeRaven
+  SOURCE_ASKED="${FR_INSTALL_SOURCE:-}"
   SOURCE=""
   SOURCE_NAME=""
   # WARN-ONLY SANDBOX CHECKS. The self-check's results that do not stop an install when they fail: none of them lets a
   # bot reach what it must not, or stops bots working. Every other check, and any check this list has never heard
   # of, stops it. A result that carries its own "severity" says so itself and this list is not asked.
   SANDBOX_WARN_ONLY="keyring-denied hostname-private cpu-list-readable fly-api-hidden egress-public-allowed nested-userns-blocked"
-  SECCOMP=seccomp-omb-home.json
-  APPARMOR_PROFILE=omb-home-narrow
-  PROJECT=openmausbot
+  SECCOMP=seccomp-fr-home.json
+  APPARMOR_PROFILE=fr-home-narrow
+  PROJECT=freeraven
   MIN_DOCKER=24
   MIN_CPUS=2
   MIN_MEMORY_MB=3500
   MIN_DISK_GB=20
   MAX_CLOCK_SKEW_S=300
-  HEALTH_WAIT_S="${OMB_INSTALL_HEALTH_WAIT_S:-240}"
-  HTTPS_WAIT_S="${OMB_INSTALL_HTTPS_WAIT_S:-180}"
+  HEALTH_WAIT_S="${FR_INSTALL_HEALTH_WAIT_S:-240}"
+  HTTPS_WAIT_S="${FR_INSTALL_HTTPS_WAIT_S:-180}"
 
   MODE=install
   DOMAIN=""
   EMAIL=""
   CODE=""
-  LICENSE_KEY="${OMB_LICENSE_KEY:-}"
-  INSTALL_DOCKER="${OMB_INSTALL_DOCKER:-}"
+  LICENSE_KEY="${FR_LICENSE_KEY:-}"
+  INSTALL_DOCKER="${FR_INSTALL_DOCKER:-}"
   SANDBOX=yes
   FAILED=0
   DOCKER_STATE=unknown
@@ -78,18 +78,18 @@ command_line() { # what to run again, as the person ran it
 }
 
 usage() {
-  say "Usage: $(command_line '--domain maus.example.com')"
-  say "       $(command_line '--check --domain maus.example.com')   only checks this server; changes nothing"
+  say "Usage: $(command_line '--domain raven.example.com')"
+  say "       $(command_line '--check --domain raven.example.com')   only checks this server; changes nothing"
   say "       $(command_line '--uninstall')                        stops the server; keeps your data"
   say ""
   say "  --domain NAME      the name people will open, already pointing at this server"
   say "  --email ADDRESS    the first admin's email, so they can sign in with an emailed code"
   say "  --install-docker   install Docker with Docker's official script when it is missing, without asking"
-  say "  --dir PATH         where the install lives (default /opt/openmausbot)"
+  say "  --dir PATH         where the install lives (default /opt/freeraven)"
   say "  --no-sandbox       do not prepare this server for the bots' sandbox (only for a server you alone sign in to)"
-  say "  <code>             the one-time code MausBot shows, to also connect this server to MausBot"
+  say "  <code>             the one-time code FreeRaven shows, to also connect this server to FreeRaven"
   say ""
-  say "  A licence goes in as OMB_LICENSE_KEY after sudo: ... | sudo OMB_LICENSE_KEY=\"\$(cat licence.txt)\" sh -s -- --domain ..."
+  say "  A licence goes in as FR_LICENSE_KEY after sudo: ... | sudo FR_LICENSE_KEY=\"\$(cat licence.txt)\" sh -s -- --domain ..."
 }
 
 parse() {
@@ -123,9 +123,9 @@ parse() {
   DOMAIN=$(printf '%s' "$DOMAIN" | tr '[:upper:]' '[:lower:]')
   case "$DOMAIN" in
     "") ;;
-    *[!a-z0-9.-]* | .* | *. | -* | *..*) fail "$DOMAIN is not a domain name. Give the name alone, like maus.example.com, without https:// or a path." ;;
+    *[!a-z0-9.-]* | .* | *. | -* | *..*) fail "$DOMAIN is not a domain name. Give the name alone, like raven.example.com, without https:// or a path." ;;
     *.*) ;;
-    *) fail "$DOMAIN is not a full domain name. Give a name like maus.example.com." ;;
+    *) fail "$DOMAIN is not a full domain name. Give a name like raven.example.com." ;;
   esac
   case "$EMAIL" in
     "") ;;
@@ -134,17 +134,17 @@ parse() {
     *) fail "That email address doesn't look right. Give one address, like you@example.com." ;;
   esac
   case "$CODE" in
-    *[!A-Za-z0-9-]*) fail "That code doesn't look right. Copy the install command from MausBot again." ;;
+    *[!A-Za-z0-9-]*) fail "That code doesn't look right. Copy the install command from FreeRaven again." ;;
   esac
   case "$LICENSE_KEY" in
     "") ;;
-    *[!A-Za-z0-9._-]*) fail "OMB_LICENSE_KEY doesn't look like a MausBot licence. Copy it again: it is one line starting with omb1." ;;
-    omb1.?*.?*) ;;
-    *) fail "OMB_LICENSE_KEY doesn't look like a MausBot licence. Copy it again: it is one line starting with omb1." ;;
+    *[!A-Za-z0-9._-]*) fail "FR_LICENSE_KEY doesn't look like a FreeRaven licence. Copy it again: it is one line starting with fr1." ;;
+    fr1.?*.?*) ;;
+    *) fail "FR_LICENSE_KEY doesn't look like a FreeRaven licence. Copy it again: it is one line starting with fr1." ;;
   esac
   case "$INSTALL_DIR" in
     /?*) ;;
-    *) fail "--dir needs a full path, like /opt/openmausbot." ;;
+    *) fail "--dir needs a full path, like /opt/freeraven." ;;
   esac
   case "$INSTALL_DIR" in
     *[!A-Za-z0-9/._-]*) fail "--dir may hold only letters, digits, / . _ and -." ;;
@@ -199,7 +199,7 @@ check_tools() {
 check_os() {
   release="$SYSROOT/etc/os-release"
   if [ ! -r "$release" ]; then
-    fix "This server's operating system can't be identified. MausBot's installer runs on Ubuntu 22.04 or 24.04: pick one of those."
+    fix "This server's operating system can't be identified. FreeRaven's installer runs on Ubuntu 22.04 or 24.04: pick one of those."
     return
   fi
   field() { sed -n "s/^$1=//p" "$release" | head -n 1 | tr -d '"'; }
@@ -210,10 +210,10 @@ check_os() {
   case "$os_id $os_version" in
     "ubuntu 22.04" | "ubuntu 24.04") ok "operating system: $os_name" ;;
     *)
-      if [ "${OMB_INSTALL_ALLOW_UNTESTED_OS:-}" = 1 ]; then
+      if [ "${FR_INSTALL_ALLOW_UNTESTED_OS:-}" = 1 ]; then
         note "This server runs $os_name, which the installer is not tested on; going on as asked."
       else
-        fix "This server runs $os_name. MausBot's installer runs on Ubuntu 22.04 or 24.04: pick one of those, or run again with OMB_INSTALL_ALLOW_UNTESTED_OS=1 to try anyway."
+        fix "This server runs $os_name. FreeRaven's installer runs on Ubuntu 22.04 or 24.04: pick one of those, or run again with FR_INSTALL_ALLOW_UNTESTED_OS=1 to try anyway."
       fi
       ;;
   esac
@@ -234,7 +234,7 @@ check_cpus() {
   if [ "$cpus" -ge "$MIN_CPUS" ]; then
     ok "processor cores: $cpus"
   else
-    fix "This server has $cpus processor core. MausBot needs at least $MIN_CPUS: pick a bigger server."
+    fix "This server has $cpus processor core. FreeRaven needs at least $MIN_CPUS: pick a bigger server."
   fi
 }
 
@@ -243,7 +243,7 @@ check_memory() {
   case "$memory_mb" in '' | *[!0-9]*) memory_mb=0 ;; esac
   memory_gb=$(awk -v m="$memory_mb" 'BEGIN { printf "%.1f", m / 1024 }')
   if [ "$memory_mb" -lt "$MIN_MEMORY_MB" ]; then
-    fix "This server has $memory_gb GB of memory. MausBot needs at least 4 GB: pick a bigger server."
+    fix "This server has $memory_gb GB of memory. FreeRaven needs at least 4 GB: pick a bigger server."
     return
   fi
   ok "memory: $memory_gb GB"
@@ -276,7 +276,7 @@ check_disk() {
   if [ "$least" -ge "$MIN_DISK_GB" ]; then
     ok "free disk: $least GB"
   else
-    fix "This server has only $least GB free at $least_place. MausBot needs at least $MIN_DISK_GB GB: free some space or add a disk."
+    fix "This server has only $least GB free at $least_place. FreeRaven needs at least $MIN_DISK_GB GB: free some space or add a disk."
   fi
 }
 
@@ -301,13 +301,13 @@ check_docker() {
   major=${server%%.*}
   case "$major" in '' | *[!0-9]*) major=0 ;; esac
   if [ "$major" -lt "$MIN_DOCKER" ]; then
-    fix "Docker $server is too old; MausBot needs Docker $MIN_DOCKER or newer. Update it with: curl -fsSL https://get.docker.com | sudo sh  and then run this again."
+    fix "Docker $server is too old; FreeRaven needs Docker $MIN_DOCKER or newer. Update it with: curl -fsSL https://get.docker.com | sudo sh  and then run this again."
     return
   fi
   security=$(docker info --format '{{json .SecurityOptions}}' 2>/dev/null || true)
   case "$security" in
     *rootless*)
-      fix "Docker runs in rootless mode here. MausBot needs the standard Docker service: run curl -fsSL https://get.docker.com | sudo sh  and then run this again."
+      fix "Docker runs in rootless mode here. FreeRaven needs the standard Docker service: run curl -fsSL https://get.docker.com | sudo sh  and then run this again."
       return
       ;;
   esac
@@ -368,7 +368,7 @@ check_dns() {
     note "No --domain was given, so its DNS record was not checked."
     return
   fi
-  if [ "${OMB_INSTALL_SKIP_DNS:-}" = 1 ]; then
+  if [ "${FR_INSTALL_SKIP_DNS:-}" = 1 ]; then
     note "The DNS record of $DOMAIN was not checked, as asked."
     return
   fi
@@ -388,7 +388,7 @@ check_dns() {
       fi
     done
   done
-  fix "$DOMAIN points at $resolved, not at this server ($target). Change its A record to $target (on Cloudflare, set the record to DNS only), then run this again; or set OMB_INSTALL_SKIP_DNS=1 if a load balancer forwards ports 80 and 443 here."
+  fix "$DOMAIN points at $resolved, not at this server ($target). Change its A record to $target (on Cloudflare, set the record to DNS only), then run this again; or set FR_INSTALL_SKIP_DNS=1 if a load balancer forwards ports 80 and 443 here."
 }
 
 check_outbound() {
@@ -409,8 +409,8 @@ check_outbound() {
     return
   fi
   ok "outbound: the image registries and Let's Encrypt are reachable"
-  if ! reachable https://accounts.openmausbot.com/; then
-    note "accounts.openmausbot.com is not reachable, so signing in with an emailed code needs a mail server of your own (OMB_SIGNIN_SMTP_URL). Pairing codes work without it."
+  if ! reachable https://accounts.freeraven.com/; then
+    note "accounts.freeraven.com is not reachable, so signing in with an emailed code needs a mail server of your own (FR_SIGNIN_SMTP_URL). Pairing codes work without it."
   fi
 }
 
@@ -420,7 +420,7 @@ check_userns() {
   max=$(cat "$SYSROOT/proc/sys/user/max_user_namespaces" 2>/dev/null || echo 1)
   clone=$(cat "$SYSROOT/proc/sys/kernel/unprivileged_userns_clone" 2>/dev/null || echo 1)
   if [ "$max" = 0 ] || [ "$clone" != 1 ]; then
-    fix "This server switches off user namespaces, which the bots' sandbox needs. Run: printf 'user.max_user_namespaces=63000\\nkernel.unprivileged_userns_clone=1\\n' | sudo tee /etc/sysctl.d/90-mausbot.conf && sudo sysctl --system  and then run this again; or add --no-sandbox to install without the sandbox, on a server you alone sign in to."
+    fix "This server switches off user namespaces, which the bots' sandbox needs. Run: printf 'user.max_user_namespaces=63000\\nkernel.unprivileged_userns_clone=1\\n' | sudo tee /etc/sysctl.d/90-freeraven.conf && sudo sysctl --system  and then run this again; or add --no-sandbox to install without the sandbox, on a server you alone sign in to."
   else
     ok "user namespaces: on"
   fi
@@ -509,7 +509,7 @@ registry_get() { # path-under-the-repository media-types: the registry's answer,
   printf 'header = "Authorization: Bearer %s"\n' "$REGISTRY_TOKEN" | curl -K - -fsSL --max-time 20 -H "Accept: $2" "https://ghcr.io/v2/$IMAGE_REPO/$1" 2>/dev/null
 }
 
-# Whether the image a tag or digest names runs the bots' sandbox (OMB_SERVER_IMAGE=1 in its settings), read from the
+# Whether the image a tag or digest names runs the bots' sandbox (FR_SERVER_IMAGE=1 in its settings), read from the
 # registry without downloading it: yes, no, or nothing when the registry did not say.
 registry_sandbox() { # tag or sha256:digest
   [ -n "$REGISTRY_TOKEN" ] || REGISTRY_TOKEN=$(registry_token || true)
@@ -529,7 +529,7 @@ registry_sandbox() { # tag or sha256:digest
   [ -n "$config" ] || return 0
   case "$(registry_get "blobs/$config" "application/vnd.oci.image.config.v1+json, application/vnd.docker.container.image.v1+json")" in
     '') ;;
-    *'"OMB_SERVER_IMAGE=1"'* | *'"OMB_IMAGE=server"'*) echo yes ;;
+    *'"FR_SERVER_IMAGE=1"'* | *'"FR_IMAGE=server"'*) echo yes ;;
     *) echo no ;;
   esac
 }
@@ -539,7 +539,7 @@ note_sandbox() { # tag or sha256:digest
   [ "$SANDBOX" = yes ] || return 0
   if [ "$(registry_sandbox "$1" || true)" = no ]; then
     if install_has_sandbox; then
-      fix "This install runs its bots in the sandbox, and the version chosen ($1) has none, so it would run them without it. Name a version that has it with OMB_INSTALL_IMAGE, or add --no-sandbox to install without the sandbox, on a server you alone sign in to."
+      fix "This install runs its bots in the sandbox, and the version chosen ($1) has none, so it would run them without it. Name a version that has it with FR_INSTALL_IMAGE, or add --no-sandbox to install without the sandbox, on a server you alone sign in to."
       return
     fi
     note "This version has no bots' sandbox, so bots would run beside the server, able to read its settings and keys. That is only for a server you alone sign in to; run this again once a version with the sandbox is out."
@@ -549,11 +549,11 @@ note_sandbox() { # tag or sha256:digest
 release_tag() { sed -n 's/.*"tag_name": *"\(v[0-9][0-9.]*\)".*/\1/p' | head -n 1; }
 
 newest_release() {
-  # OMB_INSTALL_GITHUB_TOKEN, for a test run on a shared CI machine only: api.github.com answers few reads without one
+  # FR_INSTALL_GITHUB_TOKEN, for a test run on a shared CI machine only: api.github.com answers few reads without one
   # from an address many others share. A person's run sends none. The token goes to curl on its standard input, inside a
   # quoted value, so one with anything but letters, digits and _ (as GitHub's have) is not sent. A token GitHub refuses
   # (401) answers nothing: the lookup is then made once more without it, as a person's run makes it.
-  gh_token=${OMB_INSTALL_GITHUB_TOKEN:-}
+  gh_token=${FR_INSTALL_GITHUB_TOKEN:-}
   case "$gh_token" in *[!A-Za-z0-9_]*) gh_token="" ;; esac
   if [ -n "$gh_token" ]; then
     gh_tag=$(printf 'header = "Authorization: Bearer %s"\n' "$gh_token" | curl -K - -fsS --max-time 15 "$RELEASES_URL" 2>/dev/null | release_tag)
@@ -567,25 +567,25 @@ newest_release() {
 
 # The stable channel when it is published, else the newest release. Never `latest`, which follows every commit.
 check_version() {
-  chosen="${OMB_INSTALL_IMAGE:-}"
+  chosen="${FR_INSTALL_IMAGE:-}"
   if [ -n "$chosen" ]; then
     case "$chosen" in
       *[!A-Za-z0-9/:._@-]*)
-        fix "OMB_INSTALL_IMAGE is not an image name."
+        fix "FR_INSTALL_IMAGE is not an image name."
         return
         ;;
     esac
     case "${chosen##*/}" in
-      *:latest) fix "OMB_INSTALL_IMAGE names the latest tag, which follows every commit. Name a release, like ghcr.io/$IMAGE_REPO:v0.1.151." ;;
+      *:latest) fix "FR_INSTALL_IMAGE names the latest tag, which follows every commit. Name a release, like ghcr.io/$IMAGE_REPO:v0.1.151." ;;
       *:?*)
         IMAGE=$chosen
         ok "version: $IMAGE, as asked"
         ;;
-      *) fix "OMB_INSTALL_IMAGE needs a release tag, like ghcr.io/$IMAGE_REPO:v0.1.151." ;;
+      *) fix "FR_INSTALL_IMAGE needs a release tag, like ghcr.io/$IMAGE_REPO:v0.1.151." ;;
     esac
     return
   fi
-  pinned=$(env_value OMB_IMAGE)
+  pinned=$(env_value FR_IMAGE)
   case "$pinned" in
     *@sha256:*)
       IMAGE=$pinned
@@ -606,16 +606,16 @@ check_version() {
   fi
   release=$(newest_release || true)
   if [ -z "$release" ]; then
-    fix "The newest MausBot release could not be read from api.github.com. GitHub limits how often one address may ask, and that limit can take up to an hour to reset. To install now, name a release yourself (see github.com/milind-soni/OpenMausBot/releases): ... | sudo OMB_INSTALL_IMAGE=ghcr.io/$IMAGE_REPO:vX.Y.Z sh -s -- <the same options>. Otherwise check this server's outbound HTTPS and run this again later."
+    fix "The newest FreeRaven release could not be read from api.github.com. GitHub limits how often one address may ask, and that limit can take up to an hour to reset. To install now, name a release yourself (see github.com/milind-soni/FreeRaven/releases): ... | sudo FR_INSTALL_IMAGE=ghcr.io/$IMAGE_REPO:vX.Y.Z sh -s -- <the same options>. Otherwise check this server's outbound HTTPS and run this again later."
     return
   fi
   registry_ask "$release"
   if [ "$REGISTRY_STATUS" = 404 ]; then
-    fix "MausBot $release has no server image yet. Run this again in a few minutes."
+    fix "FreeRaven $release has no server image yet. Run this again in a few minutes."
     return
   fi
   if [ "$REGISTRY_STATUS" != 200 ]; then
-    fix "The image registry ghcr.io did not say whether it has MausBot $release (it answered $REGISTRY_STATUS). Run this again in a few minutes."
+    fix "The image registry ghcr.io did not say whether it has FreeRaven $release (it answered $REGISTRY_STATUS). Run this again in a few minutes."
     return
   fi
   IMAGE="ghcr.io/$IMAGE_REPO:$release"
@@ -683,44 +683,44 @@ write_file() { # path, with the content on standard input: replaced in one step
 
 write_compose() {
   write_file "$INSTALL_DIR/compose.yaml" <<'COMPOSE'
-# Written by MausBot's installer (deploy/install.sh), and written again each time it runs: put your own settings in
+# Written by FreeRaven's installer (deploy/install.sh), and written again each time it runs: put your own settings in
 # .env beside this file, which the installer keeps. The server only listens on loopback inside its container, and on
 # two Unix sockets in the `edge` volume, which Caddy, in its own container, reaches it through. A request on a socket is
 # always a remote one to the server. Caddy does not share the server's network: a server that restarted on its own came
 # back in a new one, and left Caddy refusing HTTPS in the old one.
-name: openmausbot
+name: freeraven
 services:
-  omb:
-    image: ${OMB_IMAGE:?run the installer again}
+  fr:
+    image: ${FR_IMAGE:?run the installer again}
     restart: unless-stopped
     init: true
     shm_size: 512m
     volumes:
       - ./data:/data
-      - edge:/run/openmausbot
+      - edge:/run/freeraven
       # The Update server button (update-runner.sh, root's folder): the server leaves a request in the first, reads the
       # outcome in the second.
-      - /var/lib/openmausbot-update/request:/run/omb-update/request
-      - /var/lib/openmausbot-update/status:/run/omb-update/status:ro
+      - /var/lib/freeraven-update/request:/run/fr-update/request
+      - /var/lib/freeraven-update/status:/run/fr-update/status:ro
     environment:
-      OMB_PORT: "8799"
-      OMB_WEBHOOK_PORT: "8800"
-      OMB_TUNNEL_SOCKET: /run/openmausbot/http.sock
-      OMB_WEBHOOK_SOCKET: /run/openmausbot/hooks.sock
-      OMB_WEBHOOK_PUBLIC_URL: https://${DOMAIN}
-      OMB_PUBLIC_URL: https://${DOMAIN}
-      OMB_SERVER_NAME: ${OMB_SERVER_NAME:-${DOMAIN}}
+      FR_PORT: "8799"
+      FR_WEBHOOK_PORT: "8800"
+      FR_TUNNEL_SOCKET: /run/freeraven/http.sock
+      FR_WEBHOOK_SOCKET: /run/freeraven/hooks.sock
+      FR_WEBHOOK_PUBLIC_URL: https://${DOMAIN}
+      FR_PUBLIC_URL: https://${DOMAIN}
+      FR_SERVER_NAME: ${FR_SERVER_NAME:-${DOMAIN}}
       # Passed only when .env sets them: an empty one would still be set, and Settings' own lists are used when not.
-      OMB_SIGNIN_EMAILS:
-      OMB_SIGNIN_MEMBER_EMAILS:
-      OMB_SIGNIN_SMTP_URL:
-      OMB_SIGNIN_SMTP_FROM:
-      # "1": phones pair by QR through MausBot Relay. Sign in once: docker compose exec omb openmausbot login --relay
-      OMB_PHONE_RELAY:
+      FR_SIGNIN_EMAILS:
+      FR_SIGNIN_MEMBER_EMAILS:
+      FR_SIGNIN_SMTP_URL:
+      FR_SIGNIN_SMTP_FROM:
+      # "1": phones pair by QR through FreeRaven Relay. Sign in once: docker compose exec fr freeraven login --relay
+      FR_PHONE_RELAY:
       # The licence, when .env sets it. A license.key in the data folder is read first, and again while the server runs.
-      OMB_LICENSE_KEY:
+      FR_LICENSE_KEY:
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8799/api/health | grep -q openmausbot"]
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8799/api/health | grep -q freeraven"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -734,13 +734,13 @@ services:
     # Started with the server, not after it is healthy: Caddy reaches it over the socket
     # whenever it answers, so `up` never waits on the server's health.
     depends_on:
-      omb:
+      fr:
         condition: service_started
     environment:
       DOMAIN: ${DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - edge:/run/openmausbot
+      - edge:/run/freeraven
       - ./caddy/data:/data
       - ./caddy/config:/config
 
@@ -764,7 +764,7 @@ write_caddyfile() {
 	# own per-hook secrets), so it sits outside any login. The path is passed
 	# through unchanged: the receiver routes on /hooks/<id>.
 	handle /hooks/* {
-		reverse_proxy unix//run/openmausbot/hooks.sock
+		reverse_proxy unix//run/freeraven/hooks.sock
 	}
 
 	handle {
@@ -772,7 +772,7 @@ write_caddyfile() {
 		# variables neither Compose file passes to Caddy, the installer rewrites
 		# this file on every run, and it would refuse clients that send their own
 		# Authorization header. For a second wall, use a tailnet or a firewall.
-		reverse_proxy unix//run/openmausbot/http.sock {
+		reverse_proxy unix//run/freeraven/http.sock {
 			# SSE: stream events as they arrive
 			flush_interval -1
 			# Compression is `encode`'s job above; the server would gzip its
@@ -802,18 +802,18 @@ unset_env() { # name
 write_settings() {
   if [ ! -f "$INSTALL_DIR/.env" ]; then
     write_file "$INSTALL_DIR/.env" 600 <<'ENV'
-# MausBot's settings on this server. The installer sets DOMAIN, OMB_IMAGE and COMPOSE_FILE and keeps every other line.
-# Who may sign in with an emailed code: OMB_SIGNIN_EMAILS (admins) and OMB_SIGNIN_MEMBER_EMAILS, comma-separated.
+# FreeRaven's settings on this server. The installer sets DOMAIN, FR_IMAGE and COMPOSE_FILE and keeps every other line.
+# Who may sign in with an emailed code: FR_SIGNIN_EMAILS (admins) and FR_SIGNIN_MEMBER_EMAILS, comma-separated.
 ENV
   fi
   set_env DOMAIN "$DOMAIN"
-  set_env OMB_IMAGE "$IMAGE"
-  if [ -n "$LICENSE_KEY" ]; then set_env OMB_LICENSE_KEY "$LICENSE_KEY"; fi
+  set_env FR_IMAGE "$IMAGE"
+  if [ -n "$LICENSE_KEY" ]; then set_env FR_LICENSE_KEY "$LICENSE_KEY"; fi
   if [ -n "$EMAIL" ]; then
-    current=$(env_value OMB_SIGNIN_EMAILS)
+    current=$(env_value FR_SIGNIN_EMAILS)
     case ",$(printf '%s' "$current" | tr -d ' ')," in
       *",$EMAIL,"*) ;;
-      *) set_env OMB_SIGNIN_EMAILS "${current:+$current,}$EMAIL" ;;
+      *) set_env FR_SIGNIN_EMAILS "${current:+$current,}$EMAIL" ;;
     esac
   fi
 }
@@ -847,7 +847,7 @@ from_repository() { # what-to-fetch
   version=$(image_version || true)
   if [ -n "$version" ]; then
     SOURCE="$REPOSITORY_FILES/$version"
-    SOURCE_NAME="MausBot $version's own"
+    SOURCE_NAME="FreeRaven $version's own"
     if "$1"; then return 0; fi
   fi
   SOURCE="$REPOSITORY_FILES/main"
@@ -900,25 +900,25 @@ fetch_sandbox() {
     fetch "connector/profiles/$APPARMOR_PROFILE.apparmor" "$INSTALL_DIR/box/profiles/$APPARMOR_PROFILE.apparmor"
 }
 
-# An image that runs the hardened profile says so in its settings: OMB_SERVER_IMAGE=1 (OMB_IMAGE=server in builds from
+# An image that runs the hardened profile says so in its settings: FR_SERVER_IMAGE=1 (FR_IMAGE=server in builds from
 # before the rename). update.sh's image_has_sandbox reads the same two; scripts/server-installer.test.ts holds them equal.
 image_has_sandbox() {
   case "$(docker image inspect -f '{{json .Config.Env}}' "$1" 2>/dev/null || true)" in
-    *'"OMB_SERVER_IMAGE=1"'* | *'"OMB_IMAGE=server"'*) return 0 ;;
+    *'"FR_SERVER_IMAGE=1"'* | *'"FR_IMAGE=server"'*) return 0 ;;
   esac
   return 1
 }
 
-# --no-sandbox, recorded where the server reads it: OMB_BOT_BOX=0 in a Compose file of the installer's own, so the app
+# --no-sandbox, recorded where the server reads it: FR_BOT_BOX=0 in a Compose file of the installer's own, so the app
 # shows the sandbox as switched off on purpose, and a later run without the flag takes it away again.
 write_nobox() {
   write_file "$INSTALL_DIR/compose.nobox.yaml" <<'NOBOX'
-# Written by MausBot's installer (deploy/install.sh) because it ran with --no-sandbox: bots run beside the server,
+# Written by FreeRaven's installer (deploy/install.sh) because it ran with --no-sandbox: bots run beside the server,
 # unconfined, and Settings says so. Run the installer again without --no-sandbox to put them in the sandbox.
 services:
-  omb:
+  fr:
     environment:
-      OMB_BOT_BOX: "0"
+      FR_BOT_BOX: "0"
 NOBOX
 }
 
@@ -933,19 +933,19 @@ prepare_sandbox() {
   # compose.nobox.yaml stays until .env names other files: removed earlier, a failed download or preparation below would
   # leave .env naming a file that is gone, and every later `docker compose` and update would fail.
   if ! image_has_sandbox "$IMAGE"; then
-    # An image from before the sandbox ignores compose.box.yaml's OMB_BOT_BOX=required: it would run the bots unconfined.
+    # An image from before the sandbox ignores compose.box.yaml's FR_BOT_BOX=required: it would run the bots unconfined.
     if install_has_sandbox; then
       # .env already names the new image: the server's container's goes back (running or not), else what .env named
       # before this run, so a later `docker compose up` cannot start the one without the sandbox.
-      kept=$(docker inspect -f '{{.Config.Image}}' "$(compose ps -a -q omb 2>/dev/null | head -n 1)" 2>/dev/null || true)
+      kept=$(docker inspect -f '{{.Config.Image}}' "$(compose ps -a -q fr 2>/dev/null | head -n 1)" 2>/dev/null || true)
       [ -n "$kept" ] || kept=$PREVIOUS_IMAGE
-      if [ -n "$kept" ]; then set_env OMB_IMAGE "$kept"; fi
-      fail "This install runs its bots in the sandbox, and $IMAGE has none, so it would run them without it. The server was not restarted. Name a version that has the sandbox with OMB_INSTALL_IMAGE, or run this again with --no-sandbox, on a server you alone sign in to."
+      if [ -n "$kept" ]; then set_env FR_IMAGE "$kept"; fi
+      fail "This install runs its bots in the sandbox, and $IMAGE has none, so it would run them without it. The server was not restarted. Name a version that has the sandbox with FR_INSTALL_IMAGE, or run this again with --no-sandbox, on a server you alone sign in to."
     fi
     unset_env COMPOSE_FILE
     rm -f "$INSTALL_DIR/compose.nobox.yaml"
     SANDBOX=absent
-    note "This MausBot version has no bots' sandbox yet. Run this command again after updating to a version that has it."
+    note "This FreeRaven version has no bots' sandbox yet. Run this command again after updating to a version that has it."
     return
   fi
   if ! from_repository fetch_sandbox; then
@@ -953,7 +953,7 @@ prepare_sandbox() {
   fi
   say "Preparing this server for the bots' sandbox..."
   note "The sandbox's files are $SOURCE_NAME."
-  MAUSBOT_OWN_PROJECT="$PROJECT" MAUSBOT_PROFILES_DIR="$INSTALL_DIR/box/profiles" sh "$INSTALL_DIR/box/prepare-host.sh" >/dev/null ||
+  FREERAVEN_OWN_PROJECT="$PROJECT" FREERAVEN_PROFILES_DIR="$INSTALL_DIR/box/profiles" sh "$INSTALL_DIR/box/prepare-host.sh" >/dev/null ||
     fail "This server could not be prepared for the bots' sandbox (the reason is above). Fix that and run this again; or add --no-sandbox to install without the sandbox, on a server you alone sign in to."
   set_env COMPOSE_FILE compose.yaml:compose.box.yaml
   rm -f "$INSTALL_DIR/compose.nobox.yaml"
@@ -962,8 +962,8 @@ prepare_sandbox() {
 
 # The self-check failed: the server it just started is stopped, so it never serves bots outside a sandbox that holds.
 sandbox_fail() { # why
-  compose_quietly stop omb || true
-  fail "$1 MausBot was stopped, so no bot runs until this is fixed. To see why: cd $INSTALL_DIR && sudo docker compose start omb && sudo docker compose exec omb node dist-server/bot-box/box-check.js --public=none  and send us what it prints. Then run this again; or add --no-sandbox to install without the sandbox, on a server you alone sign in to."
+  compose_quietly stop fr || true
+  fail "$1 FreeRaven was stopped, so no bot runs until this is fixed. To see why: cd $INSTALL_DIR && sudo docker compose start fr && sudo docker compose exec fr node dist-server/bot-box/box-check.js --public=none  and send us what it prints. Then run this again; or add --no-sandbox to install without the sandbox, on a server you alone sign in to."
 }
 
 sandbox_field() { # result name: that field of one result of the self-check
@@ -975,14 +975,14 @@ sandbox_field() { # result name: that field of one result of the self-check
 check_sandbox_runs() {
   [ "$SANDBOX" = on ] || return 0
   say "Checking that the bots' sandbox holds..."
-  report=$(compose exec -T omb node dist-server/bot-box/box-check.js --public=none 2>/dev/null | tr -d '\n' || true)
+  report=$(compose exec -T fr node dist-server/bot-box/box-check.js --public=none 2>/dev/null | tr -d '\n' || true)
   case "$report" in
     *'"box":"bwrap"'*'"results":[{'*) ;;
-    *) sandbox_fail "MausBot's bots' sandbox gave no answer to its self-check, so bots may not be separated from the server." ;;
+    *) sandbox_fail "FreeRaven's bots' sandbox gave no answer to its self-check, so bots may not be separated from the server." ;;
   esac
   case "$report" in
     *'"id":"config-hidden","ok":true'*) ;;
-    *) sandbox_fail "MausBot's sandbox self-check did not show that a bot cannot read the server's settings (config-hidden), so bots are not safely separated from the server." ;;
+    *) sandbox_fail "FreeRaven's sandbox self-check did not show that a bot cannot read the server's settings (config-hidden), so bots are not safely separated from the server." ;;
   esac
   stopping=""
   set -f
@@ -1013,7 +1013,7 @@ check_sandbox_runs() {
       *) case "$report" in *'"ok":false'*) ;; *) stopping=" checks it did not name," ;; esac ;;
     esac
   fi
-  [ -z "$stopping" ] || sandbox_fail "MausBot's bots' sandbox failed its self-check:${stopping%,}. Bots are not safely separated from the server."
+  [ -z "$stopping" ] || sandbox_fail "FreeRaven's bots' sandbox failed its self-check:${stopping%,}. Bots are not safely separated from the server."
   say "The bots' sandbox is on: a bot cannot read the server's settings, keys or database, or other bots' work folders."
   note "Bots on this server share one home folder for their AI engines, so a bot can read what other bots' engines keep there (their conversation history and settings), and the bots' web browser runs outside the sandbox. Give sign-ins to this server only to people who may see each other's bots' work."
 }
@@ -1024,7 +1024,7 @@ prepare_data() {
   owner=$(docker run --rm --network none --entrypoint id "$IMAGE" -u 2>/dev/null || true)
   group=$(docker run --rm --network none --entrypoint id "$IMAGE" -g 2>/dev/null || true)
   case "$owner:$group" in
-    *[!0-9:]* | : | :* | *:) fail "The MausBot image did not say which user it runs as. Run this again; if it still fails, send us this line." ;;
+    *[!0-9:]* | : | :* | *:) fail "The FreeRaven image did not say which user it runs as. Run this again; if it still fails, send us this line." ;;
   esac
   mkdir -m 700 "$INSTALL_DIR/data"
   chown "$owner:$group" "$INSTALL_DIR/data"
@@ -1033,7 +1033,7 @@ prepare_data() {
 wait_healthy() {
   waited=0
   while [ "$waited" -lt "$HEALTH_WAIT_S" ]; do
-    container=$(compose ps -q omb 2>/dev/null | head -n 1 || true)
+    container=$(compose ps -q fr 2>/dev/null | head -n 1 || true)
     if [ -n "$container" ] && [ "$(docker inspect --format '{{.State.Health.Status}}' "$container" 2>/dev/null || true)" = healthy ]; then return 0; fi
     sleep 5
     waited=$((waited + 5))
@@ -1042,7 +1042,7 @@ wait_healthy() {
 }
 
 https_answers() {
-  curl -fsS --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/health" 2>/dev/null | grep -q openmausbot
+  curl -fsS --max-time 10 --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/api/health" 2>/dev/null | grep -q freeraven
 }
 
 wait_https() {
@@ -1074,72 +1074,72 @@ make_folders() { # folder...
 
 install_server() {
   say ""
-  say "Installing MausBot in $INSTALL_DIR..."
+  say "Installing FreeRaven in $INSTALL_DIR..."
   if [ -d "$INSTALL_DIR/data" ]; then close_to_others "$INSTALL_DIR/data"; fi
   make_folders "$INSTALL_DIR" "$INSTALL_DIR/caddy" "$INSTALL_DIR/caddy/data" "$INSTALL_DIR/caddy/config"
-  PREVIOUS_IMAGE=$(env_value OMB_IMAGE)
+  PREVIOUS_IMAGE=$(env_value FR_IMAGE)
   write_compose
   write_caddyfile
   write_settings
-  say "Downloading MausBot..."
-  compose_quietly pull -q || fail "MausBot could not be downloaded (Docker's message is above). Check this server's outbound HTTPS, then run this again."
+  say "Downloading FreeRaven..."
+  compose_quietly pull -q || fail "FreeRaven could not be downloaded (Docker's message is above). Check this server's outbound HTTPS, then run this again."
   place_update
   prepare_sandbox
   prepare_data
   place_button
-  say "Starting MausBot..."
-  compose_quietly up -d --remove-orphans || fail "MausBot could not be started (Docker's message is above). Fix that, then run this again."
-  wait_healthy || fail "MausBot started but did not report healthy within $HEALTH_WAIT_S seconds. Its log: cd $INSTALL_DIR && sudo docker compose logs omb --tail 50"
+  say "Starting FreeRaven..."
+  compose_quietly up -d --remove-orphans || fail "FreeRaven could not be started (Docker's message is above). Fix that, then run this again."
+  wait_healthy || fail "FreeRaven started but did not report healthy within $HEALTH_WAIT_S seconds. Its log: cd $INSTALL_DIR && sudo docker compose logs fr --tail 50"
   check_sandbox_runs
   say "Waiting for the HTTPS certificate of $DOMAIN..."
-  wait_https || fail "MausBot is running, but https://$DOMAIN did not answer within $HTTPS_WAIT_S seconds, usually because the certificate could not be issued. Check that $DOMAIN points at this server and that ports 80 and 443 are open in your provider's firewall, then run this again. Caddy's reason: cd $INSTALL_DIR && sudo docker compose logs caddy --tail 30"
+  wait_https || fail "FreeRaven is running, but https://$DOMAIN did not answer within $HTTPS_WAIT_S seconds, usually because the certificate could not be issued. Check that $DOMAIN points at this server and that ports 80 and 443 are open in your provider's firewall, then run this again. Caddy's reason: cd $INSTALL_DIR && sudo docker compose logs caddy --tail 30"
 }
 
-# The connector has its own installer, which MausBot serves with its address and the connector's image filled in.
+# The connector has its own installer, which FreeRaven serves with its address and the connector's image filled in.
 # It is run as it is, with the code.
 connect_server() {
   say ""
-  say "Connecting this server to MausBot..."
-  connector_script="${MAUSBOT_CONNECTOR_INSTALLER:-}"
+  say "Connecting this server to FreeRaven..."
+  connector_script="${FREERAVEN_CONNECTOR_INSTALLER:-}"
   fetched=""
   if [ -z "$connector_script" ]; then
     fetched=$(mktemp)
     connector_script=$fetched
     if ! curl -fsSL --max-time 60 "$ADMIN_URL/install.sh" -o "$connector_script"; then
       rm -f "$fetched"
-      fail "MausBot is installed and running here, but the connector's installer could not be downloaded from $ADMIN_URL. Nothing needs reinstalling: run this again with your code once that address answers."
+      fail "FreeRaven is installed and running here, but the connector's installer could not be downloaded from $ADMIN_URL. Nothing needs reinstalling: run this again with your code once that address answers."
     fi
   fi
-  if ! grep -q 'mausbot-connector' "$connector_script" 2>/dev/null; then
+  if ! grep -q 'freeraven-connector' "$connector_script" 2>/dev/null; then
     [ -z "$fetched" ] || rm -f "$fetched"
-    fail "MausBot is installed and running here, but what $ADMIN_URL sent is not the connector's installer. Nothing needs reinstalling: copy the install command from MausBot again."
+    fail "FreeRaven is installed and running here, but what $ADMIN_URL sent is not the connector's installer. Nothing needs reinstalling: copy the install command from FreeRaven again."
   fi
   # Always customer-run, on this install's folder (--dir included): the connector attaches to the server installed here
   # and never starts a second one beside it. A connector installer that does not know --customer-run refuses it, and
   # nothing is connected.
   status=0
   if [ "$INSTALL_DOCKER" = 1 ]; then
-    MAUSBOT_ADMIN_URL="$ADMIN_URL" MAUSBOT_INSTALL_DIR="$INSTALL_DIR" sh "$connector_script" "$CODE" --customer-run --install-docker || status=$?
+    FREERAVEN_ADMIN_URL="$ADMIN_URL" FREERAVEN_INSTALL_DIR="$INSTALL_DIR" sh "$connector_script" "$CODE" --customer-run --install-docker || status=$?
   else
-    MAUSBOT_ADMIN_URL="$ADMIN_URL" MAUSBOT_INSTALL_DIR="$INSTALL_DIR" sh "$connector_script" "$CODE" --customer-run || status=$?
+    FREERAVEN_ADMIN_URL="$ADMIN_URL" FREERAVEN_INSTALL_DIR="$INSTALL_DIR" sh "$connector_script" "$CODE" --customer-run || status=$?
   fi
   [ -z "$fetched" ] || rm -f "$fetched"
-  [ "$status" = 0 ] || fail "MausBot is installed and running here, but connecting it did not finish (the reason is above). Nothing needs reinstalling: fix that and run this again with a new code."
+  [ "$status" = 0 ] || fail "FreeRaven is installed and running here, but connecting it did not finish (the reason is above). Nothing needs reinstalling: fix that and run this again with a new code."
 }
 
-# The first admin's one-time sign-in link, as `openmausbot pair` prints it: its code line (until when it works) and the
+# The first admin's one-time sign-in link, as `freeraven pair` prints it: its code line (until when it works) and the
 # link. Nothing when the server would not make one.
 first_admin_link() {
-  made=$(compose exec -T omb openmausbot pair --label "First admin" 2>/dev/null) || return 1
+  made=$(compose exec -T fr freeraven pair --label "First admin" 2>/dev/null) || return 1
   lines=$(printf '%s\n' "$made" | grep -E '^(Pairing code|Link) ' || true)
   case "$lines" in *"Link "*"https://$DOMAIN/pair#code="*) printf '%s\n' "$lines" | sed 's/^/  /' ;; *) return 1 ;; esac
 }
 
 finish() {
   say ""
-  say "MausBot is running at https://$DOMAIN"
+  say "FreeRaven is running at https://$DOMAIN"
   say ""
-  pair_command="cd $INSTALL_DIR && sudo docker compose exec omb openmausbot pair --label \"First admin\""
+  pair_command="cd $INSTALL_DIR && sudo docker compose exec fr freeraven pair --label \"First admin\""
   # Only to a terminal: in a log, the link would let whoever reads it sign in as the admin until it is used or expires.
   if [ -t 1 ] && link=$(first_admin_link); then
     say "To sign in as the first admin, open this one-time link in your browser. Anyone who has it can use it, once:"
@@ -1150,7 +1150,7 @@ finish() {
     say "  $pair_command"
     [ -t 1 ] || say "(The link is not made here because this output is not a terminal: a log must not hold a link that signs in as the admin.)"
   fi
-  admins=$(env_value OMB_SIGNIN_EMAILS)
+  admins=$(env_value FR_SIGNIN_EMAILS)
   if [ -n "$admins" ]; then
     say "Or open https://$DOMAIN/pair and sign in with an emailed code as: $admins"
   fi
@@ -1165,9 +1165,9 @@ finish() {
 }
 
 run_install() {
-  need_root "--domain ${DOMAIN:-maus.example.com}"
+  need_root "--domain ${DOMAIN:-raven.example.com}"
   if [ -z "$DOMAIN" ]; then DOMAIN=$(env_value DOMAIN); fi
-  [ -n "$DOMAIN" ] || fail "Say which name people will open, like this: $(command_line '--domain maus.example.com')"
+  [ -n "$DOMAIN" ] || fail "Say which name people will open, like this: $(command_line '--domain raven.example.com')"
   preflight
   if [ "$FAILED" != 0 ]; then
     report_docker_missing
@@ -1184,12 +1184,12 @@ run_install() {
 # the notice names what is wrong with a key, not the key, and a line that held it anyway is not printed.
 report_licence() {
   [ -n "$LICENSE_KEY" ] || return 0
-  edition=$(compose exec -T omb curl -sf http://127.0.0.1:8799/api/edition 2>/dev/null || true)
+  edition=$(compose exec -T fr curl -sf http://127.0.0.1:8799/api/edition 2>/dev/null || true)
   case "$edition" in
     *'"edition":"enterprise"'*) ok "The licence was accepted." ;;
     *'"notice":"'*)
       reason=$(printf '%s' "$edition" | tr -d '\r\n' | sed -n 's/.*"notice":"\([^"]*\)".*/\1/p' | cut -c1-300)
-      case "$reason" in *"$LICENSE_KEY"*) reason="see: cd $INSTALL_DIR && sudo docker compose logs omb" ;; esac
+      case "$reason" in *"$LICENSE_KEY"*) reason="see: cd $INSTALL_DIR && sudo docker compose logs fr" ;; esac
       note "The licence was not accepted: $reason"
       ;;
   esac
@@ -1203,27 +1203,27 @@ run_check() {
     fail "This server is not ready: fix the $FAILED line(s) marked FIX above. Nothing was changed."
   fi
   say ""
-  say "This server is ready for MausBot. Nothing was changed."
+  say "This server is ready for FreeRaven. Nothing was changed."
 }
 
 # Stops the server and removes its containers. The data, the settings and the certificates stay where they are.
 run_uninstall() {
   need_root --uninstall
-  [ -f "$INSTALL_DIR/compose.yaml" ] || fail "MausBot isn't installed in $INSTALL_DIR, so there is nothing to stop."
-  command -v docker >/dev/null 2>&1 || fail "Docker isn't installed here, so MausBot isn't running. Your data is in $INSTALL_DIR/data."
-  say "Stopping MausBot..."
-  compose_quietly down --remove-orphans || fail "MausBot could not be stopped (Docker's message is above)."
+  [ -f "$INSTALL_DIR/compose.yaml" ] || fail "FreeRaven isn't installed in $INSTALL_DIR, so there is nothing to stop."
+  command -v docker >/dev/null 2>&1 || fail "Docker isn't installed here, so FreeRaven isn't running. Your data is in $INSTALL_DIR/data."
+  say "Stopping FreeRaven..."
+  compose_quietly down --remove-orphans || fail "FreeRaven could not be stopped (Docker's message is above)."
   if [ -f "$INSTALL_DIR/update-runner.sh" ]; then sh "$INSTALL_DIR/update-runner.sh" --remove --dir "$INSTALL_DIR" >/dev/null 2>&1 || true; fi
-  say "MausBot is stopped and its containers are removed."
+  say "FreeRaven is stopped and its containers are removed."
   say "Your data is kept in $INSTALL_DIR/data, your settings in $INSTALL_DIR/.env and the HTTPS certificates in $INSTALL_DIR/caddy."
   say "To start it again: $(command_line "--domain $(env_value DOMAIN)")"
   say "This command never deletes your data. To delete it yourself: sudo rm -rf $INSTALL_DIR"
   # The host preparation is taken back: the two profiles go, unless a container still runs under them (a connector's).
-  if [ -f "$INSTALL_DIR/box/prepare-host.sh" ] && [ -f "$SYSROOT/etc/mausbot/$SECCOMP" ]; then
-    sh "$INSTALL_DIR/box/prepare-host.sh" --remove || say "The sandbox's profiles could not be removed: /etc/mausbot/$SECCOMP and /etc/apparmor.d/$APPARMOR_PROFILE."
+  if [ -f "$INSTALL_DIR/box/prepare-host.sh" ] && [ -f "$SYSROOT/etc/freeraven/$SECCOMP" ]; then
+    sh "$INSTALL_DIR/box/prepare-host.sh" --remove || say "The sandbox's profiles could not be removed: /etc/freeraven/$SECCOMP and /etc/apparmor.d/$APPARMOR_PROFILE."
   fi
-  if [ -n "$(docker ps -aq --filter name=mausbot-connector 2>/dev/null || true)" ]; then
-    say "This server is still connected to MausBot. To disconnect it, run the uninstall command MausBot shows for the connector."
+  if [ -n "$(docker ps -aq --filter name=freeraven-connector 2>/dev/null || true)" ]; then
+    say "This server is still connected to FreeRaven. To disconnect it, run the uninstall command FreeRaven shows for the connector."
   fi
 }
 

@@ -1,6 +1,6 @@
 // A person who uses My Cloud comes back to the app: when its window gets focus while My Cloud sleeps on a plan that
 // sleeps, My Cloud is asked to wake through the Admin, so the first message the person sends it does not wait for the
-// wake. Off unless OMB_CLOUD_FOCUS_WAKE=1: a wake nobody follows keeps the Cloud awake until it is idle again (at least
+// wake. Off unless FR_CLOUD_FOCUS_WAKE=1: a wake nobody follows keeps the Cloud awake until it is idle again (at least
 // CLOUD_IDLE_AWAKE_MS, 2 minutes, plus the Admin's next power read, server/cloud-power.ts).
 //
 // "Uses My Cloud" is read from this computer alone: the window showed My Cloud's page when it got or lost focus in the
@@ -13,7 +13,7 @@ export const USED_WITHIN_MS = 7 * 24 * 60 * 60_000;
 /** The use record is written at most this often. */
 const USED_WRITE_MS = 60 * 60_000;
 
-export const focusWakeEnabled = (env = process.env) => env.OMB_CLOUD_FOCUS_WAKE === "1";
+export const focusWakeEnabled = (env = process.env) => env.FR_CLOUD_FOCUS_WAKE === "1";
 
 /**
  * `account()`: the Cloud account client (`power()`, the Admin's word on My Cloud; `wakeHome()`, the Admin's wake for

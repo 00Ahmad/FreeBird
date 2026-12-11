@@ -61,7 +61,7 @@ unixSocket("the github grant in the broker", () => {
   });
 
   async function start(deps: Partial<GithubGrantDeps> = {}): Promise<string> {
-    dir = mkdtempSync(join(tmpdir(), "omb-gh-grant-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-gh-grant-"));
     upstream = createServer((req, res) => {
       const chunks: Buffer[] = [];
       req.on("data", (chunk: Buffer) => { if (!chunks.length) onFirstChunk?.(); chunks.push(chunk); });
@@ -110,7 +110,7 @@ unixSocket("the github grant in the broker", () => {
     expect(seen[0]!.headers[BROKER_TOKEN_HEADER]).toBeUndefined();
     expect(JSON.stringify(seen[0]!.headers)).not.toContain(token);
     expect((await call("GET", "/g/github/acme/widgets.git/info/refs?service=git-upload-pack")).status).toBe(401);
-    expect((await call("GET", "/g/github/acme/widgets.git/info/refs?service=git-upload-pack", { [BROKER_TOKEN_HEADER]: `omb_t0_${"0".repeat(48)}` })).status).toBe(401);
+    expect((await call("GET", "/g/github/acme/widgets.git/info/refs?service=git-upload-pack", { [BROKER_TOKEN_HEADER]: `fr_t0_${"0".repeat(48)}` })).status).toBe(401);
     // A Location on the upstream comes back under /g/, where the header still goes.
     answer = (_url, res) => res.writeHead(301, { location: `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/acme/new.git/info/refs?service=git-upload-pack` }).end();
     expect((await call("GET", "/g/github/acme/old.git/info/refs?service=git-upload-pack", { [BROKER_TOKEN_HEADER]: token })).headers.location).toBe("/g/github/acme/new.git/info/refs?service=git-upload-pack");
@@ -124,7 +124,7 @@ unixSocket("the github grant in the broker", () => {
       expect(res.status, path).toBe(403);
     }
     expect((await call("POST", `/b/${token}/github/acme/w/info/refs?service=git-upload-pack`)).status).toBe(403);
-    expect((await call("GET", `/b/omb_t0_${"0".repeat(48)}/github/acme/w/info/refs?service=git-upload-pack`)).status).toBe(401);
+    expect((await call("GET", `/b/fr_t0_${"0".repeat(48)}/github/acme/w/info/refs?service=git-upload-pack`)).status).toBe(401);
     expect(seen).toEqual([]);
   });
 

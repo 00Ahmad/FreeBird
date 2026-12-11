@@ -5,7 +5,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, openSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launchVerificationServer, verificationServerEnvironment, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerEnvironment, type VerificationServer } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const key = "chief-shared-department-bot-capability";
@@ -39,7 +39,7 @@ beforeAll(async () => {
   const log = openSync(fixture.info.logPath, "a", 0o600);
   child = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
     cwd: fileURLToPath(new URL("..", import.meta.url)),
-    env: { ...verificationServerEnvironment({}, fixture.info.dataDir, port), OMB_TEST_INTERNAL_CAPABILITY_KEY: key },
+    env: { ...verificationServerEnvironment({}, fixture.info.dataDir, port), FR_TEST_INTERNAL_CAPABILITY_KEY: key },
     stdio: ["ignore", log, log],
   });
   closeSync(log);
@@ -64,7 +64,7 @@ it("lets the Chief list and change a shared bot in its department, on the card w
   expect(chief).toMatchObject({ chiefOfStaff: true, managedSections: ["Editing"], visibility: { people: ["ada@example.test", "bo@example.test"] } });
   expect([editor.visibility, desk.visibility ?? "everyone", payroll.visibility]).toEqual([{ people: ["ada@example.test"] }, "everyone", "admins"]);
   const minted = await fetch(fixture.info.url + "/api/testing/internal-capability", {
-    method: "POST", headers: { "content-type": "application/json", "x-openmausbot-test-capability": key },
+    method: "POST", headers: { "content-type": "application/json", "x-freeraven-test-capability": key },
     body: JSON.stringify({ botId: chief.id, threadId: chief.threadId, kind: "agents" }),
   });
   expect(minted.status).toBe(201);

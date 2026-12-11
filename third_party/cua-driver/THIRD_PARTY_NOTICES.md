@@ -1,6 +1,6 @@
 # Cua Driver 0.63.3 third-party notices
 
-OpenMausBot redistributes two executables from the official Cua Driver 0.63.3 Linux x64 release: `cua-driver` and `cua-cursor-theme`.
+FreeRaven redistributes two executables from the official Cua Driver 0.63.3 Linux x64 release: `cua-driver` and `cua-cursor-theme`.
 
 - Upstream source commit: [`4d37ba81f116c42285254bfcd6c8bc0c784ec8e2`](https://github.com/trycua/cua/commit/4d37ba81f116c42285254bfcd6c8bc0c784ec8e2)
 - Upstream `Cargo.lock` SHA-256: `e08b5e11ca901174a50b1f02fe3c8df2ad44d7bb89f399b28e9ce72008e68973`
@@ -22,7 +22,7 @@ The shipped build graph contains exactly the following MPL-2.0 components. Their
 - [uniffi_meta@0.31.0 source](https://crates.io/api/v1/crates/uniffi_meta/0.31.0/download) — crate SHA-256 `9df6d413db2827c68588f8149d30d49b71d540d46539e435b23a7f7dbd4d4f86`;
 - [uniffi_pipeline@0.31.0 source](https://crates.io/api/v1/crates/uniffi_pipeline/0.31.0/download) — crate SHA-256 `a806dddc8208f22efd7e95a5cdf88ed43d0f3271e8f63b47e757a8bbdb43b63a`;
 
-The complete MPL-2.0 text and package copyright notices appear in `THIRD_PARTY_LICENSES.html`. These files remain under their original licenses; OpenMausBot's and Cua's MIT licenses do not replace them.
+The complete MPL-2.0 text and package copyright notices appear in `THIRD_PARTY_LICENSES.html`. These files remain under their original licenses; FreeRaven's and Cua's MIT licenses do not replace them.
 
 ## LGPL-2.1-or-later protocol definitions
 

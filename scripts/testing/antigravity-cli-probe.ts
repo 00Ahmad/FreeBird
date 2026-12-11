@@ -12,7 +12,7 @@ import { join } from "node:path";
 const scratch = mkdtempSync(join(tmpdir(), "agp-"));
 const home = join(scratch, "home");
 for (const folder of ["home", "data", "appdata", "localappdata"]) mkdirSync(join(scratch, folder), { recursive: true });
-process.env.OMB_DATA_DIR = join(scratch, "data");
+process.env.FR_DATA_DIR = join(scratch, "data");
 const cliEnv: NodeJS.ProcessEnv = {
   ...process.env, HOME: home, USERPROFILE: home, APPDATA: join(scratch, "appdata"), LOCALAPPDATA: join(scratch, "localappdata"),
 };
@@ -130,7 +130,7 @@ await attempt("bot + connected apps", async () => {
   const { sessionToolShares } = await import("../../server/drivers/own-mcp-session-budget.ts");
   const { ANTIGRAVITY_CLI_TOOL_BUDGET, fitToolListToShare } = await import("../../server/tool-list-budget.ts");
   const gemini = toolSchemaProfile("gemini")!;
-  const own = [agentsToolList({ OMB_CHIEF_OF_STAFF: "1", OMB_COMPUTER_SELECTION: "1" }).listed, BROWSER, DATA_TOOLS] as ProbeTool[][];
+  const own = [agentsToolList({ FR_CHIEF_OF_STAFF: "1", FR_COMPUTER_SELECTION: "1" }).listed, BROWSER, DATA_TOOLS] as ProbeTool[][];
   const apps = fitToolList(workspaceAppsLikeCatalog(), gemini) as ProbeTool[];
   const plain = (tools: readonly ProbeTool[]) => tools.map(({ name, description, inputSchema }) => ({ name, description: description ?? "", inputSchema: inputSchema ?? { type: "object" } }));
   const ownShares = sessionToolShares(own, ANTIGRAVITY_CLI_TOOL_BUDGET).shares;

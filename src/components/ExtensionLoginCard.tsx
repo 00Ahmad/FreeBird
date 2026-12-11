@@ -39,7 +39,7 @@ function useClock(until: number | undefined): number {
 
 type ConnectAnswer = { ok: true } | { ok: false; reason: "gone" | "failed" | "wrong-code"; left?: number };
 
-/** The person types the code MausBot shows: the card never shows it, so a program here that only pretends to be MausBot
+/** The person types the code FreeRaven shows: the card never shows it, so a program here that only pretends to be FreeRaven
  * gets nothing from a click. */
 export function ExtensionLoginPrompt({ connect }: { connect: (id: string, code: string) => Promise<ConnectAnswer> }) {
   const [requests, forget] = useWaitingExtensionLogins();
@@ -86,7 +86,7 @@ export function ExtensionLoginPrompt({ connect }: { connect: (id: string, code: 
   </NoticeCard>;
 }
 
-/** MausBot in Chrome waits here for its code. Only this computer's own desktop window can allow it. */
+/** FreeRaven in Chrome waits here for its code. Only this computer's own desktop window can allow it. */
 export function ExtensionLoginCard() {
   const connect = typeof window === "undefined" ? undefined : window.ogb?.extensionLogin?.connect;
   return connect ? <ExtensionLoginPrompt connect={connect} /> : null;

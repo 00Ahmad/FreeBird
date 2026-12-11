@@ -26,7 +26,7 @@ import { startFirstSnapshot } from "./state/first-snapshot";
 import { startStaleChunkGuard } from "./lib/stale-chunk";
 import "./styles.css";
 
-// Before first paint; settleInterfaceMode must run before applySkin writes omb-skin.
+// Before first paint; settleInterfaceMode must run before applySkin writes fr-skin.
 settleInterfaceMode();
 applySkinChoice(readSkinChoice());
 applyFont(readFont());
@@ -49,7 +49,7 @@ const appPage = withTheApp ? loadApp() : null;
 if (appPage) startDesktopLaunchMarks();
 
 /** A team's name as its server describes itself to anyone (the descriptor's label), null when it can't say. */
-const teamName = () => serverFetch("/.well-known/openmausbot/environment").then((res) => res.json() as Promise<{ label?: unknown; capabilities?: { cloudTeam?: unknown } }>)
+const teamName = () => serverFetch("/.well-known/freeraven/environment").then((res) => res.json() as Promise<{ label?: unknown; capabilities?: { cloudTeam?: unknown } }>)
   .then((descriptor) => (descriptor.capabilities?.cloudTeam === true && typeof descriptor.label === "string" ? descriptor.label : null), () => null);
 
 async function chooseRoot(): Promise<React.ReactNode> {

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 
 import { widgetActions, type WidgetRoot } from "../shared/widget.ts";
-import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, type VerificationServer } from "../scripts/control-fr.ts";
 import { AUTOMATION_REPLY_PROMPT } from "./system-prompt.ts";
 import { launchRestartableServer } from "./testing/restartable-server.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
@@ -43,7 +43,7 @@ async function server(env: NodeJS.ProcessEnv = {}) {
     else expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
     return value;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
   const { bot } = await cli("new-bot", "--name", "Pepper");
   const main = bot.activeTaskId as string;
   const planPath = join(dataDir, "room-plan.json");
@@ -82,7 +82,7 @@ async function server(env: NodeJS.ProcessEnv = {}) {
 async function brokerOf(s: Awaited<ReturnType<typeof server>>, threadId: string): Promise<any[]> {
   const dump = join(s.dataDir, "fake-claude-dump.json");
   await expect.poll(() => {
-    try { return JSON.parse(readFileSync(dump, "utf8")).mcpConfig?.mcpServers?.agents?.env?.OMB_THREAD_ID === threadId; } catch { return false; }
+    try { return JSON.parse(readFileSync(dump, "utf8")).mcpConfig?.mcpServers?.agents?.env?.FR_THREAD_ID === threadId; } catch { return false; }
   }, { timeout: 20_000 }).toBe(true);
   const socketPath = JSON.parse(readFileSync(dump, "utf8")).askSocket;
   const socket = broker = connect(socketPath);
@@ -432,7 +432,7 @@ it("does not take a person's failed turn in a run's conversation for the run's o
 
 it("says in the main chat, once per run of failures, that an automation could not finish", async () => {
   // A run's automatic second start a second away, not 15 (server/testing/retry-clock-hooks.mjs).
-  const s = await server({ OMB_TEST_RETRY_CLOCK: "1" });
+  const s = await server({ FR_TEST_RETRY_CLOCK: "1" });
   // The automatic second start does not repeat the routine's header; it fails the same way, so both runs end on one error.
   s.script([
     { key: "run", match: [s.header("Inbox watch")], reply: "never", fail: true, repeat: true },
@@ -458,7 +458,7 @@ it("tells the main chat about a run missed while the computer was off, which has
     method, headers: { "content-type": "application/json", origin: restartable.url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })).json() as Promise<any>;
   try {
-    const { bot } = await runControlOmb(["new-bot", "--name", "Pepper", "--url", restartable.url]) as any;
+    const { bot } = await runControlFr(["new-bot", "--name", "Pepper", "--url", restartable.url]) as any;
     const main = bot.activeTaskId as string;
     const { routine } = await api("POST", "/api/routines", {
       name: "Inbox watch", prompt: "Do the Inbox watch check.", botId: bot.id,
@@ -507,13 +507,13 @@ it("brings the files a run sent with attach_file into its report", async () => {
 }, 120_000);
 
 it("leaves the images a run's tools returned in the run, and reports the files it sent", async () => {
-  const calls = join(mkdtempSync(join(tmpdir(), "omb-report-files-")), "tool-calls.json");
+  const calls = join(mkdtempSync(join(tmpdir(), "fr-report-files-")), "tool-calls.json");
   fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TOOL_CALLS_FILE: calls });
   const { url, dataDir } = fixture.info;
   const api = async (method: string, path: string, body?: unknown) => (await fetch(`${url}${path}`, {
     method, headers: { "content-type": "application/json", origin: url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })).json() as Promise<any>;
-  const { bot } = await runControlOmb(["new-bot", "--name", "Pepper", "--url", url]) as any;
+  const { bot } = await runControlFr(["new-bot", "--name", "Pepper", "--url", url]) as any;
   const folder = join(dataDir, "workspaces", bot.id);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "brief.pdf"), "%PDF-brief");

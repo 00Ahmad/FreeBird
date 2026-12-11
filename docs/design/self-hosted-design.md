@@ -1,4 +1,4 @@
-# Self-hosted MausBot — design
+# Self-hosted FreeRaven — design
 
 Version 1, 2026-11-10. Each section says what it decides; [Status against the code](#status-against-the-code) says
 what exists today. Anything not listed there as built is planned.
@@ -20,7 +20,7 @@ A standalone server becomes connected by enrolling the connector. No reinstall, 
 
 ## Parts and where the code lives
 
-- **Home**: the server image our own Clouds run (`ghcr.io/milind-soni/openmausbot`). This repository.
+- **Home**: the server image our own Clouds run (`ghcr.io/milind-soni/freeraven`). This repository.
 - **Connector** (`connector/`): enrols with a one-time code, holds its own Ed25519 key, keeps one outbound WebSocket
   and runs only a fixed job list. No shell, no command of its own choosing, no read of a file by path. In this
   repository, so customers can read what it can do. It has two modes, chosen on the server when it enrols:
@@ -105,21 +105,21 @@ The Coolify hosted-workspace path (never proven on a real install). `fleet` stay
 
 ## The customer-run mode
 
-Decided: the server installer brings MausBot; the connector attaches to that install and the Admin never starts it.
+Decided: the server installer brings FreeRaven; the connector attaches to that install and the Admin never starts it.
 
-- **Chosen on the server.** `connector/install.sh` picks `customer-run` when `/opt/openmausbot/compose.yaml` exists
-  and starts the connector with `MAUSBOT_MODE=customer-run`; the enrolment writes the mode into the connector's state.
+- **Chosen on the server.** `connector/install.sh` picks `customer-run` when `/opt/freeraven/compose.yaml` exists
+  and starts the connector with `FREERAVEN_MODE=customer-run`; the enrolment writes the mode into the connector's state.
   The stricter of the two always wins, and nothing the Admin sends changes it. A connector started in `operated` mode
-  refuses to enrol where the owner's MausBot already runs.
+  refuses to enrol where the owner's FreeRaven already runs.
 - **Enforced on the server, three times over for jobs.** A job outside the list is refused as it arrives
   (`checkCustomerRunJob`), again at the desk every job passes through (`jobDesk`), and the home the connector attached
   to has no code path for it (`AdoptedHome`). Each refusal is a line in the audit log.
 - **We cannot replace the connector.** `self-update` from the Admin is refused in this mode: any older connector image
   is still in our registry, and one from before the mode would run as `operated`. Only root on the server replaces
-  it (`mausbot-connector job self-update`), and even then not with an older version or one that names none
+  it (`freeraven-connector job self-update`), and even then not with an older version or one that names none
   (`images.ts neverOlder`, on the image's version label).
 - **Updates only move forward.** An `update` to an image older than the one running, or without a version label, is
-  refused by the connector after it pulls the image and again by `mausbot-update-runner` on the host, which is the
+  refused by the connector after it pulls the image and again by `freeraven-update-runner` on the host, which is the
   check that cannot be bypassed from the connector's container. Going back is the owner's, with `update.sh` by hand.
   `SERVER_VERSION_FLOOR` (and `FLOOR` in the runner; a test holds them equal) is a second floor, to be set to the
   first release with the hardened profile; it is 0.1.193 on main (#8383).
@@ -130,12 +130,12 @@ Decided: the server installer brings MausBot; the connector attaches to that ins
 - **The report is rebuilt, not filtered.** `reducedHeartbeat` and `reducedReply` copy named fields; every string is an
   enumerated code or matches a pattern (a version, an image reference, a machine's own name for itself). A failed job
   sends its code and a fixed sentence; the reason stays in the audit log.
-- **Adoption.** `AdoptedHome` finds the Compose project `openmausbot` (service `omb`, Caddy in front, `/data` bound
+- **Adoption.** `AdoptedHome` finds the Compose project `freeraven` (service `fr`, Caddy in front, `/data` bound
   to a folder). `start`, `stop` and `restart` start and stop those containers. `backup` and `restore` copy that folder
   to and from Docker volumes on the same server with helpers run from the home's own image.
 - **Update: the server's own updater.** The connector never recreates the owner's containers and never writes the
-  owner's `.env`. It leaves `id` and `image` in `/var/lib/mausbot/update/request`; a systemd path unit on the host runs
-  `mausbot-update-runner`, which checks the image again and runs `/opt/openmausbot/update.sh --image <digest>`; the
+  owner's `.env`. It leaves `id` and `image` in `/var/lib/freeraven/update/request`; a systemd path unit on the host runs
+  `freeraven-update-runner`, which checks the image again and runs `/opt/freeraven/update.sh --image <digest>`; the
   connector reads the exit code. So a connected update and a hand-run update are the same code, with the same copy,
   health check, rollback and journal. Chosen over driving Compose from inside the connector (which would need the
   install folder writable in a container and a Compose binary in the image) and over recreating containers through
@@ -143,7 +143,7 @@ Decided: the server installer brings MausBot; the connector attaches to that ins
 - **Seat count.** The home answers `GET /api/seats` with a number, to an admin session or its own loopback. The
   connector reads it with one fixed command run inside the home's container, together with `/api/health` and the
   version.
-- **Pause.** `mausbot-connector pause` writes a file in the connector's state; the running connector reads it before
+- **Pause.** `freeraven-connector pause` writes a file in the connector's state; the running connector reads it before
   every job and request.
 
 ### What the Admin must know
@@ -157,7 +157,7 @@ Backward compatible: a field is only ever added, and only by a customer-run serv
 | `JobErrorCode` | `refused_by_mode`, `paused`, `update_unavailable`, `update_not_started`, `older_version` | Only from a customer-run server. Its error `message` is a fixed sentence per code |
 
 For a customer-run box the Admin should: send `start` with no arguments; send `update` with
-`ghcr.io/milind-soni/openmausbot@sha256:…` (the server image, not the Cloud home image); never an older version than the one running; never send `export-disk`,
+`ghcr.io/milind-soni/freeraven@sha256:…` (the server image, not the Cloud home image); never an older version than the one running; never send `export-disk`,
 `import-disk`, `self-update`, `restore` or a request other than `GET /v1/health`, `/v1/version`, `/v1/seats`, `/v1/update`; send
 `schedule.image: null` in the signed config (a Cloud home image there is accepted, any other is ignored with the whole
 config); and sign people in by sending them to the server's own address, never by pairing.
@@ -174,19 +174,19 @@ Admin's side (In review, below).
   `agent.ts`, `jobs.ts`).
 - The customer-run mode described above: the job and request lists, the reduced report with a seat count, the mode in
   the enrolment handshake, pause, and attaching to an installer-made server (`customer-run.ts`,
-  `customer-run-requests.ts`, `adopted-home.ts`, `host/mausbot-update-runner.sh`, `server/routes/seats.ts`).
+  `customer-run-requests.ts`, `adopted-home.ts`, `host/freeraven-update-runner.sh`, `server/routes/seats.ts`).
 - A server the team's Owner has not accepted answers only `status` and `host-health` (`agent.ts`).
-- The audit log on the customer's server, `/var/log/mausbot/audit.jsonl`: one line per job, step, result and Admin
+- The audit log on the customer's server, `/var/log/freeraven/audit.jsonl`: one line per job, step, result and Admin
   request, each carrying the hash of the line before it. A job that changes something is refused when it cannot be
   logged (`audit.ts`, `jobs.ts`).
-- The owner's policy file, `/etc/mausbot/policy.json`: the job kinds we may run, and a hold on updates (`policy.ts`).
+- The owner's policy file, `/etc/freeraven/policy.json`: the job kinds we may run, and a hold on updates (`policy.ts`).
 - On an operated server, `update` with a safety copy of the data and a rollback of image and data when the new
   version does not report healthy (`home.ts`).
 - The connector's own installer with a preflight, `connector/install.sh`, which the Admin is to serve with its address
   and the connector's image digest filled in.
 - The offline licence check for paid features (`enterprise/server/license.ts`), with the optional claims `seats`, `plan`,
   `sub`, `server` and `iat`.
-- Licence files on a server install: `license.key` in the data folder, `OMB_LICENSE_KEY` and the kept copy of the last
+- Licence files on a server install: `license.key` in the data folder, `FR_LICENSE_KEY` and the kept copy of the last
   licence accepted; the newest issued wins, the file is checked every minute and read every hour, and a new licence
   takes effect without a restart. 14 days of grace after expiry, then licensed features stop and the server keeps
   running (`server/license-source.ts`, `server/enterprise.ts`, `GET /api/license`).
@@ -194,7 +194,7 @@ Admin's side (In review, below).
   licence state and id (`customer-run.ts`, section 5).
 - Soft seats: over the licence's seats, new invites are refused and admins see a banner; nobody is locked out
   (`server/license-seats.ts`). The licence card in Settings on the server's own page.
-- The server installer (`deploy/install.sh`): the preflight, the install under `/opt/openmausbot`, `update.sh` and the
+- The server installer (`deploy/install.sh`): the preflight, the install under `/opt/freeraven`, `update.sh` and the
   host runner behind **Update server** placed beside it, and with a one-time code it connects the server
   (`--customer-run`).
 - The one-command update with a backup and rollback (`deploy/update.sh`), and the `stable` channel it follows.
@@ -206,15 +206,15 @@ Admin's side (In review, below).
 ### Different from this document
 
 - **Updates on a connected server need `update.sh` in place.** The connector hands an update to
-  `/opt/openmausbot/update.sh`, which the installer places. A server set up another way gets `update_unavailable`
+  `/opt/freeraven/update.sh`, which the installer places. A server set up another way gets `update_unavailable`
   and nothing changes.
 - **No `stable` image is published yet.** Until one is, `update.sh` takes the newest release.
 - **Backups stay on the server.** `backup` copies the data to a Docker volume on the same server. A bucket the
   customer configures is phase 2.
-- **Pausing is a command.** `mausbot-connector pause`; a switch in Settings is planned. The heartbeat keeps going
+- **Pausing is a command.** `freeraven-connector pause`; a switch in Settings is planned. The heartbeat keeps going
   while paused.
 - **Emailed sign-in codes pass through us unless the customer sets a mail server.** Pairing codes never do. So
-  principle 2 holds for sign-in by pairing code always, and by emailed code only with `OMB_SIGNIN_SMTP_URL`.
+  principle 2 holds for sign-in by pairing code always, and by emailed code only with `FR_SIGNIN_SMTP_URL`.
 - **The home's own traffic is unchanged by connecting.** A report a person sends by tagging `@devs` carries their
   message, the bot's name and recent log lines to us, and its status is asked hourly while it is open; browser
   analytics are on until a person turns them off. Principle 6 is about the connector; these are the docs page's

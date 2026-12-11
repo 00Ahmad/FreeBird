@@ -9,12 +9,12 @@ import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 const T1 = "11111111-aaaa-4aaa-8aaa-111111111111";
 const T2 = "22222222-bbbb-4bbb-8bbb-222222222222";
 const connectors = (threadId: string, token: string, slugs = "gmail") => ({ command: "/node", args: [SPAWNED_PROXIES.connectors], env: {
-  OMB_CONNECTOR_UPSTREAM_URL: "http://127.0.0.1:8799/api/internal/connectors/mcp", OMB_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: `Bearer ${token}` }),
-  OMB_CONNECTOR_TOKEN: token, OMB_BOT_ID: "bot", OMB_THREAD_ID: threadId, OMB_CONNECTOR_SERVICE_SLUGS: slugs,
+  FR_CONNECTOR_UPSTREAM_URL: "http://127.0.0.1:8799/api/internal/connectors/mcp", FR_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: `Bearer ${token}` }),
+  FR_CONNECTOR_TOKEN: token, FR_BOT_ID: "bot", FR_THREAD_ID: threadId, FR_CONNECTOR_SERVICE_SLUGS: slugs,
 } });
 const gated = (threadId: string, upstreamEnv: Record<string, string>, scope?: unknown) => ({ command: "/node", args: [SPAWNED_PROXIES.mcpGate], env: {
-  OMB_GATE_NAME: "mine", OMB_GATE_UPSTREAM: JSON.stringify({ command: "npx", args: ["-y", "mine-mcp"], env: upstreamEnv }),
-  OMB_GATE_SPILL_DIR: `/data/tool-results/${threadId}`, OMB_GATE_BUDGET: "32000", ...(scope ? { OMB_GATE_TOOL_SCOPE: JSON.stringify(scope) } : {}),
+  FR_GATE_NAME: "mine", FR_GATE_UPSTREAM: JSON.stringify({ command: "npx", args: ["-y", "mine-mcp"], env: upstreamEnv }),
+  FR_GATE_SPILL_DIR: `/data/tool-results/${threadId}`, FR_GATE_BUDGET: "32000", ...(scope ? { FR_GATE_TOOL_SCOPE: JSON.stringify(scope) } : {}),
 } });
 
 describe("where a slow mount's answers are kept", () => {
@@ -31,7 +31,7 @@ describe("where a slow mount's answers are kept", () => {
 
   it("is the same file after a restart on another loopback port", () => {
     const moved = connectors(T1, "a".repeat(48));
-    moved.env.OMB_CONNECTOR_UPSTREAM_URL = "http://127.0.0.1:51234/api/internal/connectors/mcp";
+    moved.env.FR_CONNECTOR_UPSTREAM_URL = "http://127.0.0.1:51234/api/internal/connectors/mcp";
     expect(listCacheFile("/data", "bot", "composio", moved, T1)).toBe(listCacheFile("/data", "bot", "composio", connectors(T1, "a".repeat(48)), T1));
   });
 
@@ -57,7 +57,7 @@ describe("which of a Claude turn's mounts answer from their last answers", () =>
     agents: { command: "/node", args: [SPAWNED_PROXIES.agents], env: {} }, browser: { command: "/node", args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: {} },
   });
 
-  it("the slow ones behind OpenMausBot's proxies; never OpenMausBot's own servers, a member's own apps, a URL server or one mounted without a proxy", () => {
+  it("the slow ones behind FreeRaven's proxies; never FreeRaven's own servers, a member's own apps, a URL server or one mounted without a proxy", () => {
     const servers: Record<string, any> = mounts();
     withListCaches(servers, turn, ["mine", "raw", "remote"], "/data");
     const cached = Object.keys(servers).filter((name) => servers[name].env?.[LIST_CACHE_ENV]);

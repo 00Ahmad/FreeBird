@@ -26,7 +26,7 @@ it("restores each stored size and clears the override at Medium", () => {
 });
 
 it("falls back on an unknown stored value", () => {
-  localStorage.setItem("omb-chat-text-size", "unknown");
+  localStorage.setItem("fr-chat-text-size", "unknown");
   expect(readChatTextSize()).toBe("medium");
 });
 
@@ -44,7 +44,7 @@ it("applies the size for the session when storage is blocked", () => {
 });
 
 it("keeps the applied choice when an existing preference cannot be overwritten", () => {
-  localStorage.setItem("omb-chat-text-size", "medium");
+  localStorage.setItem("fr-chat-text-size", "medium");
   vi.spyOn(localStorage, "setItem").mockImplementation(() => { throw new Error("blocked"); });
   applyChatTextSize("small");
   expect(readChatTextSize()).toBe("small");

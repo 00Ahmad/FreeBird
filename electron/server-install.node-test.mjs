@@ -5,7 +5,7 @@ import { installKey } from "./server-install-plan.mjs";
 import { createServerInstall, nextView, STEPS } from "./server-install.mjs";
 import { createSshTunnels } from "./ssh-tunnels.mjs";
 
-const LINUX = ["os=Linux", "arch=x86_64", "home=/home/maus", "user=maus", "libc=glibc", "disk_mb=50000", "node=none", "docker=no", "fetch=curl", "sha=sha256sum", "tar=yes", "systemd_user=yes", "linger=no", "tailscale=no", "installed=none", "port=none", "running=no"];
+const LINUX = ["os=Linux", "arch=x86_64", "home=/home/raven", "user=raven", "libc=glibc", "disk_mb=50000", "node=none", "docker=no", "fetch=curl", "sha=sha256sum", "tar=yes", "systemd_user=yes", "linger=no", "tailscale=no", "installed=none", "port=none", "running=no"];
 
 /** An ssh client whose scripts answer by what they are: the connect check, the preflight, install, start. */
 function fakeClient({ connect = { code: 0, stderr: "" }, facts = LINUX, install = ["@@step node", "@@step package", "@@fact port=8799", "@@fact version=0.1.193", "@@done"], start = ["@@step wait", "@@fact linger=no", "@@done"], drop = {} } = {}) {
@@ -39,13 +39,13 @@ function fakeTunnels({ up = true } = {}) {
 
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 
-function fakeFetch({ mint = json(200, { code: "ABCD-EFGH-JKLM", credential: "omb_pair_x" }), signedIn = false } = {}) {
+function fakeFetch({ mint = json(200, { code: "ABCD-EFGH-JKLM", credential: "fr_pair_x" }), signedIn = false } = {}) {
   const calls = [];
   return {
     calls,
     fetch: async (url, init = {}) => {
       calls.push({ url, init });
-      if (url.endsWith("/.well-known/openmausbot/environment")) return json(200, { environmentId: "env-remote", label: "box", version: "0.1.193" });
+      if (url.endsWith("/.well-known/freeraven/environment")) return json(200, { environmentId: "env-remote", label: "box", version: "0.1.193" });
       if (url.endsWith("/api/auth/pairing")) return mint;
       throw new Error(`unexpected ${url}`);
     },
@@ -81,9 +81,9 @@ test("the view moves through the steps in order and keeps what failed", () => {
   assert.deepEqual(Object.values(view.steps), ["done", "done", "running", "waiting", "waiting"]);
   view = nextView(view, { type: "detail", detail: "package" });
   assert.equal(view.detail, "package");
-  view = nextView(view, { type: "fail", code: "package", detail: "npm ERR! code ETIMEDOUT omb_pair_abcdefghijkl" });
+  view = nextView(view, { type: "fail", code: "package", detail: "npm ERR! code ETIMEDOUT fr_pair_abcdefghijkl" });
   assert.equal(view.status, "failed");
-  assert.deepEqual(view.failure, { step: "install", code: "package", detail: "npm ERR! code ETIMEDOUT omb_…" });
+  assert.deepEqual(view.failure, { step: "install", code: "package", detail: "npm ERR! code ETIMEDOUT fr_…" });
   assert.equal(view.steps.install, "failed");
   assert.equal(nextView(view, { type: "cancel" }).status, "idle");
   assert.deepEqual(STEPS, ["connect", "check", "install", "start", "pair"]);
@@ -91,15 +91,15 @@ test("the view moves through the steps in order and keeps what failed", () => {
 
 test("a fresh Linux machine: install, start, tunnel, pair, then saved with its ssh details", async () => {
   const { install, client, tunnels, net, saved, settled } = setup();
-  install.start({ target: "maus@10.0.0.5", name: "Box" });
+  install.start({ target: "raven@10.0.0.5", name: "Box" });
   const view = await settled();
   assert.equal(view.status, "done", JSON.stringify(view.failure));
   assert.deepEqual(view.result, { id: "new-id", name: "Box", version: "0.1.193" });
   assert.deepEqual(view.notes, ["linger"]);
-  assert.equal(view.machine.user, "maus");
-  assert.deepEqual(client.runs.map((run) => run.target), Array(4).fill("maus@10.0.0.5"));
-  assert.deepEqual(tunnels.opened.get("new-id"), { target: "maus@10.0.0.5", remotePort: 8799, localPort: 47_001, folder: ".openmausbot-server" });
-  assert.deepEqual(saved, [{ id: "new-id", origin: "http://127.0.0.1:47001", name: "Box", ssh: { target: "maus@10.0.0.5", remotePort: 8799, localPort: 47_001, folder: ".openmausbot-server" } }]);
+  assert.equal(view.machine.user, "raven");
+  assert.deepEqual(client.runs.map((run) => run.target), Array(4).fill("raven@10.0.0.5"));
+  assert.deepEqual(tunnels.opened.get("new-id"), { target: "raven@10.0.0.5", remotePort: 8799, localPort: 47_001, folder: ".freeraven-server" });
+  assert.deepEqual(saved, [{ id: "new-id", origin: "http://127.0.0.1:47001", name: "Box", ssh: { target: "raven@10.0.0.5", remotePort: 8799, localPort: 47_001, folder: ".freeraven-server" } }]);
   const mint = net.calls.find((call) => call.url.endsWith("/api/auth/pairing"));
   assert.equal(mint.session, undefined, "minted with a plain fetch, never the window's session");
   const redeem = net.calls.find((call) => call.url.endsWith("/api/auth/pair"));
@@ -108,7 +108,7 @@ test("a fresh Linux machine: install, start, tunnel, pair, then saved with its s
 });
 
 test("a server picked by its Host name is called that; one typed as an address, what it calls itself", async () => {
-  for (const [target, name] of [["box", "box"], ["maus@10.0.0.5", "box-label"]]) {
+  for (const [target, name] of [["box", "box"], ["raven@10.0.0.5", "box-label"]]) {
     const net = fakeFetch();
     const inner = net.fetch;
     net.fetch = async (url, init) => (url.endsWith("/environment") ? json(200, { environmentId: "env-remote", label: "box-label", version: "0.1.193" }) : inner(url, init));
@@ -120,7 +120,7 @@ test("a server picked by its Host name is called that; one typed as an address, 
 });
 
 test("running it again on a server already up to date skips the restart and keeps the saved entry and port", async () => {
-  const environments = [{ id: "kept", name: "Box", origin: "http://127.0.0.1:47555", ssh: { target: "box", remotePort: 8801, localPort: 47_555, folder: ".openmausbot-server" } }];
+  const environments = [{ id: "kept", name: "Box", origin: "http://127.0.0.1:47555", ssh: { target: "box", remotePort: 8801, localPort: 47_555, folder: ".freeraven-server" } }];
   const facts = LINUX.map((fact) => (fact === "installed=none" ? "installed=0.1.193" : fact === "running=no" ? "running=yes" : fact === "port=none" ? "port=8801" : fact));
   const { install, client, saved, net, settled } = setup({ environments, net: fakeFetch({ signedIn: true }), client: fakeClient({ facts, install: ["@@fact port=8801", "@@fact version=0.1.193", "@@done"] }) });
   install.start({ target: "box" });
@@ -133,7 +133,7 @@ test("running it again on a server already up to date skips the restart and keep
   assert.equal(net.calls.some((call) => call.url.endsWith("/api/auth/pairing")), false, "still signed in: no new sign-in there");
 });
 
-test("a MausBot already answering there that this app didn't set up is left alone: installed beside it", async () => {
+test("a FreeRaven already answering there that this app didn't set up is left alone: installed beside it", async () => {
   const facts = LINUX.map((fact) => (fact === "running=no" ? "running=yes" : fact));
   const { install, client, saved, settled } = setup({ client: fakeClient({ facts, install: ["@@fact port=8801", "@@fact version=0.1.193", "@@done"] }) });
   install.start({ target: "box" });
@@ -145,8 +145,8 @@ test("a MausBot already answering there that this app didn't set up is left alon
 
 test("failures name their step and what stopped them", async (t) => {
   await t.test("ssh refuses the key", async () => {
-    const { install, settled } = setup({ client: fakeClient({ connect: { code: 255, stderr: "maus@box: Permission denied (publickey)." } }) });
-    install.start({ target: "maus@box" });
+    const { install, settled } = setup({ client: fakeClient({ connect: { code: 255, stderr: "raven@box: Permission denied (publickey)." } }) });
+    install.start({ target: "raven@box" });
     const view = await settled();
     assert.deepEqual([view.status, view.failure.step, view.failure.code], ["failed", "connect", "ssh-auth"]);
   });
@@ -218,10 +218,10 @@ test("tunnels: up once the server answers, down with a reason and opened again, 
   const timers = { setTimeout: (fn, ms) => setTimeout(fn, Math.min(ms, 5)), clearTimeout };
   const tunnels = createSshTunnels({
     client: { forward: () => { const child = fakeChild(); children.push(child); return child; } },
-    fetch: async () => (answering ? json(200, { app: "openmausbot" }) : json(502, {})),
+    fetch: async () => (answering ? json(200, { app: "freeraven" }) : json(502, {})),
     timers,
   });
-  const ssh = { target: "box", remotePort: 8799, localPort: 47_100, folder: ".openmausbot-server" };
+  const ssh = { target: "box", remotePort: 8799, localPort: 47_100, folder: ".freeraven-server" };
   tunnels.sync([{ id: "a", ssh }, { id: "plain", origin: "https://x" }]);
   assert.equal(await tunnels.ready("a", 500), true);
   assert.deepEqual(tunnels.view(), { a: { state: "up" } });
@@ -277,23 +277,23 @@ test("an older or unreadable version there is updated to this app's, never below
 test("one install reached by another name is the entry already saved; template clones stay separate", async () => {
   const ID = "0f1e2d3c4b5a69788796a5b4c3d2e1f0";
   const installing = (id) => ["@@step package", ...(id ? [`@@fact install_id=${id}`] : []), "@@fact port=8799", "@@fact version=0.1.193", "@@done"];
-  const key = installKey({ install_id: ID, user: "maus" });
-  const saved0 = { id: "kept", name: "Box", origin: "http://127.0.0.1:47555", ssh: { target: "box", remotePort: 8799, localPort: 47_555, folder: ".openmausbot-server", install: key } };
+  const key = installKey({ install_id: ID, user: "raven" });
+  const saved0 = { id: "kept", name: "Box", origin: "http://127.0.0.1:47555", ssh: { target: "box", remotePort: 8799, localPort: 47_555, folder: ".freeraven-server", install: key } };
   // Machines cloned from one template share the machine id, host keys, host name, user and folder: only the id each
   // install wrote tells them apart.
   const template = { machine_id: "4c4c4544004d3510804bb4c04f4e3732", hostname: "ubuntu" };
 
   const same = setup({ environments: [saved0], net: fakeFetch({ signedIn: true }), client: fakeClient({ facts: withFacts(template), install: installing(ID) }) });
-  same.install.start({ target: "maus@10.0.0.5" });
+  same.install.start({ target: "raven@10.0.0.5" });
   assert.equal((await same.settled()).status, "done");
-  assert.deepEqual(same.saved, [{ id: "kept", origin: "http://127.0.0.1:47555", name: "Box", ssh: { target: "maus@10.0.0.5", remotePort: 8799, localPort: 47_555, folder: ".openmausbot-server", install: key } }]);
+  assert.deepEqual(same.saved, [{ id: "kept", origin: "http://127.0.0.1:47555", name: "Box", ssh: { target: "raven@10.0.0.5", remotePort: 8799, localPort: 47_555, folder: ".freeraven-server", install: key } }]);
   assert.deepEqual([...same.tunnels.opened.keys()], ["kept"]);
   assert.equal(same.net.calls.some((call) => call.url.endsWith("/api/auth/pairing")), false, "still signed in: no second sign-in");
 
   for (const [label, facts, input, id, environments] of [
-    ["a template clone (its own install id)", template, { target: "maus@10.0.0.6" }, "1f1e2d3c4b5a69788796a5b4c3d2e1f0", [saved0]],
+    ["a template clone (its own install id)", template, { target: "raven@10.0.0.6" }, "1f1e2d3c4b5a69788796a5b4c3d2e1f0", [saved0]],
     ["another user there", { ...template, user: "other" }, { target: "other@10.0.0.5" }, ID, [saved0]],
-    ["another folder there", template, { target: "maus@10.0.0.5", folder: "srv2" }, ID, [saved0]],
+    ["another folder there", template, { target: "raven@10.0.0.5", folder: "srv2" }, ID, [saved0]],
   ]) {
     const other = setup({ environments, client: fakeClient({ facts: withFacts(facts), install: installing(id) }) });
     other.install.start(input);
@@ -307,7 +307,7 @@ test("one install reached by another name is the entry already saved; template c
   const wiped = setup({ environments: [saved0], client: fakeClient({ facts: withFacts(template), install: installing("1f1e2d3c4b5a69788796a5b4c3d2e1f0") }) });
   wiped.install.start({ target: "box" });
   assert.equal((await wiped.settled()).status, "done");
-  assert.deepEqual([wiped.saved[0].id, wiped.saved[0].ssh.localPort, wiped.saved[0].ssh.install], ["kept", 47_555, installKey({ install_id: "1f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "maus" })]);
+  assert.deepEqual([wiped.saved[0].id, wiped.saved[0].ssh.localPort, wiped.saved[0].ssh.install], ["kept", 47_555, installKey({ install_id: "1f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "raven" })]);
   assert.deepEqual([...wiped.tunnels.opened.keys()], ["kept"]);
 
   // Saved before installs had ids: found by its target only, never by anything about the machine, and it learns the id.
@@ -317,7 +317,7 @@ test("one install reached by another name is the entry already saved; template c
   assert.equal((await learns.settled()).status, "done");
   assert.deepEqual([learns.saved[0].id, learns.saved[0].ssh.install], ["kept", key]);
   const elsewhere = setup({ environments: [old], client: fakeClient({ facts: withFacts(template), install: installing(ID) }) });
-  elsewhere.install.start({ target: "maus@10.0.0.5" });
+  elsewhere.install.start({ target: "raven@10.0.0.5" });
   assert.equal((await elsewhere.settled()).status, "done");
   assert.equal(elsewhere.saved[0].id, "new-id", "another name and no id saved: not assumed to be the same");
   // A box that couldn't write an id: the target alone, as before.
@@ -351,7 +351,7 @@ test("a connection that drops partway through says so, not that the sign-in fail
     assert.equal((await settled()).failure.code, "ssh-other");
   });
   await t.test("a refused key later on is still a refused key", async () => {
-    const { install, settled } = setup({ client: fakeClient({ drop: { install: "maus@box: Permission denied (publickey)." } }) });
+    const { install, settled } = setup({ client: fakeClient({ drop: { install: "raven@box: Permission denied (publickey)." } }) });
     install.start({ target: "box" });
     assert.equal((await settled()).failure.code, "ssh-auth");
   });
@@ -367,7 +367,7 @@ test("a home that can't run programs stops at the check, with its own reason", a
 
 test("uninstall while a setup still runs there says busy and forgets nothing", async () => {
   const client = { runs: [], async run(_target, _script, { onLine }) { onLine?.("@@fail busy Another setup is running there"); return { code: 1, stderr: "" }; } };
-  const environments = [{ id: "kept", name: "Box", origin: "http://127.0.0.1:47555", ssh: { target: "box", remotePort: 8799, localPort: 47_555, folder: ".openmausbot-server" } }];
+  const environments = [{ id: "kept", name: "Box", origin: "http://127.0.0.1:47555", ssh: { target: "box", remotePort: 8799, localPort: 47_555, folder: ".freeraven-server" } }];
   const { install, tunnels } = setup({ client, environments });
   assert.deepEqual(await install.uninstall("kept"), { ok: false, problem: "busy" });
   assert.deepEqual(tunnels.stopped, []);

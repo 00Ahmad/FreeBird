@@ -11,7 +11,7 @@ import { createUpgrades } from "./routes/upgrades.ts";
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 const fresh = (now = () => 1_000_000) => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-net-store-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-net-store-"));
   dirs.push(dir);
   return { store: new NetworkConnectorStore(join(dir, "network-connectors.json"), now), file: join(dir, "network-connectors.json") };
 };

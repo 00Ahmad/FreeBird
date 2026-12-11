@@ -89,7 +89,7 @@ export function staleUnreadThreads(group: Pick<Group, "tasks">, since: number | 
     .map((task) => task.threadId);
 }
 
-const CAUGHT_UP_KEY = "omb-room-feed-old-marks-read";
+const CAUGHT_UP_KEY = "fr-room-feed-old-marks-read";
 /** As many threads as the room's read route takes in one request. */
 const READ_BATCH = 500;
 const reading = new Set<string>();

@@ -66,7 +66,7 @@ function world(seed: number, sizes: { routines?: number; runs?: number } = {}) {
       id: at > 0 && next(8) === 0 ? routines[next(at)]!.id : `r${at}`,
       name: `Routine ${at}`,
       prompt: next(4) === 0 ? "Read C:\\Users\\ada\\notes.txt and /Users/ada/notes.txt, then report." : "Report.",
-      target: "bot", botId: `bot${next(3)}`, runOn: "maus", enabled: next(5) !== 0,
+      target: "bot", botId: `bot${next(3)}`, runOn: "raven", enabled: next(5) !== 0,
       schedule: kind === 0 ? { type: "once", at: NOW + DAY } : kind === 1 ? { type: "daily", time: "09:00", weekdays: [1, 2, 3] }
         : kind === 2 ? { type: "interval", everyMinutes: 30, anchorAt: NOW } : { type: "limit_reset", engine: "claude", repeat: "once", at: NOW + DAY },
       durationMinutes: 15,
@@ -91,7 +91,7 @@ function world(seed: number, sizes: { routines?: number; runs?: number } = {}) {
     runs.push({
       // Now and then two runs share an id.
       id: at > 0 && next(25) === 0 ? runs[next(at)]!.id : `run${at}`,
-      routineId, routineName: "Routine", target: "bot", botId: "bot0", runOn: "maus", manual: false,
+      routineId, routineName: "Routine", target: "bot", botId: "bot0", runOn: "raven", manual: false,
       scheduledFor: NOW - next(30) * DAY,
       status, createdAt,
       ...(ended === 0 ? {} : ended === 1 ? { finishedAt: createdAt } : { finishedAt: createdAt + next(3) * (DAY / 2) }),
@@ -189,7 +189,7 @@ afterAll(() => {
 type Held = { routines: Routine[]; runs: RoutineRun[] };
 /** A manager holding these routines and runs, with a clock that counts its readings. Never started, so nothing runs. */
 function managerOf(held: Held) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routine-list-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-routine-list-"));
   dirs.push(dir);
   const clock = { read: 0 };
   const manager = new RoutineManager({
@@ -374,7 +374,7 @@ describe("places that want one routine or one run no longer ask for the whole li
 
   it("what a move would carry: the runs are listed once for all the routines, with the same items", () => {
     const deps = (routines: ReturnType<typeof countingManager>) => ({
-      dataDir: join(tmpdir(), "omb-routine-list-no-such-data"), routines: () => routines.manager, calls: () => null, webhooks: () => null, appEvents: () => null, claudeCodeSkills: () => [],
+      dataDir: join(tmpdir(), "fr-routine-list-no-such-data"), routines: () => routines.manager, calls: () => null, webhooks: () => null, appEvents: () => null, claudeCodeSkills: () => [],
     }) as unknown as MoveKindsDeps;
     // Some finished runs came from a webhook: those never count among a routine's own.
     const mixed: Held = { routines: held.routines, runs: held.runs.map((run, at) => (at % 9 === 0 ? { ...run, triggerSource: "webhook" } as RoutineRun : run)) };

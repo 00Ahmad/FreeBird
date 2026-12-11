@@ -12,11 +12,11 @@ describe("the card's view of a finished run", () => {
   it("says who was asked what, what came back in which round, and that the review is judgement", () => {
     const draft = draftWorkflow(run)!;
     const view = draftView(draft.workflow, draft.layers, run);
-    expect(view.inputs).toEqual([{ name: "site", value: "https://mausbot.com", label: "site" }]);
+    expect(view.inputs).toEqual([{ name: "site", value: "https://freeraven.com", label: "site" }]);
     const [send, review] = view.steps;
     expect(send).toMatchObject({ id: "s1", kind: "delegate", exact: true, rounds: 2, reviewRounds: 1, doneWhen: expect.stringContaining("3 findings") });
     expect(send!.who!.map((one) => one.name)).toEqual(["Kiwi", "Rio", "Miso"]);
-    expect(send!.asked![0]!.text).toContain("QA round 1 for https://mausbot.com");
+    expect(send!.asked![0]!.text).toContain("QA round 1 for https://freeraven.com");
     expect(send!.back!.map((one) => [one.who, one.round])).toEqual([["Kiwi", 1], ["Rio", 1], ["Miso", 1], ["Rio", 2], ["Miso", 2]]);
     expect(review).toMatchObject({ kind: "ai", exact: false, needs: ["s1"] });
     expect(view.outcome).toBe("**Verdict:** nothing serious; every finding names the URL it checked. (Trimmed from a real run.)");
@@ -27,7 +27,7 @@ const wf = (steps: unknown[], args: Workflow["args"]): Workflow => workflowSchem
 
 describe("the person's choices", () => {
   const workflow = wf([
-    { id: "s1", kind: "shell", label: "Fetch", run: 'curl -s "$OMB_ARG_URL" -o feed.json' },
+    { id: "s1", kind: "shell", label: "Fetch", run: 'curl -s "$FR_ARG_URL" -o feed.json' },
     { id: "s2_write", kind: "ai", deterministic: false, label: "Write top.md", prompt: "Write it for {url}.", input: { $step: "s1" } },
     { id: "s2", kind: "file", label: "Write top.md", path: "top.md", content: { $step: "s2_write" } },
     { id: "s3", kind: "browser", label: "Open the page", action: "open", url: { $arg: "page" } },
@@ -48,7 +48,7 @@ describe("the person's choices", () => {
     const chosen = applyChoices(workflow, { inputs: { url: { name: "feed", value: "https://b.example/feed.json" } } }) as Workflow;
     expect(chosen.args.feed).toEqual({ default: "https://b.example/feed.json" });
     expect(chosen.args.url).toBeUndefined();
-    expect(chosen.steps[0]).toMatchObject({ run: 'curl -s "$OMB_ARG_FEED" -o feed.json' });
+    expect(chosen.steps[0]).toMatchObject({ run: 'curl -s "$FR_ARG_FEED" -o feed.json' });
     expect(chosen.steps[1]).toMatchObject({ prompt: "Write it for {feed}." });
     expect(workflowSchema.safeParse(chosen).success).toBe(true);
     expect(applyChoices(workflow, { inputs: { url: { name: "page" } } })).toEqual({ error: "There is already an input named page." });
@@ -59,7 +59,7 @@ describe("the person's choices", () => {
     { field: "AI prompt", limit: 4_000, token: "{a}", renamed: "{website}", step: (text: string) => ({ kind: "ai", deterministic: false, prompt: text }) },
     { field: "decision prompt", limit: 2_000, token: "{a}", renamed: "{website}", step: (text: string) => ({ kind: "decide", cases: ["yes"], prompt: text }) },
     { field: "check text", limit: 1_000, token: "{a}", renamed: "{website}", step: (text: string) => ({ kind: "shell", run: "echo ok", check: { says: text } }) },
-    { field: "shell command", limit: 20_000, token: "$OMB_ARG_A", renamed: "$OMB_ARG_WEBSITE", step: (text: string) => ({ kind: "shell", run: text }) },
+    { field: "shell command", limit: 20_000, token: "$FR_ARG_A", renamed: "$FR_ARG_WEBSITE", step: (text: string) => ({ kind: "shell", run: text }) },
   ];
 
   it.each(boundedFields)("explains a rename that exceeds the $field limit", ({ limit, token, step }) => {

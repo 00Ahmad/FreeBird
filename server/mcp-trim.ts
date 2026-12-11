@@ -8,7 +8,7 @@ export function normalizeResultBudget(value: number): number {
 export const QUERY_TOOL_NAME = "query_result";
 
 /** How every truncation banner starts, so a caller that rebuilds a trimmed result can find and drop it. */
-export const TRUNCATION_MARK = "⚠️ TRUNCATED by OpenMausBot";
+export const TRUNCATION_MARK = "⚠️ TRUNCATED by FreeRaven";
 
 const MIN_BUDGET = 512;
 
@@ -130,10 +130,10 @@ function heldBanner(
     if (input.short) return `${TRUNCATION_MARK}: ${kept} of your query on "${held.handle}"; the rest was NOT shown. Narrow the query.`;
     return `${TRUNCATION_MARK}: your query on "${held.handle}" returned ${fmt(input.originalChars)} chars; ${kept}. The rest was NOT shown. Narrow the query: pick fewer fields with {a: a, b: b}, slice with [0:20], or filter with [?cond]. The result is ${held.shape}.`;
   }
-  if (input.footer) return `⚠️ SHAPED by OpenMausBot: ${kept}; the rest is held as "${held.handle}" for ${QUERY_TOOL_NAME} (see the note above).`;
-  if (input.short) return `⚠️ SHAPED by OpenMausBot: ${kept}; the rest is held as "${held.handle}": call ${call} for exactly what you need.`;
+  if (input.footer) return `⚠️ SHAPED by FreeRaven: ${kept}; the rest is held as "${held.handle}" for ${QUERY_TOOL_NAME} (see the note above).`;
+  if (input.short) return `⚠️ SHAPED by FreeRaven: ${kept}; the rest is held as "${held.handle}": call ${call} for exactly what you need.`;
   const example = held.example ? ` e.g. ${held.example} or length(@).` : "";
-  return `⚠️ SHAPED by OpenMausBot: result was ${fmt(input.originalChars)} chars; ${kept}. The whole result is held as "${held.handle}" (${held.shape}). For the rest call ${call} and select only the fields and rows you need,${example} Big answers are cut too; never ask for the whole thing.`;
+  return `⚠️ SHAPED by FreeRaven: result was ${fmt(input.originalChars)} chars; ${kept}. The whole result is held as "${held.handle}" (${held.shape}). For the rest call ${call} and select only the fields and rows you need,${example} Big answers are cut too; never ask for the whole thing.`;
 }
 
 function wrap(body: string, banner: string, footer = banner): string {

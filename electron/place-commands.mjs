@@ -14,7 +14,7 @@
 import { placeKey } from "./bot-link-address.mjs";
 import { BACKGROUND_HEADERS } from "./cloud-power.mjs";
 
-const IDENTITY = "/.well-known/openmausbot/environment";
+const IDENTITY = "/.well-known/freeraven/environment";
 const COMMANDS = "/api/bot-link/commands";
 const KEY = /^s[0-9a-f]{8}$/u;
 

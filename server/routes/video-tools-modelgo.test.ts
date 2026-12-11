@@ -13,7 +13,7 @@ const KEY = "modelgo-secret-key";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 const MODELGO: VideoCredentials = { modelgo: { key: KEY } };
 const UNIFIED: VideoCredentials = { ...MODELGO, videoGen: { provider: "modelgo", model: "unified-video-1" } };
-const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "omb-video-modelgo-")));
+const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "fr-video-modelgo-")));
 
 function setup(cfg: VideoCredentials = MODELGO) {
   const fake = fakeModelgo();
@@ -169,7 +169,7 @@ describe("generate_video on a ModelGo key, on the unified video API for a model 
     t.fake.script.duration = 5;
     expect(text(await t.make({ save_as: "a.mp4" }))).toContain("Saved a.mp4 (5 s, 720p, 16:9), made by unified-video-1 on ModelGo for $0.25.");
     expect(t.posts()).toEqual([{
-      method: "POST", host: "api.modelgo.ai", path: "/v1/modelgo/videos", keyed: true, idempotencyKey: expect.stringMatching(/^omb-[\w-]{36}$/),
+      method: "POST", host: "api.modelgo.ai", path: "/v1/modelgo/videos", keyed: true, idempotencyKey: expect.stringMatching(/^fr-[\w-]{36}$/),
       body: { model: "unified-video-1", prompt: "an owl lands on a brass compass", duration: 5, resolution: "720p", aspect_ratio: "16:9" },
     }]);
     expect(t.spentToday()).toBeCloseTo(0.25);

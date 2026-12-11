@@ -1,7 +1,7 @@
 // Which of a Claude turn's MCP mounts answer the CLI from their last answers while the real server starts
 // (mcp-list-front.ts), and where those answers are kept: per bot, per server, per configuration. The slow ones only:
-// connected apps, the host computer's driver and the bot's own (the person's) servers, each behind one of OpenMausBot's
-// stdio proxies. A team member's own apps are left out: they are that member's, and the file is the bot's. OpenMausBot's own servers answer in a few hundred ms, and some list only during a turn, so they always
+// connected apps, the host computer's driver and the bot's own (the person's) servers, each behind one of FreeRaven's
+// stdio proxies. A team member's own apps are left out: they are that member's, and the file is the bot's. FreeRaven's own servers answer in a few hundred ms, and some list only during a turn, so they always
 // answer themselves. A server the CLI reaches by URL, or one mounted without a proxy (a result budget of 0), has no proxy
 // to answer for it and is not covered.
 import { createHash } from "node:crypto";

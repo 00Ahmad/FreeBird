@@ -33,10 +33,10 @@ let recorder: EventRecorder | undefined;
 
 beforeEach(() => {
   ensureDirs();
-  scratch = mkdtempSync(join(tmpdir(), "omb-grok-agent-store-"));
+  scratch = mkdtempSync(join(tmpdir(), "fr-grok-agent-store-"));
   vi.stubGlobal("fetch", async (url: string) => {
     if (String(url).endsWith("/v1/me")) {
-      return new Response(JSON.stringify({ apiKeyName: "OpenMausBot", createdAt: "2026-12-01", userEmail: "paid@example.com" }), { status: 200 });
+      return new Response(JSON.stringify({ apiKeyName: "FreeRaven", createdAt: "2026-12-01", userEmail: "paid@example.com" }), { status: 200 });
     }
     return new Response(JSON.stringify({ items: [{ id: "composer-2.5", displayName: "Composer 2.5" }] }), { status: 200 });
   });
@@ -48,7 +48,7 @@ afterEach(async () => {
   instance = undefined;
   recorder = undefined;
   vi.unstubAllGlobals();
-  delete process.env.OMB_GROK_BUILD_TEST_SDK;
+  delete process.env.FR_GROK_BUILD_TEST_SDK;
   await removeTempDir(scratch);
 });
 
@@ -663,7 +663,7 @@ export const Cursor = { auth: { async login() { return {}; } } };
 
 describe("GrokBuildDriver corrupt checkpoint recovery", () => {
   async function startWithRealStoreSdk(sdkPath: string) {
-    process.env.OMB_GROK_BUILD_TEST_SDK = sdkPath;
+    process.env.FR_GROK_BUILD_TEST_SDK = sdkPath;
     instance = await GrokBuildDriver.create({
       instanceId: `grok-build-recovery-${Math.random().toString(36).slice(2)}`,
       displayName: undefined,
@@ -672,7 +672,7 @@ describe("GrokBuildDriver corrupt checkpoint recovery", () => {
         HOME: scratch,
         USERPROFILE: scratch,
         CURSOR_API_KEY: "key_paid_account_p2p2",
-        OPENMAUSBOT_PROBE_LOCAL_INJECT: "0",
+        FREERAVEN_PROBE_LOCAL_INJECT: "0",
       },
       config: GrokBuildDriver.decodeConfig({}),
     });

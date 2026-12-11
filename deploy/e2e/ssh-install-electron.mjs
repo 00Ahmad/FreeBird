@@ -5,7 +5,7 @@
 // Pick the host → install → paired → open it → quit and launch again → still signed in through a reopened tunnel →
 // Update from its row → Uninstall, confirmed.
 //   pnpm build && pnpm build:server
-//   OMB_SSH_INSTALL_ELECTRON_E2E=1 node deploy/e2e/ssh-install-electron.mjs [--keep] [--shots DIR]
+//   FR_SSH_INSTALL_ELECTRON_E2E=1 node deploy/e2e/ssh-install-electron.mjs [--keep] [--shots DIR]
 // Needs Docker and the internet inside the container (nodejs.org, npmjs.com). The app's own sockets may reach only
 // this computer. Its windows show on screen while it runs.
 import assert from "node:assert/strict";
@@ -19,8 +19,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { startBox } from "./ssh-box.mjs";
 
-if (process.env.OMB_SSH_INSTALL_ELECTRON_E2E !== "1") {
-  console.log("Set OMB_SSH_INSTALL_ELECTRON_E2E=1 to run the desktop app against a throwaway Docker container.");
+if (process.env.FR_SSH_INSTALL_ELECTRON_E2E !== "1") {
+  console.log("Set FR_SSH_INSTALL_ELECTRON_E2E=1 to run the desktop app against a throwaway Docker container.");
   process.exit(0);
 }
 const { values: args } = parseArgs({ options: { keep: { type: "boolean", default: false }, shots: { type: "string" } } });
@@ -34,7 +34,7 @@ const PORTS = [38811, 48811, 58811];
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const log = (line) => console.log(`[ssh-electron] ${line}`);
 
-const root = realpathSync(mkdtempSync(join(tmpdir(), "omb-ssh-electron-")));
+const root = realpathSync(mkdtempSync(join(tmpdir(), "fr-ssh-electron-")));
 const paths = { home: join(root, "home"), tmp: join(root, "tmp"), data: join(root, "data"), userData: join(root, "user-data"), stage: join(root, "stage"), evidence: join(root, "evidence") };
 for (const dir of [paths.home, paths.tmp, paths.data, paths.userData, paths.evidence]) mkdirSync(dir, { recursive: true });
 const secret = randomBytes(24).toString("hex");
@@ -46,7 +46,7 @@ function stage(version) {
   cpSync(join(ROOT_DIR, "electron"), join(app, "electron"), { recursive: true, filter: (source) => !/\.test\.|node-test\.|[\\/]node_modules([\\/]|$)/.test(source) });
   mkdirSync(join(app, "src", "locales"), { recursive: true });
   for (const file of readdirSync(join(ROOT_DIR, "src", "locales"))) if (file.endsWith(".json") && file !== "source-hashes.json") cpSync(join(ROOT_DIR, "src", "locales", file), join(app, "src", "locales", file));
-  writeFileSync(join(app, "package.json"), JSON.stringify({ name: "openmausbot-ssh-e2e", productName: "OpenMausBot SSH e2e", version, type: "module", main: "entry.mjs" }));
+  writeFileSync(join(app, "package.json"), JSON.stringify({ name: "freeraven-ssh-e2e", productName: "FreeRaven SSH e2e", version, type: "module", main: "entry.mjs" }));
   cpSync(join(ROOT_DIR, "deploy", "e2e", "ssh-install-electron-entry.mjs"), join(app, "entry.mjs"));
   const portsFile = join(app, "electron", "desktop-ports.mjs");
   const ports = readFileSync(portsFile, "utf8");
@@ -66,8 +66,8 @@ async function launch(version) {
   rmSync(join(paths.userData, "DevToolsActivePort"), { force: true });
   const env = {
     PATH: ["/usr/bin", "/bin", "/usr/sbin", "/sbin", dirname(process.execPath)].join(":"), HOME: paths.home, CFFIXED_USER_HOME: paths.home, TMPDIR: paths.tmp,
-    LANG: "en_US.UTF-8", OMB_DATA_DIR: paths.data, OMB_TEST_SEALED_PATH: "1", OMB_DISABLE_ANNOUNCEMENTS: "1", OMB_BENCH_EGRESS_LOG: join(root, "egress.log"),
-    NODE_OPTIONS: `--require ${staged.blocker}`, OMB_SSH_E2E: JSON.stringify({ root, resources: staged.resources, blocker: staged.blocker, secret }),
+    LANG: "en_US.UTF-8", FR_DATA_DIR: paths.data, FR_TEST_SEALED_PATH: "1", FR_DISABLE_ANNOUNCEMENTS: "1", FR_BENCH_EGRESS_LOG: join(root, "egress.log"),
+    NODE_OPTIONS: `--require ${staged.blocker}`, FR_SSH_E2E: JSON.stringify({ root, resources: staged.resources, blocker: staged.blocker, secret }),
     // Linux: the X server to draw on and its cookie (xvfb-run sets both; HOME is replaced, so ~/.Xauthority isn't found).
     ...Object.fromEntries(["DISPLAY", "XAUTHORITY"].filter((name) => process.env[name]).map((name) => [name, process.env[name]])),
   };
@@ -157,7 +157,7 @@ try {
   log(`machine ${box.name} up; launching the app as ${OLD}`);
   await launch(OLD);
   await until(`document.readyState === "complete" && Boolean(document.querySelector("#root > *"))`, { what: "the app's first page", ms: 120_000 });
-  await inPage(`localStorage.setItem("omb-analytics-opt-out", "1"); localStorage.setItem("omb-email-gate", "skipped"); localStorage.setItem("omb-simple-mode-prompt", "1"); true`);
+  await inPage(`localStorage.setItem("fr-analytics-opt-out", "1"); localStorage.setItem("fr-email-gate", "skipped"); localStorage.setItem("fr-simple-mode-prompt", "1"); true`);
 
   log("1. Settings → Devices → Add a device → Your own server → e2e-box → Set up");
   await openDevices();
@@ -180,7 +180,7 @@ try {
   assert.ok(saved, "saved with its ssh details");
   const origin = saved.origin;
   const cookies = await main(`return (await electron.session.defaultSession.cookies.get({ url: ${JSON.stringify(origin)} })).map((cookie) => cookie.name);`);
-  assert.ok(cookies.some((name) => name.startsWith("omb_session_")), `paired with a session cookie (${cookies})`);
+  assert.ok(cookies.some((name) => name.startsWith("fr_session_")), `paired with a session cookie (${cookies})`);
 
   log("2. Open it: the window lands on the server, signed in");
   await click("[data-setup-open]");
@@ -209,8 +209,8 @@ try {
   await click(`[data-device-details="${node}"] [data-device-action="setup-again"]`);
   assert.equal(await until(`document.querySelector("[data-setup-ready]") ? "ready" : document.querySelector("[data-setup-failure]")?.textContent ?? ""`, { ms: 600_000, what: "the update to finish" }), "ready");
   await shot("06-updated");
-  assert.equal(JSON.parse(box.asMaus("curl -fsS http://127.0.0.1:8799/api/health")).version, NEW);
-  assert.equal(box.asMaus("readlink ~/.openmausbot-server/previous").trim(), `app/${OLD}`);
+  assert.equal(JSON.parse(box.asRaven("curl -fsS http://127.0.0.1:8799/api/health")).version, NEW);
+  assert.equal(box.asRaven("readlink ~/.freeraven-server/previous").trim(), `app/${OLD}`);
   await click("[data-setup-done]");
   await until(`Boolean(document.querySelector('[data-device-node="${node}"]'))`, { what: "the server's row after the update" });
   if (!(await inPage(`Boolean(document.querySelector('[data-device-details="${node}"]'))`))) await click(`[data-device-node="${node}"]`);
@@ -230,7 +230,7 @@ try {
   await until(`!document.querySelector('[data-device-node="${node}"]')`, { ms: 120_000, what: "the row to go" });
   await shot("07-uninstalled");
   assert.ok(!environments().environments.some((entry) => entry.id === saved.id), "forgotten here");
-  const left = box.asMaus("ls -A ~/.openmausbot-server; ls ~/.config/systemd/user/ 2>/dev/null || true").trim().split("\n");
+  const left = box.asRaven("ls -A ~/.freeraven-server; ls ~/.config/systemd/user/ 2>/dev/null || true").trim().split("\n");
   assert.deepEqual(left.filter((line) => line && line !== "default.target.wants"), ["data", "logs"]);
   const egress = existsSync(join(root, "egress.log")) ? readFileSync(join(root, "egress.log"), "utf8").split("\n").filter((line) => line.includes("blocked")) : [];
   log(`   the app's own blocked attempts to reach beyond this computer: ${egress.length}`);

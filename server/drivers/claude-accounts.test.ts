@@ -71,7 +71,7 @@ function calls(dir: string): Array<{ args: string[]; configDir: string; home: st
 
 beforeEach(() => {
   ensureDirs();
-  scratch = mkdtempSync(join(tmpdir(), "omb-claude-accounts-"));
+  scratch = mkdtempSync(join(tmpdir(), "fr-claude-accounts-"));
   cli = join(scratch, "fake-claude.mjs");
   writeFileSync(cli, FAKE_CLI, { mode: 0o755 });
   vi.stubEnv("CLAUDE_CONFIG_DIR", "");
@@ -254,7 +254,7 @@ describe("a Team Cloud never runs anyone's turn on a subscription token from out
   });
 
   it("drops a token from the server's ~/.claude/settings.json env on a Team Cloud", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-team-oauth-"));
+    const home = mkdtempSync(join(tmpdir(), "fr-team-oauth-"));
     try {
       mkdirSync(join(home, ".claude"), { recursive: true });
       writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ env: { ...token, ANTHROPIC_BASE_URL: "https://gateway.example" } }));

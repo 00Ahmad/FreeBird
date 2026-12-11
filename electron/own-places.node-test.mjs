@@ -33,7 +33,7 @@ function setup(over = {}) {
     local: async (route) => {
       f.local.push(route);
       if (route === "/api/config") return response(200, { features: { allPlaces: f.flag } });
-      if (route === "/.well-known/openmausbot/environment") return response(200, { environmentId: SELF });
+      if (route === "/.well-known/freeraven/environment") return response(200, { environmentId: SELF });
       return response(200, { bots: [bot("here", "Here")] });
     },
     cloudFetch: async () => { f.cloudAsked += 1; return response(200, { bots: [bot("nova", "Nova")], sections: ["Lab"], together: { newBot: true } }); },
@@ -47,7 +47,7 @@ function setup(over = {}) {
         const at = new URL(url), server = f.servers[at.origin];
         f.asked.push([at.origin, at.pathname, init]);
         if (!server || server.down) throw new Error("unreachable");
-        if (at.pathname === "/.well-known/openmausbot/environment") return response(200, { environmentId: server.environmentId, capabilities: server.desktop ? { selfUpdate: "desktop-managed" } : { selfUpdate: "operator" } });
+        if (at.pathname === "/.well-known/freeraven/environment") return response(200, { environmentId: server.environmentId, capabilities: server.desktop ? { selfUpdate: "desktop-managed" } : { selfUpdate: "operator" } });
         if (at.pathname === "/api/auth/session") return response(server.session.status, server.session.body);
         if (at.pathname === "/api/bots") return response(server.botsStatus ?? 200, server.botsBody ?? { bots: server.bots, sections: ["Ops"], together: { newBot: true } });
         return response(404, {});
@@ -88,8 +88,8 @@ test("a server that says this sign-in is its one owner's is listed with its bots
   assert.equal(JSON.stringify(state).includes("example.test"), false, "no address reaches a page");
   assert.equal(f.asked.some(([origin, path]) => origin !== A && path === "/api/bots"), false, "bots are read only where ownership was proved");
   assert.deepEqual(f.seen.pins, { a: ID_A }, "only the proved server's identity is kept");
-  for (const [, path, init] of f.asked) assert.deepEqual([init.credentials, init.redirect], [path === "/.well-known/openmausbot/environment" ? "omit" : "include", "error"], "who answers is asked with no sign-in; then this window's own, never followed elsewhere");
-  for (const origin of [A, B]) assert.equal(f.asked.find(([at]) => at === origin)[1], "/.well-known/openmausbot/environment", "who answers is asked before this window's sign-in goes there");
+  for (const [, path, init] of f.asked) assert.deepEqual([init.credentials, init.redirect], [path === "/.well-known/freeraven/environment" ? "omit" : "include", "error"], "who answers is asked with no sign-in; then this window's own, never followed elsewhere");
+  for (const origin of [A, B]) assert.equal(f.asked.find(([at]) => at === origin)[1], "/.well-known/freeraven/environment", "who answers is asked before this window's sign-in goes there");
   assert.equal(f.together.state("cloud").places, undefined, "My Cloud's page is told nothing of another server");
   assert.deepEqual(f.together.ownPlaces().place(KEY_A), { id: "a", origin: A, name: "Server a", environmentId: ID_A, state: "ready" });
   assert.equal(f.together.ownPlaces().row(KEY_A, "ada").id, "ada");
@@ -145,7 +145,7 @@ test("another server answering at a saved address is dropped and never takes the
   const since = f.asked.length;
   f.later();
   assert.deepEqual(f.servers_(await f.look()), [], "still dropped a minute on");
-  assert.deepEqual(f.asked.slice(since).map(([, path, init]) => [path, init.credentials]), [["/.well-known/openmausbot/environment", "omit"]], "the other server is never sent this window's sign-in");
+  assert.deepEqual(f.asked.slice(since).map(([, path, init]) => [path, init.credentials]), [["/.well-known/freeraven/environment", "omit"]], "the other server is never sent this window's sign-in");
   // Signed out too, the changed identity is seen: the descriptor is public.
   f.servers[A].session = { status: 401, body: {} };
   f.later();
@@ -335,7 +335,7 @@ test("each place is asked at most once a minute, and never while the window is n
 });
 
 test("a server set up over ssh is asked only while its tunnel is up", async () => {
-  const f = setup({ environments: [saved("s", TUNNEL, { ssh: { target: "box", remotePort: 3000, localPort: 47001, folder: "~/mausbot" } })], servers: { [TUNNEL]: own(ID_A) }, tunnels: { s: { state: "connecting" } } });
+  const f = setup({ environments: [saved("s", TUNNEL, { ssh: { target: "box", remotePort: 3000, localPort: 47001, folder: "~/freeraven" } })], servers: { [TUNNEL]: own(ID_A) }, tunnels: { s: { state: "connecting" } } });
   assert.deepEqual(f.servers_(await f.look()), []);
   assert.deepEqual(f.asked, [], "never while the tunnel is not up: something else may hold that port");
   f.tunnels = {};

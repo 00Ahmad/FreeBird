@@ -1,6 +1,6 @@
 # Italian (it) style guide and glossary
 
-This guide sets the voice, mechanics and terminology for OpenMausBot in
+This guide sets the voice, mechanics and terminology for FreeRaven in
 Italian. It extends [`localization.md`](localization.md), which covers the
 catalog workflow and checks. When this guide and the English source disagree
 about meaning, English wins. When they disagree about wording, this guide wins.
@@ -135,7 +135,7 @@ logs, developer or CLI errors, emails sent by the control plane, the docs site
   “le skill di {name}”, not “del {name}” or “al {name}”. A bot can have any
   name, and an articulated preposition breaks on feminine names or vowels.
 - **Products with a fixed gender take their natural article** (or none when
-  idiomatic in Italian): “Claude”, “Codex”, “OpenMausBot”, “il Cloud”. Avoid
+  idiomatic in Italian): “Claude”, “Codex”, “FreeRaven”, “il Cloud”. Avoid
   articulated prepositions before `{engine}`, `{app}` or `{provider}` when
   possible, since values may begin with a vowel, `s+consonant`, or `z`
   (prefer “l'account di {provider}”, “il limite di {engine}” over “del
@@ -150,7 +150,7 @@ logs, developer or CLI errors, emails sent by the control plane, the docs site
 
 ### Grammatical gender of product nouns
 
-Masculine: `il bot`, `il Cloud`, `MausBot Cloud`, `il desktop`, `il browser`,
+Masculine: `il bot`, `il Cloud`, `FreeRaven Cloud`, `il desktop`, `il browser`,
 `il backup`, `il fork`, `il login`, `il webhook`, `il playbook`, `il plugin`,
 `il Marketplace`, `il trigger`, `il modello`, `il provider`, `il piano`,
 `il server`, `il portachiavi`, `il reparto`.
@@ -186,7 +186,7 @@ English avoids an internal word on everyday screens, Italian avoids it too:
 
 Everyday screens are the key prefixes listed in `everyday-words.test.ts`:
 chat, composer, approvals, sign-in, Today, notifications, the sidebar, the bot
-panel, the Screen panel, MausBot Cloud flows, routines and automations, the
+panel, the Screen panel, FreeRaven Cloud flows, routines and automations, the
 team map, Apps, and the Settings pages shown in Simple mode. On technical
 screens, translate faithfully whatever English says (`server`, `VM locale`,
 `VPS` are fine there).
@@ -210,11 +210,11 @@ These stay unchanged in every Italian string:
 
 | Name | Why |
 |---|---|
-| OpenMausBot, MausBot | Product names. Never write `OMB` or another app's name (`vocabulary.test.ts`). |
-| MausBot Cloud | Product name. `vocabulary.test.ts` requires it verbatim in every translation whose English contains it. Never write `OpenMausBot Cloud` or `MausBot Pro`. |
-| Cloud (short for MausBot Cloud) | Product name, masculine: “il Cloud”, “nel Cloud”. Generic cloud infrastructure is lowercase `cloud`: “desktop cloud”. |
+| FreeRaven, FreeRaven | Product names. Never write `FR` or another app's name (`vocabulary.test.ts`). |
+| FreeRaven Cloud | Product name. `vocabulary.test.ts` requires it verbatim in every translation whose English contains it. Never write `FreeRaven Cloud` or `FreeRaven Pro`. |
+| Cloud (short for FreeRaven Cloud) | Product name, masculine: “il Cloud”, “nel Cloud”. Generic cloud infrastructure is lowercase `cloud`: “desktop cloud”. |
 | Boat | Name of a third-party provider. Write it only where English says Boat; `vocabulary.test.ts` fails otherwise. |
-| Jev, Maus | Product feature or character names. |
+| Jev, Raven | Product feature or character names. |
 | Claude, Claude Code, ChatGPT, Codex, Grok, Gemini, Cursor, OpenCode, Antigravity, OpenAI, Anthropic, xAI, OpenRouter, Ollama, Groq, Cerebras | Third-party product and company names. |
 | Slack, Discord, Telegram, WhatsApp, Gmail, Notion, GitHub, Chrome, Tailscale, Cloudflare Tunnel, Docker, Podman, Whop, Product Hunt | Third-party product names. |
 | Admin, and labels inside the Admin console | The Admin console is not localized, so pointers keep its English labels. |
@@ -253,7 +253,7 @@ the whole catalog consistently.
 | chat (the screen) | chat | The chat surface: “nella chat”, “Apri la chat”. A single thread is a `conversazione`. |
 | Chief of Staff | Chief of Staff | Keep consistent across role labels. |
 | clear | cancella / svuota / reimposta | Never `chiarire`. |
-| Cloud (MausBot Cloud) | Cloud | Masculine: “il Cloud”. Generic cloud → `cloud`. |
+| Cloud (FreeRaven Cloud) | Cloud | Masculine: “il Cloud”. Generic cloud → `cloud`. |
 | cloud desktop | desktop cloud | Never “computer nel cloud”. |
 | company | azienda | Organization → `organizzazione`. |
 | computer | computer | “This computer” → “Questo computer”; “this Mac” → “questo Mac”. |
@@ -296,7 +296,7 @@ the whole catalog consistently.
 | private desktop | desktop privato | |
 | provider | provider | Masculine, invariable (`il provider`, `i provider`). Never `fornitore`. |
 | Quit (app menu) | Esci da {app} | `native.role.quitApp` (and `native.role.quit` → “Esci”). |
-| Quit (tray) | Chiudi OpenMausBot | `native.tray.quit` (distinct from the app menu label). |
+| Quit (tray) | Chiudi FreeRaven | `native.tray.quit` (distinct from the app menu label). |
 | remove | rimuovi | Takes an item out without destroying the underlying object. |
 | retry, try again | Riprova | |
 | room (group chat) | chat di gruppo | Product rooms only. Feminine: “la chat di gruppo”, “le chat di gruppo”; never `stanza` or bare `room`. When English “room” means space or server capacity (for example `server.room.wait`, “make room”), translate as `spazio` (or `memoria` for RAM). |

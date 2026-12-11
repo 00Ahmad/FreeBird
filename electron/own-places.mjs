@@ -166,7 +166,7 @@ export function createOwnPlaces({ environments, fetch: fetchImpl, local, tunnels
       try {
         const config = await get("/api/config");
         if (record(config)) flag = config.features?.allPlaces === true;
-        if (flag && !self) { const id = (await get("/.well-known/openmausbot/environment"))?.environmentId; self = typeof id === "string" && id ? id : null; }
+        if (flag && !self) { const id = (await get("/.well-known/freeraven/environment"))?.environmentId; self = typeof id === "string" && id ? id : null; }
       } catch {}
       flagAsking = null;
       const is = flag && Boolean(self);
@@ -196,7 +196,7 @@ export function createOwnPlaces({ environments, fetch: fetchImpl, local, tunnels
     const server = serverRequests(entry, fetchImpl), get = (route) => server.request("GET", route, { timeoutMs: TIMEOUT_MS }).then(answered);
     // Who answers there, asked with no sign-in: this window's goes only to the server pinned for that entry.
     let session, described;
-    try { described = await fetchImpl(`${entry.origin}/.well-known/openmausbot/environment`, { redirect: "error", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } }).then(answered); } catch { return failing(); }
+    try { described = await fetchImpl(`${entry.origin}/.well-known/freeraven/environment`, { redirect: "error", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: "application/json" } }).then(answered); } catch { return failing(); }
     const environmentId = described.ok && typeof described.body?.environmentId === "string" && ENVIRONMENT_ID.test(described.body.environmentId) ? described.body.environmentId : null;
     if (!environmentId) return failing();
     if (environmentId === self || (pin && environmentId !== pin)) return { drop: true };

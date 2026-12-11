@@ -38,8 +38,8 @@ const STANDING: Record<string, Partial<SessionRecord>> = {
 };
 
 // The Cloud stand-ins here answer over plain http on this machine, which a server takes only under this switch.
-beforeAll(() => { process.env.OMB_TEST_LOOPBACK_CLOUD = "1"; });
-afterAll(() => { delete process.env.OMB_TEST_LOOPBACK_CLOUD; });
+beforeAll(() => { process.env.FR_TEST_LOOPBACK_CLOUD = "1"; });
+afterAll(() => { delete process.env.FR_TEST_LOOPBACK_CLOUD; });
 
 /** `id`: the place's identity (its label's own by default), so one set up again at the same address answers as another. */
 function place(label: string, kind: PlaceKind, id = `${label}-environment`) {
@@ -93,7 +93,7 @@ function place(label: string, kind: PlaceKind, id = `${label}-environment`) {
     http = createServer((req, res) => {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       requests.push(`${req.method} ${url.pathname}`);
-      if (url.pathname === "/.well-known/openmausbot/environment") return json(res, 200, { environmentId: answersAs ?? id });
+      if (url.pathname === "/.well-known/freeraven/environment") return json(res, 200, { environmentId: answersAs ?? id });
       // What a real server's request layer does first: a link's or a one-time pairing's sign-in reaches its own routes only.
       const who = auth(req);
       if (who.kind === "session") { const narrowed = linkSessionRefusal(who.session, req.method ?? "GET", url.pathname); if (narrowed) return json(res, 403, { error: narrowed }); }
@@ -293,11 +293,11 @@ describe("a server links My Cloud when its owner's app asks", () => {
     expect(cloud.live()).toEqual([]);
     // Only a Cloud's own kind of address: https, and plain http to this machine only under a test's switch.
     expect((await server.fetch("PUT", DIAL_PATH, { on: true, origin: "http://203.0.113.4", invite: await invite(), name: "Box", cloud: cloud.self }, "owner")).status).toBe(400);
-    delete process.env.OMB_TEST_LOOPBACK_CLOUD;
+    delete process.env.FR_TEST_LOOPBACK_CLOUD;
     try {
       const plain = await server.fetch("PUT", DIAL_PATH, { on: true, origin: cloudOrigin, invite: await invite(), name: "Box", cloud: cloud.self }, "owner");
       expect([plain.status, plain.body.error]).toEqual([400, expect.stringContaining("https")]);
-    } finally { process.env.OMB_TEST_LOOPBACK_CLOUD = "1"; }
+    } finally { process.env.FR_TEST_LOOPBACK_CLOUD = "1"; }
     expect(server.link.on()).toBe(false);
   });
 

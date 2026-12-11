@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, readFileSync, statSync, utimesSync } from "
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../../scripts/control-fr.ts";
 import { readRegistry } from "../testing/registry.ts";
 import { AGE_MS, sweepThreadLogs } from "./thread-log-sweep.ts";
 
@@ -11,7 +11,7 @@ it.skipIf(process.platform === "win32")("a conversation whose logs were trimmed 
   // Each turn's engine exits once it answers, so the next turn relaunches it with --resume.
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_EXIT_AFTER_TURN: "1" });
   try {
-    const control = (args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+    const control = (args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
     const api = async (method: string, path: string, body?: unknown) => {
       const response = await fetch(`${fixture.info.url}${path}`, { method, headers: { "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       expect(response.ok).toBe(true);

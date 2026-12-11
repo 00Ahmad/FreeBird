@@ -18,8 +18,8 @@ describe("the commands grant as the local server hears it", () => {
     f.fact.observe({ terminal: false, paused: false });
     f.fact.observe(null);
     expect(f.posted).toEqual([
-      { type: "openmausbot:link-commands", on: true },
-      { type: "openmausbot:link-commands", on: false },
+      { type: "freeraven:link-commands", on: true },
+      { type: "freeraven:link-commands", on: false },
     ]);
   });
 
@@ -31,7 +31,7 @@ describe("the commands grant as the local server hears it", () => {
     f.proc = { postMessage: (message) => f.posted.push(message) };
     f.fact.serverStarted();
     f.fact.serverStarted();
-    expect(f.posted).toEqual([{ type: "openmausbot:link-commands", on: true }, { type: "openmausbot:link-commands", on: true }]);
+    expect(f.posted).toEqual([{ type: "freeraven:link-commands", on: true }, { type: "freeraven:link-commands", on: true }]);
   });
 
   it("names each server of the person's own that is lent the terminal by its place key, and tells a change to them alone", () => {
@@ -44,10 +44,10 @@ describe("the commands grant as the local server hears it", () => {
     f.fact.observe({ terminal: true, paused: false, serverCommands: [attic, "", 7, null] });
     f.fact.observe({ terminal: true, paused: true, serverCommands: [attic] });
     expect(f.posted).toEqual([
-      { type: "openmausbot:link-commands", on: false, places: { cloud: false, [key(garage)]: true } },
-      { type: "openmausbot:link-commands", on: false, places: { cloud: false, [key(garage)]: true, [key(attic)]: true } },
-      { type: "openmausbot:link-commands", on: true, places: { cloud: true, [key(attic)]: true } },
-      { type: "openmausbot:link-commands", on: false },
+      { type: "freeraven:link-commands", on: false, places: { cloud: false, [key(garage)]: true } },
+      { type: "freeraven:link-commands", on: false, places: { cloud: false, [key(garage)]: true, [key(attic)]: true } },
+      { type: "freeraven:link-commands", on: true, places: { cloud: true, [key(attic)]: true } },
+      { type: "freeraven:link-commands", on: false },
     ]);
     expect(key(garage)).toMatch(/^s[0-9a-f]{8}$/u);
   });
@@ -57,6 +57,6 @@ describe("the commands grant as the local server hears it", () => {
     f.fact.observe({ terminal: true, paused: false });
     f.fact.observe({ terminal: true, paused: false, serverCommands: [] });
     f.fact.observe({ terminal: true, paused: false, serverCommands: "all" });
-    expect(f.posted).toEqual([{ type: "openmausbot:link-commands", on: true }]);
+    expect(f.posted).toEqual([{ type: "freeraven:link-commands", on: true }]);
   });
 });

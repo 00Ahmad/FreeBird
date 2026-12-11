@@ -81,7 +81,7 @@ screen call is not performed, from what holds at that moment:
   every one of these as the gate's refusal, and each fits the 300 characters a
   fallback hands the model.
 
-Waiting is bounded by the computer wait ceiling (`OMB_COMPUTER_WAIT_MAX_MS`,
+Waiting is bounded by the computer wait ceiling (`FR_COMPUTER_WAIT_MAX_MS`,
 30 minutes by default). At the ceiling the turn parks instead of failing, and
 its root continues on its own when the computer is free. Cancellation checks
 the exact turn generation.

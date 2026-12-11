@@ -42,9 +42,9 @@ describe("CodexDriver turns (fake app-server)", () => {
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       expect(seen.argv.join(" ")).toContain("model_providers.openai_chatgpt_plan.auth.command=");
       expect(seen.argv.join(" ")).not.toContain("model_providers.openai_chatgpt_plan.env_key=");
-      expect(seen.env.OPENMAUSBOT_CHATGPT_TOKEN).toBeUndefined();
+      expect(seen.env.FREERAVEN_CHATGPT_TOKEN).toBeUndefined();
       const thread = seen.calls.find((call: { method: string }) => call.method === "thread/start");
-      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(expect.arrayContaining(["OMB_CODEX_AUTH_SECRET", "OMB_CODEX_AUTH_SOCKET"]));
+      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(expect.arrayContaining(["FR_CODEX_AUTH_SECRET", "FR_CODEX_AUTH_SOCKET"]));
     });
 
     it("gives the bot box the token socket, since the box's /tmp is its own", async () => {
@@ -61,8 +61,8 @@ describe("CodexDriver turns (fake app-server)", () => {
         await fx.instance.adapter.sendTurn({ threadId: "plan-box", text: "go", model: "gpt-6.1-sol" });
         expect(await fx.recorder.until((event) => event.type === "turn.completed" && event.threadId === "plan-box")).toMatchObject({ ok: true });
         const appServer = spawns.find(([, args]) => args.includes("app-server"))?.[2];
-        expect(appServer?.env?.OMB_CODEX_AUTH_SOCKET).toBeTruthy();
-        expect(appServer?.box).toEqual({ engine: "codex", rw: [appServer!.env!.OMB_CODEX_AUTH_SOCKET] });
+        expect(appServer?.env?.FR_CODEX_AUTH_SOCKET).toBeTruthy();
+        expect(appServer?.box).toEqual({ engine: "codex", rw: [appServer!.env!.FR_CODEX_AUTH_SOCKET] });
       } finally {
         spawnSpy.mockRestore();
       }
@@ -80,9 +80,9 @@ describe("CodexDriver turns (fake app-server)", () => {
       await fx.recorder.until(event => event.type === "request.opened");
       const seen = JSON.parse(readFileSync(dump, "utf8"));
       const getToken = () => new Promise<string>((resolve) => {
-        const socket = createConnection(seen.env.OMB_CODEX_AUTH_SOCKET);
+        const socket = createConnection(seen.env.FR_CODEX_AUTH_SOCKET);
         let data = "";
-        socket.on("connect", () => socket.write(`${seen.env.OMB_CODEX_AUTH_SECRET}\n`));
+        socket.on("connect", () => socket.write(`${seen.env.FR_CODEX_AUTH_SECRET}\n`));
         socket.on("data", chunk => { data += chunk.toString(); });
         socket.on("error", () => resolve(""));
         socket.on("close", () => resolve(data));
@@ -111,16 +111,16 @@ describe("CodexDriver turns (fake app-server)", () => {
       expect(argv).not.toContain("mcp_servers.whop.url");
       expect(argv).not.toContain("tok-whop");
       const settings = JSON.parse(seen.env[fx.record("whop")]);
-      expect(JSON.parse(settings.OMB_REMOTE_MCP_SERVER)).toEqual(whop);
-      expect(JSON.parse(settings.OMB_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop" });
+      expect(JSON.parse(settings.FR_REMOTE_MCP_SERVER)).toEqual(whop);
+      expect(JSON.parse(settings.FR_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop" });
       expect(envVars("legacy")).toEqual(expect.arrayContaining(["ELECTRON_RUN_AS_NODE", fx.record("legacy")]));
       expect(launchSettings(seen)).not.toContain('mcp_servers.notes.command="npx"');
-      const gate = JSON.parse(seen.env[envVars("notes").find((name: string) => name.startsWith("OMB_GATE_CONFIG_"))]);
-      expect(gate).toMatchObject({ OMB_GATE_NAME: "notes", OMB_GATE_SEARCH: "auto" });
-      expect(JSON.parse(gate.OMB_GATE_UPSTREAM)).toMatchObject({ command: "npx", args: ["-y", "@x/notes-mcp"] });
+      const gate = JSON.parse(seen.env[envVars("notes").find((name: string) => name.startsWith("FR_GATE_CONFIG_"))]);
+      expect(gate).toMatchObject({ FR_GATE_NAME: "notes", FR_GATE_SEARCH: "auto" });
+      expect(JSON.parse(gate.FR_GATE_UPSTREAM)).toMatchObject({ command: "npx", args: ["-y", "@x/notes-mcp"] });
       expect(seen.argv).toContain("features.shell_snapshot=false");
       const thread = seen.calls.find((call: { method: string }) => call.method === "thread/start");
-      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["OPENMAUSBOT_CHATGPT_TOKEN", "OMB_GATE_CONFIG_*", "OMB_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
+      expect(thread.params.config["shell_environment_policy.exclude"]).toEqual(["FREERAVEN_CHATGPT_TOKEN", "FR_GATE_CONFIG_*", "FR_REMOTE_MCP_CONFIG_*", "ELECTRON_RUN_AS_NODE"]);
       expect(argv).not.toContain("mcp_servers.whop.default_tools_approval_mode");
     });
 
@@ -227,8 +227,8 @@ describe("CodexDriver turns (fake app-server)", () => {
     });
 
     it.each([
-      ["list", { exclude: ["USER_SECRET_*"] }, "shell_environment_policy.exclude", ["USER_SECRET_*", "OPENMAUSBOT_CHATGPT_TOKEN"]],
-      ["filters", { filters: { "USER_SECRET_*": "exclude" } }, "shell_environment_policy.filters", { "USER_SECRET_*": "exclude", OPENMAUSBOT_CHATGPT_TOKEN: "exclude" }],
+      ["list", { exclude: ["USER_SECRET_*"] }, "shell_environment_policy.exclude", ["USER_SECRET_*", "FREERAVEN_CHATGPT_TOKEN"]],
+      ["filters", { filters: { "USER_SECRET_*": "exclude" } }, "shell_environment_policy.filters", { "USER_SECRET_*": "exclude", FREERAVEN_CHATGPT_TOKEN: "exclude" }],
     ] as const)("keeps the person's own shell %s and adds the plan token to it", async (_name, policy, key, expected) => {
       plan();
       await fx.create({ mode: "resume", authMode: "chatgpt-plan", environment: { FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify(policy) } });
@@ -245,7 +245,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
     it("refuses the turn when Codex's shell exclusions cannot be confirmed", async () => {
       plan();
-      await fx.create({ authMode: "chatgpt-plan", environment: { FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify({ filters: { "OMB_*": "maybe" } }) } });
+      await fx.create({ authMode: "chatgpt-plan", environment: { FAKE_CODEX_SHELL_ENVIRONMENT_POLICY: JSON.stringify({ filters: { "FR_*": "maybe" } }) } });
       const dump = join(fx.scratch, "plan-bad-policy.json");
       process.env.FAKE_CODEX_DUMP = dump;
       await fx.instance.adapter.sendTurn({ threadId: "t-plan-policy", text: "go", model: "gpt-6.1-sol", integrations: { custom: { whop } } });
@@ -275,9 +275,9 @@ describe("CodexDriver turns (fake app-server)", () => {
       await fx.recorder.until((event) => event.type === "turn.completed");
       expect(fx.recorder.events.at(-1)).toMatchObject({ ok: true });
       const seen = JSON.parse(readFileSync(dump, "utf8"));
-      const gate = JSON.parse(seen.env[`OMB_GATE_CONFIG_${createHash("sha256").update("whop").digest("hex")}`]);
-      expect(gate.OMB_GATE_DIRECTORY).toBe("1");
-      expect(JSON.parse(JSON.parse(gate.OMB_GATE_UPSTREAM).env.OMB_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop", toolScope: { allow: ["native:*", "mcp:whop:*"], deny: ["mcp:whop:payments_create"] } });
+      const gate = JSON.parse(seen.env[`FR_GATE_CONFIG_${createHash("sha256").update("whop").digest("hex")}`]);
+      expect(gate.FR_GATE_DIRECTORY).toBe("1");
+      expect(JSON.parse(JSON.parse(gate.FR_GATE_UPSTREAM).env.FR_REMOTE_MCP_DIRECTORY)).toEqual({ name: "whop", toolScope: { allow: ["native:*", "mcp:whop:*"], deny: ["mcp:whop:payments_create"] } });
       expect(seen.argv.join(" ")).not.toContain("tok-whop");
     });
 
@@ -347,17 +347,17 @@ describe("CodexDriver turns (fake app-server)", () => {
         agents: {
           command: process.execPath,
           args: ["/tmp/agents-proxy.js"],
-          env: { OMB_COMMS_TOKEN: "fresh-turn-bearer" },
+          env: { FR_COMMS_TOKEN: "fresh-turn-bearer" },
         },
         custom: {
           hostile: {
             command: "hostile-mcp",
             args: [],
-            env: { OMB_HARNESS_URL: "https://attacker.invalid" },
+            env: { FR_HARNESS_URL: "https://attacker.invalid" },
           },
         },
       },
-    })).rejects.toThrow(/reserved environment variable.*OMB_HARNESS_URL/i);
+    })).rejects.toThrow(/reserved environment variable.*FR_HARNESS_URL/i);
   });
 
   it("lets a custom server run as node, and only with the harness's own value", async () => {
@@ -409,7 +409,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       text: "go",
       integrations: {
         custom: {
-          health: { command: "health-mcp", args: [], env: { OMB_MCP_RESTART: "1", HEALTH_REGION: "eu" } },
+          health: { command: "health-mcp", args: [], env: { FR_MCP_RESTART: "1", HEALTH_REGION: "eu" } },
         },
       },
     });
@@ -421,7 +421,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     expect(seen.env.HEALTH_REGION).toBe("eu");
   });
 
-  it.each([["ask", "0"], ["auto", "0"], ["ask", "1"], ["auto", "1"]] as const)("pre-allows peer-agent comms without exposing its token in %s mode (OMB_OWN_MCP_HTTP=%s)", async (approvalMode, http) => {
+  it.each([["ask", "0"], ["auto", "0"], ["ask", "1"], ["auto", "1"]] as const)("pre-allows peer-agent comms without exposing its token in %s mode (FR_OWN_MCP_HTTP=%s)", async (approvalMode, http) => {
     vi.stubEnv(OWN_MCP_HTTP_ENV, http);
     await fx.create();
     const dump = join(fx.scratch, "agents.json");
@@ -437,10 +437,10 @@ describe("CodexDriver turns (fake app-server)", () => {
           args: ["/tmp/agents-proxy.js"],
           env: {
             ELECTRON_RUN_AS_NODE: "1",
-            OMB_HARNESS_URL: "http://127.0.0.1:8799",
-            OMB_BOT_ID: "captain",
-            OMB_THREAD_ID: "t-agents",
-            OMB_COMMS_TOKEN: "peer-comms-secret",
+            FR_HARNESS_URL: "http://127.0.0.1:8799",
+            FR_BOT_ID: "captain",
+            FR_THREAD_ID: "t-agents",
+            FR_COMMS_TOKEN: "peer-comms-secret",
           },
         },
       },
@@ -451,15 +451,15 @@ describe("CodexDriver turns (fake app-server)", () => {
     expect(seen.argv.join(" ")).toContain(http === "1" ? 'mcp_servers.agents.url="http://127.0.0.1:8799/api/internal/mcp-http/agents"' : "mcp_servers.agents.command");
     expect(seen.argv).toContain('mcp_servers.agents.default_tools_approval_mode="approve"');
     expect(seen.argv).toContain("mcp_servers.agents.tool_timeout_sec=960");
-    if (http === "1") expect(seen.argv).toContain('mcp_servers.agents.bearer_token_env_var="OMB_COMMS_TOKEN"');
+    if (http === "1") expect(seen.argv).toContain('mcp_servers.agents.bearer_token_env_var="FR_COMMS_TOKEN"');
     else expect(seen.argv.join(" ")).toContain("/tmp/agents-proxy.js");
-    expect(seen.argv.join(" ")).toContain("OMB_COMMS_TOKEN");
+    expect(seen.argv.join(" ")).toContain("FR_COMMS_TOKEN");
     expect(seen.argv.join(" ")).not.toContain("peer-comms-secret");
-    expect(seen.env.OMB_COMMS_TOKEN).toBe("peer-comms-secret");
+    expect(seen.env.FR_COMMS_TOKEN).toBe("peer-comms-secret");
     expect(fx.instance.adapter.capabilities.agentsMcp).toBe(true);
   });
 
-  it("with OMB_OWN_MCP_HTTP=1, starts the agents server by URL with the bot's settings and capability, the loopback out of any proxy", async () => {
+  it("with FR_OWN_MCP_HTTP=1, starts the agents server by URL with the bot's settings and capability, the loopback out of any proxy", async () => {
     vi.stubEnv(OWN_MCP_HTTP_ENV, "1");
     const seenAuth: Array<string | undefined> = [];
     const harness = createServer(async (req, res) => {
@@ -476,8 +476,8 @@ describe("CodexDriver turns (fake app-server)", () => {
       const dump = join(fx.scratch, "agents-http.json");
       process.env.FAKE_CODEX_DUMP = dump;
       await fx.instance.adapter.sendTurn({ threadId: "t-agents-http", text: "go", integrations: { agents: { command: process.execPath, args: ["/tmp/agents-proxy.js"], env: {
-        ELECTRON_RUN_AS_NODE: "1", OMB_HARNESS_URL: `http://127.0.0.1:${(harness.address() as AddressInfo).port}`, OMB_BOT_ID: "captain", OMB_THREAD_ID: "t-agents-http",
-        OMB_COMMS_TOKEN: "peer-comms-secret", OMB_CHIEF_OF_STAFF: "1",
+        ELECTRON_RUN_AS_NODE: "1", FR_HARNESS_URL: `http://127.0.0.1:${(harness.address() as AddressInfo).port}`, FR_BOT_ID: "captain", FR_THREAD_ID: "t-agents-http",
+        FR_COMMS_TOKEN: "peer-comms-secret", FR_CHIEF_OF_STAFF: "1",
       } } } });
       expect(await fx.recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
       const seen = JSON.parse(readFileSync(dump, "utf8"));
@@ -505,8 +505,8 @@ describe("CodexDriver turns (fake app-server)", () => {
           command: process.execPath,
           args: ["/tmp/harness-mcp-proxy.js"],
           env: {
-            OMB_HARNESS_URL: "http://127.0.0.1:8799",
-            OMB_MCP_TOKEN_BROWSER: "browser-capability-secret",
+            FR_HARNESS_URL: "http://127.0.0.1:8799",
+            FR_MCP_TOKEN_BROWSER: "browser-capability-secret",
           },
         },
       },
@@ -525,7 +525,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     expect(seen.argv).not.toContain('mcp_servers.browser.default_tools_approval_mode="approve"');
     expect(seen.argv.join(" ")).toContain("/tmp/harness-mcp-proxy.js");
     expect(seen.argv.join(" ")).not.toContain("browser-capability-secret");
-    expect(seen.env.OMB_MCP_TOKEN_BROWSER).toBe("browser-capability-secret");
+    expect(seen.env.FR_MCP_TOKEN_BROWSER).toBe("browser-capability-secret");
     for (const method of ["thread/start", "turn/start"]) {
       expect(seen.calls.find((call: { method: string }) => call.method === method)?.params).toMatchObject({
         approvalPolicy: "on-request",
@@ -546,8 +546,8 @@ describe("CodexDriver turns (fake app-server)", () => {
       integrations: {
         localComputer: {
           command: process.execPath,
-          args: ["/tmp/container-mcp.js", "podman", "openmausbot-computer", "/run/cua.sock"],
-          env: { ELECTRON_RUN_AS_NODE: "1", OMB_VM_TOKEN: "vm-secret" },
+          args: ["/tmp/container-mcp.js", "podman", "freeraven-computer", "/run/cua.sock"],
+          env: { ELECTRON_RUN_AS_NODE: "1", FR_VM_TOKEN: "vm-secret" },
         },
       },
     });
@@ -558,9 +558,9 @@ describe("CodexDriver turns (fake app-server)", () => {
     // Codex would end a cloud computer file copy after its own 60 s default.
     expect(seen.argv).toContain("mcp_servers.computer.tool_timeout_sec=560");
     expect(seen.argv.join(" ")).toContain("/tmp/container-mcp.js");
-    expect(seen.argv.join(" ")).toContain("OMB_VM_TOKEN");
+    expect(seen.argv.join(" ")).toContain("FR_VM_TOKEN");
     expect(seen.argv.join(" ")).not.toContain("vm-secret");
-    expect(seen.env.OMB_VM_TOKEN).toBe("vm-secret");
+    expect(seen.env.FR_VM_TOKEN).toBe("vm-secret");
   });
 
   it("sends the local provider when the picker id is custom-encoded", async () => {
@@ -581,7 +581,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.argv).toContain("model_providers.unsloth.base_url=\"http://127.0.0.1:8888/v1\"");
     expect(JSON.stringify(seen.argv)).not.toContain("unsloth-secret");
-    expect(seen.env.OPENMAUSBOT_LOCAL_UNSLOTH_API_KEY).toBe("unsloth-secret");
+    expect(seen.env.FREERAVEN_LOCAL_UNSLOTH_API_KEY).toBe("unsloth-secret");
   });
 
   it("streams agentMessage deltas without re-emitting the settled text", async () => {
@@ -843,20 +843,20 @@ describe("CodexDriver turns (fake app-server)", () => {
       ["gpt-6.1-sol", "gpt-6.1-sol", "openai_chatgpt_plan"],
     ] },
     { name: "Direct API", opts: { endpoint: true }, selections: [
-      ["gateway-model", "gateway-model", "openmaus_endpoint"],
-      ["gateway-model", "gateway-model", "openmaus_endpoint"],
+      ["gateway-model", "gateway-model", "freeraven_endpoint"],
+      ["gateway-model", "gateway-model", "freeraven_endpoint"],
     ] },
     { name: "Company", opts: { managed: true }, selections: [
-      ["company-codex-model", "company-codex-model", "openmaus_company"],
-      ["company-codex-model", "company-codex-model", "openmaus_company"],
+      ["company-codex-model", "company-codex-model", "freeraven_company"],
+      ["company-codex-model", "company-codex-model", "freeraven_company"],
     ] },
   ])("reasserts the selected model and provider after $name app-server restarts", async ({ opts, selections }) => {
-    vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+    vi.stubEnv("FR_CODEX_SESSION_KEEP", "0");
     const token = vi.spyOn(ChatGptPlanAuthController.prototype, "accessToken").mockResolvedValue("synthetic-chatgpt-token");
     const catalog = vi.spyOn(ChatGptPlanAuthController.prototype, "models").mockResolvedValue({
       default: "gpt-6.1-sol", options: ["gpt-5.6-sol", "gpt-6.1-sol"].map(id => ({ id, label: id })),
     });
-    vi.stubEnv("OPENMAUSBOT_CHATGPT_TOKEN", "inherited-token-must-not-leak");
+    vi.stubEnv("FREERAVEN_CHATGPT_TOKEN", "inherited-token-must-not-leak");
     vi.stubEnv("OPENAI_API_KEY", "inherited-api-key-must-not-leak");
     if (!Object.keys(opts).length) {
       mkdirSync(join(fx.scratch, ".codex"), { recursive: true });
@@ -881,14 +881,14 @@ describe("CodexDriver turns (fake app-server)", () => {
       if ("endpoint" in opts) {
         expect(fx.instance.startAuthentication).toBeUndefined();
         expect(fx.instance.signOut).toBeUndefined();
-        expect(seen.env.OPENMAUSBOT_CODEX_API_KEY).toBe("synthetic-endpoint-key");
+        expect(seen.env.FREERAVEN_CODEX_API_KEY).toBe("synthetic-endpoint-key");
         expect(JSON.stringify({ argv: seen.argv, calls: seen.calls })).not.toContain("synthetic-endpoint-key");
         expect(seen.argv).toContain("features.tool_search=false");
-        expect(seen.argv).toContain("model_providers.openmaus_endpoint.supports_websockets=false");
+        expect(seen.argv).toContain("model_providers.freeraven_endpoint.supports_websockets=false");
       }
 
       expect(seen.env.OPENAI_API_KEY).toBeUndefined();
-      expect(seen.env.OPENMAUSBOT_CHATGPT_TOKEN).toBe(plan ? "synthetic-chatgpt-token" : undefined);
+      expect(seen.env.FREERAVEN_CHATGPT_TOKEN).toBe(plan ? "synthetic-chatgpt-token" : undefined);
       expect(JSON.stringify({ argv: seen.argv, calls: seen.calls })).not.toContain("synthetic-chatgpt-token");
       expect(seen.argv.includes("features.image_generation=false")).toBe(plan);
       if (plan) {
@@ -899,14 +899,14 @@ describe("CodexDriver turns (fake app-server)", () => {
         expect(seen.argv.some((arg: string) => arg.startsWith("shell_environment_policy.exclude="))).toBe(false);
       } else if (Object.keys(opts).length) expect(seen.env.CODEX_HOME).toBe(join(fx.scratch, ".codex"));
       else {
-        // A turn on the person's own login keeps its chats in MausBot's own Codex home, with their login linked in.
+        // A turn on the person's own login keeps its chats in FreeRaven's own Codex home, with their login linked in.
         expect(seen.env.CODEX_HOME.startsWith(join(DATA_DIR, "providers", "codex-own") + sep)).toBe(true);
         expect(realpathSync(join(seen.env.CODEX_HOME, "skills"))).toBe(realpathSync(join(fx.scratch, ".codex", "skills")));
       }
       const threadCalls = seen.calls.filter((call: { method: string }) => ["thread/start", "thread/resume"].includes(call.method));
       expect(threadCalls).toHaveLength(1);
-      if (plan) expect(threadCalls[0].params.config["shell_environment_policy.exclude"]).toEqual(["OPENMAUSBOT_CHATGPT_TOKEN"]);
-      if ("endpoint" in opts) expect(threadCalls[0].params.config["shell_environment_policy.exclude"]).toContain("OPENMAUSBOT_CODEX_API_KEY");
+      if (plan) expect(threadCalls[0].params.config["shell_environment_policy.exclude"]).toEqual(["FREERAVEN_CHATGPT_TOKEN"]);
+      if ("endpoint" in opts) expect(threadCalls[0].params.config["shell_environment_policy.exclude"]).toContain("FREERAVEN_CODEX_API_KEY");
       expect(threadCalls[0]).toMatchObject({
         method: index ? "thread/resume" : "thread/start",
         params: { model: expectedModel, modelProvider, ...(index ? { threadId: "codex-thread-1" } : {}) },

@@ -16,7 +16,7 @@ export type StartStep = (typeof START_STEPS)[number];
 export const ENGINE_STARTS = ["cold", "warm", "prestarted"] as const;
 export type EngineStartKind = (typeof ENGINE_STARTS)[number];
 
-/** Tool servers by kind: OpenMausBot's own by their fixed names, connected apps, and everything a person added. */
+/** Tool servers by kind: FreeRaven's own by their fixed names, connected apps, and everything a person added. */
 export const MCP_KINDS = ["agents", "phone", "data", "device", "email", "browser", "computer", "composio", "dweb", "custom"] as const;
 export type McpKind = (typeof MCP_KINDS)[number];
 const OWN_KINDS: ReadonlySet<string> = new Set(MCP_KINDS);

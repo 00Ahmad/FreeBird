@@ -1,4 +1,4 @@
-// A real Team Cloud (OMB_CLOUD_ROLE=team) beside the cloud fixture's two servers: three people paired with the Admin's
+// A real Team Cloud (FR_CLOUD_ROLE=team) beside the cloud fixture's two servers: three people paired with the Admin's
 // signed member claims, the audience rule on chats, memory, recall and files, the team's connected apps, and a My Cloud
 // that refuses a team claim. The engine is the synthetic Claude CLI, so this proves the plumbing, not a model's judgement.
 import { randomBytes } from "node:crypto";
@@ -50,7 +50,7 @@ const scriptToolCalls = (calls: unknown[] | null) => {
   const file = join(team.home, "tool-calls.json");
   if (calls) writeFileSync(file, JSON.stringify(calls)); else rmSync(file, { force: true });
 };
-const ws = (id: string, ...rest: string[]) => join(team.home, ".openmausbot", "workspaces", id, ...rest);
+const ws = (id: string, ...rest: string[]) => join(team.home, ".freeraven", "workspaces", id, ...rest);
 const layerOf = (audience: string) => `${bot.id}--${audience}`;
 const messages = async (token: string, threadId: string) => team.as(token, "GET", `/api/threads/${threadId}/messages?limit=200`);
 const idle = async (token: string) => ((await team.as(token, "GET", "/api/bots")).body.bots as Array<{ id: string; activity?: string; busy?: boolean }>)
@@ -334,7 +334,7 @@ it("a Claude subscription sign-in is each person's own: hers runs her chats, ano
   expect((await team.as(ada, "POST", `/api/instances/${instanceId}/auth/start`, {})).status).toBe(403);
   expect((await team.as(ada, "POST", "/api/instances/claude/own-auth/start", {})).status).toBe(404);
   // Her sign-in, where her own engine home keeps it (what `claude auth login` writes there).
-  const dataDir = join(team.home, ".openmausbot");
+  const dataDir = join(team.home, ".freeraven");
   const at = (person: string) => homedSpawn({ HOME: team.home, CLAUDE_CONFIG_DIR: join(dataDir, "providers", instanceId) },
     { dataDir, serverHome: team.home, home: audienceHome(dataDir, memberAudience(person)) }).personal[0]!.target;
   mkdirSync(dirname(at(adaKey)), { recursive: true });
@@ -362,7 +362,7 @@ it("a Claude subscription sign-in is each person's own: hers runs her chats, ano
 }, hostTimeout(180_000));
 
 it("a member's private chat keeps its own folder when the team's bot is given a working folder; the Owner's own thread moves there", async () => {
-  const ownFolder = (threadId: string) => realpathSync(join(team.home, ".openmausbot", "task-workspaces", bot.id, threadId));
+  const ownFolder = (threadId: string) => realpathSync(join(team.home, ".freeraven", "task-workspaces", bot.id, threadId));
   const cwdOf = async (token: string, threadId: string, text: string) => realpathSync((await turn(token, threadId, text) as unknown as { cwd: string }).cwd);
   const hers = await newThread(ada, "Ada's own folder");
   const olives = await newThread(owner, "Olive's own folder");

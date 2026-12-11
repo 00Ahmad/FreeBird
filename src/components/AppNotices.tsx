@@ -54,7 +54,7 @@ import { LinkButton, NoticeCard, NoticeToast, NotNowButton } from "./NoticeCard"
 import { useDesktopNotices, useOtherDialogOpen } from "./notice-dialogs";
 import { localDesktopPage } from "./onboarding/welcome-viewer";
 import { UpdatesConsentDialog, updatesConsentBridge, useUpdatesConsent } from "./UpdatesConsent";
-import { useMausBotWelcomeDue } from "./MausBotWelcome";
+import { useFreeRavenWelcomeDue } from "./FreeRavenWelcome";
 import { NewLookNotice, reportNewLook } from "./NewLookNotice";
 import { PhoneUpdateCard, phonesToTell, useRetiredLinkPhones } from "./PhoneUpdateNotice";
 import { reportSimpleModePrompt, SimpleModePrompt } from "./SimpleModePrompt";
@@ -150,7 +150,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const updater = useUpdaterState();
   const intent = useCloudIntent();
   const moving = useMoveQuiet(now);
-  const mausBot = useMausBotWelcomeDue(viewer);
+  const freeRaven = useFreeRavenWelcomeDue(viewer);
   // Bots in two places: this computer's page only, where main knows what lives here.
   const two = useTwoPlaces();
   // Together by default: this computer's page only, where the one list is; never during a live call.
@@ -191,7 +191,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const branded = brandStatus().source === "file", team = Boolean(config?.team);
   // What's new, once per person on every page but a branded build's and another place's page in the desktop's window (it
   // would count as seen for this desktop, whose own page has slides that page lacks). Its plan slides: This computer's page
-  // of a desktop that sells MausBot Cloud, never one an organization runs. Its last slide is the notice of the bots
+  // of a desktop that sells FreeRaven Cloud, never one an organization runs. Its last slide is the notice of the bots
   // together, for whom that notice is due and was never drawn; closed before that slide, the corner notice shows it on a
   // later launch.
   const whatsNewSeen = noticeSeen(record, WHATS_NEW_NOTICE) || Boolean(desktopState?.seen.includes(WHATS_NEW_NOTICE));
@@ -199,7 +199,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const whatsNewHere = !branded && !whatsNewSeen && (local || !window.ogb);
   const plansDue = !whatsNewHere || !bridge || !desktop || organization === true ? false : !desktopState || organization === null ? null : desktopState.cloud;
   const whatsNewFor = plansDue === false ? null : whatsNewAudience(account);
-  // The MausBot Cloud popup: once per desktop, on this computer's page, to someone with no Cloud plan (cloud-offer-popup.ts).
+  // The FreeRaven Cloud popup: once per desktop, on this computer's page, to someone with no Cloud plan (cloud-offer-popup.ts).
   const offeredOnce = noticeSeen(record, CLOUD_OFFER_NOTICE) || Boolean(desktopState?.seen.includes(CLOUD_OFFER_NOTICE));
   // Where this page's server lets it come back (src/lib/cloud-popup.ts), its rest stands in for "once per desktop", and on
   // their own Cloud's page someone who pays for a plan below the top one gets what the next plan adds instead.
@@ -303,16 +303,16 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   // Promotions never land on a new install's first chat: they wait for its first reply, and the full-screen What's new popup
   // also for a launch after the one whose welcome just finished. Account and billing notices keep their own rules.
   // Unknown (null) until the bots have loaded, so nothing lower in the queue flashes up before them.
-  // MausBot's first-launch card goes first: the popup and the question wait while it is due. The popup skips a launch the
+  // FreeRaven's first-launch card goes first: the popup and the question wait while it is due. The popup skips a launch the
   // card used; the question may follow the card once it closes, as it follows the popup.
-  const afterWelcome = welcomeFinishedThisLaunch() || launchDialogShown() === "mausbot" || firstChat;
+  const afterWelcome = welcomeFinishedThisLaunch() || launchDialogShown() === "freeraven" || firstChat;
   const consentWaits = welcomeFinishedThisLaunch() || firstChat;
-  const mausBotFirst = mausBot.due;
-  const consentNow = consentWaits === true || consentFact === false ? false : consentWaits === null || mausBotFirst ? null : consentFact;
+  const freeRavenFirst = freeRaven.due;
+  const consentNow = consentWaits === true || consentFact === false ? false : consentWaits === null || freeRavenFirst ? null : consentFact;
   // The Grok Bot popup: once for everyone who can add a bot, the one thing a first chat may be interrupted by. Nothing reads
   // this computer for it: GrokMoveDialog does that, once opened.
   const grokDue = !remote && viewer?.canSave !== false && !config?.team && brandStatus().source !== "file" && organization !== true && moving !== true
-    && launchDialogShown() !== "mausbot" && !noticeSeen(record, GROK_MOVE_NOTICE) && !desktopState?.seen.includes(GROK_MOVE_NOTICE);
+    && launchDialogShown() !== "freeraven" && !noticeSeen(record, GROK_MOVE_NOTICE) && !desktopState?.seen.includes(GROK_MOVE_NOTICE);
   const grokBlocked = useOtherDialogOpen(grokDue) || liveCall;
   const grokLanding = welcomeFinishedThisLaunch() && !grokLanded;
   useEffect(() => {
@@ -321,12 +321,12 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     return () => clearTimeout(timer);
   }, [grokDue, grokLanding, waits]);
   const grokNow = !grokDue ? false
-    : !viewer || (desktop && !desktopState) || organization === null || firstChat === null || mausBotFirst || moving === null || grokLanding || grokBlocked ? null : true;
+    : !viewer || (desktop && !desktopState) || organization === null || firstChat === null || freeRavenFirst || moving === null || grokLanding || grokBlocked ? null : true;
   // What's new: once some bot has answered, the launch a new install's welcome finished in included. Never in the launch
-  // MausBot's card took, over a first run's own screens or another dialog, during a live call or a move.
-  const whatsNewNow = !whatsNewOwed || moving || firstChat === true || launchDialogShown() === "mausbot" ? false
-    : whatsNewState === "loading" || !viewer || organization === null || (desktop && !desktopState) || firstChat === null || mausBotFirst || moving === null || whatsNewBlocked ? null : true;
-  // A card from the project's announcements file: never in the launch a welcome or MausBot's card took, else the built-in
+  // FreeRaven's card took, over a first run's own screens or another dialog, during a live call or a move.
+  const whatsNewNow = !whatsNewOwed || moving || firstChat === true || launchDialogShown() === "freeraven" ? false
+    : whatsNewState === "loading" || !viewer || organization === null || (desktop && !desktopState) || firstChat === null || freeRavenFirst || moving === null || whatsNewBlocked ? null : true;
+  // A card from the project's announcements file: never in the launch a welcome or FreeRaven's card took, else the built-in
   // sponsor card's exclusions, and src/lib/announcements.ts's rules for which card and for whom (once per person, one
   // sponsor card a week, none on a branded build).
   const remoteCards = useAnnouncementCards(!branded);
@@ -340,34 +340,34 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   });
   const announcement = picked && picked !== "wait" ? picked : null;
   // Teams: once for whom What's new has nothing, ahead of every other notice, on every page but a branded build's or an
-  // organization's desktop; never in the launch a welcome or MausBot's card took, before a first reply, over a first run's
+  // organization's desktop; never in the launch a welcome or FreeRaven's card took, before a first reply, over a first run's
   // own screens or another dialog, during a live call or a move.
   const teamsSeen = noticeSeen(record, TEAMS_NOTICE) || Boolean(desktopState?.seen.includes(TEAMS_NOTICE));
   const teamsHere = !branded && whatsNewTeam !== null && !teamsSeen && !whatsNewOwed;
   const teamsBlocked = useOtherDialogOpen(teamsHere, true) || liveCall;
   const teamsNow = !teamsHere || moving || afterWelcome === true ? false
-    : organization === null || !viewer || (desktop && !desktopState) || afterWelcome === null || mausBotFirst || moving === null || teamsBlocked ? null : true;
+    : organization === null || !viewer || (desktop && !desktopState) || afterWelcome === null || freeRavenFirst || moving === null || teamsBlocked ? null : true;
   // New in Team mode: once per person on a Team Cloud, in a later launch than What's new; never in the launch a welcome or
-  // MausBot's card took, over another dialog, during a live call or a move.
+  // FreeRaven's card took, over another dialog, during a live call or a move.
   const teamNewsHere = team && !branded && !noticeSeen(record, TEAM_NEWS_NOTICE) && !whatsNewOwed;
   const teamNewsBlocked = useOtherDialogOpen(teamNewsHere, true) || liveCall;
   const teamNewsNow = !teamNewsHere || moving || afterWelcome === true ? false
-    : !viewer || afterWelcome === null || mausBotFirst || moving === null || teamNewsBlocked ? null : true;
+    : !viewer || afterWelcome === null || freeRavenFirst || moving === null || teamNewsBlocked ? null : true;
   const teamAdmin = viewer?.teamRole === "owner" || viewer?.teamRole === "admin" || (viewer?.teamRole === undefined && viewer?.canSave === true);
-  const announcementNow = !picked || moving || welcomeFinishedThisLaunch() || launchDialogShown() === "mausbot" ? false
-    : picked === "wait" || !viewer || organization === null || moving === null || firstChat === null || mausBotFirst || liveCall || (desktop && !desktopState) ? null : true;
+  const announcementNow = !picked || moving || welcomeFinishedThisLaunch() || launchDialogShown() === "freeraven" ? false
+    : picked === "wait" || !viewer || organization === null || moving === null || firstChat === null || freeRavenFirst || liveCall || (desktop && !desktopState) ? null : true;
   const remembering = { desktop, liveIds: new Set(remoteCards.map(card => card.id)), save: (hintsSeen: string[]) => void api("/api/config", { method: "PUT", body: JSON.stringify({ onboarding: { hintsSeen } }) })
     .then(config => dispatch({ type: "configStatus", config })).catch(() => {}) };
-  // The sponsor's card: never in the launch a welcome or MausBot's card took, before a first reply, during a live call or a
+  // The sponsor's card: never in the launch a welcome or FreeRaven's card took, before a first reply, during a live call or a
   // move; it waits until this place's settings are read.
   const modelgoNow = !modelgoHere || moving || afterWelcome === true ? false
-    : !config || !viewer || organization === null || (desktop && !desktopState) || afterWelcome === null || mausBotFirst || moving === null || liveCall ? null : true;
-  // Never in the launch a welcome or MausBot's card took, before a first reply, over another dialog or a card asking the
+    : !config || !viewer || organization === null || (desktop && !desktopState) || afterWelcome === null || freeRavenFirst || moving === null || liveCall ? null : true;
+  // Never in the launch a welcome or FreeRaven's card took, before a first reply, over another dialog or a card asking the
   // person something, while a bot waits on them, during a live call or a move; it waits for the offer's price to be read (or
   // found unreadable), then for the window to be quiet a few seconds, counted again from the start after every wait.
   const cloudOfferBlocked = useOtherDialogOpen(cloudOfferHere === true && !cloudOfferOpen, true, true) || liveCall || awaitingYou;
   const cloudOfferReady = cloudOfferHere === false || moving === true || afterWelcome === true ? false
-    : cloudOfferHere === null || !config || !viewer || (desktop && !desktopState) || afterWelcome === null || mausBotFirst || moving === null || cloudOfferBlocked
+    : cloudOfferHere === null || !config || !viewer || (desktop && !desktopState) || afterWelcome === null || freeRavenFirst || moving === null || cloudOfferBlocked
       || (Boolean(bridge?.offer) && offerRead === undefined) ? null : true;
   const cloudOfferQuiet = cloudOfferReady === true && !waits;
   useEffect(() => {
@@ -384,7 +384,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   const cloudOfferNow = cloudOfferOpen ? true : !cloudOfferQuiet ? (cloudOfferReady === false ? false : null) : cloudOfferIdle ? true : null;
   const retiredPhones = phonesToTell(linkPhones, record);
   const phoneNow = retiredPhones?.length === 0 ? false
-    : retiredPhones === undefined || !viewer || mausBotFirst || liveCall ? null : true;
+    : retiredPhones === undefined || !viewer || freeRavenFirst || liveCall ? null : true;
   const launch = launchNotice();
   // After a closed popup only the product-updates question and an announcement card may follow in this launch (nextNotice's
   // FOLLOWERS); nothing else does.
@@ -397,8 +397,8 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
     [PHONE_UPDATE_NOTICE]: phoneNow,
     [CLOUD_OFFER_NOTICE]: cloudOfferNow,
     [WHATS_NEW_NOTICE]: whatsNewNow,
-    // Never in the launch whose welcome just finished, nor over MausBot's first-launch card.
-    [SIMPLE_MODE_NOTICE]: !simpleDue || afterWelcome === true ? false : afterWelcome === null || mausBotFirst || simpleBlocked ? null : true,
+    // Never in the launch whose welcome just finished, nor over FreeRaven's first-launch card.
+    [SIMPLE_MODE_NOTICE]: !simpleDue || afterWelcome === true ? false : afterWelcome === null || freeRavenFirst || simpleBlocked ? null : true,
     [UPDATES_CONSENT_NOTICE]: consentNow,
     [TWO_PLACES_NOTICE]: twoFact,
     [PRODUCT_HUNT_NOTICE]: !promotions || !cards || moving || firstChat === true || brandStatus().source === "file" || now() >= PRODUCT_HUNT_UNTIL ? false
@@ -418,7 +418,7 @@ export function AppNotices({ quiet = false, viewer = null, now = Date.now }: { q
   useEffect(() => {
     if (!shownKey || !notice) return;
     markLaunchNotice(notice);
-    // The popups and the question own this launch: MausBot's first-launch card waits for a later one.
+    // The popups and the question own this launch: FreeRaven's first-launch card waits for a later one.
     if (shownKey === TEAMS_NOTICE || shownKey === TEAM_NEWS_NOTICE || shownKey === GROK_MOVE_NOTICE || shownKey === SIMPLE_MODE_NOTICE || shownKey === WHATS_NEW_NOTICE || shownKey === UPDATES_CONSENT_NOTICE
       || shownKey === CLOUD_OFFER_NOTICE) markLaunchDialog("notices");
     if (shownKey === CLOUD_INTRO) {

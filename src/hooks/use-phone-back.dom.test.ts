@@ -140,7 +140,7 @@ it("keeps its place when the app changes the address, so Forward after Back is s
 });
 
 it("takes away the entries a reload kept when nothing is open after it", async () => {
-  entries = [{ ombPhoneBack: 0 }, { ombPhoneBack: 1 }, { ombPhoneBack: 2 }];
+  entries = [{ frPhoneBack: 0 }, { frPhoneBack: 1 }, { frPhoneBack: 2 }];
   above = 2;
   await show(true, 0);
   expect(window.history.go).toHaveBeenCalledWith(-2);
@@ -149,7 +149,7 @@ it("takes away the entries a reload kept when nothing is open after it", async (
 });
 
 it("keeps the entries a reload kept when the same steps are open again", async () => {
-  entries = [{ ombPhoneBack: 0 }, { ombPhoneBack: 1 }];
+  entries = [{ frPhoneBack: 0 }, { frPhoneBack: 1 }];
   above = 1;
   await show(true, 1);
   expect(window.history.pushState).not.toHaveBeenCalled();
@@ -168,7 +168,7 @@ it("leaves the entry its own step back lands on marked for the step opened again
   await show(true, 0);
   await show(true, 1);
   await act(async () => { for (const step of settle.splice(0)) step(); });
-  expect(entries[above], "the entry the page is on is the open step's").toEqual({ ombPhoneBack: 1 });
+  expect(entries[above], "the entry the page is on is the open step's").toEqual({ frPhoneBack: 1 });
   await pressBack();
   expect(back).toHaveBeenCalledTimes(1);
 });
@@ -187,7 +187,7 @@ it("adds the reopened step's entry again when its own step back lands below it",
   await show(true, 0);
   await show(true, 1);
   await act(async () => { for (const step of settle.splice(0)) step(); });
-  expect(entries[above], "the page is on the open step's entry again").toEqual({ ombPhoneBack: 1 });
+  expect(entries[above], "the page is on the open step's entry again").toEqual({ frPhoneBack: 1 });
   await pressBack();
   expect(back, "back closes the open step instead of leaving the app").toHaveBeenCalledTimes(1);
 });

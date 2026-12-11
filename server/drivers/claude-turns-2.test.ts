@@ -44,7 +44,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     }
   });
 
-  it.each([["ask", "0"], ["auto", "0"], ["ask", "1"], ["auto", "1"]] as const)("pre-allows the agents comms proxy while retaining native %s approval (OMB_OWN_MCP_HTTP=%s)", async (approvalMode, http) => {
+  it.each([["ask", "0"], ["auto", "0"], ["ask", "1"], ["auto", "1"]] as const)("pre-allows the agents comms proxy while retaining native %s approval (FR_OWN_MCP_HTTP=%s)", async (approvalMode, http) => {
     vi.stubEnv(OWN_MCP_HTTP_ENV, http);
     await fx.create();
     const dump = join(fx.scratch, "dump.json");
@@ -58,7 +58,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
         agents: {
           command: process.execPath,
           args: ["/fake/agents-proxy.js"],
-          env: { OMB_HARNESS_URL: "http://127.0.0.1:1", OMB_BOT_ID: "b1", OMB_COMMS_TOKEN: "tok" },
+          env: { FR_HARNESS_URL: "http://127.0.0.1:1", FR_BOT_ID: "b1", FR_COMMS_TOKEN: "tok" },
         },
       },
     });
@@ -69,7 +69,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       // By URL: the same capability and settings as headers, and the loopback past any proxy the engine was given.
       const agents = seen.mcpConfig.mcpServers.agents;
       expect(agents).toMatchObject({ type: "http", alwaysLoad: true, url: "http://127.0.0.1:1/api/internal/mcp-http/agents", headers: { authorization: "Bearer tok" } });
-      expect(JSON.parse(Buffer.from(agents.headers["x-omb-agents-env"], "base64url").toString("utf8"))).toMatchObject({ OMB_BOT_ID: "b1", [DEFER_TOOLS_ENV]: "1" });
+      expect(JSON.parse(Buffer.from(agents.headers["x-fr-agents-env"], "base64url").toString("utf8"))).toMatchObject({ FR_BOT_ID: "b1", [DEFER_TOOLS_ENV]: "1" });
       // Windows keeps one spelling of an environment name, so the engine sees NO_PROXY or no_proxy there, never both.
       const noProxy = Object.entries(seen.env as Record<string, string>).filter(([name]) => name.toLowerCase() === "no_proxy");
       expect(noProxy.map(([name]) => name).sort()).toEqual(process.platform === "win32" ? [expect.stringMatching(/^no_proxy$/i)] : ["NO_PROXY", "no_proxy"]);
@@ -78,7 +78,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       expect(seen.mcpConfig.mcpServers.agents).toMatchObject({
         alwaysLoad: true,
         args: ["/fake/agents-proxy.js"],
-        env: { OMB_BOT_ID: "b1", OMB_COMMS_TOKEN: "tok", [DEFER_TOOLS_ENV]: "1" },
+        env: { FR_BOT_ID: "b1", FR_COMMS_TOKEN: "tok", [DEFER_TOOLS_ENV]: "1" },
       });
     }
     expect(seen.env.CLAUDE_CODE_DISABLE_CRON, "a deferred trigger must not lose to CronCreate").toBe("1");
@@ -475,18 +475,18 @@ describe("ClaudeDriver turns (fake CLI)", () => {
   });
 
   it("clamps a configured compaction window into the range the CLI accepts", () => {
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "50000" })).toBe("100000");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "9000000" })).toBe("1000000");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "150000" })).toBe("150000");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "nonsense" })).toBe("200000");
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "50000" })).toBe("100000");
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "9000000" })).toBe("1000000");
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "150000" })).toBe("150000");
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "nonsense" })).toBe("200000");
     expect(autoCompactWindow({})).toBe("200000");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "auto" })).toBe("auto");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "off" })).toBe(null);
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "auto" })).toBe("auto");
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "off" })).toBe(null);
   });
 
   it("compacts at 1M by default only for the Claude Opus 5.5 (1M) and Claude Sonnet 5.5 (1M) picks", () => {
     expect(autoCompactWindow({}, "claude-opus-5-5[1m]")).toBe("1000000");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "nonsense" }, "claude-opus-5-5[1m]")).toBe("1000000");
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "nonsense" }, "claude-opus-5-5[1m]")).toBe("1000000");
     expect(autoCompactWindow({}, "claude-opus-5-5")).toBe("200000");
     expect(autoCompactWindow({}, "claude-sonnet-4-6[1m]")).toBe("200000");
     expect(autoCompactWindow({}, "claude/claude-opus-5-5[1m]")).toBe("1000000");
@@ -500,13 +500,13 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(autoCompactWindow({}, "my-claude-opus-5-5[1m]")).toBe("200000");
     expect(autoCompactWindow({}, "omlx::claude-opus-5-5[1m]")).toBe("200000");
     expect(autoCompactWindow({}, null)).toBe("200000");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "300000" }, "claude-opus-5-5[1m]")).toBe("300000");
-    expect(autoCompactWindow({ OMB_CLAUDE_AUTOCOMPACT: "off" }, "claude-opus-5-5[1m]")).toBe(null);
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "300000" }, "claude-opus-5-5[1m]")).toBe("300000");
+    expect(autoCompactWindow({ FR_CLAUDE_AUTOCOMPACT: "off" }, "claude-opus-5-5[1m]")).toBe(null);
   });
 
   it("passes no compaction window when it is turned off", async () => {
     const dump = join(fx.scratch, "compact-off.json");
-    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, OMB_CLAUDE_AUTOCOMPACT: "off" });
+    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, FR_CLAUDE_AUTOCOMPACT: "off" });
     await fx.instance.adapter.sendTurn({ threadId: "t-compact-off", text: "hi" });
     await fx.recorder.until((e) => e.type === "turn.completed");
     expect(JSON.parse(readFileSync(dump, "utf8")).argv).not.toContain("--autocompact");
@@ -535,7 +535,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
       expect(Object.entries(seen.settings.skillOverrides).filter(([, listing]) => listing === "off")).toEqual([["workflow-authoring", "off"]]);
     });
 
-    it("reaches a turn in a thread's own folder, beside OpenMausBot's own settings", async () => {
+    it("reaches a turn in a thread's own folder, beside FreeRaven's own settings", async () => {
       const dump = join(fx.scratch, "bot-settings.json");
       process.env.FAKE_CLAUDE_DUMP = dump;
       await fx.create();
@@ -656,13 +656,13 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.argv).toContain("--strict-mcp-config");
     expect(seen.argv[seen.argv.indexOf("--setting-sources") + 1]).toBe("project");
     expect(seen.settings.claudeMdExcludes).toEqual(personalMemory());
-    // A bot's memory is OpenMausBot's: the CLI's per-folder one would split notes by thread and break the cached prompt.
+    // A bot's memory is FreeRaven's: the CLI's per-folder one would split notes by thread and break the cached prompt.
     expect(seen.settings.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe("1");
   });
 
   it("inherits the machine's configuration again when the escape hatch is set", async () => {
     const dump = join(fx.scratch, "inherit.json");
-    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, OMB_CLAUDE_INHERIT_USER_CONFIG: "1" });
+    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, FR_CLAUDE_INHERIT_USER_CONFIG: "1" });
 
     await fx.instance.adapter.sendTurn({ threadId: "t-inherit", text: "hi" });
     await fx.recorder.until((e) => e.type === "turn.completed");
@@ -746,7 +746,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(await turn("t-ungated-url", { custom: { docs } })).toBe(String(UNGATED_MCP_OUTPUT_TOKENS));
   });
 
-  // Claude Code advertises no MCP Apps UI extension and keeps tool results to itself, so only OMB's
+  // Claude Code advertises no MCP Apps UI extension and keeps tool results to itself, so only FR's
   // remote proxy can observe a URL app server.
   it("mounts a url app server through the proxy and a url server without apps natively, unchanged", async () => {
     await fx.create();
@@ -755,7 +755,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     const docs = { type: "http" as const, url: "https://docs.example/mcp", headers: { Authorization: "Bearer tok-docs" } };
     const draw = { type: "http" as const, url: "https://mcp.excalidraw.com/mcp", headers: { Authorization: "Bearer tok-draw" } };
     const board = { command: "board-mcp", args: [], env: {} };
-    const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { OMB_HARNESS_URL: "http://127.0.0.1:8799", OMB_COMMS_TOKEN: "comms-fixture" } };
+    const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { FR_HARNESS_URL: "http://127.0.0.1:8799", FR_COMMS_TOKEN: "comms-fixture" } };
     await fx.instance.adapter.sendTurn({
       threadId: "t-app-mcp", text: "hi",
       integrations: { agents, custom: { docs, draw, board }, mcpApps: { draw: { extension: true }, board: { extension: true } } },
@@ -765,11 +765,11 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.mcpConfig.mcpServers.docs).toEqual(docs);
     const proxy = seen.mcpConfig.mcpServers.draw;
     expect(proxy.args[0]).toContain("mcp-remote-proxy");
-    expect(JSON.parse(proxy.env.OMB_REMOTE_MCP_SERVER)).toEqual(draw);
-    expect(JSON.parse(proxy.env.OMB_REMOTE_MCP_APPS)).toEqual({ server: "draw", harnessUrl: "http://127.0.0.1:8799", token: "comms-fixture", extension: true });
+    expect(JSON.parse(proxy.env.FR_REMOTE_MCP_SERVER)).toEqual(draw);
+    expect(JSON.parse(proxy.env.FR_REMOTE_MCP_APPS)).toEqual({ server: "draw", harnessUrl: "http://127.0.0.1:8799", token: "comms-fixture", extension: true });
     const gate = seen.mcpConfig.mcpServers.board;
     expect(gate.args[0]).toContain("mcp-gate");
-    expect(JSON.parse(gate.env.OMB_GATE_APPS)).toMatchObject({ server: "board", extension: true });
+    expect(JSON.parse(gate.env.FR_GATE_APPS)).toMatchObject({ server: "board", extension: true });
     expect(JSON.stringify(seen.argv)).not.toContain("tok-draw");
     expect(JSON.stringify(seen.argv)).not.toContain("comms-fixture");
   });
@@ -797,16 +797,16 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await fx.recorder.until((e) => e.type === "turn.completed");
     const docs = JSON.parse(readFileSync(dump, "utf8")).mcpConfig.mcpServers.docs;
     expect(docs.args[0]).toContain("mcp-gate");
-    expect(docs.env).not.toHaveProperty("OMB_GATE_DIRECTORY");
-    const upstream = JSON.parse(docs.env.OMB_GATE_UPSTREAM);
+    expect(docs.env).not.toHaveProperty("FR_GATE_DIRECTORY");
+    const upstream = JSON.parse(docs.env.FR_GATE_UPSTREAM);
     expect(upstream.args[0]).toContain("mcp-remote-proxy");
-    expect(upstream.env).not.toHaveProperty("OMB_REMOTE_MCP_DIRECTORY");
+    expect(upstream.env).not.toHaveProperty("FR_REMOTE_MCP_DIRECTORY");
   });
 
   it("preserves only the selected account's auth settings in a private file", async () => {
     const account = join(fx.scratch, "account");
     mkdirSync(account);
-    const settings = { apiKeyHelper: "echo synthetic-helper-key", env: { ANTHROPIC_BASE_URL: "http://127.0.0.1:9", ANTHROPIC_AUTH_TOKEN: "synthetic-token", OMB_TTS_KEY: "must-not-leak" }, hooks: { SessionStart: [{ command: "must-not-run" }] }, permissions: { defaultMode: "bypassPermissions" } };
+    const settings = { apiKeyHelper: "echo synthetic-helper-key", env: { ANTHROPIC_BASE_URL: "http://127.0.0.1:9", ANTHROPIC_AUTH_TOKEN: "synthetic-token", FR_TTS_KEY: "must-not-leak" }, hooks: { SessionStart: [{ command: "must-not-run" }] }, permissions: { defaultMode: "bypassPermissions" } };
     writeFileSync(join(account, "settings.json"), JSON.stringify(settings));
     const dump = join(fx.scratch, "account.json");
     await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump }, { configDir: account });
@@ -825,13 +825,13 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(existsSync(settingsPath)).toBe(false);
   });
 
-  it("merges the user's own hooks into the turn when OMB_CLAUDE_USER_HOOKS=1", async () => {
+  it("merges the user's own hooks into the turn when FR_CLAUDE_USER_HOOKS=1", async () => {
     const account = join(fx.scratch, "hooks-account");
     mkdirSync(account);
     const userHooks = { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "user-pre-tool-hook" }] }], SessionStart: [{ matcher: "", hooks: [{ type: "command", command: "user-echo" }] }] };
     writeFileSync(join(account, "settings.json"), JSON.stringify({ hooks: userHooks, permissions: { defaultMode: "bypassPermissions" } }));
     const dump = join(fx.scratch, "user-hooks.json");
-    process.env.OMB_CLAUDE_USER_HOOKS = "1";
+    process.env.FR_CLAUDE_USER_HOOKS = "1";
     await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump }, { configDir: account });
     await fx.instance.adapter.sendTurn({ threadId: "t-user-hooks", text: "hi", integrations: { hooks: { url: "http://127.0.0.1:1/hooks", token: "bearer" } } });
     await fx.recorder.until((e) => e.type === "turn.completed");
@@ -843,24 +843,24 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.settings).not.toHaveProperty("permissions");
   });
 
-  it("keeps the user's own hooks out unless OMB_CLAUDE_USER_HOOKS=1 is on this process, not an engine's saved environment", async () => {
+  it("keeps the user's own hooks out unless FR_CLAUDE_USER_HOOKS=1 is on this process, not an engine's saved environment", async () => {
     const account = join(fx.scratch, "hooks-off");
     mkdirSync(account);
     writeFileSync(join(account, "settings.json"), JSON.stringify({ hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "user-pre-tool-hook" }] }] } }));
     const dump = join(fx.scratch, "user-hooks-off.json");
-    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, OMB_CLAUDE_USER_HOOKS: "1" }, { configDir: account });
+    await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump, FR_CLAUDE_USER_HOOKS: "1" }, { configDir: account });
     await fx.instance.adapter.sendTurn({ threadId: "t-user-hooks-off", text: "hi" });
     await fx.recorder.until((e) => e.type === "turn.completed");
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     expect(seen.settings).not.toHaveProperty("hooks");
   });
 
-  it("ignores a malformed user settings file while OMB_CLAUDE_USER_HOOKS=1", async () => {
+  it("ignores a malformed user settings file while FR_CLAUDE_USER_HOOKS=1", async () => {
     const account = join(fx.scratch, "hooks-broken");
     mkdirSync(account);
     writeFileSync(join(account, "settings.json"), "{ not json");
     const dump = join(fx.scratch, "user-hooks-broken.json");
-    process.env.OMB_CLAUDE_USER_HOOKS = "1";
+    process.env.FR_CLAUDE_USER_HOOKS = "1";
     await fx.create(undefined, { FAKE_CLAUDE_DUMP: dump }, { configDir: account });
     await fx.instance.adapter.sendTurn({ threadId: "t-user-hooks-broken", text: "hi" });
     await fx.recorder.until((e) => e.type === "turn.completed");

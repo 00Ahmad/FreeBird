@@ -194,7 +194,7 @@ export function shownSkills(skills: readonly ReviewSkill[], transcript: string):
 // The review prompt. Adapted from Hermes Agent's _SKILL_REVIEW_PROMPT and its
 // shared _LESSON_LAYER_BLOCK and _DO_NOT_CAPTURE_BLOCK
 // (agent/background_review.py, https://github.com/NousResearch/hermes-agent),
-// MIT License, Copyright (c) 2025 Nous Research. Changed for OpenMausBot: the
+// MIT License, Copyright (c) 2025 Nous Research. Changed for FreeRaven: the
 // reviewer's only tools are skill lookups asked for as JSON, it answers with
 // whole SKILL.md files or patches (the harness stages them through
 // skill_manage's path), only learned skills can be

@@ -35,18 +35,18 @@ const waitForText = async (threadId: string, text: string) => {
 
 beforeAll(async () => {
   chmodSync(fake, 0o755);
-  home = mkdtempSync(join(tmpdir(), "omb-image-route-"));
-  mkdirSync(join(home, ".openmausbot"));
+  home = mkdtempSync(join(tmpdir(), "fr-image-route-"));
+  mkdirSync(join(home, ".freeraven"));
   mainDump = join(home, "main-dump.json");
   imageDump = join(home, "image-dump.json");
-  writeFileSync(join(home, ".openmausbot", "config.json"), JSON.stringify({
+  writeFileSync(join(home, ".freeraven", "config.json"), JSON.stringify({
     instances: {
       main: { driver: "claudeAgent", displayName: "Main Claude", environment: { FAKE_CLAUDE_DUMP: mainDump, FAKE_CLAUDE_REPLIES: JSON.stringify(["main replied"]) }, config: { cli: fake } },
       vision: { driver: "claudeAgent", displayName: "Vision Claude", environment: { FAKE_CLAUDE_DUMP: imageDump, FAKE_CLAUDE_REPLIES: JSON.stringify(["vision replied"]) }, config: { cli: fake } },
     },
   }));
   child = spawn(process.execPath, [join(root, "server", "index.ts")], {
-    cwd: root, env: { ...process.env, HOME: home, USERPROFILE: home, OMB_DATA_DIR: join(home, ".openmausbot"), OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1) },
+    cwd: root, env: { ...process.env, HOME: home, USERPROFILE: home, FR_DATA_DIR: join(home, ".freeraven"), FR_PORT: String(port), FR_WEBHOOK_PORT: String(port + 1) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   child.stderr!.on("data", (data) => { stderr += data; });

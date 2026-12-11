@@ -1,7 +1,7 @@
 // Real server: a snapshot read before the live events stream opens, and the stream resumed from the snapshot's cursor.
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { openSse } from "./testing/sse.ts";
 
 it("gives the snapshot's cursor, and a stream opened from it carries what changed after the snapshot", async () => {
@@ -14,7 +14,7 @@ it("gives the snapshot's cursor, and a stream opened from it carries what change
     return result;
   };
   try {
-    const { bot } = await runControlOmb(["new-bot", "--name", "Maus", "--url", url]) as { bot: { id: string } };
+    const { bot } = await runControlFr(["new-bot", "--name", "Raven", "--url", url]) as { bot: { id: string } };
     const snapshot = await api("GET", "/api/bots?messages=200&tail=20");
     expect(snapshot.cursor).toMatch(/^[\w-]+:\d+$/);
     await api("POST", `/api/bots/${bot.id}/tasks`, { title: "After the snapshot" });

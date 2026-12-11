@@ -1,5 +1,5 @@
-// One session's MCP tool budget shared out among every server in it, not only OpenMausBot's own: connected apps and the
-// person's own servers reach the engine through OpenMausBot's relays, and each relay fits what it lists into the share
+// One session's MCP tool budget shared out among every server in it, not only FreeRaven's own: connected apps and the
+// person's own servers reach the engine through FreeRaven's relays, and each relay fits what it lists into the share
 // it is given here. Their lists are known only once they answer, so each relay records the list it relayed and the next
 // session sizes its share by that record. Until there is one, a relayed server is set aside what the known lists leave
 // at their shortest: description text is lost, not tools.
@@ -19,13 +19,13 @@ import { readRecordedToolList, TOOL_LIST_RECORD_ENV, TOOL_LIST_SHARE_ENV } from 
 import { ownServerToolList, sessionToolShares, withOwnShare, withSessionToolShares } from "./own-mcp-session-budget.ts";
 import type { AcpMcpServer } from "./turn-mcp.ts";
 
-/** "0" counts only OpenMausBot's own servers in the budget, and leaves every other server's list as it is. */
-export const SESSION_TOOL_BUDGET_ENV = "OMB_SESSION_TOOL_BUDGET";
+/** "0" counts only FreeRaven's own servers in the budget, and leaves every other server's list as it is. */
+export const SESSION_TOOL_BUDGET_ENV = "FR_SESSION_TOOL_BUDGET";
 
 /** The least set aside for a server whose list is not known yet. */
 export const UNKNOWN_LIST_RESERVE = 8_000;
 
-/** Servers every session lists in full: OpenMausBot's own and the connected apps. The rest may be served through a search. */
+/** Servers every session lists in full: FreeRaven's own and the connected apps. The rest may be served through a search. */
 export const CORE_SERVERS: ReadonlySet<string> = new Set(["agents", "computer", "browser", "composio", OWN_APPS_SERVER]);
 
 const RELAY = /(?:^|[\\/])(?:connector-proxy|mcp-gate|mcp-remote-proxy|local-computer-proxy|container-mcp|vps-container-mcp)\.[jt]s$/;
@@ -36,7 +36,7 @@ const CLI_TOOL_NAME = /^[a-zA-Z0-9_-]{1,64}$/;
 const GATE = /(?:^|[\\/])mcp-gate\.[jt]s$/;
 const REMOTE = /(?:^|[\\/])mcp-remote-proxy\.[jt]s$/;
 const SEARCH_NAME = /^[a-z][a-z0-9_-]{0,31}$/;
-const REMOTE_DIRECTORY_ENV = "OMB_REMOTE_MCP_DIRECTORY";
+const REMOTE_DIRECTORY_ENV = "FR_REMOTE_MCP_DIRECTORY";
 
 type Env = Array<{ name: string; value: string }>;
 type Stdio = Extract<AcpMcpServer, { command: string }>;
@@ -58,10 +58,10 @@ export function cliRefusedToolNames(server: string, tools: readonly ListedTool[]
   return tools.filter((tool) => !CLI_TOOL_NAME.test(`mcp_${server}_${tool.name}`)).map((tool) => tool.name);
 }
 
-/** One of OpenMausBot's own servers behind a tool-selection gate: its list, which the gate narrows. */
+/** One of FreeRaven's own servers behind a tool-selection gate: its list, which the gate narrows. */
 function gatedOwnList(server: AcpMcpServer & { env: Env }): readonly ListedTool[] | null {
   try {
-    const upstream = JSON.parse(valueOf(server.env, "OMB_GATE_UPSTREAM") ?? "") as { command?: unknown; args?: unknown; env?: unknown };
+    const upstream = JSON.parse(valueOf(server.env, "FR_GATE_UPSTREAM") ?? "") as { command?: unknown; args?: unknown; env?: unknown };
     if (typeof upstream.command !== "string" || !Array.isArray(upstream.args)) return null;
     const env = upstream.env && typeof upstream.env === "object" ? Object.entries(upstream.env as Record<string, unknown>).map(([name, value]) => ({ name, value: String(value) })) : [];
     return ownServerToolList({ name: server.name, command: upstream.command, args: upstream.args.map(String), env });
@@ -75,14 +75,14 @@ type Planned =
   | { server: Stdio; kind: "relay"; tools: readonly ListedTool[] | number; record: string; gatedOwn: boolean; searched?: boolean }
   | { server: AcpMcpServer; kind: "other" };
 
-/** `servers` with every server the session can size given its share of `budget`: OpenMausBot's own by their
- * OMB_TOOL_SCHEMA_PROFILE, relayed ones by OMB_TOOL_LIST_SHARE (and OMB_TOOL_LIST_RECORD, where they record their list). */
+/** `servers` with every server the session can size given its share of `budget`: FreeRaven's own by their
+ * FR_TOOL_SCHEMA_PROFILE, relayed ones by FR_TOOL_LIST_SHARE (and FR_TOOL_LIST_RECORD, where they record their list). */
 export function withSessionToolBudget(servers: AcpMcpServer[], budget: number, options: SessionBudgetOptions = {}): AcpMcpServer[] {
   const env = options.env ?? process.env;
   const log = options.log ?? ((line: string) => console.warn(line));
   if (env[SESSION_TOOL_BUDGET_ENV] === "0") return withSessionToolShares(servers, budget, log);
   const recordsDir = options.recordsDir ?? join(DATA_DIR, "tool-list-records");
-  const botId = servers.map((server) => ("command" in server ? valueOf(server.env, "OMB_BOT_ID") : undefined)).find(Boolean) ?? "";
+  const botId = servers.map((server) => ("command" in server ? valueOf(server.env, "FR_BOT_ID") : undefined)).find(Boolean) ?? "";
   const planned: Planned[] = servers.map((server) => {
     const own = ownServerToolList(server);
     if (own) return { server, kind: "own", tools: own };
@@ -102,7 +102,7 @@ export function withSessionToolBudget(servers: AcpMcpServer[], budget: number, o
   const sized = planned.filter((entry) => entry.kind !== "other");
   const lists = [...sized.map((entry) => entry.tools), ...others.map(() => UNKNOWN_LIST_RESERVE)];
   // Connected apps keep their own search and run tools, so their actions stay reachable when some of their tools go. One of
-  // OpenMausBot's own servers behind a tool-selection gate is relayed, but keeps its place as its own. A relay already
+  // FreeRaven's own servers behind a tool-selection gate is relayed, but keeps its place as its own. A relay already
   // served through a search lists only its three search tools, which it keeps.
   const yields = () => [...sized.map((entry) => entry.kind === "relay" && !entry.gatedOwn && !entry.searched), ...others.map(() => false)];
   const over = (at: { bytes: number; fits: boolean }) => !at.fits && at.bytes > budget + TOOL_KEEP_HEADROOM;
@@ -124,7 +124,7 @@ export function withSessionToolBudget(servers: AcpMcpServer[], budget: number, o
   if (over({ bytes, fits })) {
     log(`[mcp] this session's MCP tools (${sized.map((entry) => entry.server.name).join(", ")}) come to ${bytes} bytes at their shortest, ${bytes - budget} over the ${budget}-byte tool budget; each server leaves out its largest tools, never a protected one, the relayed servers first, so the engine leaves out none`);
   }
-  if (others.length) log(`[mcp] ${others.map((entry) => entry.server.name).join(", ")}: not relayed by OpenMausBot, so not fitted to the session's tool budget (${UNKNOWN_LIST_RESERVE} bytes set aside each)`);
+  if (others.length) log(`[mcp] ${others.map((entry) => entry.server.name).join(", ")}: not relayed by FreeRaven, so not fitted to the session's tool budget (${UNKNOWN_LIST_RESERVE} bytes set aside each)`);
   for (const entry of sized) {
     const refused = typeof entry.tools === "number" ? [] : cliRefusedToolNames(entry.server.name, entry.tools);
     if (refused.length) log(`[mcp] ${entry.server.name}: the engine refuses ${refused.length} tool(s) whose name as mcp_${entry.server.name}_<tool> is over 64 characters or not [a-zA-Z0-9_-]: ${refused.join(", ")}`);
@@ -151,21 +151,21 @@ function listOf(entry: Exclude<Planned, { kind: "other" }>): readonly ListedTool
   return entry.kind === "relay" && entry.searched ? searchList(entry.server.name, entry.tools) : entry.tools;
 }
 
-/** A relay of the person's own server (not one of OpenMausBot's behind a tool-selection gate) that can serve its
+/** A relay of the person's own server (not one of FreeRaven's behind a tool-selection gate) that can serve its
  * tools through a search under its name. */
 function canSearch(server: Stdio): boolean {
   if (CORE_SERVERS.has(server.name) || !SEARCH_NAME.test(server.name) || server.args.includes("--config-env") || gatedOwnList(server)) return false;
-  return server.args.some((arg) => GATE.test(arg)) ? valueOf(server.env, "OMB_GATE_UPSTREAM") !== undefined
+  return server.args.some((arg) => GATE.test(arg)) ? valueOf(server.env, "FR_GATE_UPSTREAM") !== undefined
     : server.args.some((arg) => REMOTE.test(arg));
 }
 
 /** A relay serving its tools through a search: it records its whole list where the next session sizes it (not the three
  * tools it lists), and fits those three into `share`. */
 function searchedRelay(server: Stdio, share: number, record: string): AcpMcpServer {
-  const settings = [TOOL_LIST_SHARE_ENV, TOOL_LIST_RECORD_ENV, "OMB_GATE_SEARCH", "OMB_GATE_RECORD", REMOTE_DIRECTORY_ENV];
+  const settings = [TOOL_LIST_SHARE_ENV, TOOL_LIST_RECORD_ENV, "FR_GATE_SEARCH", "FR_GATE_RECORD", REMOTE_DIRECTORY_ENV];
   const kept = server.env.filter(({ name }) => !settings.includes(name));
   const search = server.args.some((arg) => GATE.test(arg))
-    ? [{ name: "OMB_GATE_SEARCH", value: "always" }, { name: "OMB_GATE_RECORD", value: record }]
+    ? [{ name: "FR_GATE_SEARCH", value: "always" }, { name: "FR_GATE_RECORD", value: record }]
     : [{ name: REMOTE_DIRECTORY_ENV, value: JSON.stringify({ ...earlierToolScope(valueOf(server.env, REMOTE_DIRECTORY_ENV)), name: server.name, always: true, record }) }];
   return { ...server, env: [...kept, ...search, { name: TOOL_LIST_SHARE_ENV, value: String(share) }] };
 }

@@ -32,7 +32,7 @@ export function setupAction(step: SetupStep): Action {
   }
 }
 
-/** What is left to set up, under MausBot's intro on a new install (Advanced mode). */
+/** What is left to set up, under FreeRaven's intro on a new install (Advanced mode). */
 export function HelperSetup() {
   const { aiReady, ownBots, onCloud, team } = useStoreSelector((s) => ({
     aiReady: s.instances.some(engineReady),
@@ -98,7 +98,7 @@ function IntroConnectAi({ onClose }: { onClose: () => void }) {
   </ConnectAiPlaceContext.Provider>;
 }
 
-/** What is still missing, as chips under MausBot's follow-up (Simple mode): at most INTRO_CHIPS, and one that was tapped
+/** What is still missing, as chips under FreeRaven's follow-up (Simple mode): at most INTRO_CHIPS, and one that was tapped
  * leaves for the next. */
 export function IntroChips({ chips }: { chips: readonly IntroChip[] }) {
   const dispatch = useStoreDispatch();

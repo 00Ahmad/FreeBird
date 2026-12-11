@@ -14,7 +14,7 @@ export function deskJournalUrl(controlUrl: string, place?: "vm"): string {
   return url.href;
 }
 
-/** The journal a bridge posts to for its `OMB_COMPUTER_JOURNAL` value: "1" for saved steps, "desk" for the Skill Burger only. */
+/** The journal a bridge posts to for its `FR_COMPUTER_JOURNAL` value: "1" for saved steps, "desk" for the Skill Burger only. */
 export function bridgeJournal(mode: string | undefined, control: { url?: string; token?: string }, place?: "vm"): { url: string; token: string } | null {
   if (!control.url || !control.token) return null;
   if (mode === "1" && !place) return { url: journalUrl(control.url), token: control.token };

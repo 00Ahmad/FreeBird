@@ -34,7 +34,7 @@ export const PLACE_CHAT_LABEL = "This computer's window";
 /** A click waits this long for My Cloud to wake and sign this in, and no longer: then it opens My Cloud's page instead. */
 export const OPEN_WAIT_MS = 60_000;
 const PAIR_MS = 30_000;
-const SESSION_TOKEN = /^omb_sess_[\w-]{8,256}$/;
+const SESSION_TOKEN = /^fr_sess_[\w-]{8,256}$/;
 const CLOUD = "cloud";
 const SERVER_KEY = /^s[0-9a-f]{8}$/;
 const CHECK_MS = 10_000;
@@ -84,7 +84,7 @@ export function createPlaceChatMain({ cloud, grant, wake, server, fetch: fetchIm
 
   const scope = () => { const { origin, account } = cloud(); return origin ? `${origin}\n${account ?? ""}` : null; };
   const tell = (value, place = CLOUD) => {
-    try { server()?.postMessage({ type: "openmausbot:place-session", place, ...value }); } catch (error) { log(`place chat: server not told (${error?.message ?? error})`); }
+    try { server()?.postMessage({ type: "freeraven:place-session", place, ...value }); } catch (error) { log(`place chat: server not told (${error?.message ?? error})`); }
   };
 
   async function pair(origin) {
@@ -152,7 +152,7 @@ export function createPlaceChatMain({ cloud, grant, wake, server, fetch: fetchIm
     const tunnel = servers?.tunnel(session.id) ?? null;
     if (tunnel !== null && tunnel !== "up") return false;
     try {
-      const response = await fetchImpl(`${session.origin}/.well-known/openmausbot/environment`, { redirect: "error", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(CHECK_MS), headers: { accept: "application/json" } });
+      const response = await fetchImpl(`${session.origin}/.well-known/freeraven/environment`, { redirect: "error", credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(CHECK_MS), headers: { accept: "application/json" } });
       const body = await response.json().catch(() => null);
       return response.ok && body?.environmentId === session.environmentId;
     } catch { return false; }

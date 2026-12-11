@@ -30,7 +30,7 @@ describe("PiDriver kept processes (fake CLI)", () => {
   beforeEach(async () => {
     ensureDirs();
     chmodSync(FAKE_CLI, 0o755);
-    dir = mkdtempSync(join(tmpdir(), "omb-pi-warm-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-pi-warm-"));
     dump = join(dir, "dump.jsonl");
     instance = await PiDriver.create({ instanceId: INSTANCE, displayName: undefined, enabled: true, environment: { FAKE_PI_DUMP: dump }, config: { cli: FAKE_CLI, fullAuto: false } });
     recorder = recordEvents(instance.adapter);
@@ -60,7 +60,7 @@ describe("PiDriver kept processes (fake CLI)", () => {
     expect(launches()).toHaveLength(1);
     expect(launches()[0]!.argv).toEqual(expect.arrayContaining(["--provider", "openai", "--model", "gpt-4o", "--thinking", "high", "--append-system-prompt"]));
     expect(launches()[0]!.systemPrompt).toBe("Standing rules.");
-    expect(prompts()).toEqual(["Context from OpenMausBot updated since this conversation started; it replaces any earlier copy:\n\nMemory: quiet hours.\n\nfirst", "second", "third"]);
+    expect(prompts()).toEqual(["Context from FreeRaven updated since this conversation started; it replaces any earlier copy:\n\nMemory: quiet hours.\n\nfirst", "second", "third"]);
     // Model, thinking level and session go on the command line: no RPC sets them up.
     expect(rows().some((row) => "setModel" in row || row.rpc)).toBe(false);
   });

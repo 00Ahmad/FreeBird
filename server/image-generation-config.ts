@@ -82,8 +82,8 @@ export function keepKeysOutOfImageModels(disk: Record<string, unknown>, patch: z
 /** The saved image settings with the keys the environment sets laid over them. */
 export function imageGenWithEnv(saved: ImageGenerationConfig | undefined, env: NodeJS.ProcessEnv = process.env): ImageGenerationConfig {
   const cfg: ImageGenerationConfig = { ...saved };
-  if (env.OMB_OPENAI_IMAGE_KEY !== undefined) cfg.key = env.OMB_OPENAI_IMAGE_KEY;
-  if (env.OMB_CUSTOM_IMAGE_KEY !== undefined) cfg.customApiKey = env.OMB_CUSTOM_IMAGE_KEY;
-  if (env.OMB_GEMINI_IMAGE_KEY !== undefined) cfg.geminiKey = env.OMB_GEMINI_IMAGE_KEY;
+  if (env.FR_OPENAI_IMAGE_KEY !== undefined) cfg.key = env.FR_OPENAI_IMAGE_KEY;
+  if (env.FR_CUSTOM_IMAGE_KEY !== undefined) cfg.customApiKey = env.FR_CUSTOM_IMAGE_KEY;
+  if (env.FR_GEMINI_IMAGE_KEY !== undefined) cfg.geminiKey = env.FR_GEMINI_IMAGE_KEY;
   return cfg;
 }

@@ -23,7 +23,7 @@ describe("Cline ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-cline-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-cline-contract-"));
   });
   afterEach(async () => {
     recorder?.stop();
@@ -61,7 +61,7 @@ describe("Cline ACP driver", () => {
   it("preserves Cline's configured provider and mounts scoped team tools", async () => {
     const { instance, recorder } = await create();
     vi.stubEnv("CLINE_API_KEY", "cline-fixture-key");
-    vi.stubEnv("OMB_LICENSE_KEY", "operator-fixture-secret");
+    vi.stubEnv("FR_LICENSE_KEY", "operator-fixture-secret");
     vi.stubEnv("BOX_TOKEN", "workspace-fixture-secret");
     const { turnId } = await instance.adapter.sendTurn({
       threadId: "cline-chat", text: "hello", model: "cline-default", approvalMode: "ask",
@@ -76,7 +76,7 @@ describe("Cline ACP driver", () => {
     expect(launch.argv).not.toContain("cline-default");
     expect(launch.argv).not.toContain("--provider");
     expect(launch.env.CLINE_API_KEY).toBe("cline-fixture-key");
-    expect(launch.env.OMB_LICENSE_KEY).toBeUndefined();
+    expect(launch.env.FR_LICENSE_KEY).toBeUndefined();
     expect(launch.env.BOX_TOKEN).toBeUndefined();
     const session = JSON.parse(readFileSync(join(scratch, "launch.json.session.json"), "utf8"));
     expect(session.mcpServers).toEqual(expect.arrayContaining([expect.objectContaining({ name: "agents" })]));
@@ -160,7 +160,7 @@ describe("Cline ACP driver", () => {
     ]);
     calls.length = 0;
     const switched = [{ id: "provider", currentValue: "cline-pass" }, { id: "model", currentValue: "cline-pass/glm-5.3" }];
-    await CLINE_SUPPORT.configureSession!({ ...base, configOptions: switched, env: { OMB_CLINE_PROVIDER: "openai-compatible", CLINE_MODEL: "fixture-model" }, turn: { model: "cline-default" } });
+    await CLINE_SUPPORT.configureSession!({ ...base, configOptions: switched, env: { FR_CLINE_PROVIDER: "openai-compatible", CLINE_MODEL: "fixture-model" }, turn: { model: "cline-default" } });
     expect(calls).toEqual([
       ["session/set_config_option", { sessionId: "s", configId: "provider", value: "openai-compatible" }],
       ["session/set_model", { sessionId: "s", modelId: "fixture-model" }],

@@ -18,7 +18,7 @@ const secret = "S".repeat(43);
 const T0 = 1_800_000_000_000, DAY = 86_400_000;
 const folders: string[] = [];
 afterEach(() => { for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true }); });
-const tempDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-diagnose-")); folders.push(dir); return dir; };
+const tempDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-diagnose-")); folders.push(dir); return dir; };
 
 // Names a customer could have made: an email, a path with spaces, quotes, emoji, a secret-looking string, newlines.
 // Windows refuses `"` and control characters in a file name, so there the quoted and the two-line names become ones it allows.
@@ -27,7 +27,7 @@ const AWKWARD = ["jane.doe@example.com", "Tax return 2026 (final).pdf", WINDOWS 
   WINDOWS ? "sk-live-QWERTY0987654321 & co, #2 {copy}" : "line\nbreak", "..hidden", "Downloads"];
 
 function homeFixture() {
-  const home = tempDir(), data = join(home, ".openmausbot");
+  const home = tempDir(), data = join(home, ".freeraven");
   for (const [folder, file] of [["workspaces/bot-abc/Project Jane", AWKWARD[1]!], ["task-workspaces/t1/node_modules/left-pad", "index.js"], ["Downloads", AWKWARD[0]!], [AWKWARD[3]!, AWKWARD[2]!]] as const) {
     const parent = folder.startsWith("workspaces") || folder.startsWith("task-workspaces") ? join(data, folder) : join(home, folder);
     mkdirSync(parent, { recursive: true });
@@ -147,7 +147,7 @@ describe("GET /api/cloud/diagnose", () => {
     const handle = createCloudSignedRoutes({ secret, sessions: new SessionRegistry({ file: join(data, "sessions.json"), now }), health: health(data, now), diagnose, now, ...(clock ? { clock } : {}) });
     const sign = (method = "GET", key = secret, at = now()) => {
       const timestamp = String(Math.floor(at / 1000)), nonce = `nonce-${String(++counter).padStart(12, "0")}`;
-      return { "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${cloudRequestSignature(key, timestamp, nonce, method, CLOUD_DIAGNOSE_PATH, "")}` };
+      return { "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce, "x-fr-cloud-signature": `v1=${cloudRequestSignature(key, timestamp, nonce, method, CLOUD_DIAGNOSE_PATH, "")}` };
     };
     const send = async (method: string, headers: Record<string, string>) => {
       const req = Object.assign(new PassThrough(), { method, url: CLOUD_DIAGNOSE_PATH, headers, socket: { remoteAddress: "127.0.0.1" } }) as unknown as IncomingMessage;

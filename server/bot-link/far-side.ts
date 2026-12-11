@@ -2,7 +2,7 @@
 // never on which side of the link asked.
 // - A computer (the desktop app, a home computer shared by link too) confines work from every other place unless that
 //   place has the person's commands grant here: for their Clouds "Let Clouds run commands on this computer" (the
-//   OpenMausBot icon's menu), for a server of their own that server's own grant. The desktop says both over its private
+//   FreeRaven icon's menu), for a server of their own that server's own grant. The desktop says both over its private
 //   parent port (electron/link-commands-fact.mjs); until the server hears it, it holds them off.
 // - A server or a Cloud runs work from the person's computer at the bot's own level: that computer already holds admin
 //   there. Work from another server or Cloud is confined unless the person let that place run commands here, which this
@@ -29,9 +29,9 @@ import { outsideRouteRefused } from "../host/outside-fence.ts";
 import { LINK_PREFIX, handoffOfRoot, type PlaceKind } from "./protocol.ts";
 
 /** What the bot is told, and how a refusal ends. */
-export const LINK_COMMANDS_OFF = "Running commands on this computer is off for work from My Cloud, so this work runs here without a shell, computer use, or writes outside this work's own folder. If it needs them, say so plainly: the person can turn on \"Let Clouds run commands on this computer\" from the OpenMausBot icon.";
+export const LINK_COMMANDS_OFF = "Running commands on this computer is off for work from My Cloud, so this work runs here without a shell, computer use, or writes outside this work's own folder. If it needs them, say so plainly: the person can turn on \"Let Clouds run commands on this computer\" from the FreeRaven icon.";
 /** Said back to the sender when this bot's engine cannot be kept from running commands. */
-export const LINK_ENGINE_REFUSAL = "This bot's AI can't work on this computer without running commands, and running commands on this computer is off for work from My Cloud, so this was not started. The person can turn on \"Let Clouds run commands on this computer\" from the OpenMausBot icon, or give this bot an AI that can work without them.";
+export const LINK_ENGINE_REFUSAL = "This bot's AI can't work on this computer without running commands, and running commands on this computer is off for work from My Cloud, so this was not started. The person can turn on \"Let Clouds run commands on this computer\" from the FreeRaven icon, or give this bot an AI that can work without them.";
 /** An action such work asked for that it may not take. */
 export const LINK_ACTION_DENIED = "Not allowed for work from My Cloud while running commands on this computer is off.";
 /** Told to a Codex bot as well: it reads files only through its shell. */
@@ -42,7 +42,7 @@ export const LINK_APP_WRITE_REFUSAL = "Work from My Cloud can only read from con
 export const LINK_ROUTE_REFUSAL = "Work from My Cloud can't do that on this computer while running commands here is off: it may not change settings, add tools, or start or schedule work outside this conversation. Finish what you can here and say plainly what the person would need to do.";
 /** The desktop's word on the grants, over Electron's private parent port (electron/link-commands-fact.mjs): `on` for
  * the person's Clouds, `places` for each other place by its key (`s` and the link's key for it). */
-export const LINK_COMMANDS_MESSAGE = "openmausbot:link-commands";
+export const LINK_COMMANDS_MESSAGE = "freeraven:link-commands";
 
 /** What a confined turn and its sender are told, naming the place the work came from. */
 export interface LinkLines { commandsOff: string; engineRefusal: string; actionDenied: string; appWriteRefusal: string; routeRefusal: string }

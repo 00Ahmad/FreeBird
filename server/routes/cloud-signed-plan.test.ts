@@ -25,8 +25,8 @@ function routes(withPlan = true, withLimits = true) {
     ...(withLimits ? { planLimits: (said: unknown) => { if ((said as { fail?: unknown }).fail) throw new Error("disk full"); limits.push(said); return { turnCap: { mode: "report", max: 8, source: "admin", taken: true } }; } } : {}) });
   const sign = (body: string, key = secret, method = "POST") => {
     const timestamp = String(Math.floor(now() / 1000)), nonce = `nonce-${String(++counter).padStart(12, "0")}`;
-    return { "content-type": "application/json", "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce,
-      "x-omb-cloud-signature": `v1=${cloudRequestSignature(key, timestamp, nonce, method, CLOUD_PLAN_PATH, body)}` };
+    return { "content-type": "application/json", "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce,
+      "x-fr-cloud-signature": `v1=${cloudRequestSignature(key, timestamp, nonce, method, CLOUD_PLAN_PATH, body)}` };
   };
   const send = async (method: string, headers: Record<string, string>, body: string) => {
     const req = Object.assign(new PassThrough(), { method, url: CLOUD_PLAN_PATH, headers, socket: { remoteAddress: "127.0.0.1" } }) as unknown as IncomingMessage;

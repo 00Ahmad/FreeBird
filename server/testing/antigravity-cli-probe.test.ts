@@ -1,4 +1,4 @@
-// The probe itself, and (with OMB_ANTIGRAVITY_CLI_PROBE naming a native Antigravity CLI executable) what the real CLI
+// The probe itself, and (with FR_ANTIGRAVITY_CLI_PROBE naming a native Antigravity CLI executable) what the real CLI
 // shows its model: one budget for all of a session's tools, no limit for one tool.
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +11,7 @@ import { readRecordedToolList, TOOL_LIST_RECORD_ENV, TOOL_LIST_SHARE_ENV } from 
 import { probeAntigravityCli, serveProbeMcp, toolOfBytes, type ProbeTool } from "./antigravity-cli-probe.ts";
 import { workspaceAppsLikeCatalog } from "./workspace-apps-like-catalog.ts";
 
-const REAL_CLI = process.env.OMB_ANTIGRAVITY_CLI_PROBE;
+const REAL_CLI = process.env.FR_ANTIGRAVITY_CLI_PROBE;
 
 describe("the Antigravity CLI probe", () => {
   it("makes tools of exactly the definition size asked for", () => {

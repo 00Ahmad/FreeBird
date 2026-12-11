@@ -362,7 +362,7 @@ describe("createHandedClose", () => {
     afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
     /** The real wait list, as the host wires it: a wait going tells the close to look again. */
     const waiting = async (w: ReturnType<typeof world>, followUp?: string, post: () => boolean = () => true, report = { there: false }) => {
-      const dir = mkdtempSync(join(tmpdir(), "omb-handed-waits-"));
+      const dir = mkdtempSync(join(tmpdir(), "fr-handed-waits-"));
       dirs.push(dir);
       let close: ReturnType<typeof createHandedClose> | undefined;
       const waits = new WaitManager({

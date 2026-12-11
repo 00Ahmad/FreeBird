@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ROOM_FEED_SINCE_FILE, roomFeedSince } from "./room-feed-since.ts";
 
 const dirs: string[] = [];
-const fresh = () => { const dir = mkdtempSync(join(tmpdir(), "omb-feed-since-")); dirs.push(dir); return dir; };
+const fresh = () => { const dir = mkdtempSync(join(tmpdir(), "fr-feed-since-")); dirs.push(dir); return dir; };
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 describe("when this place first had the room feed", () => {

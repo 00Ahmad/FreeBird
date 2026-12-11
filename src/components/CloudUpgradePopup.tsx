@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { UPGRADE_POPUP_SOURCE, type UpgradePopupView } from "@/lib/cloud-popup";
 import { t } from "@/lib/i18n";
 import type { CloudUsage } from "@/lib/usage-meter";
-import { MausAvatar } from "./Avatar";
+import { RavenAvatar } from "./Avatar";
 import { NeverAgainButton, useCloudPopupKeys } from "./CloudOfferPopup";
 import { NoteLine, useUpgrade, type CloudPlanBridge, type UpgradeUi } from "./CloudUsageMeter";
 import { NotNowButton, PRIMARY_BUTTON } from "./NoticeCard";
@@ -24,7 +24,7 @@ export function CloudUpgradePopupView({ view, upgrade, done, onDismiss, onNever 
     <div className="ui-scrim fixed inset-0 z-50 flex items-center justify-center p-4 motion-reduce:animate-none">
       <div role="dialog" aria-modal="true" aria-labelledby={TITLE} data-cloud-offer-popup="upgrade" tabIndex={-1}
         className="ui-modal animate-pop-in relative outline-none flex w-[min(380px,calc(100vw-32px))] flex-col items-center border-0 px-6 pb-3 pt-8 text-center text-ink motion-reduce:animate-none">
-        <div aria-hidden="true"><MausAvatar color="chrome" size={52} state="idle" animated={false} /></div>
+        <div aria-hidden="true"><RavenAvatar color="chrome" size={52} state="idle" animated={false} /></div>
         <h2 id={TITLE} className="mt-5 text-[19px] font-semibold leading-6 tracking-[-0.012em] [text-wrap:balance]">{view.title}</h2>
         {done ? <>
           <div className="mt-3 self-stretch"><NoteLine note={upgrade.note} /></div>

@@ -61,7 +61,7 @@ describe("an app's icon", () => {
   it("shows the tile while the server's settings have not arrived, and when the server forces it off", () => {
     show(UNKNOWN);
     expect(host.querySelector("img")).toBeNull();
-    act(() => usage.serverPrivacyArrived({ usageData: false, usageDataForcedBy: "OMB_TELEMETRY", dailyCheckin: true }));
+    act(() => usage.serverPrivacyArrived({ usageData: false, usageDataForcedBy: "FR_TELEMETRY", dailyCheckin: true }));
     expect(host.querySelector("img")).toBeNull();
     expect(host.querySelector("[data-letter-tile]")).not.toBeNull();
   });

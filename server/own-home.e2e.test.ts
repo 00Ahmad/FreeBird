@@ -19,9 +19,9 @@ beforeAll(async () => {
   // Each server's routine clock moves on when the test says so (server/testing/routine-clock-hooks.mjs), so Soon comes due
   // as soon as the move is done instead of on the wall clock.
   const clock = new URL("./testing/routine-clock-hooks.mjs", import.meta.url).href;
-  fx = await launchOwnHomeFixture({ env: { OMB_TEST_ROUTINE_CLOCK: "1", NODE_OPTIONS: `--import=${clock}` } });
+  fx = await launchOwnHomeFixture({ env: { FR_TEST_ROUTINE_CLOCK: "1", NODE_OPTIONS: `--import=${clock}` } });
   garage = await fx.addServer("Garage server");
-  family = await fx.addServer("Family server", { OMB_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
+  family = await fx.addServer("Family server", { FR_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
 }, hostTimeout(120_000));
 afterAll(async () => { await fx?.close(); });
 
@@ -44,7 +44,7 @@ const routines = async (side: Side) => (await side("GET", "/api/routines")).body
 it("only a server that is the person's alone says it is theirs, takes a move and is offered as their bots' home", async () => {
   expect((await garage.as("GET", "/api/auth/session")).body).toMatchObject({ kind: "session", own: true });
   expect((await family.as("GET", "/api/auth/session")).body.own, "others sign in there").toBeUndefined();
-  const described = async (server: OwnServer) => ((await (await fetch(`${server.base}/.well-known/openmausbot/environment`)).json()) as { capabilities: { move?: number } }).capabilities;
+  const described = async (server: OwnServer) => ((await (await fetch(`${server.base}/.well-known/freeraven/environment`)).json()) as { capabilities: { move?: number } }).capabilities;
   expect((await described(garage)).move).toBe(1);
   expect((await described(family)).move).toBeUndefined();
 

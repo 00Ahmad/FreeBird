@@ -1,5 +1,5 @@
 // The desktop's one-shot recovery choice (docs/design/threads-in-sqlite.md, section 4 (c2), PR 15). The desktop app
-// starts its server once with OMB_REGISTRY_RECOVERY=<choice>:<stop id> after a person pressed a button on the
+// starts its server once with FR_REGISTRY_RECOVERY=<choice>:<stop id> after a person pressed a button on the
 // recovery page. The value is taken out of this process's environment as the module loads, so no child of the server
 // ever inherits it, and it is applied only when it names the stop recorded in this folder and a choice that stop
 // offers. Anything else (a value left in a shell or a service file, a folder that never stopped, an earlier stop's id,
@@ -7,7 +7,7 @@
 import { applyRegistryRecovery } from "./registry-recovery.ts";
 import { isRecoveryChoice, readRegistryStop, writeRegistryStop } from "./registry-stop.ts";
 
-export const REGISTRY_RECOVERY_ENV = "OMB_REGISTRY_RECOVERY";
+export const REGISTRY_RECOVERY_ENV = "FR_REGISTRY_RECOVERY";
 
 /** Reads the variable and removes it from `env`. */
 export function takeRecoveryRequest(env: NodeJS.ProcessEnv = process.env): string | null {

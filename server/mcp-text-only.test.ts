@@ -37,7 +37,7 @@ describe("the learned text-only models", () => {
 describe("textOnlyToolsFromEnv", () => {
   it("reads only the exact flag the turn set", () => {
     expect(textOnlyToolsFromEnv({})).toBe(false);
-    expect(textOnlyToolsFromEnv({ OMB_MCP_TEXT_ONLY: "0" })).toBe(false);
-    expect(textOnlyToolsFromEnv({ OMB_MCP_TEXT_ONLY: "1" })).toBe(true);
+    expect(textOnlyToolsFromEnv({ FR_MCP_TEXT_ONLY: "0" })).toBe(false);
+    expect(textOnlyToolsFromEnv({ FR_MCP_TEXT_ONLY: "1" })).toBe(true);
   });
 });

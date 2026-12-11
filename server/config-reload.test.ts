@@ -232,7 +232,7 @@ describe("installConfigReloadSignal and formatConfigReloadLog", () => {
     const broker = {
       port: 18080,
       mintForThread: () => {
-        const token = `omb_t0_test_${++seq}`;
+        const token = `fr_t0_test_${++seq}`;
         liveTokens.add(token);
         return { token };
       },
@@ -261,7 +261,7 @@ describe("installConfigReloadSignal and formatConfigReloadLog", () => {
       // Rotating headers revokes the old token.
       write({ everyBotRules: "Be concise.", mcpServers: { notion: { ...notion, headers: { Authorization: "Bearer rotated" } }, extra } });
       expect(reload(cfg)).toEqual({ ok: true, applied: ["mcpServers"], restart: [] });
-      expect(revoked).toEqual(["omb_t0_test_1"]);
+      expect(revoked).toEqual(["fr_t0_test_1"]);
 
       // Re-minting then removing via SIGHUP also revokes the grant.
       brokerRemoteMcp({ notion: { ...notion, headers: { Authorization: "Bearer rotated" } } }, { botId: "b1", threadId: "t1" }, broker);
@@ -271,7 +271,7 @@ describe("installConfigReloadSignal and formatConfigReloadLog", () => {
       });
       write({ everyBotRules: "Be concise.", mcpServers: { extra } });
       signals.emit("SIGHUP");
-      expect(revoked).toEqual(["omb_t0_test_1", "omb_t0_test_2"]);
+      expect(revoked).toEqual(["fr_t0_test_1", "fr_t0_test_2"]);
       dispose();
     } finally {
       forgetBrokeredMcp();

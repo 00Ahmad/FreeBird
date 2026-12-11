@@ -9,7 +9,7 @@ import type { AcpHost } from "./host.ts";
 import type { PromptTokenUsage } from "./prompt-usage.ts";
 
 /** The `clientInfo` of every ACP initialize this app sends to an engine: its own name, never another editor's. */
-export const ACP_CLIENT_INFO = { name: "openmausbot", version: "0.0.0" } as const;
+export const ACP_CLIENT_INFO = { name: "freeraven", version: "0.0.0" } as const;
 
 export interface AcpDriverHooks {
   /** Local video, image, audio and PDF files named in the turn text go to the model as `resource_link` blocks

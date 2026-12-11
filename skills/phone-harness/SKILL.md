@@ -1,6 +1,6 @@
 ---
 name: phone-harness
-description: "Control, inspect, test, or automate a physical Android phone connected to OpenMausBot over USB or a configured paired wireless debugging connection. Use for explicit Android, USB phone, ADB, mobile-app, tapping, typing, swiping, scrolling, screenshot, or phone-screen requests."
+description: "Control, inspect, test, or automate a physical Android phone connected to FreeRaven over USB or a configured paired wireless debugging connection. Use for explicit Android, USB phone, ADB, mobile-app, tapping, typing, swiping, scrolling, screenshot, or phone-screen requests."
 ---
 
 # Phone Harness

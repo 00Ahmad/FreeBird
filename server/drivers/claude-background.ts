@@ -17,7 +17,7 @@ type BackgroundFlag = "--tools" | "--no-session-persistence" | "--strict-mcp-con
 export function backgroundCallOptions(input: {
   model: string;
   supports: (flag: BackgroundFlag) => boolean;
-  /** False while OMB_CLAUDE_INHERIT_USER_CONFIG asks for the person's own setup. */
+  /** False while FR_CLAUDE_INHERIT_USER_CONFIG asks for the person's own setup. */
   isolated: boolean;
 }): ClaudeQueryOptions {
   return {
@@ -35,7 +35,7 @@ export function backgroundCallOptions(input: {
  * Whether a background call leaves the person's own Claude setup out. Security: the call runs outside the bot box with
  * the server's HOME, where a boxed bot can write ~/.claude/settings.json, and a call that loads it runs its apiKeyHelper
  * and hooks (seen with Claude Code 2.1.321; server/drivers/planted-home-config.test.ts). So on a self-hosted server whose
- * box is on, or required (BotBox.hardensServerReads), it is always isolated, whatever OMB_CLAUDE_INHERIT_USER_CONFIG says.
+ * box is on, or required (BotBox.hardensServerReads), it is always isolated, whatever FR_CLAUDE_INHERIT_USER_CONFIG says.
  */
 export function backgroundIsolated(inheritsUserConfig: boolean, boxOn: boolean): boolean {
   return !inheritsUserConfig || boxOn;

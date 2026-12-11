@@ -225,8 +225,8 @@ export function createConnectorGate(deps: ConnectorGateDeps): ConnectorGate {
     const kept = sessions.get(installation.id);
     if (!fresh && kept && now() - kept.at < SESSION_MS) return kept.id;
     const init = await installation.relay({
-      jsonrpc: "2.0", id: "omb-gate-init", method: "initialize",
-      params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "openmausbot-pages", version: "1" } },
+      jsonrpc: "2.0", id: "fr-gate-init", method: "initialize",
+      params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "freeraven-pages", version: "1" } },
     }, undefined, signal);
     if (init.status !== 200) throw new Error(`connected apps answered HTTP ${init.status}`);
     // Streamable-HTTP MCP servers expect the initialized notification before the first request.

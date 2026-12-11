@@ -1,5 +1,5 @@
 {
-  "format": "openmaus.package",
+  "format": "freeraven.package",
   "version": 4,
   "package": {
     "id": "from-the-future",

@@ -136,7 +136,7 @@ two cost about 122 runner-minutes on a main push in December 2026, 15 of them
 setting up, and GitHub runs only about 35 of this repository's jobs at once.
 
 **Files at once.** A Linux shard runs four files at a time (`VITEST_WORKERS`,
-`OMB_VITEST_WORKERS` in `vite.config.ts`), one for each of the runner's vCPUs.
+`FR_VITEST_WORKERS` in `vite.config.ts`), one for each of the runner's vCPUs.
 Most of a shard's time is waiting on real servers and fake engines: one file at
 a time it took 16 minutes with the machine 70% idle, and four at a time 5.
 A Windows shard runs two files at a time: one at a time it took 9 to 14
@@ -148,9 +148,9 @@ meet another file's. Files share the runner's CPU, so test and hook
 timeouts double there, as on Windows (`server/testing/host-timeout.ts`).
 
 **Which files run where.** Linux runs every file. Most e2e files drive
-OMB's own logic through a real server and fake engines, which is the same on
+FR's own logic through a real server and fake engines, which is the same on
 every OS, and they were 70% of a Windows shard's time, so only Linux runs
-them: the Windows and macOS shards set `OMB_VITEST_E2E=host`, and
+them: the Windows and macOS shards set `FR_VITEST_E2E=host`, and
 `vite.config.ts` then leaves out every e2e file not listed in
 `scripts/testing/host-e2e.ts`. The list keeps an e2e file on every host when
 it has a test that never runs on Linux (Auto on the person's own desktop, the
@@ -190,29 +190,29 @@ To reproduce a failing Vitest job locally:
 2. Use the same OS. Shard weights are platform-specific, so Windows shard 3
    and Linux shard 3 do not contain the same files.
 3. Copy the expanded command from **Run tests**, including any file filters
-   and the complete `--shard=n/count` fraction. Copy its `OMB_VITEST_E2E`,
-   `OMB_VITEST_SUBSET` and `OMB_VITEST_WORKERS` environment values too. On Boat, the static job
+   and the complete `--shard=n/count` fraction. Copy its `FR_VITEST_E2E`,
+   `FR_VITEST_SUBSET` and `FR_VITEST_WORKERS` environment values too. On Boat, the static job
    contains each shard's output in a `vitest (ubuntu-latest, ...)` lane's
    log group; the lane uses the same matrix values.
 
 For example, a full Windows shard 3/8 uses PowerShell syntax:
 
 ```powershell
-$env:OMB_VITEST_E2E = "host"
-$env:OMB_VITEST_SUBSET = ""
-$env:OMB_VITEST_WORKERS = "2"
+$env:FR_VITEST_E2E = "host"
+$env:FR_VITEST_SUBSET = ""
+$env:FR_VITEST_WORKERS = "2"
 pnpm exec vitest run --shard=3/8
 ```
 
 The full Linux shard 3/8 uses a POSIX shell:
 
 ```sh
-OMB_VITEST_E2E=all OMB_VITEST_SUBSET= OMB_VITEST_WORKERS=4 pnpm exec vitest run --shard=3/8
+FR_VITEST_E2E=all FR_VITEST_SUBSET= FR_VITEST_WORKERS=4 pnpm exec vitest run --shard=3/8
 ```
 
 Docs and locale jobs select smaller file lists and have their own shard
 counts. Keep their file filters: removing them changes the set the sequencer
-divides, even with the same `--shard`. `OMB_VITEST_SUBSET` suppresses the CI
+divides, even with the same `--shard`. `FR_VITEST_SUBSET` suppresses the CI
 warning about missing weighted files; the command's file filters select the
 tests. Copy the current job's list rather than assuming it is the full suite.
 
@@ -293,7 +293,7 @@ listed with it, for the code it reaches only through the server it starts or
 its fixture (`server/routine-recovery.ts` for the retries an incident reports,
 `server/container-` for the Local VM files); and what it loads (`scripts/ci-import-graph.mjs`) without
 following the server it starts (`server/index.ts` loads nearly all of the
-server) and less what every e2e fixture loads (`scripts/control-omb.ts`,
+server) and less what every e2e fixture loads (`scripts/control-fr.ts`,
 `scripts/testing/cloud-send-fixture.ts`, `scripts/testing/own-home-fixture.ts`
 and the tests' setup), with any file but code beside those. A change to
 `server/move-freeze.ts` runs `server/own-home.e2e.test.ts`; a change to
@@ -301,7 +301,7 @@ and the tests' setup), with any file but code beside those. A change to
 nightly run and the release lane, which run every file; so a break only they
 catch shows up there instead of in the PR. The static job's log lists the
 files it left out (`CI scope: … slow e2e file(s) …`), and the shards get them
-as `OMB_VITEST_SKIP`, which `vite.config.ts` leaves out. A PR labelled
+as `FR_VITEST_SKIP`, which `vite.config.ts` leaves out. A PR labelled
 `full-ci`, or whose change selects every check, runs them all.
 The slow files that caught a real break on a pull request in December 2026
 stay on every one (`delta-context.e2e` caught #8713, `direct-coordination.e2e`
@@ -325,7 +325,7 @@ alone starts nothing.
 
 ## Browser driver (S4)
 
-`browser driver S4 (<os>)` runs the omb-cdp conformance suites
+`browser driver S4 (<os>)` runs the fr-cdp conformance suites
 (`server/browser/cdp/s4-*.e2e.test.ts`) against real Chrome: snapshots across
 out-of-process frames and closed shadow roots, every action, dialogs,
 downloads, popups and tabs, both evaluation worlds, waiting, the calibrated
@@ -356,14 +356,14 @@ options and a code, and no passkey registered) and
 answered by an upload, a dropdown list drawn by the viewer, a download served
 to it, the page's cursor and copied text).
 
-- The job uses the runner's installed Google Chrome (`OMB_CDP_E2E=1`) on the
+- The job uses the runner's installed Google Chrome (`FR_CDP_E2E=1`) on the
   same platforms as the vitest shards: Linux, and Windows where a PR runs it,
   on PRs, all three in the full lane. Pushes to main and merge groups leave it
   out. Linux runs
   under Xvfb so the headed-identity case has a display.
 - On Linux it then builds the server image's `runtime` stage and runs the
   suites inside it as a non-root user against the image's Chrome for
-  Testing, with `OMB_BROWSER_SANDBOX=0` because the image has no setuid
+  Testing, with `FR_BROWSER_SANDBOX=0` because the image has no setuid
   sandbox helper yet.
 - It is advisory, outside the `CI` gate, until it has run green for a while.
 - The latency targets hold wherever Chrome itself can meet them. The suite
@@ -377,11 +377,11 @@ to it, the page's cursor and copied text).
   release, and the GoogleUpdater it starts swaps the new version into the app
   about a minute and a half after Chrome first runs, in the middle of the
   suites.
-- Locally: `OMB_CDP_CHROME=<chrome executable> pnpm exec vitest run
+- Locally: `FR_CDP_CHROME=<chrome executable> pnpm exec vitest run
   server/browser/cdp/s4- server/browser/checklist.e2e server/browser/passkey-wall.e2e
   server/browser/viewers/viewers.e2e server/browser/viewers/stream-v2.e2e` (or
-  `OMB_CDP_E2E=1` for the installed Google Chrome). Without either the suites
-  skip. `OMB_CDP_TEST_TMP` moves the throwaway profiles.
+  `FR_CDP_E2E=1` for the installed Google Chrome). Without either the suites
+  skip. `FR_CDP_TEST_TMP` moves the throwaway profiles.
 - `pnpm bench:browser-stream` measures the panel's stream on the installed
   Google Chrome with this computer's display: frame and page sizes, input to
   photon, frame rate, bytes and CPU. It is not part of CI.
@@ -503,7 +503,7 @@ instead (Settings → Secrets and variables → Actions → Variables; anything 
   eight shards' workers are all numbered 1 to 4, so they picked the same test
   ports, and servers of one shard answered another's tests (403 "came through
   a proxy", pairing 401s, `EADDRINUSE`, a different suite each run).
-  `ci-linux-lanes.mjs` gives each lane `OMB_TEST_WORKER_BASE`, which numbers
+  `ci-linux-lanes.mjs` gives each lane `FR_TEST_WORKER_BASE`, which numbers
   its workers after the lanes before it, and `server/testing/worker-port.ts`
   then splits ports among all of them. All those lanes' outgoing connections
   also draw local ports from Linux's range (32768-60999), where the tests' own
@@ -536,9 +536,9 @@ per merge group, the main lane, and the same `CI` check name.
 
 GitHub offers the queue only to repositories an organization owns ("Pull
 request merge queues are available in any public repository owned by an
-organization", GitHub's docs, October 2026). `milind-soni/OpenMausBot` is
+organization", GitHub's docs, October 2026). `milind-soni/FreeRaven` is
 owned by a user account, so the rule below appears only after the repository
-moves to an organization (such as `SupaMaus`). The move changes the URL the
+moves to an organization (such as `SupaRaven`). The move changes the URL the
 desktop updater reads (see Updater migration invariant in `releasing.md`), so
 it is the owner's decision. Then:
 
@@ -568,7 +568,7 @@ default branch):
 The same rule through the API, keeping the ruleset's existing check:
 
 ```sh
-gh api -X PUT repos/<org>/OpenMausBot/rulesets/<main-ci-gate id> --input - <<'JSON'
+gh api -X PUT repos/<org>/FreeRaven/rulesets/<main-ci-gate id> --input - <<'JSON'
 {"rules": [
   {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "CI", "integration_id": 15368}],
     "strict_required_status_checks_policy": false, "do_not_enforce_on_create": false}},

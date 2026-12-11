@@ -40,7 +40,7 @@ beforeAll(async () => {
   // The check-backs' clock on the Team Cloud moves on a minute once Ben's turn has ended (server/testing/check-back-clock-hooks.mjs).
   const clock = new URL("./testing/check-back-clock-hooks.mjs", import.meta.url).href;
   fx = await launchCloudSendFixture({ onePasswordToken: TOKEN, team: { id: "team-acme-cb", name: "Acme", engine: ENGINE,
-    env: { OMB_TEST_CHECK_BACK_CLOCK: "1", NODE_OPTIONS: `--import=${clock}` } } });
+    env: { FR_TEST_CHECK_BACK_CLOCK: "1", NODE_OPTIONS: `--import=${clock}` } } });
   team = fx.team!;
   writeFileSync(file("reply.txt"), "Noted.");
   cleo = (await team.pair(CLEO)).token!;
@@ -65,12 +65,12 @@ it("runs Ben's private check-back in his chat, for his request, with no human ac
   const sent = await team.as(ben, "POST", `/api/bots/${scout.id}/messages`, { text: "Send the payroll export, then check at 4 it reached the bank", threadId: benThread });
   expect(sent.status, JSON.stringify(sent.body)).toBe(202);
   let token = "";
-  await until(() => { token = dump()?.mcpConfig?.mcpServers?.agents?.env?.OMB_COMMS_TOKEN ?? ""; return Boolean(token) && prompt().includes("payroll export"); }, 30_000);
+  await until(() => { token = dump()?.mcpConfig?.mcpServers?.agents?.env?.FR_COMMS_TOKEN ?? ""; return Boolean(token) && prompt().includes("payroll export"); }, 30_000);
   const set = await fetch(`${team.base}/api/internal/check-backs`, { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ when: "in 1 minute", note: "see the payroll export reached the bank" }) });
   expect(set.status, await set.clone().text()).toBe(201);
 
-  const stored = JSON.parse(readFileSync(join(team.home, ".openmausbot", "check-backs.json"), "utf8")).checkBacks;
+  const stored = JSON.parse(readFileSync(join(team.home, ".freeraven", "check-backs.json"), "utf8")).checkBacks;
   expect(stored).toMatchObject([{ botId: scout.id, threadId: benThread, origin: { kind: "user", person: BEN_KEY } }]);
 
   rmSync(file("hang-mode"), { force: true });
@@ -87,15 +87,15 @@ it("runs Ben's private check-back in his chat, for his request, with no human ac
   rmSync(file("release"), { force: true });
   writeFileSync(file("hang-mode"), "");
   expect((await lines(ben)).rows.map((row) => row.checkBack!.status), "nothing starts it before its time").toEqual(["pending"]);
-  writeFileSync(join(team.home, ".openmausbot", "check-back-clock-ms"), String(60_000));
+  writeFileSync(join(team.home, ".freeraven", "check-back-clock-ms"), String(60_000));
 
   await until(() => prompt().includes("What to check: see the payroll export reached the bank"), 30_000);
   await until(async () => (await lines(ben)).rows.some((row) => row.checkBack!.status === "started"), 30_000);
-  const woken = dump()?.mcpConfig?.mcpServers?.agents?.env?.OMB_COMMS_TOKEN as string;
+  const woken = dump()?.mcpConfig?.mcpServers?.agents?.env?.FR_COMMS_TOKEN as string;
   const next = await fetch(`${team.base}/api/internal/check-backs`, { method: "POST", headers: { authorization: `Bearer ${woken}`, "content-type": "application/json" },
     body: JSON.stringify({ when: "in 3 hours", note: "look once more" }) });
   expect(next.status, `the woken turn runs as Ben's request: ${await next.clone().text()}`).toBe(201);
-  expect(JSON.parse(readFileSync(join(team.home, ".openmausbot", "check-backs.json"), "utf8")).checkBacks)
+  expect(JSON.parse(readFileSync(join(team.home, ".freeraven", "check-backs.json"), "utf8")).checkBacks)
     .toMatchObject([{ threadId: benThread, note: "look once more", origin: { kind: "user", person: BEN_KEY } }]);
   const rows = (await team.as(ben, "GET", `/api/threads/${benThread}/messages?limit=200`)).body.messages as Row[];
   expect(rows.filter((row) => row.role === "user" && String(row.text ?? "").includes("[Check back:"))).toEqual([]);

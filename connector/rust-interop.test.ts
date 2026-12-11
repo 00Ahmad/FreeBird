@@ -1,4 +1,4 @@
-// End-to-end interop test: runs the compiled Rust `omb-connector` binary against the real Node Team Cloud
+// End-to-end interop test: runs the compiled Rust `fr-connector` binary against the real Node Team Cloud
 // (`NetworkConnectorStore`, `NetworkLinks`, `createNetworkConnectorRoutes`, and `openBoxEgressGate`).
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,7 +16,7 @@ import { createNetworkConnectorRoutes } from "../server/routes/network-connector
 import { createUpgrades } from "../server/routes/upgrades.ts";
 
 const CONNECTOR_DIR = fileURLToPath(new URL(".", import.meta.url));
-const BIN_NAME = process.platform === "win32" ? "omb-connector.exe" : "omb-connector";
+const BIN_NAME = process.platform === "win32" ? "fr-connector.exe" : "fr-connector";
 const RUST_BIN = process.env.CONNECTOR_BIN
   || [join(CONNECTOR_DIR, "rust", "target", "release", BIN_NAME), join(CONNECTOR_DIR, "rust", "target", "debug", BIN_NAME)].find((p) => existsSync(p))
   || "";
@@ -75,7 +75,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => echo.listen(0, "127.0.0.1", resolve));
   echoPort = (echo.address() as AddressInfo).port;
 
-  store = new NetworkConnectorStore(join(temp("omb-rust-conn-cloud-"), "network-connectors.json"));
+  store = new NetworkConnectorStore(join(temp("fr-rust-conn-cloud-"), "network-connectors.json"));
   links = new NetworkLinks({ connectors: () => store.list(), waitMs: 1_500 });
   const upgrades = createUpgrades();
   const routes = createNetworkConnectorRoutes({
@@ -91,7 +91,7 @@ beforeAll(async () => {
   origin = `http://127.0.0.1:${(cloud.address() as AddressInfo).port}`;
 
   gate = await openBoxEgressGate({
-    socketPath: process.platform === "win32" ? `\\\\.\\pipe\\omb-rust-gate-${process.pid}-${Date.now()}` : join(temp("omb-rust-gate-"), "egress.sock"),
+    socketPath: process.platform === "win32" ? `\\\\.\\pipe\\fr-rust-gate-${process.pid}-${Date.now()}` : join(temp("fr-rust-gate-"), "egress.sock"),
     resolve: async () => [],
     upstream: (target) => links.route(target),
   });
@@ -108,21 +108,21 @@ afterAll(async () => {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
 
-it.skipIf(!RUST_BIN)("Rust omb-connector enrols, tunnels HTTP + CONNECT, enforces local allow narrowing, and stops when removed", async () => {
-  const office = temp("omb-rust-office-");
+it.skipIf(!RUST_BIN)("Rust fr-connector enrols, tunnels HTTP + CONNECT, enforces local allow narrowing, and stops when removed", async () => {
+  const office = temp("fr-rust-office-");
   const configFile = join(office, "network-connector.json");
   const { connector, code } = store.create("Rust office", [`localhost:${insidePort}`, `localhost:${echoPort}`], "owner@acme.test");
 
   program = runRust(["--config", configFile, "--cloud", origin, "--code", code], office);
   await expect.poll(() => links.status(connector.id).online, { timeout: 15_000, interval: 100 }).toBe(true)
-    .catch((cause) => { throw new Error(`omb-connector output:\n${output}`, { cause }); });
+    .catch((cause) => { throw new Error(`fr-connector output:\n${output}`, { cause }); });
 
   const saved = JSON.parse(readFileSync(configFile, "utf8"));
   expect(saved).toMatchObject({ cloud: origin, id: connector.id, name: "Rust office", allow: [`localhost:${insidePort}`, `localhost:${echoPort}`] });
   await expect.poll(() => links.status(connector.id).reaches, { timeout: 5_000 }).toEqual(saved.allow);
 
   expect(await viaGate(`http://localhost:${insidePort}/api/status?ok=1`)).toEqual({ status: 200, body: "rust-inside: GET /api/status?ok=1" });
-  expect(await tunnel(`localhost:${echoPort}`, "hello via rust omb-connector")).toEqual({ status: "HTTP/1.1 200 Connection Established", echoed: "hello via rust omb-connector" });
+  expect(await tunnel(`localhost:${echoPort}`, "hello via rust fr-connector")).toEqual({ status: "HTTP/1.1 200 Connection Established", echoed: "hello via rust fr-connector" });
   // Several windows, in full-size (4 + 64 KiB) frames both ways, come back whole and in order.
   const big = Array.from({ length: 1024 * 1024 / 8 }, (_, i) => String(i % 10_000_000).padStart(8, "0")).join("");
   const bigEcho = await tunnel(`localhost:${echoPort}`, big);
@@ -151,19 +151,19 @@ it.skipIf(!RUST_BIN)("Rust omb-connector enrols, tunnels HTTP + CONNECT, enforce
 
 // glibc reads a leading zero as octal, so `127.0.010.1` is 127.0.8.1 there, outside the listed 127.0.10.0/24. Only Linux
 // answers on every 127/8 address. The link is asked directly, as a Cloud that passed the raw host on would ask it.
-it.skipIf(!RUST_BIN || process.platform !== "linux")("Rust omb-connector never carries a leading-zero address to the address glibc reads it as", async () => {
+it.skipIf(!RUST_BIN || process.platform !== "linux")("Rust fr-connector never carries a leading-zero address to the address glibc reads it as", async () => {
   let hits = 0;
   const outside = createTcpServer((socket) => { hits++; socket.destroy(); });
   await new Promise<void>((resolve) => outside.listen(0, "127.0.8.1", resolve));
   const port = (outside.address() as AddressInfo).port;
   try {
-    const office = temp("omb-rust-octal-");
+    const office = temp("fr-rust-octal-");
     const configFile = join(office, "network-connector.json");
     const { connector, code } = store.create("Octal office", [`127.0.10.0/24:${port}`], "owner@acme.test");
     output = "";
     program = runRust(["--config", configFile, "--cloud", origin, "--code", code], office);
     await expect.poll(() => links.status(connector.id).online, { timeout: 15_000, interval: 100 }).toBe(true)
-      .catch((cause) => { throw new Error(`omb-connector output:\n${output}`, { cause }); });
+      .catch((cause) => { throw new Error(`fr-connector output:\n${output}`, { cause }); });
     for (const host of ["127.0.010.1", "127.0.010.1.", "0x7f.0.010.1"]) {
       expect(await links.route({ host: "127.0.10.1", port })!.open({ host, port }), host).toEqual({ refused: "not-allowed" });
     }

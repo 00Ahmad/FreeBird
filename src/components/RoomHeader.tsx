@@ -66,7 +66,7 @@ export function DefaultResponderSelect({ group, members }: { group: Group; membe
   );
 }
 
-function memberMauses(group: Group, members: Bot[], placeOf: (entry: RoomQueueEntry) => string | undefined) {
+function memberRavenes(group: Group, members: Bot[], placeOf: (entry: RoomQueueEntry) => string | undefined) {
   const contextWarnings = roomContextWarnings(group, members);
   const speakersElsewhere = new Set(roomSpeakerIds(group).filter((id) => id !== group.busyBotId));
   // Only the first few faces show, so the ones with something to say come first: working, then working elsewhere or
@@ -176,7 +176,7 @@ export function RoomHeader({
   const { dragProps: headerDragProps, noDragStyle: headerNoDragStyle } = useCaptionChrome();
   const { groups, bots } = useStoreSelector((state) => ({ groups: state.groups, bots: state.bots }), sameFields);
   const dispatch = useStoreDispatch();
-  const faces = memberMauses(group, members, busyPlaceOf(groups, bots));
+  const faces = memberRavenes(group, members, busyPlaceOf(groups, bots));
   const pinned = (
     <PinnedMessagesMenu
       pins={pinnedPreview(group.messages, group.pinnedMessageId, t("room.aBot"), false)}

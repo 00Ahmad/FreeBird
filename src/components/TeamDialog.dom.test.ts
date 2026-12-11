@@ -27,7 +27,7 @@ const bot = (id: string, name: string, extra: Partial<Bot> = {}): Bot => ({
   id, threadId: `${id}-main`, name, title: "", description: "", notifications: true, color: "green", unread: false,
   modelSelection: { instanceId: "claude", model: "test" }, messages: [], ...extra,
 } as Bot);
-const BOTS = [bot("seedling", "Seedling"), bot("mine", "MausBot", { defaultBot: { person: "olive@acme.test" } as never }), bot("forge", "Forge", { section: "Engineering" })];
+const BOTS = [bot("seedling", "Seedling"), bot("mine", "FreeRaven", { defaultBot: { person: "olive@acme.test" } as never }), bot("forge", "Forge", { section: "Engineering" })];
 const acme = (): AppState => ({ ...initialState, config: { team: { id: "acme", name: "Acme" } }, bots: BOTS, sections: ["Marketing", "Engineering"] }) as unknown as AppState;
 
 let root: Root;
@@ -50,7 +50,7 @@ afterEach(() => {
 });
 
 describe("a department's dialogs", () => {
-  it("offer every bot but the person's own MausBot, as square checkboxes, with no warning and no General", () => {
+  it("offer every bot but the person's own FreeRaven, as square checkboxes, with no warning and no General", () => {
     draw(createElement(TeamDialog, { section: "Marketing", onClose: () => {} }));
     const boxes = [...document.querySelectorAll<HTMLElement>('[role="checkbox"]')];
     expect(boxes.map((box) => box.getAttribute("aria-label"))).toEqual(["Seedling", "Forge"]);

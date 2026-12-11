@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function fixture() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-restore-retention-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-restore-retention-"));
   dirs.push(dir);
   const path = join(dir, "config.json");
   const wanted = JSON.stringify({ language: "zh", computerName: "before" }, null, 2);

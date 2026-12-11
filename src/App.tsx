@@ -8,7 +8,7 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { useWelcomeViewer } from "@/components/onboarding/welcome-viewer";
 import {
   LazyAppNotices, LazyConversationShareDialogs, LazyFirstConversationTour, LazyGuidedTour,
-  LazyMausBotWelcome, LazyPublishTemplateHost, LazyWelcomeGate,
+  LazyFreeRavenWelcome, LazyPublishTemplateHost, LazyWelcomeGate,
 } from "@/components/lazy-overlays";
 import { NewBotNameHost } from "@/components/NewBotName";
 import { CloudTimeZoneSync } from "@/components/CloudTimeZone";
@@ -652,7 +652,7 @@ function Application() {
           <Shell viewer={viewer} />
         </ThreadRefsProvider>
         <LazyWelcomeGate viewer={viewer} />
-        <LazyMausBotWelcome viewer={viewer} />
+        <LazyFreeRavenWelcome viewer={viewer} />
         <NewBotNameHost />
         <CloudTimeZoneSync viewer={viewer} />
         <LazyGuidedTour />

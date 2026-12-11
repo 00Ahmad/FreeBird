@@ -5,13 +5,13 @@ const OFF = new Set(["0", "false", "off", "no"]);
 const offValue = value => typeof value === "string" && OFF.has(value.trim().toLowerCase());
 const doNotTrack = value => typeof value === "string" && value.trim() !== "" && !offValue(value);
 
-/** OMB_TELEMETRY=0 or DO_NOT_TRACK=1: "Share usage data and fetch website icons" is off for this desktop and its server. */
-export const usageDataForced = env => offValue(env.OMB_TELEMETRY) || doNotTrack(env.DO_NOT_TRACK);
-/** Only OMB_DAILY_CHECKIN=0 turns the daily check-in off; DO_NOT_TRACK does not. */
-export const dailyCheckinForced = env => offValue(env.OMB_DAILY_CHECKIN);
+/** FR_TELEMETRY=0 or DO_NOT_TRACK=1: "Share usage data and fetch website icons" is off for this desktop and its server. */
+export const usageDataForced = env => offValue(env.FR_TELEMETRY) || doNotTrack(env.DO_NOT_TRACK);
+/** Only FR_DAILY_CHECKIN=0 turns the daily check-in off; DO_NOT_TRACK does not. */
+export const dailyCheckinForced = env => offValue(env.FR_DAILY_CHECKIN);
 const ON = new Set(["1", "true", "on", "yes"]);
-/** OMB_OFF_THE_GRID=1: Off the grid, so the desktop sends nothing about the person. */
-export const offTheGridForced = env => typeof env.OMB_OFF_THE_GRID === "string" && ON.has(env.OMB_OFF_THE_GRID.trim().toLowerCase());
+/** FR_OFF_THE_GRID=1: Off the grid, so the desktop sends nothing about the person. */
+export const offTheGridForced = env => typeof env.FR_OFF_THE_GRID === "string" && ON.has(env.FR_OFF_THE_GRID.trim().toLowerCase());
 
 /** `readConfig()`: the workspace's config.json, parsed; a file that cannot be read counts as one with nothing set.
  * `onboarded`: the workspace's welcome finished, so a person has seen or passed the usage-data question. */

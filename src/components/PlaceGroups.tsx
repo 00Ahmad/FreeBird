@@ -42,7 +42,7 @@ export interface PlaceList {
   icons: boolean;
   /** Main took the window's rail away because this list holds every place it had: the place switcher goes with it. */
   coversRail: boolean;
-  /** This page's own MausBot is drawn where it is with one place: this computer alone is chosen, or there are no headers. */
+  /** This page's own FreeRaven is drawn where it is with one place: this computer alone is chosen, or there are no headers. */
   chiefAsBefore: boolean;
   collapsed(id: string): boolean;
   toggle?(id: string): void;
@@ -102,7 +102,7 @@ function header(list: PlaceList, place: ListedPlace, simple: boolean, dispatch: 
 }
 
 /** Above this page's own list: the pill, then this computer's header while places have headers. `children`: this
- * page's own MausBot as a row under that header, where the sidebar draws it in the list (never Simple's tile, which
+ * page's own FreeRaven as a row under that header, where the sidebar draws it in the list (never Simple's tile, which
  * stays where it is). With this computer alone chosen, the sidebar draws it where it always did. */
 export function PlaceListTop({ list, simple, dispatch, children }: { list: PlaceList; simple: boolean; dispatch: Dispatch<Action>; children?: ReactNode }) {
   const { here } = list;

@@ -12,7 +12,7 @@ import { disabledNativeSkillNames } from "../native-skill-choices.ts";
 // and a bot that inherits this machine's setup keeps them.
 export const BUILT_INS_NO_BOT_CAN_USE = ["Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents"] as const;
 
-/** OpenMausBot's ask_user puts the same one to four questions on one card, at about a fifth of AskUserQuestion's 4.6 KB
+/** FreeRaven's ask_user puts the same one to four questions on one card, at about a fifth of AskUserQuestion's 4.6 KB
  * that rides every model call. */
 export const BUILT_INS_ASK_USER_REPLACES = ["AskUserQuestion"] as const;
 

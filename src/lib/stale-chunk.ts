@@ -1,4 +1,4 @@
-export const STALE_CHUNK_KEY = "omb.stale-chunk-reload";
+export const STALE_CHUNK_KEY = "fr.stale-chunk-reload";
 export const STALE_CHUNK_WINDOW_MS = 60_000;
 
 export type StaleChunkDeps = {

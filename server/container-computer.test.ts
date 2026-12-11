@@ -58,7 +58,7 @@ function runner(responses: Record<string, string | Error>) {
 }
 
 it("recognizes only a durable VM workspace directory as prior provisioning evidence", () => {
-  const root = mkdtempSync(join(tmpdir(), "omb-vm-workspace-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-vm-workspace-"));
   const target = { ...perBotLocalVmTarget("workspace-fixture"), workspaceDir: join(root, "workspace") };
   try {
     expect(localVmWorkspaceExists(target)).toBe(false);
@@ -83,8 +83,8 @@ const statusProbe = `${driverExec} status --socket ${CUA_SOCKET}`;
 const healthProbe = `${driverExec} call health_report {} --socket ${CUA_SOCKET}`;
 const readinessProbe =
   `${driverExec} call get_desktop_state {} --socket ${CUA_SOCKET} ` +
-  "--screenshot-out-file /tmp/openmausbot-readiness.png";
-const readinessRead = `docker exec ${CONTAINER} base64 -w0 /tmp/openmausbot-readiness.png`;
+  "--screenshot-out-file /tmp/freeraven-readiness.png";
+const readinessRead = `docker exec ${CONTAINER} base64 -w0 /tmp/freeraven-readiness.png`;
 const validPng = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
   Buffer.alloc(600),
@@ -372,11 +372,11 @@ describe("containerRuntimeStatus probe of a hung runtime", () => {
 });
 
 describe("engineHostPath (Podman installer --local-vm)", () => {
-  const map = "/data:/home/maus/.local/share/openmausbot/data";
+  const map = "/data:/home/raven/.local/share/freeraven/data";
 
   it("names a folder under the mapped data folder by its host path", () => {
-    expect(engineHostPath("/data/.openmausbot/vm-homes/abc", map)).toBe("/home/maus/.local/share/openmausbot/data/.openmausbot/vm-homes/abc");
-    expect(engineHostPath("/data", `${map}/`)).toBe("/home/maus/.local/share/openmausbot/data");
+    expect(engineHostPath("/data/.freeraven/vm-homes/abc", map)).toBe("/home/raven/.local/share/freeraven/data/.freeraven/vm-homes/abc");
+    expect(engineHostPath("/data", `${map}/`)).toBe("/home/raven/.local/share/freeraven/data");
   });
 
   it("leaves every other path, and every install without a map, as it is", () => {
@@ -389,11 +389,11 @@ describe("engineHostPath (Podman installer --local-vm)", () => {
   });
 
   it("mounts the desktop's folder by its host path when the server runs in the Podman service", () => {
-    vi.stubEnv("OMB_LOCAL_VM_PATH_MAP", map);
+    vi.stubEnv("FR_LOCAL_VM_PATH_MAP", map);
     try {
-      const target = { ...SHARED_LOCAL_VM_TARGET, workspaceDir: "/data/.openmausbot/vm-home" };
+      const target = { ...SHARED_LOCAL_VM_TARGET, workspaceDir: "/data/.freeraven/vm-home" };
       const args = containerRunArgs("podman", "secret", target);
-      expect(args).toContain("type=bind,source=/home/maus/.local/share/openmausbot/data/.openmausbot/vm-home,target=/home/cua/workspace,relabel=private");
+      expect(args).toContain("type=bind,source=/home/raven/.local/share/freeraven/data/.freeraven/vm-home,target=/home/cua/workspace,relabel=private");
     } finally {
       vi.unstubAllEnvs();
     }
@@ -401,24 +401,24 @@ describe("engineHostPath (Podman installer --local-vm)", () => {
 });
 
 describe("dockerWorkspaceMountIsSafe", () => {
-  const workspace = "C:\\Users\\light\\.openmausbot\\vm-home";
+  const workspace = "C:\\Users\\light\\.freeraven\\vm-home";
   const mount = (Source: string) => [{ Type: "bind", Source, Destination: VM_WORKSPACE_GUEST, RW: true }];
 
   it.each([
-    "/mnt/c/Users/light/.openmausbot/vm-home",
-    "/mnt/c/Users/light/.openmausbot/vm-home/",
-    "/mnt//c/Users/light//.openmausbot/vm-home",
-    "\\mnt\\C\\Users\\light\\.openmausbot\\vm-home",
+    "/mnt/c/Users/light/.freeraven/vm-home",
+    "/mnt/c/Users/light/.freeraven/vm-home/",
+    "/mnt//c/Users/light//.freeraven/vm-home",
+    "\\mnt\\C\\Users\\light\\.freeraven\\vm-home",
   ])("accepts the WSL translation of a Windows workspace for any runtime: %s", (source) => {
     expect(dockerWorkspaceMountIsSafe(mount(source), "win32", workspace)).toBe(true);
   });
 
   it("still rejects a different folder, other platforms and a non-bind mount", () => {
     expect(dockerWorkspaceMountIsSafe(mount("/mnt/c/Users/light/other"), "win32", workspace)).toBe(false);
-    expect(dockerWorkspaceMountIsSafe(mount("/mnt/d/Users/light/.openmausbot/vm-home"), "win32", workspace)).toBe(false);
-    expect(dockerWorkspaceMountIsSafe(mount("/mnt/c/Users/light/.openmausbot/vm-home"), "linux", workspace)).toBe(false);
+    expect(dockerWorkspaceMountIsSafe(mount("/mnt/d/Users/light/.freeraven/vm-home"), "win32", workspace)).toBe(false);
+    expect(dockerWorkspaceMountIsSafe(mount("/mnt/c/Users/light/.freeraven/vm-home"), "linux", workspace)).toBe(false);
     expect(dockerWorkspaceMountIsSafe(
-      [{ Type: "volume", Source: "/mnt/c/Users/light/.openmausbot/vm-home", Destination: VM_WORKSPACE_GUEST, RW: true }],
+      [{ Type: "volume", Source: "/mnt/c/Users/light/.freeraven/vm-home", Destination: VM_WORKSPACE_GUEST, RW: true }],
       "win32",
       workspace,
     )).toBe(false);
@@ -448,10 +448,10 @@ describe("containerComputerStatus", () => {
     const derived = perBotLocalVmTarget("bot-win");
     const target: LocalVmTarget = {
       ...derived,
-      workspaceDir: "C:\\Users\\light\\.openmausbot\\vm-homes\\win-target",
+      workspaceDir: "C:\\Users\\light\\.freeraven\\vm-homes\\win-target",
     };
     const detail = JSON.parse(perBotReadyInspect("bot-win", 41629))[0];
-    detail.Mounts[0].Source = "/mnt/c/Users/light/.openmausbot/vm-homes/win-target";
+    detail.Mounts[0].Source = "/mnt/c/Users/light/.freeraven/vm-homes/win-target";
     detail.HostConfig = {
       ...detail.HostConfig,
       CapDrop: ["CAP_CHOWN", "CAP_DAC_OVERRIDE"],
@@ -482,8 +482,8 @@ describe("containerComputerStatus", () => {
         overall: "ok",
         checks: [],
       }),
-      [`${targetDriverExec} call get_desktop_state {} --socket ${CUA_SOCKET} --screenshot-out-file /tmp/openmausbot-readiness.png`]: "{}\n",
-      [`podman exec ${target.containerName} base64 -w0 /tmp/openmausbot-readiness.png`]: validPng.toString("base64"),
+      [`${targetDriverExec} call get_desktop_state {} --socket ${CUA_SOCKET} --screenshot-out-file /tmp/freeraven-readiness.png`]: "{}\n",
+      [`podman exec ${target.containerName} base64 -w0 /tmp/freeraven-readiness.png`]: validPng.toString("base64"),
     });
 
     const status = await containerComputerStatus(fake.run, "win32", target);
@@ -693,8 +693,8 @@ describe("containerComputerStatus", () => {
         overall: "ok",
         checks: [],
       }),
-      [`${targetDriverExec} call get_desktop_state {} --socket ${CUA_SOCKET} --screenshot-out-file /tmp/openmausbot-readiness.png`]: "{}\n",
-      [`docker exec ${target.containerName} base64 -w0 /tmp/openmausbot-readiness.png`]: validPng.toString("base64"),
+      [`${targetDriverExec} call get_desktop_state {} --socket ${CUA_SOCKET} --screenshot-out-file /tmp/freeraven-readiness.png`]: "{}\n",
+      [`docker exec ${target.containerName} base64 -w0 /tmp/freeraven-readiness.png`]: validPng.toString("base64"),
     });
 
     const status = await containerComputerStatus(fake.run, "linux", target);
@@ -726,7 +726,7 @@ describe("containerComputerStatus", () => {
 
     expect(status.managed).toBe(false);
     expect(status.ready).toBe(false);
-    expect(status.problem).toContain("not created by OpenMausBot");
+    expect(status.problem).toContain("not created by FreeRaven");
   });
 
   it("prefers a running runtime over an earlier installed but stopped one", async () => {
@@ -1083,7 +1083,7 @@ describe("Cua integration", () => {
     expect(dockerfile).toContain(`CUA_DRIVER_WINDOW_CHANGE_TIMEOUT_MS=200 NO_COLOR=1 ${CUA_EXECUTABLE} serve`);
     // Without the grant every browser_prepare existing_profile is refused (browser_consent_required) and the bot asks the person to authorize it.
     expect(dockerfile).toContain(`--permission-mode standard --grant existing-profile --cursor-reduced-motion on'`);
-    expect(dockerfile).toContain("prepare-openmausbot-workspace.sh");
+    expect(dockerfile).toContain("prepare-freeraven-workspace.sh");
     expect(dockerfile).toContain('if ! chmod 0700 "$workspace"');
     expect(dockerfile).toContain('test -r "$directory" && test -w "$directory" && test -x "$directory"');
     expect(dockerfile).toContain('migrate_profile "$HOME/.config/google-chrome" "$profiles/google-chrome"');
@@ -1130,7 +1130,7 @@ describe("Cua integration", () => {
   it("captures the preview through Cua Driver rather than xdotool or VNC", async () => {
     const screenshotCall =
       `${driverExec} call get_desktop_state {} --socket ${CUA_SOCKET} ` +
-      "--screenshot-out-file /tmp/openmausbot-preview.png";
+      "--screenshot-out-file /tmp/freeraven-preview.png";
     const png = validPng;
     const fake = runner({
       "/usr/bin/which docker": "docker\n",
@@ -1144,7 +1144,7 @@ describe("Cua integration", () => {
       [readinessProbe]: "{}\n",
       [readinessRead]: png.toString("base64"),
       [screenshotCall]: "{}\n",
-      [`docker exec ${CONTAINER} base64 -w0 /tmp/openmausbot-preview.png`]: png.toString("base64"),
+      [`docker exec ${CONTAINER} base64 -w0 /tmp/freeraven-preview.png`]: png.toString("base64"),
     });
 
     const image = await containerComputerScreenshot(fake.run, "linux");
@@ -1171,8 +1171,8 @@ describe("Cua integration", () => {
       [readinessProbe]: "{}\n",
       [readinessRead]: png.toString("base64"),
       [`${driverExec} call get_desktop_state {} --socket ${CUA_SOCKET} ` +
-        "--screenshot-out-file /tmp/openmausbot-preview.png"]: "{}\n",
-      [`docker exec ${CONTAINER} base64 -w0 /tmp/openmausbot-preview.png`]: png.toString("base64"),
+        "--screenshot-out-file /tmp/freeraven-preview.png"]: "{}\n",
+      [`docker exec ${CONTAINER} base64 -w0 /tmp/freeraven-preview.png`]: png.toString("base64"),
     });
 
     const frame = await containerComputerFrame(fake.run, "linux");
@@ -1183,7 +1183,7 @@ describe("Cua integration", () => {
 });
 
 describe("containerComputerAction", () => {
-  it("never removes an exact-name container without OpenMausBot ownership labels", async () => {
+  it("never removes an exact-name container without FreeRaven ownership labels", async () => {
     const fake = runner({
       "/usr/bin/which docker": "docker\n",
       "/usr/bin/which podman": new Error("missing"),
@@ -1195,12 +1195,12 @@ describe("containerComputerAction", () => {
     });
 
     await expect(containerComputerAction("remove", fake.run, "linux")).rejects.toThrow(
-      /not created by OpenMausBot.*remove it manually/i,
+      /not created by FreeRaven.*remove it manually/i,
     );
     expect(fake.calls).not.toContain(`docker rm -f ${CONTAINER}`);
   });
 
-  it("removes a verified OpenMausBot container even when its version labels are stale", async () => {
+  it("removes a verified FreeRaven container even when its version labels are stale", async () => {
     const fake = runner({
       "/usr/bin/which docker": "docker\n",
       "/usr/bin/which podman": new Error("missing"),
@@ -1408,7 +1408,7 @@ describe("setupCommands", () => {
       return;
     }
     expect(tail.slice(0, 2)).toEqual(["sh", "-c"]);
-    expect(tail.slice(3)).toEqual(["openmausbot-desktop", ...ids]);
+    expect(tail.slice(3)).toEqual(["freeraven-desktop", ...ids]);
     expect(tail[2]).toContain("exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf");
     const script = tail[2];
     expect(script.indexOf("find / -xdev"), "files move before /etc/passwd, so an interrupted start resumes")
@@ -1464,9 +1464,9 @@ describe("setupCommands", () => {
   });
 
   it("uses an explicit local image name so Podman never resolves the managed build on Docker Hub", () => {
-    expect(IMAGE).toMatch(/^localhost\/openmausbot\/cua-local-vm:/);
+    expect(IMAGE).toMatch(/^localhost\/freeraven\/cua-local-vm:/);
     expect(setupCommands("podman", "darwin").run).toContain(IMAGE);
-    expect(setupCommands("podman", "darwin").run).not.toContain("docker.io/openmausbot");
+    expect(setupCommands("podman", "darwin").run).not.toContain("docker.io/freeraven");
   });
 
   it("generates Apple container lifecycle commands without Docker-only flags", () => {

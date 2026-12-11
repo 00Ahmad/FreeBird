@@ -13,7 +13,7 @@ import { PASS } from "./table.ts";
 
 const KEY = "sk-or-v1-secret";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
-const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "omb-video-tools-")));
+const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "fr-video-tools-")));
 
 let fakes: FakeOpenRouterVideo[] = [];
 afterEach(async () => {

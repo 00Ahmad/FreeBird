@@ -648,7 +648,7 @@ function modelgoVideo(fetchImpl: typeof fetch): VideoProviderEntry {
         return sendOrder("ModelGo", model, signal, () => keyed(`${MODELGO_API}/content_generation/tasks`, key, signal, { method: "POST", body }), taskId, explain);
       }
       // One key per order: ModelGo makes one task per key, and a create that may have been lost is found again by it.
-      const idempotencyKey = `omb-${randomUUID()}`;
+      const idempotencyKey = `fr-${randomUUID()}`;
       const sent = await sendOrder("ModelGo", model, signal,
         () => keyed(`${MODELGO_API}/modelgo/videos`, key, signal, { method: "POST", body: unifiedVideoBody(order), headers: { "idempotency-key": idempotencyKey } }),
         task, explain);

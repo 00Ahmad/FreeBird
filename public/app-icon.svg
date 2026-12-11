@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
-  <title id="title">OpenMausBot</title>
-  <desc id="desc">An oversized matte silver SupaMaus cursor on a black app tile, tilted toward the top-right corner and cropped by the left and bottom edges.</desc>
+  <title id="title">FreeRaven</title>
+  <desc id="desc">An oversized matte silver SupaRaven cursor on a black app tile, tilted toward the top-right corner and cropped by the left and bottom edges.</desc>
 
   <defs><linearGradient id="mb-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1E22"/><stop offset="0.65" stop-color="#060607"/><stop offset="1" stop-color="#000000"/></linearGradient>
     <clipPath id="tile"><rect width="1024" height="1024" rx="224" /></clipPath>
@@ -17,7 +17,7 @@
     <g clip-path="url(#tile)">
       <rect width="1024" height="1024" fill="url(#mb-tile)" />
 
-      <!-- SupaMaus body with the face cut out (evenodd). Oversized on purpose:
+      <!-- SupaRaven body with the face cut out (evenodd). Oversized on purpose:
            it runs off the left and bottom and is cropped by the tile, but the
            cursor's point is held clear of the top-right corner so that corner
            keeps its gap. Geometry is the brand vector's, rotated 71.1 from its

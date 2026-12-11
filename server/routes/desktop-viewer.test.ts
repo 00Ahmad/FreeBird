@@ -79,7 +79,7 @@ function open(path = `${base}/websockify`, overrides: Record<string, string> = {
 }
 
 beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), "omb-viewer-"));
+  dir = mkdtempSync(join(tmpdir(), "fr-viewer-"));
   now = Date.now();
   sessions = new SessionRegistry({
     file: join(dir, "sessions.json"),
@@ -484,11 +484,11 @@ it("allows an authorized signed-in member to view only their per-bot Local VM an
 it("redacts host workspace path, loopback port, host diagnostics, and shell commands in Local VM status for non-admins", () => {
   const memberAuth: RequestAuth = { kind: "session", session: { ...signedInMember.session, tokenHash: "0".repeat(64) }, via: "cookie", scopes: ["client"] };
   const adminAuth: RequestAuth = { kind: "session", session: { ...admin.session, tokenHash: "0".repeat(64) }, via: "cookie", scopes: ["admin", "client"] };
-  const hostProblem = "an older desktop left files this app (uid 1000) cannot change; run sudo chown -R 1000:1000 '/home/ubuntu/.openmausbot/vm-homes/abc'";
+  const hostProblem = "an older desktop left files this app (uid 1000) cannot change; run sudo chown -R 1000:1000 '/home/ubuntu/.freeraven/vm-homes/abc'";
   const raw = {
     target_key: perBotLocalVmTarget("test-bot").key,
     viewer_url: "http://127.0.0.1:49100/vnc.html#password=secret",
-    workspace_path: "/home/ubuntu/.openmausbot/vm-homes/abc",
+    workspace_path: "/home/ubuntu/.freeraven/vm-homes/abc",
     viewer_port: 49100,
     problem: hostProblem,
   };

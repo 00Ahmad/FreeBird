@@ -32,7 +32,7 @@ describe("the launcher agent-browser runs instead of Chrome", () => {
   });
 
   it.skipIf(!posix)("passes every argument through a POSIX shell byte for byte, commas, quotes and dollars included", () => {
-    const folder = mkdtempSync(join(tmpdir(), "omb-launcher-"));
+    const folder = mkdtempSync(join(tmpdir(), "fr-launcher-"));
     folders.push(folder);
     const chromeFolder = join(folder, "Chrome's \"odd\" $place");
     mkdirSync(chromeFolder);
@@ -88,7 +88,7 @@ describe("the Windows launcher that has no console", () => {
   const settings: LauncherSettings = { chrome: "C:\\Users\\Ada 100%\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe", userAgent: windowsUa, screen: { width: 1536, height: 864 }, language: "en-IN" };
 
   it("is given Chrome and its flags in a file beside it, one a line, the user agent whole", () => {
-    const folder = mkdtempSync(join(tmpdir(), "omb-launcher-"));
+    const folder = mkdtempSync(join(tmpdir(), "fr-launcher-"));
     folders.push(folder);
     const path = windowsLauncherPath(folder);
     expect(isWindowsLauncher(basename(path))).toBe(true);
@@ -102,7 +102,7 @@ describe("the Windows launcher that has no console", () => {
   });
 
   it.runIf(process.platform === "win32")("is a windowed program that passes the engine's arguments through as they are, adds the flags and ends as Chrome does", async () => {
-    const folder = mkdtempSync(join(tmpdir(), "omb launcher "));
+    const folder = mkdtempSync(join(tmpdir(), "fr launcher "));
     folders.push(folder);
     const path = windowsLauncherPath(folder);
     await buildWindowsLauncher(path);
@@ -124,7 +124,7 @@ describe("the launcher of a Team Cloud's boxed browsers", () => {
   const settings: LauncherSettings = { chrome: "/opt/chrome/chrome", userAgent: UA, screen: { width: 1920, height: 1080 } };
 
   it.skipIf(!posix)("starts Chrome through bubblewrap with only the profile it was given, the seccomp filter on descriptor 9 and HOME private", () => {
-    const folder = mkdtempSync(join(tmpdir(), "omb-boxed-launcher-"));
+    const folder = mkdtempSync(join(tmpdir(), "fr-boxed-launcher-"));
     folders.push(folder);
     const bwrap = join(folder, "bwrap");
     // A stand-in for bubblewrap: what it was asked, and whether descriptor 9 holds the filter.
@@ -169,38 +169,38 @@ describe("the display, language and time zone the launcher gives Chrome", () => 
     expect(await primaryScreen("linux", { DISPLAY: ":0" }, answer(xrandr))).toEqual({ width: 1920, height: 1080 });
     expect(await primaryScreen("linux", {}, answer(xrandr))).toEqual({ width: 1920, height: 1080 });
     expect(await primaryScreen("darwin", {}, fail)).toEqual({ width: 1920, height: 1080 });
-    expect(await primaryScreen("darwin", { OMB_BROWSER_SCREEN: "2560x1440" }, fail)).toEqual({ width: 2560, height: 1440 });
+    expect(await primaryScreen("darwin", { FR_BROWSER_SCREEN: "2560x1440" }, fail)).toEqual({ width: 2560, height: 1440 });
   });
 
   it("uses the app or system language and falls back to English for a C locale", () => {
-    expect(browserLanguage({ OMB_BROWSER_LANG: "de-DE", LANG: "en_US.UTF-8" })).toBe("de-DE");
+    expect(browserLanguage({ FR_BROWSER_LANG: "de-DE", LANG: "en_US.UTF-8" })).toBe("de-DE");
     expect(browserLanguage({}, "ko-KR")).toBe("ko-KR");
     expect(browserLanguage({}, "ko")).toBe("ko-KR");
     expect(browserLanguage({ LANG: "fr_FR.UTF-8" }, "ko-KR")).toBe("ko-KR");
-    expect(browserLanguage({ OMB_BROWSER_LANG: "ja-JP" }, "ko-KR")).toBe("ja-JP");
+    expect(browserLanguage({ FR_BROWSER_LANG: "ja-JP" }, "ko-KR")).toBe("ja-JP");
     expect(browserLanguage({ LANG: "fr_FR.UTF-8" }, "not a locale")).toBe("fr-FR");
     expect(browserLanguage({ LANG: "en_GB.UTF-8" })).toBe("en-GB");
     expect(browserLanguage({ LC_ALL: "fr_FR@euro", LANG: "en_US.UTF-8" })).toBe("fr-FR");
     expect(browserLanguage({ LANG: "C.UTF-8" })).toBe("en-US");
     expect(browserLanguage({ LANG: "POSIX" })).toBe("en-US");
     expect(browserLanguage({})).toBeUndefined();
-    expect(browserLanguage({ OMB_BROWSER_LANG: "en US; rm" })).toBeUndefined();
-    expect(browserLanguage({ OMB_BROWSER_LANG: "en US; rm" }, "ko")).toBe("ko-KR");
+    expect(browserLanguage({ FR_BROWSER_LANG: "en US; rm" })).toBeUndefined();
+    expect(browserLanguage({ FR_BROWSER_LANG: "en US; rm" }, "ko")).toBe("ko-KR");
   });
 
   it("uses the desktop app's system language when the server has no POSIX locale, as on a Mac", () => {
-    expect(browserLanguage({ OMB_HOST_LOCALE: "zh-CN" })).toBe("zh-CN");
-    expect(languageList(browserLanguage({ OMB_HOST_LOCALE: "zh-CN" }))).toBe("zh-CN,zh,en-US,en");
-    expect(browserLanguage({ OMB_HOST_LOCALE: "zh-CN" }, "ja")).toBe("ja");
-    expect(browserLanguage({ OMB_HOST_LOCALE: "zh-CN", LANG: "fr_FR.UTF-8" })).toBe("fr-FR");
-    expect(browserLanguage({ OMB_HOST_LOCALE: "zh-CN", LANG: "C.UTF-8" })).toBe("en-US");
-    expect(browserLanguage({ OMB_HOST_LOCALE: "zh_CN; rm" })).toBeUndefined();
-    expect(browserLanguage({ OMB_HOST_LOCALE: "" })).toBeUndefined();
+    expect(browserLanguage({ FR_HOST_LOCALE: "zh-CN" })).toBe("zh-CN");
+    expect(languageList(browserLanguage({ FR_HOST_LOCALE: "zh-CN" }))).toBe("zh-CN,zh,en-US,en");
+    expect(browserLanguage({ FR_HOST_LOCALE: "zh-CN" }, "ja")).toBe("ja");
+    expect(browserLanguage({ FR_HOST_LOCALE: "zh-CN", LANG: "fr_FR.UTF-8" })).toBe("fr-FR");
+    expect(browserLanguage({ FR_HOST_LOCALE: "zh-CN", LANG: "C.UTF-8" })).toBe("en-US");
+    expect(browserLanguage({ FR_HOST_LOCALE: "zh_CN; rm" })).toBeUndefined();
+    expect(browserLanguage({ FR_HOST_LOCALE: "" })).toBeUndefined();
   });
 
   it("gives Chrome the server's time zone, where Chrome reads TZ", () => {
     expect(browserTimeZone({ TZ: "Asia/Kolkata" }, "linux")).toBe("Asia/Kolkata");
-    expect(browserTimeZone({ OMB_BROWSER_TIMEZONE: "Europe/Berlin", TZ: "UTC" }, "linux")).toBe("Europe/Berlin");
+    expect(browserTimeZone({ FR_BROWSER_TIMEZONE: "Europe/Berlin", TZ: "UTC" }, "linux")).toBe("Europe/Berlin");
     expect(browserTimeZone({ TZ: "Asia/Kolkata" }, "win32")).toBeUndefined();
     expect(browserTimeZone({}, "darwin")).toBeUndefined();
     expect(browserTimeZone({ TZ: "Asia/Kolkata'; reboot" }, "linux")).toBeUndefined();

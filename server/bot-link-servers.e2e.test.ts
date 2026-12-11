@@ -1,5 +1,5 @@
 // This computer links a server of the person's own, end to end: this computer's server as the desktop app starts it and
-// a real `openmausbot serve` (scripts/testing/own-home-fixture.ts), with main's own link wiring between them
+// a real `freeraven serve` (scripts/testing/own-home-fixture.ts), with main's own link wiring between them
 // (electron/bot-link-main.mjs, electron/own-server-links.mjs) behind `features.placesWorkTogether`. The server is reached
 // through a stand-in for its SSH tunnel: a TCP forwarder on this machine's loopback that the test drops and brings back,
 // with something else listening on that port while it is down. Disposable homes; no network.
@@ -14,7 +14,7 @@ import { launchOwnHomeFixture, type OwnHomeFixture, type OwnServer } from "../sc
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
-const IDENTITY = "/.well-known/openmausbot/environment";
+const IDENTITY = "/.well-known/freeraven/environment";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(what: () => Promise<boolean> | boolean, label: string, ms = 30_000) {
   const end = Date.now() + ms;
@@ -72,7 +72,7 @@ it("links a server of the person's own through its tunnel, holds the link while 
   const key = `s${placeKey(boxId)}`;
   const main = createBotLinkMain({
     wanted: () => false, switchedOff: () => !the.switch, chosen: () => the.switch,
-    localRequest: (route, init = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...(init.headers as Record<string, string>), "x-openmausbot-desktop-owner": fx.ownerCapability } }),
+    localRequest: (route, init = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...(init.headers as Record<string, string>), "x-freeraven-desktop-owner": fx.ownerCapability } }),
     fetch: windowFetch,
     cloud: () => ({ origin: null, account: null, asleep: false, signedOut: true }),
     cloudName: () => "My Cloud",

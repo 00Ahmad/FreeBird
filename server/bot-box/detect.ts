@@ -1,8 +1,8 @@
 // Whether this machine can run the bot box, decided once at boot: on by default on a Cloud home, tried by default in the
-// self-hosted server image (OMB_SERVER_IMAGE=1), off everywhere else unless OMB_BOT_BOX=1, and never on without a working
+// self-hosted server image (FR_SERVER_IMAGE=1), off everywhere else unless FR_BOT_BOX=1, and never on without a working
 // unprivileged bubblewrap (a kernel that refuses user namespaces, or an image without bwrap, reports `off` with its
 // reason rather than running turns unboxed by surprise: the report says so, and the Admin shows it).
-// OMB_BOT_BOX=required (the installer's compose.box.yaml) is on with no way down: when the box cannot start, bot spawns
+// FR_BOT_BOX=required (the installer's compose.box.yaml) is on with no way down: when the box cannot start, bot spawns
 // are refused (box.ts BotBox.wrap) instead of running unboxed.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -28,29 +28,29 @@ export interface DetectInput {
 
 /** A Cloud home (`home`, or the Team Cloud role `team`) boxes turns unless told not to. */
 export function cloudRole(env: Record<string, string | undefined>): boolean {
-  return env.OMB_CLOUD_ROLE === "home" || env.OMB_CLOUD_ROLE === "team";
+  return env.FR_CLOUD_ROLE === "home" || env.FR_CLOUD_ROLE === "team";
 }
 
-/** The image's own marker, set by the Dockerfile's `server` target. Not OMB_IMAGE: an install's .env names the image in
- * OMB_IMAGE, and a Compose file that loads .env into the container (`env_file: .env`) would replace the marker. */
-export const SERVER_IMAGE_ENV = "OMB_SERVER_IMAGE";
+/** The image's own marker, set by the Dockerfile's `server` target. Not FR_IMAGE: an install's .env names the image in
+ * FR_IMAGE, and a Compose file that loads .env into the container (`env_file: .env`) would replace the marker. */
+export const SERVER_IMAGE_ENV = "FR_SERVER_IMAGE";
 
 /** The self-hosted server image: a server, never someone's own computer, so it tries the box by default. Builds of this
- * branch before the rename said OMB_IMAGE=server, which still counts when it is exactly that. */
+ * branch before the rename said FR_IMAGE=server, which still counts when it is exactly that. */
 export function serverImage(env: Record<string, string | undefined>): boolean {
-  return env[SERVER_IMAGE_ENV] === "1" || env.OMB_IMAGE === "server";
+  return env[SERVER_IMAGE_ENV] === "1" || env.FR_IMAGE === "server";
 }
 
 /** A container Podman runs: Podman says `container=podman` in every container, and the Podman installer's unit sets
- * OMB_PODMAN_SERVICE (deploy/podman/install.sh). The server image does not try the box there by itself: its self-check
- * and its profiles are proven under Docker's settings only. OMB_BOT_BOX=1 or `required` still turn it on. */
+ * FR_PODMAN_SERVICE (deploy/podman/install.sh). The server image does not try the box there by itself: its self-check
+ * and its profiles are proven under Docker's settings only. FR_BOT_BOX=1 or `required` still turn it on. */
 export function podmanContainer(env: Record<string, string | undefined>): boolean {
-  return env.container === "podman" || Boolean(env.OMB_PODMAN_SERVICE);
+  return env.container === "podman" || Boolean(env.FR_PODMAN_SERVICE);
 }
 
-/** `OMB_BOT_BOX`: unset (Cloud homes on, the server image tries, others off), 0/off, 1/on/bwrap, required. */
+/** `FR_BOT_BOX`: unset (Cloud homes on, the server image tries, others off), 0/off, 1/on/bwrap, required. */
 export function boxWanted(env: Record<string, string | undefined>): "on" | "off" | "default" | "required" {
-  const raw = (env.OMB_BOT_BOX ?? "").trim().toLowerCase();
+  const raw = (env.FR_BOT_BOX ?? "").trim().toLowerCase();
   if (raw === "0" || raw === "off" || raw === "false" || raw === "no") return "off";
   if (raw === "required") return "required";
   if (raw === "1" || raw === "on" || raw === "bwrap" || raw === "true" || raw === "yes") return "on";

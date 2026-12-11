@@ -17,8 +17,8 @@ const { SidebarTileGrid, useTileUnpinDrop } = await import("./SidebarTiles");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const ROW_TYPE = "application/x-openmausbot-sidebar-bot";
-const TILE_TYPE = "application/x-openmausbot-pinned-circle";
+const ROW_TYPE = "application/x-freeraven-sidebar-bot";
+const TILE_TYPE = "application/x-freeraven-pinned-circle";
 
 const bot = (id: string, extra: Partial<Bot> = {}): Bot => ({
   id, threadId: `${id}-t`, name: id, title: "", description: "", notifications: true, color: "chrome",

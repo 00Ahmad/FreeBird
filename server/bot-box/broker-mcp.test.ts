@@ -25,7 +25,7 @@ describe("remote MCP servers through the broker", () => {
   // (detect.ts says "not-linux" anywhere else), so Windows gets "off" below.
   const withBroker = it.skipIf(process.platform === "win32");
   const broker = async (): Promise<BoxBroker> => {
-    dir = mkdtempSync(join(tmpdir(), "omb-bmcp-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-bmcp-"));
     credentials = await openCredentialBroker({ socketPath: join(dir, "b.sock") });
     return { port: BOX_BROKER_PORT, mintForThread: credentials.mintForThread, touchThread: credentials.touchThread, revoke: credentials.revoke, revokeThread: credentials.revokeThread, lookup: credentials.lookup };
   };
@@ -36,7 +36,7 @@ describe("remote MCP servers through the broker", () => {
     const notion = out.notion as { type: string; url: string; headers: Record<string, string> };
     expect(notion.type).toBe("http");
     expect(notion.headers).toEqual({});
-    const match = /^http:\/\/127\.0\.0\.1:18080\/b\/(omb_t0_[a-f0-9]{48})\/mcp-notion$/.exec(notion.url);
+    const match = /^http:\/\/127\.0\.0\.1:18080\/b\/(fr_t0_[a-f0-9]{48})\/mcp-notion$/.exec(notion.url);
     expect(match).not.toBeNull();
     expect(JSON.stringify(out)).not.toContain("notion-secret");
     expect(credentials.lookup(match![1]!, "mcp-notion")).toMatchObject({ ok: true, botId: "b1", threadId: "t1", grant: { upstream: "https://mcp.notion.example/mcp", headers: { authorization: "Bearer notion-secret" } } });
@@ -94,7 +94,7 @@ describe("remote MCP servers through the broker", () => {
     const appFor = () => ({ slug: "gmail", label: "Gmail", connected });
     const servers = { gmail: { type: "http" as const, url: "https://gmailmcp.googleapis.com/mcp/v1", headers: {} } };
     const url = (out: Record<string, unknown>, name: string) => (out[name] as { url: string }).url;
-    const token = (address: string) => /\/b\/(omb_t0_[a-f0-9]{48})\//.exec(address)![1]!;
+    const token = (address: string) => /\/b\/(fr_t0_[a-f0-9]{48})\//.exec(address)![1]!;
     const turn = { botId: "b1", threadId: "t1" };
     const first = url(brokerRemoteMcp(servers, turn, b, appFor), "gmail");
     expect(credentials.lookup(token(first), "mcp-gmail")).toMatchObject({ ok: true, grant: { mcpApp: { slug: "gmail", label: "Gmail", connected: false } } });

@@ -11,7 +11,7 @@ export const LIVE_EVENTS_PATH = "/api/events";
 export const LIVE_EVENTS_STALE_MS = 40_000;
 export const LIVE_EVENTS_RETRY_MIN_MS = 500;
 export const LIVE_EVENTS_RETRY_MAX_MS = 10_000;
-const RETRY_LIVE_EVENTS = "omb:retry-live-events";
+const RETRY_LIVE_EVENTS = "fr:retry-live-events";
 
 /** What the page's live connection is doing, by a fixed word: the app's 30-second "still waiting" event names it. */
 export const LIVE_PHASES = ["idle", "opening", "open", "retrying", "offline", "hidden", "asleep"] as const;

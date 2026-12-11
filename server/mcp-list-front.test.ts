@@ -7,7 +7,7 @@ import { createListFront, LIST_MAX_AGE_MS, readListRecord, secretValues, writeLi
 
 let dir: string;
 let file: string;
-beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "omb-list-front-")); file = join(dir, "bot", "abc.def.json"); });
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fr-list-front-")); file = join(dir, "bot", "abc.def.json"); });
 afterEach(() => { vi.useRealTimers(); rmSync(dir, { recursive: true, force: true }); });
 
 const tool = (name: string) => ({ name, description: `${name} tool`, inputSchema: { type: "object", properties: {} } });
@@ -40,7 +40,7 @@ function harness(options: { file?: string; waitMs?: number; secrets?: string[] }
   const serverUp = (names: string[]) => {
     const init = server.find((frame) => frame.method === "initialize");
     answer(init.id, { protocolVersion: "2025-11-25", capabilities: { tools: {} }, serverInfo: { name: "slow", version: "2" } });
-    const list = server.find((frame) => frame.method === "tools/list" && String(frame.id).startsWith("omb-list-front-"));
+    const list = server.find((frame) => frame.method === "tools/list" && String(frame.id).startsWith("fr-list-front-"));
     answer(list.id, { tools: names.map(tool) });
   };
   return { front, client, server, ask, answer, connect, serverUp };
@@ -77,8 +77,8 @@ describe("the saved answers on disk", () => {
 
   it("take credentials from credential-named settings, also inside JSON-valued ones", () => {
     const found = secretValues({
-      OMB_CONNECTOR_TOKEN: "tok-0123456789", OMB_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: "Bearer hdr-0123456789" }),
-      OMB_GATE_UPSTREAM: JSON.stringify({ command: "x", env: { GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_0123456789" } }), PATH: "/usr/bin:/bin",
+      FR_CONNECTOR_TOKEN: "tok-0123456789", FR_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: "Bearer hdr-0123456789" }),
+      FR_GATE_UPSTREAM: JSON.stringify({ command: "x", env: { GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_0123456789" } }), PATH: "/usr/bin:/bin",
     });
     expect(found).toEqual(expect.arrayContaining(["tok-0123456789", "hdr-0123456789", "ghp_0123456789"]));
     expect(found).not.toContain("/usr/bin:/bin");
@@ -118,7 +118,7 @@ describe("a slow server's front", () => {
     expect(init.result.capabilities.tools).toEqual({ listChanged: true });
     expect(client.find((frame) => frame.id === 1).result.tools.map((one: { name: string }) => one.name)).toEqual(["alpha", "beta"]);
     // The server gets its own handshake, under the front's own ids; the client's initialized waits for its answer.
-    expect(server).toEqual([{ jsonrpc: "2.0", id: "omb-list-front-1", method: "initialize", params: expect.objectContaining({ protocolVersion: "2025-11-25" }) }]);
+    expect(server).toEqual([{ jsonrpc: "2.0", id: "fr-list-front-1", method: "initialize", params: expect.objectContaining({ protocolVersion: "2025-11-25" }) }]);
   });
 
   it("holds a call until the server has listed its tools, then sends it on; an unchanged list changes nothing", () => {
@@ -187,7 +187,7 @@ describe("a slow server's front", () => {
     const { server, front, ask, connect } = harness();
     connect();
     ask({ id: 2, method: "tools/call", params: { name: "alpha", arguments: {} } });
-    front.fromServer(JSON.stringify({ jsonrpc: "2.0", id: "omb-list-front-1", error: { code: -32603, message: "no config" } }));
+    front.fromServer(JSON.stringify({ jsonrpc: "2.0", id: "fr-list-front-1", error: { code: -32603, message: "no config" } }));
     expect(server.at(-1).method).toBe("tools/call");
     expect(() => statSync(file)).toThrow();
   });
@@ -196,14 +196,14 @@ describe("a slow server's front", () => {
     saved(["alpha"]);
     const first = harness();
     first.connect();
-    first.answer("omb-list-front-1", { protocolVersion: "2025-11-25", capabilities: { tools: {} } });
-    first.answer("omb-list-front-2", { tools: [] }, "refused");
+    first.answer("fr-list-front-1", { protocolVersion: "2025-11-25", capabilities: { tools: {} } });
+    first.answer("fr-list-front-2", { tools: [] }, "refused");
     expect(listed()).toEqual(["alpha"]);
     expect(first.client.some((frame) => frame.method === "notifications/tools/list_changed")).toBe(false);
     const second = harness();
     second.connect();
-    second.answer("omb-list-front-1", { protocolVersion: "2025-11-25", capabilities: { tools: {} } });
-    second.answer("omb-list-front-2", { tools: [tool("fallback")] }, "failed");
+    second.answer("fr-list-front-1", { protocolVersion: "2025-11-25", capabilities: { tools: {} } });
+    second.answer("fr-list-front-2", { tools: [tool("fallback")] }, "failed");
     expect(() => statSync(file)).toThrow();
   });
 
@@ -223,7 +223,7 @@ describe("a slow server's front", () => {
     expect(client.find((frame) => frame.id === 2).result).toEqual({ prompts: [] });
     expect(client.find((frame) => frame.id === 0).result.capabilities.prompts).toEqual({ listChanged: true });
     serverUp(["alpha"]);
-    expect(server.filter((frame) => String(frame.id).startsWith("omb-list-front-")).map((frame) => frame.method)).toEqual(["initialize", "tools/list", "prompts/list"]);
+    expect(server.filter((frame) => String(frame.id).startsWith("fr-list-front-")).map((frame) => frame.method)).toEqual(["initialize", "tools/list", "prompts/list"]);
   });
 
   it("saves nothing for a server that pages its list or speaks the discovery revision", () => {

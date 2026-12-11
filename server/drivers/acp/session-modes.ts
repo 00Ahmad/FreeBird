@@ -14,7 +14,7 @@ const CANDIDATES: Record<ApprovalMode, readonly string[]> = {
   ask: ["default", "ask", "normal"],
   edits: ["accept_edits", "acceptedits", "accept-edits", "auto_edit", "auto-edit", "auto-accept"],
   auto: ["default", "ask", "normal"],
-  // Full access keeps the agent's own default mode: every permission request still reaches OMB, which approves it
+  // Full access keeps the agent's own default mode: every permission request still reaches FR, which approves it
   // unless the safety floor holds it. A native don't-ask mode would run never-list commands without asking.
   full: ["default", "ask", "normal"],
   custom: ["default", "ask", "normal"],
@@ -41,7 +41,7 @@ export function readSessionModes(result: unknown): AcpSessionModes | null {
   return { availableModes, ...(currentModeId ? { currentModeId } : {}) };
 }
 
-/** Maps an OpenMausBot approval level onto an advertised ACP mode id without inventing unadvertised values. */
+/** Maps an FreeRaven approval level onto an advertised ACP mode id without inventing unadvertised values. */
 export function selectAdvertisedMode(
   available: readonly AcpSessionMode[],
   approvalMode: ApprovalMode | undefined,

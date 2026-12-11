@@ -8,14 +8,14 @@ const own = { admin: null };
 
 const routine = (patch: Partial<Routine> = {}): Routine => ({
   id: "routine-1", name: "Nightly check", prompt: "Open Notepad.", target: "bot", botId: "bot-1",
-  runOn: "maus", enabled: true, useLentComputer: true,
+  runOn: "raven", enabled: true, useLentComputer: true,
   schedule: { type: "interval", everyMinutes: 60, anchorAt: 1 }, durationMinutes: 30,
   nextRunAt: null, createdAt: 1, updatedAt: 1, ...patch,
 });
 
 const run = (patch: Partial<RoutineRun> = {}): RoutineRun => ({
   id: "run-1", routineId: "routine-1", routineName: "Nightly check", prompt: "Open Notepad.", target: "bot", botId: "bot-1",
-  runOn: "maus", scheduledFor: 1, status: "running", manual: false, threadId: "thread-1",
+  runOn: "raven", scheduledFor: 1, status: "running", manual: false, threadId: "thread-1",
   useLentComputer: true, createdAt: 1, ...patch,
 });
 

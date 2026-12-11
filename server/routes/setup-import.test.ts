@@ -40,7 +40,7 @@ const AUTH: Record<string, RequestAuth> = {
 
 /** A fixture home with one skill and one MCP server; never the real one. */
 function fixtureHome() {
-  const home = mkdtempSync(join(tmpdir(), "omb-setup-route-home-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-setup-route-home-"));
   homes.push(home);
   const put = (path: string, text: string) => {
     mkdirSync(dirname(join(home, path)), { recursive: true });
@@ -72,7 +72,7 @@ async function serve({ local = true, home = fixtureHome(), dataDir, grokMove = f
   const bot = { id: `bot-${randomUUID().slice(0, 8)}` };
   const store = new Store(() => ({ instanceId: "fixture", model: "fixture-model" }));
   let busy = false;
-  const data = mkdtempSync(join(tmpdir(), "omb-setup-route-data-"));
+  const data = mkdtempSync(join(tmpdir(), "fr-setup-route-data-"));
   homes.push(data);
   const apps = createChatApps({ store, dataDir: data, sweeps: false });
   shows.push(apps);
@@ -310,13 +310,13 @@ describe("a moved Bot's pages and files, sent through the link", () => {
     const { link, send, move } = linked();
     const { call, store, apps, workspace } = await serve({ grokMove: move });
     const drew = store.createBot({ name: "Drew" }, { seedMessages: false });
-    const maus = store.createBot({ name: "Maus" }, { seedMessages: false });
+    const raven = store.createBot({ name: "Raven" }, { seedMessages: false });
     await send("send_page", { bot: "Drew", title: "Sales: Q3", page: PAGE, source: SOURCE });
     await send("send_page", { bot: "drew", title: "Notes", page: PAGE, source: "# Notes\n\n12, 18 sold" });
     await send("send_file", { bot: "Drew", path: "reports/2026/summary.md", text: "# Summary" });
     await send("send_file", { bot: "Drew", path: "logo.png", base64: Buffer.from([1, 2, 3]).toString("base64") });
-    await send("send_page", { bot: "Maus", title: "Sales: Q3", page: PAGE });
-    await send("send_file", { bot: "Maus", path: "todo.txt", text: "later" });
+    await send("send_page", { bot: "Raven", title: "Sales: Q3", page: PAGE });
+    await send("send_file", { bot: "Raven", path: "todo.txt", text: "later" });
 
     const first = await call("POST", ASSETS, { body: { botId: drew.id, grokName: "Drew" } });
     expect(first.headers.get("cache-control")).toBe("no-store");
@@ -336,9 +336,9 @@ describe("a moved Bot's pages and files, sent through the link", () => {
     expect(stored.html).toBe(jsxFolderPageHtml({ title: "Sales: Q3", file: "page.js" }));
     expect(apps.docs.readFile(row.app!.doc, "page.js")?.toString()).toBe(PAGE);
 
-    expect(link.inbox.assets.map(({ bot, kind }) => [bot, kind])).toEqual([["Maus", "page"], ["Maus", "file"]]);
-    expect(existsSync(workspace(maus.id))).toBe(false);
-    expect(cards(store, maus.id)).toEqual([]);
+    expect(link.inbox.assets.map(({ bot, kind }) => [bot, kind])).toEqual([["Raven", "page"], ["Raven", "file"]]);
+    expect(existsSync(workspace(raven.id))).toBe(false);
+    expect(cards(store, raven.id)).toEqual([]);
 
     expect(await (await call("POST", ASSETS, { body: { botId: drew.id, grokName: "Drew" } })).json()).toEqual({ pages: 0, files: 0, skipped: [] });
     await send("send_page", { bot: "Drew", title: "Sales: Q3", page: PAGE, source: SOURCE });
@@ -358,7 +358,7 @@ describe("a moved Bot's pages and files, sent through the link", () => {
     const { link, send, move } = linked();
     const { call, store, workspace } = await serve({ grokMove: move });
     const drew = store.createBot({ name: "Drew" }, { seedMessages: false });
-    const elsewhere = mkdtempSync(join(tmpdir(), "omb-setup-route-elsewhere-"));
+    const elsewhere = mkdtempSync(join(tmpdir(), "fr-setup-route-elsewhere-"));
     homes.push(elsewhere);
     mkdirSync(join(workspace(drew.id), "from-grok"), { recursive: true });
     symlinkSync(elsewhere, join(workspace(drew.id), "from-grok", "out"));

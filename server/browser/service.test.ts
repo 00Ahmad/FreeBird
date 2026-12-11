@@ -53,7 +53,7 @@ function documents(url: string): FakeDocument {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function setup(options: Partial<BrowserServiceOptions> = {}, startUrls?: string[]) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-browser-service-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-browser-service-"));
   folders.push(dataDir);
   const backend = new FakeBackend(() => new FakeChrome({ documents, ...(startUrls ? { startUrls } : {}) }));
   backends.push(backend);
@@ -67,7 +67,7 @@ function setup(options: Partial<BrowserServiceOptions> = {}, startUrls?: string[
 }
 
 describe("the bots' browser tools", () => {
-  it("advertises 21 tools and restart_browser, with OpenMausBot's names and no launch settings", async () => {
+  it("advertises 21 tools and restart_browser, with FreeRaven's names and no launch settings", async () => {
     const { service, target } = setup();
     const listed = await service.agentRpc(target, "tools/list", {}) as { tools: Array<{ name: string; inputSchema: { properties?: Record<string, unknown> } }> };
     expect(listed.tools.map((tool) => tool.name)).toEqual(TOOL_LIST.map((tool) => tool.name));
@@ -805,12 +805,12 @@ describe("browsers on one computer", () => {
     } finally {
       nowSpy.mockRestore();
     }
-    expect(existsSync(join(profileDir(dataDir, "bot:a"), "omb-cookies.enc"))).toBe(false);
+    expect(existsSync(join(profileDir(dataDir, "bot:a"), "fr-cookies.enc"))).toBe(false);
     expect(existsSync(profileDir(dataDir, "bot:a"))).toBe(false);
   });
 
   it("ignores partitioned cookies during capture and live presence checks, and never delays tool return for periodic snapshots", async () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-browser-partition-"));
+    const dataDir = mkdtempSync(join(tmpdir(), "fr-browser-partition-"));
     folders.push(dataDir);
     let launch = 0;
     const backend = new FakeBackend(() => {

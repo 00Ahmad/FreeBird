@@ -5,14 +5,14 @@ import { liveFiles } from "./live.ts";
 function mountLiveScript(initialHtml = "<!doctype html><h1>Bake sale</h1>", startHidden = false) {
   const [index] = liveFiles([{ path: "index.html", data: Buffer.from(initialHtml) }]);
   const html = index!.data.toString("utf8");
-  const version = /<meta name="omb-live" content="([0-9a-f]+)">/.exec(html)?.[1];
+  const version = /<meta name="fr-live" content="([0-9a-f]+)">/.exec(html)?.[1];
   const script = /<script>([\s\S]+)<\/script>/.exec(html)?.[1];
   if (!version || !script) throw new Error("liveFiles did not inject meta + script");
 
   const listeners = new Map<string, Set<() => void>>();
   let hidden = startHidden;
   const reload = vi.fn();
-  const fetch = vi.fn(async () => ({ text: async () => `<meta name="omb-live" content="${version}">` }));
+  const fetch = vi.fn(async () => ({ text: async () => `<meta name="fr-live" content="${version}">` }));
 
   const context = vm.createContext({
     Date,
@@ -60,7 +60,7 @@ describe("liveFiles reload script", () => {
     expect(page.fetch).toHaveBeenCalledTimes(1);
     expect(page.reload).not.toHaveBeenCalled();
 
-    page.fetch.mockResolvedValueOnce({ text: async () => '<meta name="omb-live" content="deadbeef00000001">' });
+    page.fetch.mockResolvedValueOnce({ text: async () => '<meta name="fr-live" content="deadbeef00000001">' });
     await vi.advanceTimersByTimeAsync(30_000);
     expect(page.fetch).toHaveBeenCalledTimes(2);
     expect(page.reload).toHaveBeenCalledTimes(1);
@@ -118,7 +118,7 @@ describe("liveFiles reload script", () => {
     expect(page.fetch).toHaveBeenCalledTimes(1);
 
     // Once the slow fetch completes, the next check waits a full 30s rather than firing immediately.
-    resolveFetch({ text: async () => `<meta name="omb-live" content="${page.version}">` });
+    resolveFetch({ text: async () => `<meta name="fr-live" content="${page.version}">` });
     await vi.advanceTimersByTimeAsync(29_999);
     expect(page.fetch).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);

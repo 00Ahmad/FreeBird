@@ -116,7 +116,7 @@ export function ThreadGoals({ thread, botId, canSwitchVersion, inForkPanel }: {
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const latest = goals[0];
-  const storageKey = viewer === undefined ? null : `omb.dismissedGoals:${JSON.stringify([viewer, threadId])}`;
+  const storageKey = viewer === undefined ? null : `fr.dismissedGoals:${JSON.stringify([viewer, threadId])}`;
   const [dismissals, setDismissals] = useState<{ key: string; ids: ReadonlySet<string> }>();
   const saved = useMemo(() => storageKey === null ? noDismissals : readDismissals(storageKey), [storageKey]);
   const dismissedIds = dismissals?.key === storageKey ? dismissals.ids : saved;

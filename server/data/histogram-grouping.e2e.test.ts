@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../../scripts/control-fr.ts";
 import type { DataHistogram } from "../../shared/data-surface.ts";
 
 const key = "data-histogram-grouping-fixture";
@@ -21,11 +21,11 @@ async function api(method: string, path: string, body?: unknown, headers: Record
 }
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer({ OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
-  expect(await runControlOmb(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
+  fixture = await launchVerificationServer({ FR_TEST_INTERNAL_CAPABILITY_KEY: key });
+  expect(await runControlFr(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
   const { bot } = await api("POST", "/api/bots", { name: "Histogram grouping" });
   botId = bot.id;
-  ({ token } = await api("POST", "/api/testing/internal-capability", { botId, threadId: bot.threadId, kind: "data" }, { "x-openmausbot-test-capability": key }));
+  ({ token } = await api("POST", "/api/testing/internal-capability", { botId, threadId: bot.threadId, kind: "data" }, { "x-freeraven-test-capability": key }));
 }, 60_000);
 afterAll(async () => { await fixture?.close(); });
 

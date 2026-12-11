@@ -1,4 +1,4 @@
-// Served without auth at /.well-known/openmausbot/environment, so a saved connection can check it still reaches the same server.
+// Served without auth at /.well-known/freeraven/environment, so a saved connection can check it still reaches the same server.
 import { randomUUID } from "node:crypto";
 import {
   closeSync,
@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 import { cliPrefix } from "./cli-invocation.ts";
 import type { EnvironmentDescriptor, ServerInstall } from "../packages/phone-protocol/src/environment.ts";
 import { SERVER_ROOT } from "./proxy-paths.ts";
-import { EXTENSION_PROTOCOL, MIN_EXTENSION_VERSION } from "../shared/mausbot-protocol.ts";
+import { EXTENSION_PROTOCOL, MIN_EXTENSION_VERSION } from "../shared/freeraven-protocol.ts";
 
 export type { EnvironmentDescriptor, ServerInstall };
 
@@ -87,13 +87,13 @@ export function loadEnvironmentId(dataDir: string): string {
 let stamp: string | undefined;
 /** This server's release and, on a Cloud, its image: what it runs changes with either, the engines' CLIs included. */
 export function buildStamp(): string {
-  stamp ??= [serverVersion(), process.env.OMB_CLOUD_IMAGE?.trim()].filter(Boolean).join(" ");
+  stamp ??= [serverVersion(), process.env.FR_CLOUD_IMAGE?.trim()].filter(Boolean).join(" ");
   return stamp;
 }
 
 /** The desktop's own version, else the bundle's package.json (scripts/bundle-server.mjs), else the checkout's. */
 export function serverVersion(root = SERVER_ROOT): string {
-  const fromEnv = process.env.OMB_APP_VERSION?.trim();
+  const fromEnv = process.env.FR_APP_VERSION?.trim();
   if (fromEnv) return fromEnv;
   for (const file of [join(root, "package.json"), join(root, "..", "package.json")]) {
     try {
@@ -113,14 +113,14 @@ export function reportableServerVersion(version = serverVersion()): string | und
   return RELEASE_VERSION.test(version) ? version : undefined;
 }
 
-/** How this server was started: the rootless Podman service (its unit sets OMB_PODMAN_SERVICE), the Docker image
- * (OMB_CLI_PREFIX, or Docker's own /.dockerenv), a checkout, npx, or a global install. */
+/** How this server was started: the rootless Podman service (its unit sets FR_PODMAN_SERVICE), the Docker image
+ * (FR_CLI_PREFIX, or Docker's own /.dockerenv), a checkout, npx, or a global install. */
 export function serverInstall(env: NodeJS.ProcessEnv = process.env, script = process.argv[1] ?? "", docker = () => existsSync("/.dockerenv")): ServerInstall {
-  if (env.OMB_PODMAN_SERVICE?.trim()) return "podman-service";
+  if (env.FR_PODMAN_SERVICE?.trim()) return "podman-service";
   const prefix = cliPrefix(env, script);
   if (prefix.includes("docker") || docker()) return "docker";
-  if (prefix === "pnpm omb" || script.endsWith(".ts")) return "source";
-  return prefix === "npx openmausbot" ? "npx" : "global";
+  if (prefix === "pnpm fr" || script.endsWith(".ts")) return "source";
+  return prefix === "npx freeraven" ? "npx" : "global";
 }
 
 /** What a server only its one owner signs in to takes from that owner's own desktop by default: told in the owner's own
@@ -128,15 +128,15 @@ export function serverInstall(env: NodeJS.ProcessEnv = process.env, script = pro
 export const OWNER_LENDING = Object.freeze({ sharedComputers: true, lendingDetails: true, commandTimeouts: true, longCommands: true, fileEdits: true, lentMcp: true, mcpCaller: true } as const);
 
 export function environmentDescriptor(input: { environmentId: string; desktopManaged: boolean; emailSignIn?: boolean; sharedComputers?: boolean; cloudHome?: boolean; cloudTeam?: boolean; ownHome?: boolean; botLink?: boolean; label?: string; emailApp?: boolean; hostedApp?: boolean;
-  /** MausBot's browser link opens here: a place that lends the person's Chrome, never a team Cloud or a hosted workspace. */
+  /** FreeRaven's browser link opens here: a place that lends the person's Chrome, never a team Cloud or a hosted workspace. */
   link?: boolean;
-  /** MausBot may sign in through this desktop app: it is one, and it trusts some extension ID (OMB_EXTENSION_IDS). */
+  /** FreeRaven may sign in through this desktop app: it is one, and it trusts some extension ID (FR_EXTENSION_IDS). */
   extensionLogin?: boolean;
-  /** This place trusts some extension ID: a code MausBot redeems here is bound to its copy. */
+  /** This place trusts some extension ID: a code FreeRaven redeems here is bound to its copy. */
   extensionTrusted?: boolean }): EnvironmentDescriptor {
   return {
     environmentId: input.environmentId,
-    label: input.label?.trim() || process.env.OMB_ENVIRONMENT_LABEL?.trim() || process.env.OMB_SERVER_NAME?.trim() || hostname(),
+    label: input.label?.trim() || process.env.FR_ENVIRONMENT_LABEL?.trim() || process.env.FR_SERVER_NAME?.trim() || hostname(),
     platform: process.platform,
     version: serverVersion(),
     capabilities: {
@@ -156,7 +156,7 @@ export function environmentDescriptor(input: { environmentId: string; desktopMan
       ...(input.desktopManaged ? {} : { install: serverInstall() }),
       emailSignIn: input.emailSignIn === true,
       jobs: true,
-      // Never advertised where no extension is trusted: OMB_EXTENSION_IDS unset trusts none.
+      // Never advertised where no extension is trusted: FR_EXTENSION_IDS unset trusts none.
       ...((input.desktopManaged && input.extensionLogin === true) || input.extensionTrusted === true || input.emailApp === true || input.hostedApp === true || input.link === true ? {
         extension: {
           protocol: { ...EXTENSION_PROTOCOL }, minExtensionVersion: MIN_EXTENSION_VERSION,

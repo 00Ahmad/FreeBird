@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { EventFeedMessage } from "../shared/wire.ts";
-import { launchVerificationServer, runControlOmb } from "./control-omb.ts";
+import { launchVerificationServer, runControlFr } from "./control-fr.ts";
 import { openHeadlessChrome, type HeadlessPage } from "./testing/headless-chrome.ts";
 import { fixtureApi } from "./testing/preview-fixture.ts";
 
-const site = mkdtempSync(join(tmpdir(), "omb-event-feed-"));
+const site = mkdtempSync(join(tmpdir(), "fr-event-feed-"));
 writeFileSync(join(site, "index.html"), "<!doctype html><title>Event feed fixture</title>");
 const reply = "Fixture socket reply 437";
 const fixture = await launchVerificationServer({ FAKE_CLAUDE_REPLIES: JSON.stringify([reply]) }, undefined, undefined, undefined, undefined, undefined, [], undefined, site);
@@ -15,7 +15,7 @@ let page: HeadlessPage | undefined;
 try {
   const { url, dataDir } = fixture.info;
   const api = fixtureApi(url);
-  const { bot } = await runControlOmb(["new-bot", "--name", "Socket probe", "--url", url]) as { bot: { id: string } };
+  const { bot } = await runControlFr(["new-bot", "--name", "Socket probe", "--url", url]) as { bot: { id: string } };
   const pairing = await api("POST", "/api/auth/pairing", { scopes: ["client"] });
   page = await openHeadlessChrome(join(dataDir, "chrome"));
   await page.send("Page.navigate", { url });
@@ -41,8 +41,8 @@ try {
   const restricted = await page.evaluate(`framesSeen.find(${config})`);
   assert.equal(restricted.frame.profile.email, "");
   assert.deepEqual(restricted, await page.evaluate(`sseSeen.find(${config})`));
-  await runControlOmb(["send", "--bot", bot.id, "--text", "Please reply", "--url", url]);
-  const settled = await runControlOmb(["wait", "--bot", bot.id, "--timeout", "30", "--url", url]) as { status: string };
+  await runControlFr(["send", "--bot", bot.id, "--text", "Please reply", "--url", url]);
+  const settled = await runControlFr(["wait", "--bot", bot.id, "--timeout", "30", "--url", url]) as { status: string };
   assert.equal(settled.status, "settled");
   const select = `(e => e.frame.kind === 'message' && JSON.stringify(e.frame.message).includes(${JSON.stringify(reply)}))`;
   await page.until(`framesSeen.some(${select}) && sseSeen.some(${select})`);

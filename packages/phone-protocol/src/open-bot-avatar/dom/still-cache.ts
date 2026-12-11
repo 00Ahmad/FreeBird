@@ -1,5 +1,5 @@
 /**
- * MausBot: painted stills with a lit finish (fluffy, matte, metallic), kept by everything they show.
+ * FreeRaven: painted stills with a lit finish (fluffy, matte, metallic), kept by everything they show.
  *
  * A still with a finish is a WebGL render copied into the avatar's canvas. A list that remounts (a
  * sidebar switching views, a row scrolling back in) would render every one again, one a frame;

@@ -4,7 +4,7 @@ Run the focused checks:
 
 ```sh
 pnpm exec vitest run server/zip-short-reads.test.ts server/zip-archive.test.ts server/xmind.test.ts
-OMB_VITEST_E2E=1 pnpm exec vitest run server/zip-short-reads.e2e.test.ts
+FR_VITEST_E2E=1 pnpm exec vitest run server/zip-short-reads.e2e.test.ts
 ```
 
 The unit fixture reads a real ZIP from disk, limiting each metadata read while

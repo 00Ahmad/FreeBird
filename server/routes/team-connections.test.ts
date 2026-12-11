@@ -95,7 +95,7 @@ it.each(["", "-x", "Bad Slug", "a/b", "__proto__", "Uppercase", "a".repeat(65)])
 });
 
 it("keeps an admin's choice of the whole team, so it is never made each person's unasked", async () => {
-  const scopes = new ConnectionScopes(join(mkdtempSync(join(tmpdir(), "omb-scope-route-")), "team-connection-scopes.json"));
+  const scopes = new ConnectionScopes(join(mkdtempSync(join(tmpdir(), "fr-scope-route-")), "team-connection-scopes.json"));
   const recorded: unknown[] = [];
   const route = createTeamConnectionRoutes({
     cfg: () => ({ mcpServers: { mail: { type: "http", url: URL_A, headers: {} } } }) as unknown as AppConfig,

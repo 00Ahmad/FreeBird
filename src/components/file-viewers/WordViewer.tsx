@@ -19,7 +19,7 @@ td, th { border: 1px solid ${token("--color-hairline", "#c8c8c8")}; padding: 6px
 tr:first-child td, th { background: ${token("--color-raised", "#f3f3f3")}; font-weight: 600; }
 td p, th p { margin: 0; }
 a { color: ${token("--color-accent", "#0b57d0")}; }
-::highlight(omb-file-comment) { background-color: color-mix(in srgb, ${token("--color-warning", "#b26b00")} 32%, transparent); }
+::highlight(fr-file-comment) { background-color: color-mix(in srgb, ${token("--color-warning", "#b26b00")} 32%, transparent); }
 @media (max-width: 480px) { body { padding: 18px; } }
 </style>`;
 }

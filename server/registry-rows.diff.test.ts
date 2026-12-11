@@ -9,7 +9,7 @@
 //     memory is rolled back, and the next write with a different text replaces the file), and once
 //     a later save has flushed what was owed, they are never stale;
 //   - a verifier pass every so often finds nothing (no false alarm), and restarts trust or rebuild the rows.
-// OMB_ROWS_DIFF_SEEDS=N runs N seeds (a nightly run); failures print the seed.
+// FR_ROWS_DIFF_SEEDS=N runs N seeds (a nightly run); failures print the seed.
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -26,8 +26,8 @@ import { Store } from "./store.ts";
 import { installRegistryFaults } from "./testing/registry-faults.ts";
 import { driveRegistry, pinRegistryClock, REGISTRY_SELECTION, registryDigest, seededRandom, seedRegistry, type RegistrySubject } from "./testing/registry-diff.ts";
 
-const SEEDS = Array.from({ length: Number(process.env.OMB_ROWS_DIFF_SEEDS) || 10 }, (_, i) => 1000 + i * 7919);
-const STEPS = Number(process.env.OMB_ROWS_DIFF_STEPS) || 300;
+const SEEDS = Array.from({ length: Number(process.env.FR_ROWS_DIFF_SEEDS) || 10 }, (_, i) => 1000 + i * 7919);
+const STEPS = Number(process.env.FR_ROWS_DIFF_STEPS) || 300;
 const ROW_FAILING = 0.12;
 
 type Rows = Map<string, string>;
@@ -139,11 +139,11 @@ function run(seed: number, rows: boolean): { lines: string[]; stats: { rowFailur
 
 describe("thread rows against the JSON alone, over long random sequences with failures in both writes", () => {
   let uninstall = () => {};
-  const env = { rows: process.env.OMB_THREAD_ROWS, check: process.env.OMB_THREAD_ROWS_CHECK };
+  const env = { rows: process.env.FR_THREAD_ROWS, check: process.env.FR_THREAD_ROWS_CHECK };
   beforeAll(() => { uninstall = installRegistryFaults(); });
   afterAll(() => {
     uninstall();
-    for (const [key, value] of [["OMB_THREAD_ROWS", env.rows], ["OMB_THREAD_ROWS_CHECK", env.check]] as const) if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    for (const [key, value] of [["FR_THREAD_ROWS", env.rows], ["FR_THREAD_ROWS_CHECK", env.check]] as const) if (value === undefined) delete process.env[key]; else process.env[key] = value;
   });
   afterEach(() => { flushLaterSaves(); activeThreadRows()?.retire(); });
 
@@ -152,10 +152,10 @@ describe("thread rows against the JSON alone, over long random sequences with fa
     it(`seed ${seed}: ${STEPS} steps`, () => {
       const log = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
-        process.env.OMB_THREAD_ROWS = "off";
+        process.env.FR_THREAD_ROWS = "off";
         const reference = run(seed, false);
-        process.env.OMB_THREAD_ROWS = "shadow";
-        process.env.OMB_THREAD_ROWS_CHECK = "1";
+        process.env.FR_THREAD_ROWS = "shadow";
+        process.env.FR_THREAD_ROWS_CHECK = "1";
         const dual = run(seed, true);
         const first = dual.lines.findIndex((line, index) => line !== reference.lines[index]);
         expect(first === -1 ? null : { seed, step: first, jsonOnly: reference.lines[first], withRows: dual.lines[first] }).toBeNull();

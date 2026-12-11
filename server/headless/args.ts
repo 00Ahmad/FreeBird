@@ -156,7 +156,7 @@ const VERBS: Record<string, { options: ParseArgsOptionsConfig; positionals: numb
 
 export const HEADLESS_VERBS: ReadonlySet<string> = new Set(Object.keys(VERBS).map((verb) => verb.split(" ")[0]!));
 
-/** Verbs that change something; control-omb refuses them on a discovered server. */
+/** Verbs that change something; control-fr refuses them on a discovered server. */
 export const MUTATING_VERBS: ReadonlySet<string> = new Set([
   "send", "send-channel", "run", "interrupt", "new-bot", "new-channel", "set-model", "edit", "team apply", "engine set", "token create", "token revoke",
   "bots delete", "bots pause", "bots resume", "bots stop", "stop", "threads clear", "threads delete", "threads archive", "threads unarchive", "computers start", "computers sleep",
@@ -178,7 +178,7 @@ const OPTIONAL_SUBCOMMANDS = new Map([["bots", ["list", "get", "delete", "pause"
 /** Strict: an unknown flag or a missing value is a usage error (exit 2). */
 export function parseCommand(argv: readonly string[]): ParsedCommand {
   const [head, ...rest] = argv;
-  if (!head) throw usageError("name a verb", "run openmausbot help");
+  if (!head) throw usageError("name a verb", "run freeraven help");
   let verb = head;
   let args = rest;
   if (OPTIONAL_SUBCOMMANDS.get(head)?.includes(rest[0] ?? "")) {
@@ -190,22 +190,22 @@ export function parseCommand(argv: readonly string[]): ParsedCommand {
     const action = rest[0];
     if (!action || !actions.includes(action)) {
       if (action === "--help" || action === "-h") return { verb: head, flags: { help: true }, positionals: [] };
-      throw usageError(`${head} needs one of: ${actions.join(", ")}`, `run openmausbot help ${head}`);
+      throw usageError(`${head} needs one of: ${actions.join(", ")}`, `run freeraven help ${head}`);
     }
     verb = `${head} ${action}`;
     args = rest.slice(1);
   }
   const spec = VERBS[verb];
-  if (!spec) throw usageError(`unknown verb "${head}"`, "run openmausbot help");
+  if (!spec) throw usageError(`unknown verb "${head}"`, "run freeraven help");
   let parsed: { values: Flags; positionals: string[] };
   try {
     parsed = parseArgs({ args: [...args], options: { ...GLOBAL, ...spec.options }, strict: true, allowPositionals: true }) as typeof parsed;
   } catch (error) {
-    throw usageError(error instanceof Error ? error.message.replace(/^Unknown option/, "unknown option") : String(error), `run openmausbot help ${head}`);
+    throw usageError(error instanceof Error ? error.message.replace(/^Unknown option/, "unknown option") : String(error), `run freeraven help ${head}`);
   }
   if (!parsed.values.help && parsed.positionals.length > spec.positionals) {
     throw usageError(`${verb} takes at most ${spec.positionals} value${spec.positionals === 1 ? "" : "s"} besides its flags; put text with spaces in quotes`,
-      `run openmausbot help ${head}`);
+      `run freeraven help ${head}`);
   }
   return { verb, flags: parsed.values, positionals: parsed.positionals };
 }
@@ -265,12 +265,12 @@ export function oneOf<T extends string>(raw: string | undefined, name: string, a
   return raw as T;
 }
 
-/** How long `serve` waits for the server's HTTP health before giving up: `OMB_SERVE_READY_TIMEOUT_MS`,
+/** How long `serve` waits for the server's HTTP health before giving up: `FR_SERVE_READY_TIMEOUT_MS`,
  * else 60s. A bare number is milliseconds, as the name says; `5m` and the like also read. An unreadable value keeps
  * the default; a machine with a cold start needs this without a rebuild. */
 export function serveReadyTimeoutMs(env: NodeJS.ProcessEnv): number {
-  const raw = env.OMB_SERVE_READY_TIMEOUT_MS?.trim();
+  const raw = env.FR_SERVE_READY_TIMEOUT_MS?.trim();
   if (!raw) return 60_000;
-  try { return parseDuration(/^\d+$/.test(raw) ? `${raw}ms` : raw, "OMB_SERVE_READY_TIMEOUT_MS", { min: 5_000, max: 3_600_000 }); }
+  try { return parseDuration(/^\d+$/.test(raw) ? `${raw}ms` : raw, "FR_SERVE_READY_TIMEOUT_MS", { min: 5_000, max: 3_600_000 }); }
   catch { return 60_000; }
 }

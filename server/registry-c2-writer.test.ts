@@ -17,7 +17,7 @@ import { metaOf, plainBots, rowsOf, seedFlipped, tombstonesOf } from "./testing/
 import { installRegistryFaults, registryFaults } from "./testing/registry-faults.ts";
 
 const dirs: string[] = [], open: FlippedRegistry[] = [], logs: string[] = [];
-const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-c2-writer-")); dirs.push(dir); return dir; };
+const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-c2-writer-")); dirs.push(dir); return dir; };
 const BOT = (id: string) => ({ kind: "bot", id }) as const;
 const ROOM = (id: string) => ({ kind: "group", id }) as const;
 const roomSeed = () => [{ id: "room", name: "Room", threadId: "r1", memberIds: ["b1"], tasks: [{ threadId: "r1", title: "Room thread" }] }];

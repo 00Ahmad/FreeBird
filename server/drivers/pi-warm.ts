@@ -7,8 +7,8 @@ import { appendNative } from "./native.ts";
 import type { PiProcess } from "./pi-process.ts";
 import { armIdleClose, engineIdleMs, sessionIdlePolicy, stopIdleClose } from "./session-idle.ts";
 
-/** `OMB_PI_SESSION_KEEP=0` ends every pi process with its turn, as before. */
-const keepEnabled = (): boolean => process.env.OMB_PI_SESSION_KEEP !== "0";
+/** `FR_PI_SESSION_KEEP=0` ends every pi process with its turn, as before. */
+const keepEnabled = (): boolean => process.env.FR_PI_SESSION_KEEP !== "0";
 /** A process started ahead is not taken once it has waited this much past its own wait by the wall clock (a sleep). */
 const SPARE_LATE_MS = 5_000;
 

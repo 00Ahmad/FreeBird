@@ -253,10 +253,10 @@ describe("how often", () => {
       const unsaved = record();
       vi.stubGlobal("localStorage", { getItem: () => '["upc-memory-s12", "elsewhere", 7]', setItem: () => { throw new Error("blocked"); } });
       expect(upgradeCardMarks(withUpgradeCardsHere(unsaved))).toEqual([{ kind: "memory", mark: "s", at: 12 }]);
-      const kept = new Map([["openmausbot.upgradeCards.v1", JSON.stringify([`upc-memory-x${NOW + 365 * DAY}`])]]);
+      const kept = new Map([["freeraven.upgradeCards.v1", JSON.stringify([`upc-memory-x${NOW + 365 * DAY}`])]]);
       vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
       expect(upgradeCardMarks(withUpgradeCardsHere(unsaved)), "a mark dated ahead is dated now").toEqual([{ kind: "memory", mark: "x", at: NOW }]);
-      expect(kept.get("openmausbot.upgradeCards.v1"), "for good").toBe(JSON.stringify([`upc-memory-x${NOW}`]));
+      expect(kept.get("freeraven.upgradeCards.v1"), "for good").toBe(JSON.stringify([`upc-memory-x${NOW}`]));
       expect(() => rememberUpgradeCardHere("memory", "s", NOW)).not.toThrow();
       vi.stubGlobal("localStorage", { getItem: () => "{not json", setItem: () => {} });
       expect(withUpgradeCardsHere(unsaved)).toBe(unsaved);

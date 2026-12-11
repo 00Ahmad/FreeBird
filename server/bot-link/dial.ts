@@ -39,8 +39,8 @@ import { FILE_PATH, HOLD_MS, LEVEL_HEADER, PROTOCOL_LEVEL, SYNC_PATH, levelOf, s
 const FIRST_RETRY_MS = 1_000;
 const MAX_RETRY_MS = 60_000;
 /** What the Cloud marks a held answer with while it goes to sleep (server/cloud-power.ts). */
-const POWER_HEADER = "x-omb-cloud-power";
-const BACKGROUND_HEADER = "x-omb-background";
+const POWER_HEADER = "x-fr-cloud-power";
+const BACKGROUND_HEADER = "x-fr-background";
 /** One file may take this long to cross. */
 const FILE_MS = 10 * 60_000;
 /** A wake for work a person waits on: this long and this many exchanges at most (a stopped Cloud takes about 20 s to
@@ -204,7 +204,7 @@ export function createDialer({ link, peer: only, target: targetOf, sleeps = true
   /** Security: whether the place at `origin` is the one this link was made with, by its own word without any sign-in.
    * One that answers as another gets nothing of this link until it is paired again; no answer is an error like any. */
   async function sameServer(origin: string): Promise<boolean> {
-    const response = await fetchImpl(`${origin}/.well-known/openmausbot/environment`, { redirect: "error", cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(10_000), headers: { accept: "application/json" } });
+    const response = await fetchImpl(`${origin}/.well-known/freeraven/environment`, { redirect: "error", cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(10_000), headers: { accept: "application/json" } });
     const said = response.ok ? (await response.json().catch(() => null) as { environmentId?: unknown } | null)?.environmentId : undefined;
     if (!response.ok) await response.body?.cancel().catch(() => {});
     if (typeof said !== "string" || !said) throw new Error(`${far} did not say who it is`);

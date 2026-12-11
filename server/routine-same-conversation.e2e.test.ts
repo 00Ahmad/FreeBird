@@ -1,11 +1,11 @@
 import { realpathSync } from "node:fs";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import type { Routine, RoutineInput, RoutineRun } from "./routines.ts";
 
 it("keeps a routine conversation across real HTTP runs until the setting is turned off", async () => {
   const fixture = await launchVerificationServer();
-  const control = (...args: string[]) => runControlOmb([...args, "--url", fixture.info.url]);
+  const control = (...args: string[]) => runControlFr([...args, "--url", fixture.info.url]);
   const api = async <T>(method: string, path: string, status: number, body?: unknown): Promise<T> => {
     const response = await fetch(`${fixture.info.url}${path}`, {
       method,

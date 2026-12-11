@@ -147,7 +147,7 @@ export interface MoveLink { inbox: MoveInbox; host: MoveHost; tasks: Set<string>
 export const createMoveLink = (seq: () => number, host: MoveHost = NO_MOVE_HOST): MoveLink =>
   ({ inbox: createMoveInbox(seq), host, tasks: new Set(), handoffs: [] });
 
-// The names and inputs are fixed: the published MausBot bot in Grok Bot calls them. The descriptions are all that bot
+// The names and inputs are fixed: the published FreeRaven bot in Grok Bot calls them. The descriptions are all that bot
 // knows of this place.
 const tools = (app = productName()) => [
   {
@@ -166,7 +166,7 @@ const tools = (app = productName()) => [
   },
   {
     name: "send_page",
-    description: `Send one of a Bot's pages (a canvas or a document) to ${app}, after that Bot's send_export. Your pages are in your user store: a canvas is /cursor/stores/user/canvases/<id>/source.canvas.tsx beside canvas.json, which has its title and, as \`contributors\`, the ids of the Bots that made it; a document is /cursor/stores/user/documents/<id>/source.md. Send every page of every Bot you move, one page per call, to the Bot whose id is in \`contributors\`. \`bot\` is that Bot's name exactly as in its send_export document. \`title\` is the page's title. \`page\` is the page rewritten by you as one ${app} page file, because ${app} cannot run grok/canvas: one React component file with \`export default\` of the page's component, styled with Tailwind classes, with every value the page shows written inline in the file, as your canvas has it. It may import only ${JSX_PAGE_MODULES.join(", ")}. \`mausbot\` gives Chart (\`<Chart option={...} height={320} />\`, an ECharts option), useTheme (returns "light" or "dark"), send, open and setContext. It cannot fetch, and it must not import grok/canvas: write each Page, Section, Text, Metrics, Columns, table and chart as plain elements and Chart. Keep the same content, numbers and order. Rewrite a document as a page that shows its text. \`source\` is the original file (the tsx or the markdown) as it is, kept beside the page. Never include passwords, API keys or tokens: a page that has one is refused. A page that does not compile is refused with the line: fix it and send it again. A page sent again under the same title replaces the earlier one.`,
+    description: `Send one of a Bot's pages (a canvas or a document) to ${app}, after that Bot's send_export. Your pages are in your user store: a canvas is /cursor/stores/user/canvases/<id>/source.canvas.tsx beside canvas.json, which has its title and, as \`contributors\`, the ids of the Bots that made it; a document is /cursor/stores/user/documents/<id>/source.md. Send every page of every Bot you move, one page per call, to the Bot whose id is in \`contributors\`. \`bot\` is that Bot's name exactly as in its send_export document. \`title\` is the page's title. \`page\` is the page rewritten by you as one ${app} page file, because ${app} cannot run grok/canvas: one React component file with \`export default\` of the page's component, styled with Tailwind classes, with every value the page shows written inline in the file, as your canvas has it. It may import only ${JSX_PAGE_MODULES.join(", ")}. \`freeraven\` gives Chart (\`<Chart option={...} height={320} />\`, an ECharts option), useTheme (returns "light" or "dark"), send, open and setContext. It cannot fetch, and it must not import grok/canvas: write each Page, Section, Text, Metrics, Columns, table and chart as plain elements and Chart. Keep the same content, numbers and order. Rewrite a document as a page that shows its text. \`source\` is the original file (the tsx or the markdown) as it is, kept beside the page. Never include passwords, API keys or tokens: a page that has one is refused. A page that does not compile is refused with the line: fix it and send it again. A page sent again under the same title replaces the earlier one.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -241,7 +241,7 @@ function refusal(error: GrokImportError): string {
   }
 }
 
-/** What MausBot can use of one Bot, and what it cannot: a skill or routine without its text creates nothing. */
+/** What FreeRaven can use of one Bot, and what it cannot: a skill or routine without its text creates nothing. */
 function received(bot: GrokBot): string {
   const skills = bot.skills.filter((skill) => skill.instructions).length;
   const routines = bot.routines.filter((routine) => routine.instruction).length;

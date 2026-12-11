@@ -22,7 +22,7 @@ let fx: OwnHomeFixture, mini: OwnServer, together: PlacesTogether, chat: ReturnT
 const told: Told[] = [];
 let clock = Date.now();
 
-const page = (path: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${path}`, { ...init, headers: { "x-openmausbot-desktop-owner": fx.ownerCapability, ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
+const page = (path: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${path}`, { ...init, headers: { "x-freeraven-desktop-owner": fx.ownerCapability, ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
 const settle = async () => { for (let turn = 0; turn < 6; turn += 1) { await together.ownPlaces()?.settled(); await new Promise((resolve) => setTimeout(resolve, 20)); } };
 const look = async () => { clock += PLACES_EVERY_MS; together.state("computer"); await settle(); return together.state("computer"); };
 const tokenOf = (place: string) => told.findLast((message) => message.place === place)?.token ?? null;
@@ -44,7 +44,7 @@ beforeAll(async () => {
 
   const prefFile = join(fx.root, "places-together.json");
   writeFileSync(prefFile, JSON.stringify({ v: 1, on: true }));
-  const local = (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-openmausbot-desktop-owner": fx.ownerCapability } });
+  const local = (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-freeraven-desktop-owner": fx.ownerCapability } });
   chat = createPlaceChatMain({
     cloud: () => ({ origin: null, account: null, asleep: false }), grant: async () => { throw new Error("no Cloud here"); }, wake: async () => {},
     server: () => ({ postMessage: (message: unknown) => { told.push(message as Told); fx.tellDesktop(message as object); } }),
@@ -80,7 +80,7 @@ it("makes a bot on the person's own server through this computer's server, with 
   // The ＋ on the server's header: main readies its session and the window goes nowhere.
   expect(await together.newBot("computer", key)).toEqual({ place: key });
   const token = tokenOf(key)!;
-  expect(token).toMatch(/^omb_sess_/);
+  expect(token).toMatch(/^fr_sess_/);
 
   // Only the app's own window, only POST, only a name; My Cloud's key never.
   expect((await fetch(`${fx.desktopBase}/api/places/${key}/bots`, { method: "POST", body: "{}", headers: { "content-type": "application/json" } })).status).toBeGreaterThanOrEqual(400);

@@ -34,8 +34,8 @@ function app({ paid = false, admin = () => undefined, attended = () => false } =
   const healthy = (key) => {
     if (key === "GET session") return json(session());
     if (key === "POST move-status") return json({ cloudContractVersion: 1, recorded: true });
-    if (key === "POST services/pages") return json({ cloudContractVersion: 1, url: `${ORIGIN}/api/pages/token`, token: `omb_pd_${"P".repeat(43)}` });
-    if (key === "POST services/x") return paid ? json({ cloudContractVersion: 1, url: `${ORIGIN}/api/x`, token: `omb_xd_${"X".repeat(43)}` }) : json({ error: "subscription_inactive" }, 402);
+    if (key === "POST services/pages") return json({ cloudContractVersion: 1, url: `${ORIGIN}/api/pages/token`, token: `fr_pd_${"P".repeat(43)}` });
+    if (key === "POST services/x") return paid ? json({ cloudContractVersion: 1, url: `${ORIGIN}/api/x`, token: `fr_xd_${"X".repeat(43)}` }) : json({ error: "subscription_inactive" }, 402);
     if (key === "GET updates-consent") return json({ cloudContractVersion: 1, consent: { status: "opted_in", textVersion: "2026-10-23" } });
     return json({ error: "not_found" }, 404);
   };
@@ -291,8 +291,8 @@ test("triggers at the same moment (focus, show, wake, Try again) make one sessio
 
 test("while another account takes over, neither token is asked for with the sign-in before", async t => {
   const f = await fixture(t); await f.connect();
-  f.pages = { status: 200, body: { cloudContractVersion: 1, url: `${f.origin}/api/pages/token`, token: `omb_pd_${"P".repeat(43)}` } };
-  f.x = { status: 200, body: { cloudContractVersion: 1, url: `${f.origin}/api/x`, token: `omb_xd_${"X".repeat(43)}` } };
+  f.pages = { status: 200, body: { cloudContractVersion: 1, url: `${f.origin}/api/pages/token`, token: `fr_pd_${"P".repeat(43)}` } };
+  f.x = { status: 200, body: { cloudContractVersion: 1, url: `${f.origin}/api/x`, token: `fr_xd_${"X".repeat(43)}` } };
   assert.ok(await f.client.pagesAccess(), "signed in: the token comes");
   const before = f.requests.length;
   f.client.quiesce();

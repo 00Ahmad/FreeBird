@@ -13,10 +13,10 @@ import { ProgressGate } from "./progress-gate.ts";
 import { TextItems } from "./text-items.ts";
 
 const INCOMPLETE_LOG_MESSAGE =
-  "Canonical event history is incomplete: OpenMausBot could not write one or more events to disk. Live updates will continue.";
+  "Canonical event history is incomplete: FreeRaven could not write one or more events to disk. Live updates will continue.";
 
 const DROPPED_EVENT_MESSAGE =
-  "Canonical event history is incomplete: OpenMausBot dropped events because the event log queue was full; no disk write was attempted for them. Live updates will continue.";
+  "Canonical event history is incomplete: FreeRaven dropped events because the event log queue was full; no disk write was attempted for them. Live updates will continue.";
 
 const DELTA_MERGE_MS = 50;
 
@@ -44,10 +44,10 @@ export function eventLogLimits(env: Record<string, string | undefined> = process
     return Number.isInteger(value) && value > 0 ? Math.min(value, max) : fallback;
   };
   return {
-    batchLines: positive(env.OMB_EVENT_LOG_BATCH_LINES, EVENT_LOG_DEFAULTS.batchLines, EVENT_LOG_MAX.batchLines),
-    queueEvents: positive(env.OMB_EVENT_LOG_QUEUE_EVENTS, EVENT_LOG_DEFAULTS.queueEvents, EVENT_LOG_MAX.queueEvents),
-    queueBytes: positive(env.OMB_EVENT_LOG_QUEUE_BYTES, EVENT_LOG_DEFAULTS.queueBytes, EVENT_LOG_MAX.queueBytes),
-    drainThreads: positive(env.OMB_EVENT_LOG_DRAIN_THREADS, EVENT_LOG_DEFAULTS.drainThreads, EVENT_LOG_MAX.drainThreads),
+    batchLines: positive(env.FR_EVENT_LOG_BATCH_LINES, EVENT_LOG_DEFAULTS.batchLines, EVENT_LOG_MAX.batchLines),
+    queueEvents: positive(env.FR_EVENT_LOG_QUEUE_EVENTS, EVENT_LOG_DEFAULTS.queueEvents, EVENT_LOG_MAX.queueEvents),
+    queueBytes: positive(env.FR_EVENT_LOG_QUEUE_BYTES, EVENT_LOG_DEFAULTS.queueBytes, EVENT_LOG_MAX.queueBytes),
+    drainThreads: positive(env.FR_EVENT_LOG_DRAIN_THREADS, EVENT_LOG_DEFAULTS.drainThreads, EVENT_LOG_MAX.drainThreads),
   };
 }
 

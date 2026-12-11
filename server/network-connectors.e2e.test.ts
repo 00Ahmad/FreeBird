@@ -73,7 +73,7 @@ beforeAll(async () => {
   echoPort = (echo.address() as AddressInfo).port;
   otherPort = insidePort === 65_000 ? 65_001 : 65_000;
 
-  store = new NetworkConnectorStore(join(temp("omb-net-cloud-"), "network-connectors.json"));
+  store = new NetworkConnectorStore(join(temp("fr-net-cloud-"), "network-connectors.json"));
   links = new NetworkLinks({ connectors: () => store.list(), waitMs: 1_500 });
   const upgrades = createUpgrades();
   const routes = createNetworkConnectorRoutes({ on: () => true, store, links, upgrades, script: () => networkConnectorScript(), origin: () => origin, power: () => null, actor: () => "owner@acme.test" });
@@ -87,7 +87,7 @@ beforeAll(async () => {
   origin = `http://127.0.0.1:${(cloud.address() as AddressInfo).port}`;
 
   gate = await openBoxEgressGate({
-    socketPath: process.platform === "win32" ? `\\\\.\\pipe\\omb-net-gate-${process.pid}-${Date.now()}` : join(temp("omb-net-gate-"), "egress.sock"),
+    socketPath: process.platform === "win32" ? `\\\\.\\pipe\\fr-net-gate-${process.pid}-${Date.now()}` : join(temp("fr-net-gate-"), "egress.sock"),
     resolve: async (host) => { resolved.push(host); return host === "other.test" ? [{ address: "10.9.9.9", family: 4 }] : []; },
     upstream: (target) => links.route(target),
   });
@@ -104,7 +104,7 @@ afterAll(async () => {
 });
 
 it("enrols once, carries a bot's HTTP and CONNECT to listed sites inside the network, and never looks those names up here", async () => {
-  const office = temp("omb-net-office-");
+  const office = temp("fr-net-office-");
   writeFileSync(join(office, "network-connector.mjs"), await networkConnectorScript());
   const { connector, code } = store.create("Head office", [`localhost:${insidePort}`, `localhost:${echoPort}`, `localhost:${otherPort}`], "owner@acme.test");
   program = run(["--cloud", origin, "--code", code], office);
@@ -133,8 +133,8 @@ it("enrols once, carries a bot's HTTP and CONNECT to listed sites inside the net
 }, hostTimeout(60_000));
 
 it("reaches only what the connector's own list allows, whatever the admin listed", async () => {
-  const office = JSON.parse(readFileSync(join(dirs.find((dir) => dir.includes("omb-net-office-"))!, "network-connector.json"), "utf8"));
-  const dir = dirs.find((one) => one.includes("omb-net-office-"))!;
+  const office = JSON.parse(readFileSync(join(dirs.find((dir) => dir.includes("fr-net-office-"))!, "network-connector.json"), "utf8"));
+  const dir = dirs.find((one) => one.includes("fr-net-office-"))!;
   program!.kill();
   await expect.poll(() => links.status(office.id).online, { timeout: 10_000 }).toBe(false);
   writeFileSync(join(dir, "network-connector.json"), JSON.stringify({ ...office, allow: [`localhost:${insidePort}`] }));
@@ -156,7 +156,7 @@ it("refuses a listed site while its connector is away instead of sending it out,
   expect(away.body).toContain('The "Head office" network connector is offline');
   expect(resolved.length, "never resolved here as a fallback").toBe(before);
 
-  const dir = dirs.find((one) => one.includes("omb-net-office-"))!;
+  const dir = dirs.find((one) => one.includes("fr-net-office-"))!;
   program = run([], dir);
   await expect.poll(() => links.status(id).online, { timeout: 20_000, interval: 100 }).toBe(true);
   const exited = new Promise<number | null>((resolve) => program!.once("exit", resolve));
@@ -180,7 +180,7 @@ it.runIf(process.platform === "linux")("never carries a leading-zero address to 
   await new Promise<void>((resolve) => outside.listen(0, "127.0.8.1", resolve));
   const port = (outside.address() as AddressInfo).port;
   try {
-    const office = temp("omb-net-octal-");
+    const office = temp("fr-net-octal-");
     writeFileSync(join(office, "network-connector.mjs"), await networkConnectorScript());
     const { connector, code } = store.create("Octal office", [`127.0.10.0/24:${port}`], "owner@acme.test");
     output = "";

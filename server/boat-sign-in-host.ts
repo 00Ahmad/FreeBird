@@ -16,7 +16,7 @@ import { fromPairedDevice, type RequestAuth } from "./request-auth.ts";
 import { PASS, type RouteHandler } from "./routes/table.ts";
 
 export interface BoatSignInHostDeps {
-  /** The desktop app started this server (OMB_DESKTOP_PARENT). */
+  /** The desktop app started this server (FR_DESKTOP_PARENT). */
   desktop: boolean;
   /** A Cloud home or hosted workspace: cloud computers come with the plan, and the key field is hidden too. */
   hosted: boolean;

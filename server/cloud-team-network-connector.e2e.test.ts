@@ -40,7 +40,7 @@ it("an owner adds a connector with the Cloud's public address in its command, a 
   // The program, as IT downloads it: from the Cloud with no sign-in.
   const script = await fetch(`${team.base}/network-connector.mjs`);
   expect(script.status).toBe(200);
-  const office = mkdtempSync(join(tmpdir(), "omb-net-team-"));
+  const office = mkdtempSync(join(tmpdir(), "fr-net-team-"));
   dirs.push(office);
   writeFileSync(join(office, "network-connector.mjs"), await script.text());
   program = spawn(process.execPath, [join(office, "network-connector.mjs"), "--cloud", team.base, "--code", made.body.install.code], {

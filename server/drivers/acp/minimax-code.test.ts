@@ -30,7 +30,7 @@ describe("MiniMax Code ACP driver", () => {
 
   beforeEach(() => {
     ensureDirs();
-    scratch = mkdtempSync(join(tmpdir(), "omb-minimax-code-contract-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-minimax-code-contract-"));
   });
   afterEach(async () => {
     recorder?.stop();

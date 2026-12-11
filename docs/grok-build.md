@@ -7,9 +7,9 @@ official `@cursor/sdk` agent. The person-facing page is
 ## Design
 
 The SDK runs in an engine process of its own, `server/drivers/grok-build/bridge.ts`.
-That process speaks ACP on stdio, so OpenMausBot's ACP runtime
+That process speaks ACP on stdio, so FreeRaven's ACP runtime
 (`server/drivers/acp/core.ts`) starts and drives it like any other ACP engine:
-the bot box, engine homes, and the mounting of OpenMausBot's own and the
+the bot box, engine homes, and the mounting of FreeRaven's own and the
 person's MCP servers all apply. The server starts it with its own executable
 (`process.execPath` with `ELECTRON_RUN_AS_NODE=1`), so nothing is installed.
 
@@ -47,10 +47,10 @@ to Pro."), and a run ends with `plan_required`, `PRO_USER_ONLY` or
 
 - **Sign in** runs `bridge.js login`. The SDK prints one link; the app shows
   it, and the server finishes when the person signs in on any device. The
-  SDK mints an API key named "OpenMausBot" for this sign-in.
+  SDK mints an API key named "FreeRaven" for this sign-in.
 - The key is written to `DATA_DIR/providers/grok-build/<sha256 of the
   instance id>/credentials.json`: a 0700 folder and a 0600 file in
-  OpenMausBot's own data folder. It goes to `pending.json` first and is moved
+  FreeRaven's own data folder. It goes to `pending.json` first and is moved
   into place only once the login command has finished. It is never in the
   engine's HOME, so the bot box never sees it.
 - `GROK_BUILD_API_KEY` or `CURSOR_API_KEY` in the instance's or the server's
@@ -85,7 +85,7 @@ The driver reports the engine unavailable when the SDK is missing.
 
 ## Usage
 
-MausBot does not read Grok Build's usage: nothing trades the key for a
+FreeRaven does not read Grok Build's usage: nothing trades the key for a
 dashboard token. `server/plan-usage.ts` lists no Grok Build account, the
 limit tools call it `unsupported` with a pointer to Cursor's dashboard
 (`server/engine-limits.ts`), and Settings → Usage shows a signed-in Grok Build
@@ -107,7 +107,7 @@ second Grok engine next to Grok Build. It runs xAI's official `grok` CLI over
 ACP on the person's own grok.com (SuperGrok) sign-in, which the app starts only
 with `grok login --device-auth`. It exists because a SuperGrok subscriber's
 linked Grok Build account is Free, and Grok Build's backend refuses Free
-accounts. MausBot never opens the CLI's sign-in file (`~/.grok/auth.json`): it
+accounts. FreeRaven never opens the CLI's sign-in file (`~/.grok/auth.json`): it
 only checks that the file is there and asks `grok models` whether the login
 still works, and it reads no usage for this engine. Saved `grok` instances and
 their bots work again as they were, with their sessions. Grok Build stays the

@@ -55,6 +55,6 @@ jobs:
           test -x "$CONNECTOR_BIN"
           pnpm exec vitest run connector/rust-interop.test.ts
         env:
-          CONNECTOR_BIN: ${{ github.workspace }}/connector/rust/target/release/omb-connector
+          CONNECTOR_BIN: ${{ github.workspace }}/connector/rust/target/release/fr-connector
       - name: Smoke-test distroless container build
-        run: docker build -f connector/Dockerfile.rust -t omb-connector:ci connector/
+        run: docker build -f connector/Dockerfile.rust -t fr-connector:ci connector/

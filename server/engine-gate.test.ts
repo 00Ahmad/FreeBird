@@ -114,7 +114,7 @@ describe("engine gate", () => {
 
 describe("the engine updater and the gate", () => {
   let scratch = "";
-  beforeEach(() => { scratch = mkdtempSync(join(tmpdir(), "omb-engine-gate-")); });
+  beforeEach(() => { scratch = mkdtempSync(join(tmpdir(), "fr-engine-gate-")); });
   afterEach(() => rmSync(scratch, { recursive: true, force: true }));
   const plan: EnginePlan = { driverKind: "fakeEngine", name: "Fake Engine", cli: "fakebin", npm: "fake-engine", pin: { target: "2.0.0", minimum: "1.0.0" } };
 

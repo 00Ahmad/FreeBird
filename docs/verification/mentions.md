@@ -26,7 +26,7 @@ stops the fixture servers and removes their temporary data directory.
 | Tagged teammate answers | In Atlas's direct chat, ask `@Juniper …` with a live engine; Atlas consults Juniper | Juniper's answer appears under Juniper's name and avatar, not as a folded teammate row; Atlas does not repeat it (`server/direct-coordination.e2e.test.ts`, `src/components/ChatView.team.test.ts`) |
 | Responsive draft | Resize from desktop to 390px with the multiple-mention draft | Input grows to three lines; mirror and textarea both measure 80px |
 | Skins | Switch Dark → Light → Dark | Names remain legible in the composer and sent bubbles |
-| Bot identity colors | Compare Juniper (red) and Atlas (blue) with their avatars | Each mention uses its bot's MAUS_COLORS value; everyone remains neutral |
+| Bot identity colors | Compare Juniper (red) and Atlas (blue) with their avatars | Each mention uses its bot's RAVEN_COLORS value; everyone remains neutral |
 | Markdown | Run ChatMarkdown tests | Prose/lists/tables highlight known names; code, links and HTML safety are preserved |
 
 ## Recorded run
@@ -62,13 +62,13 @@ node --experimental-strip-types scripts/verify-mentions.ts --bot-mentions
 # English @Juniper review this
 # שלום @調査担当 תודה
 # Capture before/after and press Enter to send.
-node --experimental-strip-types scripts/control-omb.ts channels --url http://127.0.0.1:20657
-node --experimental-strip-types scripts/control-omb.ts wait --channel 18b5bfe7-deb0-4962-b3b4-414e9ab90492 --timeout 60 --url http://127.0.0.1:20657
-node --experimental-strip-types scripts/control-omb.ts messages --channel 18b5bfe7-deb0-4962-b3b4-414e9ab90492 --limit 20 --url http://127.0.0.1:20657
+node --experimental-strip-types scripts/control-fr.ts channels --url http://127.0.0.1:20657
+node --experimental-strip-types scripts/control-fr.ts wait --channel 18b5bfe7-deb0-4962-b3b4-414e9ab90492 --timeout 60 --url http://127.0.0.1:20657
+node --experimental-strip-types scripts/control-fr.ts messages --channel 18b5bfe7-deb0-4962-b3b4-414e9ab90492 --limit 20 --url http://127.0.0.1:20657
 ```
 
 Printed log:
-`%TEMP%/openmausbot-verification-evidence/server-1788957885515-22688.log`.
+`%TEMP%/freeraven-verification-evidence/server-1788957885515-22688.log`.
 As always, fresh runs must use their own printed URL and returned channel ID.
 The 65 focused tests (including direction forwarding, existing bidi controls,
 mention rendering and cloudflared retries), typecheck, production renderer
@@ -129,18 +129,18 @@ Run details (2026-09-07, isolated API `http://127.0.0.1:21621`, renderer
 
 ```sh
 node --experimental-strip-types scripts/verify-mentions.ts
-node --experimental-strip-types scripts/control-omb.ts channels --url http://127.0.0.1:21621
+node --experimental-strip-types scripts/control-fr.ts channels --url http://127.0.0.1:21621
 # Fill the real channel composer with the following three lines, switch Light,
 # and press Enter. Refill the same draft after sending for screenshot comparison.
 # @Atlas first. @Juniper second. @調査担当 third.
 # @調査担当 reverse. @Juniper again. @Atlas last.
 # @everyone neutral. @Ghost plain.
-node --experimental-strip-types scripts/control-omb.ts wait --channel ec952c04-4e41-4a13-ba87-8c79b3137c05 --timeout 60 --url http://127.0.0.1:21621
-node --experimental-strip-types scripts/control-omb.ts messages --channel ec952c04-4e41-4a13-ba87-8c79b3137c05 --limit 20 --url http://127.0.0.1:21621
+node --experimental-strip-types scripts/control-fr.ts wait --channel ec952c04-4e41-4a13-ba87-8c79b3137c05 --timeout 60 --url http://127.0.0.1:21621
+node --experimental-strip-types scripts/control-fr.ts messages --channel ec952c04-4e41-4a13-ba87-8c79b3137c05 --limit 20 --url http://127.0.0.1:21621
 ```
 
 The printed server log was
-`%TEMP%/openmausbot-verification-evidence/server-1788790736762-24868.log`.
+`%TEMP%/freeraven-verification-evidence/server-1788790736762-24868.log`.
 Fresh runs must use their own printed URL and channel ID.
 
 ### Review fixes and mentions authored by bots
@@ -167,16 +167,16 @@ This preview checks DM rendering only; no message was sent from that preview.
 
 ```sh
 node --experimental-strip-types scripts/verify-mentions.ts --bot-mentions
-node --experimental-strip-types scripts/control-omb.ts channels --url http://127.0.0.1:21580
+node --experimental-strip-types scripts/control-fr.ts channels --url http://127.0.0.1:21580
 # In the printed previewUrl, fill the channel composer with
 # @Atlas Please ask the team to review.
 # and press Enter.
-node --experimental-strip-types scripts/control-omb.ts wait --channel 2ee9e176-5270-4211-9968-af5baa0eef39 --timeout 60 --url http://127.0.0.1:21580
-node --experimental-strip-types scripts/control-omb.ts messages --channel 2ee9e176-5270-4211-9968-af5baa0eef39 --limit 20 --url http://127.0.0.1:21580
+node --experimental-strip-types scripts/control-fr.ts wait --channel 2ee9e176-5270-4211-9968-af5baa0eef39 --timeout 60 --url http://127.0.0.1:21580
+node --experimental-strip-types scripts/control-fr.ts messages --channel 2ee9e176-5270-4211-9968-af5baa0eef39 --limit 20 --url http://127.0.0.1:21580
 ```
 
 Recorded on 2026-09-07; printed log:
-`%TEMP%/openmausbot-verification-evidence/server-1788791336713-2520.log`.
+`%TEMP%/freeraven-verification-evidence/server-1788791336713-2520.log`.
 The channel settled. Evidence: [wait](evidence/mentions/bot-reply-wait.json),
 [transcript](evidence/mentions/bot-reply-messages.json),
 [DOM palettes](evidence/mentions/bot-reply-dom.json),

@@ -45,7 +45,7 @@ export interface SelfHelpHostDeps {
   /** Why an engine can't run and how to connect it, as Settings' provider card says it. */
   hint?(instanceId: string): { why: string; connect: string };
   latest(): Promise<UpdateCheck>;
-  /** The built-in openmausbot-docs guide, as the skill ships it. */
+  /** The built-in freeraven-docs guide, as the skill ships it. */
   guide(): string | null;
   /** This install's docs folder, when it ships one (a checkout does; a packaged app does not). */
   docsDir?: string;

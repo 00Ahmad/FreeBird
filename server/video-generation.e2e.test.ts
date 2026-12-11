@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { z } from "zod";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { VIDEO_DAY_FILE } from "./video-daily-cap.ts";
 
@@ -28,7 +28,7 @@ interface VideoFixture {
 
 async function withVideoFixture(test: (f: VideoFixture) => Promise<void>) {
   const session = await launchVerificationServer({ ...process.env }, undefined, undefined, undefined, undefined, { scripted: true });
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } });
+  const cli = (...args: string[]) => runControlFr(args, { env: { FREERAVEN_URL: session.info.url } });
   const planPath = join(session.info.dataDir, "room-plan.json");
   try {
     await test({
@@ -75,7 +75,7 @@ it("makes no clip for a goal's coordinator, a turn no person's own message start
   f.savePlan({
     [lead.id]: {
       steps: [{ tool: "generate_video", arguments: { prompt: "an owl lands on a brass compass" }, expectError: true }],
-      reply: "Done.\n<openmaus-goal>{\"status\":\"completed\",\"detail\":\"No clip.\"}</openmaus-goal>",
+      reply: "Done.\n<freeraven-goal>{\"status\":\"completed\",\"detail\":\"No clip.\"}</freeraven-goal>",
     },
   });
   const room = z.object({ group: z.object({ id: z.string() }) }).parse(await f.api("/api/groups", {

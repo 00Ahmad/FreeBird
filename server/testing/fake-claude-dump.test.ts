@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 import { removeTempDir, waitForExit } from "./cleanup.ts";
 
 it.each(["stream", "text", "text-fallback"])("%s capture stays complete while another process writes it", async (mode) => {
-  const home = mkdtempSync(join(tmpdir(), "omb-claude-dump-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-claude-dump-"));
   const dump = join(home, "capture.json");
   const writing = join(home, "writing");
   const release = join(home, "release");
@@ -86,7 +86,7 @@ async function oneShot(home: string, prompt: string, env: Record<string, string 
 }
 
 it("keeps the server's connection check out of every turn and one-shot capture, logging it on its own", async () => {
-  const home = mkdtempSync(join(tmpdir(), "omb-claude-dump-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-claude-dump-"));
   const dump = join(home, "capture.json");
   const textDump = join(home, "text.json");
   const textLog = join(home, "text.jsonl");
@@ -106,13 +106,13 @@ it("keeps the server's connection check out of every turn and one-shot capture, 
 });
 
 it("keeps a new bot's setup answers out of every turn and one-shot capture, failing at once without a reply file, and holds the reply back on request", async () => {
-  const home = mkdtempSync(join(tmpdir(), "omb-claude-dump-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-claude-dump-"));
   const dump = join(home, "capture.json");
   const textDump = join(home, "text.json");
   const textLog = join(home, "text.jsonl");
   const setupDump = join(home, "setup.json");
   const setupFile = join(home, "setup.txt");
-  const prompt = "You write the answer options for the first message of a new bot in OpenMausBot.";
+  const prompt = "You write the answer options for the first message of a new bot in FreeRaven.";
   const ask = (extra: Record<string, string> = {}) => oneShot(home, prompt, {
     FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: dump, FAKE_CLAUDE_TEXT_DUMP: textDump,
     FAKE_CLAUDE_TEXT_LOG: textLog, FAKE_CLAUDE_TEXT_FILE: join(home, "missing"), FAKE_CLAUDE_SETUP_DUMP: setupDump, FAKE_CLAUDE_SETUP_FILE: setupFile, ...extra,

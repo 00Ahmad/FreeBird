@@ -1,4 +1,4 @@
-# Using OpenMausBot on more than one device
+# Using FreeRaven on more than one device
 
 This page is for a person with two or more computers, or a computer and a phone, who wants the same bots everywhere.
 It says what each device keeps, what does and does not travel between them, the ways to use one set of bots from every
@@ -6,7 +6,7 @@ device, and what to check when a device looks empty.
 
 ## What each device keeps
 
-The desktop app runs a full OpenMausBot on the computer it is installed on. Until you choose another home (below), that
+The desktop app runs a full FreeRaven on the computer it is installed on. Until you choose another home (below), that
 computer is the bots' **home**: their conversations, memory, skills, routines, connected apps and keys are stored
 there, and its routines run there.
 
@@ -15,7 +15,7 @@ to the other by itself. Unless both computers open the same home (below), each h
 empty Inbox, and a bot created on one computer does not appear in the other's list. Engine sign-ins (Claude, Codex and
 the rest) are separate too, because they belong to the machine the bots run on.
 
-Each bot lives in one place, and bots work together within one home. The one exception is a computer and its own My Cloud: with **Settings → Plan & billing → This computer and My Cloud together** on, a bot in one can hand work to a bot in the other while both are reachable, and this computer's sidebar lists both places' bots. It is on by default: the desktop app turns it on the first time it shows a short notice about it on this computer's page, with a switch right there to turn it off. Someone who chose either way keeps their choice. When My Cloud is home, it joins the workspace of this computer that is running (This Mac or This PC), never the copy the move left behind. The default never lets your Clouds' bots run commands on this computer: that stays its own switch, in the notice and in the OpenMausBot icon's menu, and it asks before it turns on. Only turning the setting on by hand in Settings turns it on too, as that setting says; Show bots together in the rail's menu switches the list alone. With My Cloud as home and the setting on, the app starts This Mac's workspace in the background a little after launch (only if it has bots), so the list and hand-offs work without opening it first.
+Each bot lives in one place, and bots work together within one home. The one exception is a computer and its own My Cloud: with **Settings → Plan & billing → This computer and My Cloud together** on, a bot in one can hand work to a bot in the other while both are reachable, and this computer's sidebar lists both places' bots. It is on by default: the desktop app turns it on the first time it shows a short notice about it on this computer's page, with a switch right there to turn it off. Someone who chose either way keeps their choice. When My Cloud is home, it joins the workspace of this computer that is running (This Mac or This PC), never the copy the move left behind. The default never lets your Clouds' bots run commands on this computer: that stays its own switch, in the notice and in the FreeRaven icon's menu, and it asks before it turns on. Only turning the setting on by hand in Settings turns it on too, as that setting says; Show bots together in the rail's menu switches the list alone. With My Cloud as home and the setting on, the app starts This Mac's workspace in the background a little after launch (only if it has bots), so the list and hand-offs work without opening it first.
 
 Your own servers can join as well, behind two settings that are off for now (`allPlaces` and `placesWorkTogether` in this computer's `config.json`, see [feature-flags.md](feature-flags.md)). With both on, the setting is called **My places work together**: every server that proves it is yours alone (nobody else can sign in to it) and runs a version that links is listed and linked beside My Cloud, and each such server also links My Cloud itself, so their bots hand each other work with this computer closed. A team's Cloud or a shared server never joins.
 

@@ -1,4 +1,4 @@
-// What a pi turn's prompt message carries. OpenMausBot's standing prompt (the stable half) is in pi's system prompt
+// What a pi turn's prompt message carries. FreeRaven's standing prompt (the stable half) is in pi's system prompt
 // (pi-launch.ts, --append-system-prompt), so the message carries only the per-conversation half: the volatile note when
 // it is new or changed, a changed team roster, and the person's words. Nothing per-conversation precedes the standing
 // prompt, so a provider's prompt cache holds it across a bot's turns and conversations.

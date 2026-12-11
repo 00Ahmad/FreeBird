@@ -1,4 +1,4 @@
-# Bots that know OpenMausBot
+# Bots that know FreeRaven
 
 Run the isolated recipe:
 
@@ -15,7 +15,7 @@ real injected agents proxy. Nothing touches live app data.
 
 - **The tool.** `app_settings` opens with when to use `about`, and that line is
   in the turn's tool cues. `about` starts with this version and carries the
-  `openmausbot-docs` guide's table of which page answers what, never its
+  `freeraven-docs` guide's table of which page answers what, never its
   directions to the data folder's files. `doctor` reports engines and the data folder, and
   changes nothing: `config.json` and `doctor-backups/` are the same after it.
 - **Who sees what** (`server/host/self-help-host.test.ts`). A turn that is not the
@@ -29,4 +29,4 @@ real injected agents proxy. Nothing touches live app data.
 
 The scripted engine stands in for the model. Whether a real model reaches for
 `about` and `doctor` at the right times is `evals/tool-cues` (needs
-`OMB_EVAL_LIVE=1` and a real engine).
+`FR_EVAL_LIVE=1` and a real engine).

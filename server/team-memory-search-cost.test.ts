@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 function fixture(): { memory: TeamMemory; entries: TeamMemoryEntry[] } {
-  const directory = mkdtempSync(join(tmpdir(), "omb-memory-search-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-memory-search-"));
   directories.push(directory);
   const entries: TeamMemoryEntry[] = Array.from({ length: 240 }, (_, i) => ({
     id: `note-${i}`, key: `term:${i}`, kind: "term", name: `Project ${i}`,

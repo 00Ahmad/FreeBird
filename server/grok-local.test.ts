@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 function fixtureHome() {
-  const home = mkdtempSync(join(tmpdir(), "omb-grok-home-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-grok-home-"));
   homes.push(home);
   const put = (path: string, text: string) => {
     mkdirSync(dirname(join(home, path)), { recursive: true });

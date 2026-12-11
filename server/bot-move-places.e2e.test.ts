@@ -17,15 +17,15 @@ const NOT_ONE_OWNER = "Other people can sign in here, so bots don't move to or f
 beforeAll(async () => {
   fx = await launchOwnHomeFixture();
   garage = await fx.addServer("Garage server");
-  family = await fx.addServer("Family server", { OMB_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
-  office = await fx.addServer("Office server", { OMB_SIGNIN_EMAILS: "one@example.test,two@example.test" });
+  family = await fx.addServer("Family server", { FR_SIGNIN_MEMBER_EMAILS: "friend@example.test" });
+  office = await fx.addServer("Office server", { FR_SIGNIN_EMAILS: "one@example.test,two@example.test" });
   garageTeam = { id: `place-s${peerKey((await described(garage.base)).environmentId)}`, name: "Garage server" };
 }, hostTimeout(120_000));
 afterAll(async () => { await fx?.close(); });
 
 type Side = OwnHomeFixture["local"];
 type Bot = { id: string; name: string; hidden?: boolean; movedTo?: { state: string; team: { id: string }; back?: boolean; lapseAt?: number } };
-const described = async (base: string) => (await (await fetch(`${base}/.well-known/openmausbot/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number; move?: number } };
+const described = async (base: string) => (await (await fetch(`${base}/.well-known/freeraven/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number; move?: number } };
 const botOn = async (side: Side, id: string) => ((await side("GET", "/api/bots")).body.bots as Bot[]).find((bot) => bot.id === id);
 const live = (bot: Bot | undefined) => Boolean(bot && !bot.movedTo && !bot.hidden);
 const make = async (side: Side, name: string) => (await side("POST", "/api/bots", { name, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot as Bot;

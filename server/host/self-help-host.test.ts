@@ -57,7 +57,7 @@ function fixture(over: Partial<SelfHelpHostDeps> & { features?: AppConfig["featu
     instances: () => [{ instanceId: "claude", displayName: "Claude", driverKind: "claude" }, { instanceId: "codex", displayName: "Codex", driverKind: "codex" }],
     snapshot: (id) => snapshots[id],
     latest: async () => ({ current: "0.1.195", install: "npm", latest: "0.1.195", available: false }),
-    guide: () => "---\nname: openmausbot-docs\n---\n# OpenMausBot, documented\n\nRead config.json.\n\n## Where a question goes\n\n| Memory | `memory.md` |",
+    guide: () => "---\nname: freeraven-docs\n---\n# FreeRaven, documented\n\nRead config.json.\n\n## Where a question goes\n\n| Memory | `memory.md` |",
     owner: (turn) => turn.threadId === "owner-thread",
     computers: (turn) => { computerTurns.push(turn.threadId); return turn.threadId === "owner-thread" ? [{ name: "Studio Mac", online: true, lent: true }] : []; },
     places: () => [{ name: "My Cloud", kind: "cloud", seen: Date.parse("2026-12-04T23:00:00Z") }],
@@ -72,7 +72,7 @@ const memberTurn = { botId: "kiwi", threadId: "member-thread", generation: "g2" 
 describe("app_settings about and doctor on this server", () => {
   it("about leads with this version and carries the built-in guide", () => {
     const text = fixture().host.about();
-    expect(text).toMatch(/^This is OpenMausBot 0\.1\.195\./);
+    expect(text).toMatch(/^This is FreeRaven 0\.1\.195\./);
     expect(text).toContain("## Where a question goes");
     expect(text).not.toContain("Read config.json.");
     expect(text).not.toContain("Turned on here:");
@@ -127,7 +127,7 @@ describe("app_settings about and doctor on this server", () => {
 describe("about with a topic on this server", () => {
   it("returns this install's own docs page for the topic", () => {
     const docsDir = join(import.meta.dirname, "..", "..", "docs");
-    const { host } = fixture({ docsDir, guide: () => readFileSync(join(import.meta.dirname, "..", "..", "skills", "openmausbot-docs", "SKILL.md"), "utf8") });
+    const { host } = fixture({ docsDir, guide: () => readFileSync(join(import.meta.dirname, "..", "..", "skills", "freeraven-docs", "SKILL.md"), "utf8") });
     const text = host.about("How do approval levels work here?");
     expect(text.startsWith("From this version's page approval-levels.md:")).toBe(true);
     expect(text).toContain("Sending on your behalf");
@@ -135,7 +135,7 @@ describe("about with a topic on this server", () => {
   });
 
   it("answers from the pages a build ships beside the bundled server, every page it can return", () => {
-    const guide = readFileSync(join(import.meta.dirname, "..", "..", "skills", "openmausbot-docs", "SKILL.md"), "utf8");
+    const guide = readFileSync(join(import.meta.dirname, "..", "..", "skills", "freeraven-docs", "SKILL.md"), "utf8");
     const serverDir = join(mkdtempSync(join(tmpdir(), "packaged-")), "server");
     dirs.push(dirname(serverDir));
     const shipped = shipAboutDocs(guide, join(import.meta.dirname, "..", "..", "docs"), join(serverDir, "docs"));
@@ -149,7 +149,7 @@ describe("about with a topic on this server", () => {
   });
 
   it("names the page without a link where the install ships no docs", () => {
-    const { host } = fixture({ guide: () => readFileSync(join(import.meta.dirname, "..", "..", "skills", "openmausbot-docs", "SKILL.md"), "utf8") });
+    const { host } = fixture({ guide: () => readFileSync(join(import.meta.dirname, "..", "..", "skills", "freeraven-docs", "SKILL.md"), "utf8") });
     const text = host.about("How do approval levels work here?", ["Approval (Bot settings → Approval): what a bot may do without asking."]);
     expect(text.startsWith("The docs page for this is approval-levels.md; this install does not ship its docs.")).toBe(true);
     expect(text).toContain("- Approval (Bot settings → Approval): what a bot may do without asking.");

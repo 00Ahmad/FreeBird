@@ -15,7 +15,7 @@ let clock: number;
 let sessions: SessionRegistry;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "omb-share-"));
+  dir = mkdtempSync(join(tmpdir(), "fr-share-"));
   clock = 1_700_000_000_000;
   sessions = new SessionRegistry({ file: join(dir, "sessions.json"), now: () => clock });
 });
@@ -27,7 +27,7 @@ describe("a link made for the home network", () => {
     const opened = sessions.openPairing({ homeAddress: "192.168.1.23", audience: "own" });
     expect(sessions.homeAddresses()).toEqual(["192.168.1.23"]);
     expect(sessions.openPairings()[0]).toMatchObject({ reach: "lan", audience: "own" });
-    const paired = sessions.exchange({ code: opened.code, label: "MausBot on Mac", source: "192.168.1.30" });
+    const paired = sessions.exchange({ code: opened.code, label: "FreeRaven on Mac", source: "192.168.1.30" });
     if (!paired.ok) throw new Error("pairing failed");
     expect(paired.session).toMatchObject({ reach: "lan", audience: "own" });
     expect(sessions.openPairings()).toEqual([]);
@@ -51,10 +51,10 @@ describe("a link made for the home network", () => {
 
 describe("the same device paired again", () => {
   it("ends its previous session and marks the new one, so the list keeps one row", () => {
-    const first = sessions.exchange({ code: sessions.openPairing().code, label: "MausBot on Mac", source: "a" });
+    const first = sessions.exchange({ code: sessions.openPairing().code, label: "FreeRaven on Mac", source: "a" });
     if (!first.ok) throw new Error("first pairing failed");
     clock += 60_000;
-    const again = sessions.exchange({ code: sessions.openPairing().code, label: "MausBot on Mac", source: "a" });
+    const again = sessions.exchange({ code: sessions.openPairing().code, label: "FreeRaven on Mac", source: "a" });
     if (!again.ok) throw new Error("second pairing failed");
     sessions.pairedAgain(first.session.id, again.session.id);
     const listed = sessions.list();
@@ -64,7 +64,7 @@ describe("the same device paired again", () => {
   });
 
   it("changes nothing when the cookie was already this session's", () => {
-    const only = sessions.exchange({ code: sessions.openPairing().code, label: "MausBot on Mac", source: "a" });
+    const only = sessions.exchange({ code: sessions.openPairing().code, label: "FreeRaven on Mac", source: "a" });
     if (!only.ok) throw new Error("pairing failed");
     sessions.pairedAgain(only.session.id, only.session.id);
     expect(sessions.list()).toHaveLength(1);
@@ -84,10 +84,10 @@ describe("the address a link names", () => {
   });
 
   it("takes a typed https address, or http on a private network, never this machine's own or one with more than an origin", () => {
-    expect(linkOrigin("https://maus.example.com", LISTED)).toEqual({ origin: "https://maus.example.com", lan: false });
+    expect(linkOrigin("https://raven.example.com", LISTED)).toEqual({ origin: "https://raven.example.com", lan: false });
     expect(linkOrigin("http://10.0.0.8:9000", LISTED)).toEqual({ origin: "http://10.0.0.8:9000", lan: false });
-    for (const refused of ["http://127.0.0.1:8799", "http://localhost:8799", "http://[::1]:8799", "http://maus.example.com", "https://a@maus.example.com",
-      "https://maus.example.com/pair", "https://maus.example.com/?x=1", "ftp://maus.example.com", "not an address", 42, null]) {
+    for (const refused of ["http://127.0.0.1:8799", "http://localhost:8799", "http://[::1]:8799", "http://raven.example.com", "https://a@raven.example.com",
+      "https://raven.example.com/pair", "https://raven.example.com/?x=1", "ftp://raven.example.com", "not an address", 42, null]) {
       expect(linkOrigin(refused, LISTED)).toBeNull();
     }
   });
@@ -113,7 +113,7 @@ describe("where this computer can be reached", () => {
 
   it("never lets a phone the companion forwards as loopback open the home network", () => {
     expect(shareAddresses(deps(), req(), { kind: "loopback", scopes: ["admin", "client"], companionDevice: "iphone" }).lanAllowed).toBe(false);
-    expect(shareAddresses(deps(), req({ "x-openmausbot-companion": "1" }), { kind: "loopback", scopes: ["admin", "client"] }).lanAllowed).toBe(false);
+    expect(shareAddresses(deps(), req({ "x-freeraven-companion": "1" }), { kind: "loopback", scopes: ["admin", "client"] }).lanAllowed).toBe(false);
   });
 
   it("lists no home network address on a Cloud or a team", () => {
@@ -122,7 +122,7 @@ describe("where this computer can be reached", () => {
 
   it("refuses a link from a loopback caller without the desktop's own token, so a bot's shell can't make one", () => {
     const shell = { method: "POST", url: "/api/share/link", headers: { host: "127.0.0.1:8799" }, socket: { remoteAddress: "127.0.0.1", remoteFamily: "IPv4" } } as unknown as IncomingMessage;
-    const gate = resolveRequestAuth(shell, { sessions, cookieName: "omb_session", streamPath: "/api/events", url: new URL("http://127.0.0.1:8799/api/share/link"), loopbackMutationToken: "t".repeat(43) });
+    const gate = resolveRequestAuth(shell, { sessions, cookieName: "fr_session", streamPath: "/api/events", url: new URL("http://127.0.0.1:8799/api/share/link"), loopbackMutationToken: "t".repeat(43) });
     expect(gate.auth).toBeNull();
     expect(gate.status).toBe(403);
   });
@@ -186,7 +186,7 @@ describe("the home network listener", () => {
     for (const host of ["192.168.1.23:8799", "127.0.0.1:8799", "localhost:8799"]) {
       const req = { method: "GET", url: "/api/config", headers: { host }, socket: { remoteAddress: "192.168.1.30", remoteFamily: "IPv4" } } as unknown as IncomingMessage;
       expect(isProxied(req)).toBe(true);
-      const gate = resolveRequestAuth(req, { sessions, cookieName: "omb_session", streamPath: "/api/events", url: new URL("http://x/api/config") });
+      const gate = resolveRequestAuth(req, { sessions, cookieName: "fr_session", streamPath: "/api/events", url: new URL("http://x/api/config") });
       expect(gate.auth?.kind).not.toBe("loopback");
     }
   });

@@ -17,11 +17,11 @@ Starting or selecting another bot task does not stop the previous one.
 ## Driving it
 
 ```sh
-pnpm control:omb new-bot --name Probe --url http://127.0.0.1:PORT
+pnpm control:fr new-bot --name Probe --url http://127.0.0.1:PORT
 # Copy bot.id from the JSON above as BOT_ID.
-pnpm control:omb send --bot BOT_ID --text "hello" --url http://127.0.0.1:PORT
-pnpm control:omb wait --bot BOT_ID --timeout 30 --url http://127.0.0.1:PORT
-pnpm control:omb messages --bot BOT_ID --limit 10 --url http://127.0.0.1:PORT
+pnpm control:fr send --bot BOT_ID --text "hello" --url http://127.0.0.1:PORT
+pnpm control:fr wait --bot BOT_ID --timeout 30 --url http://127.0.0.1:PORT
+pnpm control:fr messages --bot BOT_ID --limit 10 --url http://127.0.0.1:PORT
 ```
 
 The wait result must be `settled`, and the messages result must contain the
@@ -42,7 +42,7 @@ pnpm exec vitest run server/index.test.ts -t "keeps a channel image|sends an ear
 For an end-to-end check, launch the isolated fixture above, upload a synthetic
 PNG to its `POST /api/attachments` endpoint with `Content-Type: image/png`, then
 send `Use this photo with a media-upload CLI` followed by a standalone
-`<attached-image path="RETURNED_PATH" name="mug.png" />` through `control:omb send`.
+`<attached-image path="RETURNED_PATH" name="mug.png" />` through `control:fr send`.
 Use only the fixture's explicit URL. Wait for `settled` and save `messages`.
 In the fixture's `fake-claude-dump.json`, inspect only `prompt`: it must contain
 native image content and an `<attached-file>` reference for `mug.png`, with no
@@ -68,7 +68,7 @@ passed. The bubblewrap test was skipped because this container cannot run its sa
   reading, or stopping. Pass `--task THREAD_ID` to target another owned bot task
   without changing the selection. A channel send still requires its active task.
 - `set-model --bot BOT_ID --task THREAD_ID --instance INSTANCE_ID --model MODEL_ID`
-  changes only that idle task. Get exact available IDs from `control:omb models`.
+  changes only that idle task. Get exact available IDs from `control:fr models`.
   Without `--task`, the legacy model operation updates the bot default and its
   selected idle task, leaving other tasks unchanged.
 - A bot working inside a channel must be awaited through that channel.
@@ -82,17 +82,17 @@ Auto pins the conversation to whatever its first turn reached. A conversation
 pinned from the composer chip wins over the bot's Works on, except Off.
 
 ```sh
-node --experimental-strip-types scripts/control-omb.ts launch
-pnpm control:omb new-bot --name Orbit --url http://127.0.0.1:PORT
+node --experimental-strip-types scripts/control-fr.ts launch
+pnpm control:fr new-bot --name Orbit --url http://127.0.0.1:PORT
 curl -s -X PATCH "http://127.0.0.1:PORT/api/bots/BOT_ID" \
   -H 'content-type: application/json' -d '{"computer":"cloud"}'
-pnpm control:omb send --bot BOT_ID --text "compare shipping prices on two sites" --url http://127.0.0.1:PORT
-pnpm control:omb wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
+pnpm control:fr send --bot BOT_ID --text "compare shipping prices on two sites" --url http://127.0.0.1:PORT
+pnpm control:fr wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
 # pin this conversation to the browser, the way the composer chip does
 curl -s -X PATCH "http://127.0.0.1:PORT/api/bots/BOT_ID/tasks/THREAD_ID" \
   -H 'content-type: application/json' -d '{"surface":"browser"}'
-pnpm control:omb send --bot BOT_ID --text "compare shipping prices on two sites" --url http://127.0.0.1:PORT
-pnpm control:omb wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
+pnpm control:fr send --bot BOT_ID --text "compare shipping prices on two sites" --url http://127.0.0.1:PORT
+pnpm control:fr wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
 ```
 
 In `fake-claude-dump.json` the Cloud turn's `systemPrompt` must say everything
@@ -114,16 +114,16 @@ browser, and the turn must tell the model it has no screen rather than leave
 it to narrate a browser it cannot call.
 
 ```sh
-node --experimental-strip-types scripts/control-omb.ts launch
+node --experimental-strip-types scripts/control-fr.ts launch
 # second terminal, using the printed URL
-pnpm control:omb new-bot --name Orbit --url http://127.0.0.1:PORT
-pnpm control:omb send --bot BOT_ID --text "list my calendar events" --url http://127.0.0.1:PORT
-pnpm control:omb wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
+pnpm control:fr new-bot --name Orbit --url http://127.0.0.1:PORT
+pnpm control:fr send --bot BOT_ID --text "list my calendar events" --url http://127.0.0.1:PORT
+pnpm control:fr wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
 # the fixture's own API sets the destination the Works on picker sets
 curl -s -X PATCH "http://127.0.0.1:PORT/api/bots/BOT_ID" \
   -H 'content-type: application/json' -d '{"computer":"off"}'
-pnpm control:omb send --bot BOT_ID --text "open a browser and check my calendar" --url http://127.0.0.1:PORT
-pnpm control:omb wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
+pnpm control:fr send --bot BOT_ID --text "open a browser and check my calendar" --url http://127.0.0.1:PORT
+pnpm control:fr wait --bot BOT_ID --timeout 40 --url http://127.0.0.1:PORT
 ```
 
 After each settled turn read `fake-claude-dump.json` in the fixture's printed
@@ -214,7 +214,7 @@ teammate's cards through the broker's own course: the Chief's chip says
 denied, or that nobody answered and the step did not run, never "got your
 approval". The fixture fires the broker's fifteen-minute deadline through a
 marker file (`server/testing/approval-clock-hooks.mjs`, loaded only when
-`OMB_TEST_APPROVAL_CLOCK=1` reaches the isolated launcher). The result a
+`FR_TEST_APPROVAL_CLOCK=1` reaches the isolated launcher). The result a
 Chief's coordination, a routine run's hand-off and a room's coordinator each
 read then leads with the action that did not run; a failed teammate turn
 carries it after its failure, and an action the model asked again and was
@@ -230,7 +230,7 @@ claim real-provider performance.
 pnpm exec vitest run server/independent-threads-api.test.ts
 ```
 
-This test launches a fresh `control-omb` fixture for each case, wraps only its
+This test launches a fresh `control-fr` fixture for each case, wraps only its
 fake engine with per-model completion gates, and uses the shared MCP/CLI surface
 for pinned sends, waits, model changes, reads, and interrupts. It verifies two
 tasks running under one bot, switching and creating while busy, separate model
@@ -292,7 +292,7 @@ A message from the person in their own chat never waits behind a long tool
 call. The e2e test launches the isolated fixture as the desktop app runs it
 (the owner capability makes the send the person's own), scripts one Bash call
 that holds like a CI poll, and sends a second message, which is steered into
-the turn and stays unread. `OMB_PERSON_FIRST_MS=1500` stands in for the minute a
+the turn and stays unread. `FR_PERSON_FIRST_MS=1500` stands in for the minute a
 tool call may hold it. The turn must be stopped with the row "Stopped a step
 that had run for N s, to answer you first", the person's message must stay one
 row, and the next turn must lead with their words and the note naming the
@@ -316,7 +316,7 @@ pnpm exec vitest run server/cloud-team-asker-owns.e2e.test.ts server/host/run-ow
 
 On a Team Cloud, whoever asked owns the run ([team-cloud.md](../team-cloud.md#whoever-asked-owns-the-run)). The
 e2e test pairs an Owner and three members, holds Priya's request in the same scripted CI poll, and checks with
-`OMB_PERSON_FIRST_MS=1500`: Tom's line is queued (never steered, never cut short to be answered first) and runs after
+`FR_PERSON_FIRST_MS=1500`: Tom's line is queued (never steered, never cut short to be answered first) and runs after
 hers as his own turn; everyone sees the waiting lines with their writers, in order; only a line's writer removes it
 and nobody joins someone else's run; Tom's Stop and typed stop answer 403 "Only Priya or an admin can stop this.",
 while Priya and the Owner stop it; Priya's own addition is steered and answered first, in the shared chat and in her
@@ -336,5 +336,5 @@ engines. What stays one at a time, and what the person sees:
 - One bot's browser: a call from another thread waits, the row says who has it, and a holder quiet for a minute gives it
   to the waiter. The holder's next call is refused once, so nothing lands on a page it did not open.
 - One computer: a turn takes it at its first screen call, not when it starts, and keeps it until it ends.
-- Memory on a Linux Cloud: a turn that would run the machine out says "Waiting for memory", with what runs and what is ahead of it, and starts by itself. `OMB_TEST_MEMORY_GATE=1` runs the gate in a fixture on any OS, on the memory `<data dir>/host-memory.json` says; `server/memory-order.e2e.test.ts` shows whose turn goes next.
-- A Cloud that just woke: a hand-off starts at once. `OMB_TEST_RESUME_CLOCK=1` lets a fixture move `Date.now()` on as a wake does, by writing milliseconds to `<data dir>/resume-clock-ms`; `server/handoff-wake.e2e.test.ts` uses it.
+- Memory on a Linux Cloud: a turn that would run the machine out says "Waiting for memory", with what runs and what is ahead of it, and starts by itself. `FR_TEST_MEMORY_GATE=1` runs the gate in a fixture on any OS, on the memory `<data dir>/host-memory.json` says; `server/memory-order.e2e.test.ts` shows whose turn goes next.
+- A Cloud that just woke: a hand-off starts at once. `FR_TEST_RESUME_CLOCK=1` lets a fixture move `Date.now()` on as a wake does, by writing milliseconds to `<data dir>/resume-clock-ms`; `server/handoff-wake.e2e.test.ts` uses it.

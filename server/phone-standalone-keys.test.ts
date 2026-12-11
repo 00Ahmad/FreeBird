@@ -7,9 +7,9 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-fr.ts";
 
-const PHONE = { "x-openmausbot-companion": "1", "x-openmausbot-companion-device": "phone-1" };
+const PHONE = { "x-freeraven-companion": "1", "x-freeraven-companion-device": "phone-1" };
 
 async function provider() {
   const heard: string[] = [];

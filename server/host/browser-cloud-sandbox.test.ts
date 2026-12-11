@@ -41,9 +41,9 @@ beforeEach(async () => {
   // Each test starts the day afresh: the rails keep their counts in the data folder.
   rmSync(join(DATA_DIR, "cloud-browser"), { recursive: true, force: true });
   fake = await startFakeComputer();
-  vi.stubEnv("OMB_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
-  vi.stubEnv("OMB_CLOUD_BOAT_TOKEN", RELAY_KEY);
-  vi.stubEnv("OMB_CLOUD_BROWSER", undefined);
+  vi.stubEnv("FR_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
+  vi.stubEnv("FR_CLOUD_BOAT_TOKEN", RELAY_KEY);
+  vi.stubEnv("FR_CLOUD_BROWSER", undefined);
   vi.mocked(browserEngineStatus).mockReturnValue({ kind: "ready", binaryPath: "/usr/local/bin/agent-browser", version: "0.37.0", managed: false });
   vi.spyOn(BrowserRuntime.prototype, "agentRpc").mockImplementation(async (_session, _spec, _method, _params, beforeDispatch) => {
     beforeDispatch?.();
@@ -97,7 +97,7 @@ describe("a personal Cloud's bot browser opens in the Cloud's browser sandbox", 
     expect((await host.browserIntegration(botId, undefined, undefined, "team", { opening: OPEN }))?.spec.env.AGENT_BROWSER_CDP).toBe(browser.spec.env.AGENT_BROWSER_CDP);
     expect(fake.launches()).toBe(1);
     // Files and the browser's own pages are never opened there: every bot's Chrome there runs as one user.
-    expect(await host.browserRuntime.agentRpc(browser.session, browser.spec, "tools/call", { name: OPEN, arguments: { url: "file:///home/user/.omb-browser/" } }))
+    expect(await host.browserRuntime.agentRpc(browser.session, browser.spec, "tools/call", { name: OPEN, arguments: { url: "file:///home/user/.fr-browser/" } }))
       .toEqual({ isError: true, content: [{ type: "text", text: LOCAL_SCHEME_REFUSAL }] });
     // Reddit stays refused in the sandbox, as in the home.
     expect(await host.browserRuntime.agentRpc(browser.session, browser.spec, "tools/call", { name: OPEN, arguments: { url: "https://www.reddit.com/" } }))
@@ -107,7 +107,7 @@ describe("a personal Cloud's bot browser opens in the Cloud's browser sandbox", 
     try {
       writeFileSync(join(scratch, "a.txt"), "hello");
       const paths = await host.uploadPaths([{ file: join(scratch, "a.txt"), name: "notes.txt" }], browser.session, browser.spec);
-      expect(paths).toEqual([expect.stringMatching(/^\/home\/user\/\.omb-browser\/\.uploads\/[a-f0-9]{16}\/notes\.txt$/)]);
+      expect(paths).toEqual([expect.stringMatching(/^\/home\/user\/\.fr-browser\/\.uploads\/[a-f0-9]{16}\/notes\.txt$/)]);
       expect(fake.files.get(paths[0]!)?.toString()).toBe("hello");
     } finally {
       rmSync(scratch, { recursive: true, force: true });
@@ -142,7 +142,7 @@ describe("a personal Cloud's bot browser opens in the Cloud's browser sandbox", 
 
   it("a call the sandbox's guards refuse never wakes it: it is refused, and nothing opens", async () => {
     const { host } = setup();
-    for (const url of ["http://127.0.0.1:9222/json/list", "file:///home/user/.omb-browser/"]) {
+    for (const url of ["http://127.0.0.1:9222/json/list", "file:///home/user/.fr-browser/"]) {
       const call = { name: OPEN, arguments: { url } };
       const browser = (await host.browserIntegration(botId, undefined, undefined, "team", { opening: OPEN, params: call }))!;
       expect(browser.spec.env.AGENT_BROWSER_CDP, url).toBeUndefined();
@@ -165,8 +165,8 @@ describe("a personal Cloud's bot browser opens in the Cloud's browser sandbox", 
     expect(host.cloudBrowserReport()).toMatchObject({ fallbacks: { "not-eligible": 1 } });
   });
 
-  it("OMB_CLOUD_BROWSER=home: the session's spec is byte-identical to today's and no provider call is made", async () => {
-    vi.stubEnv("OMB_CLOUD_BROWSER", "home");
+  it("FR_CLOUD_BROWSER=home: the session's spec is byte-identical to today's and no provider call is made", async () => {
+    vi.stubEnv("FR_CLOUD_BROWSER", "home");
     const { host } = setup();
     const before = await host.browserIntegration(botId, undefined, turn);
     const opened = await host.browserIntegration(botId, undefined, undefined, "team", { opening: OPEN });
@@ -245,7 +245,7 @@ describe.skipIf(process.platform === "win32")("a turn's first browser call after
     // The tool list is the same in the sandbox as in the home.
     expect(await host.browserRuntime.agentRpc(first.session, first.spec, "tools/list", {})).toEqual(listed);
     // Back in the home (the operator's lever, or the sandbox unavailable): the next call is not refused either.
-    vi.stubEnv("OMB_CLOUD_BROWSER", "home");
+    vi.stubEnv("FR_CLOUD_BROWSER", "home");
     // The sandbox's session ends (here with every door at once); the engine client started for it is left behind.
     host.browserSweep.closeAll();
     const back = (await host.browserIntegration(botId, undefined, undefined, "team", { opening: "agent_browser_get_url" }))!;

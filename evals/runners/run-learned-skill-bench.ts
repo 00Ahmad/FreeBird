@@ -143,7 +143,7 @@ export async function runLearnedBench(bench: LearnedBench, mode: LearnedBenchMod
   if (mode === "scripted") return learnedBenchReport(bench, mode, await runScenario(scenario));
   const { LiveWorld } = await import("../live/live-world.ts");
   const { loadLiveInstance } = await import("../live/run-live.ts");
-  const passEnv = (process.env.OMB_EVAL_LIVE_PASS_ENV ?? "").split(/[:,]/).map((name) => name.trim()).filter(Boolean);
+  const passEnv = (process.env.FR_EVAL_LIVE_PASS_ENV ?? "").split(/[:,]/).map((name) => name.trim()).filter(Boolean);
   return learnedBenchReport(bench, mode, await runScenario(scenario, new LiveWorld(loadLiveInstance(process.env), passEnv)));
 }
 
@@ -187,8 +187,8 @@ async function main(): Promise<number> {
     console.error("usage: node --experimental-strip-types evals/runners/run-learned-skill-bench.ts [--live] [--out <dir>]");
     return 2;
   }
-  if (parsed.live && process.env.OMB_EVAL_LIVE !== "1") {
-    console.log("learned-skill bench --live skipped: set OMB_EVAL_LIVE=1 and an engine instance to run it against a real model");
+  if (parsed.live && process.env.FR_EVAL_LIVE !== "1") {
+    console.log("learned-skill bench --live skipped: set FR_EVAL_LIVE=1 and an engine instance to run it against a real model");
     return 0;
   }
   const mode: LearnedBenchMode = parsed.live ? "live" : "scripted";

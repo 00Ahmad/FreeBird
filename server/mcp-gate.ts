@@ -28,11 +28,11 @@ function gateEnvironment(): NodeJS.ProcessEnv {
   if (process.argv.length === 2) return process.env;
   try {
     const key = process.argv[3];
-    if (process.argv.length !== 4 || process.argv[2] !== "--config-env" || !key || !/^OMB_GATE_CONFIG_[a-f0-9]{64}$/.test(key)) throw new Error();
+    if (process.argv.length !== 4 || process.argv[2] !== "--config-env" || !key || !/^FR_GATE_CONFIG_[a-f0-9]{64}$/.test(key)) throw new Error();
     const value = JSON.parse(process.env[key] ?? "");
     if (!value || typeof value !== "object" || Array.isArray(value)
-      || !["OMB_GATE_NAME", "OMB_GATE_UPSTREAM"].every(name => typeof value[name] === "string")
-      || (typeof value.OMB_GATE_TOOL_SCOPE !== "string" && typeof value[GATE_APPS_ENV] !== "string" && typeof value.OMB_GATE_SEARCH !== "string")
+      || !["FR_GATE_NAME", "FR_GATE_UPSTREAM"].every(name => typeof value[name] === "string")
+      || (typeof value.FR_GATE_TOOL_SCOPE !== "string" && typeof value[GATE_APPS_ENV] !== "string" && typeof value.FR_GATE_SEARCH !== "string")
       || !Object.entries(value).every(([name, setting]) => GATE_ENV_KEYS.includes(name) && typeof setting === "string")) throw new Error();
     return value;
   } catch {
@@ -40,19 +40,19 @@ function gateEnvironment(): NodeJS.ProcessEnv {
   }
 }
 /** The gate's own settings never reach the upstream server's environment. */
-const GATE_ENV_KEYS = ["OMB_GATE_NAME", "OMB_GATE_SPILL_DIR", "OMB_GATE_BUDGET", "OMB_GATE_UPSTREAM", "OMB_GATE_SPILL_HINT", "OMB_GATE_TOOL_SCOPE", "OMB_GATE_DIRECTORY",
-  "OMB_GATE_SEARCH", "OMB_GATE_RECORD", GATE_APPS_ENV];
+const GATE_ENV_KEYS = ["FR_GATE_NAME", "FR_GATE_SPILL_DIR", "FR_GATE_BUDGET", "FR_GATE_UPSTREAM", "FR_GATE_SPILL_HINT", "FR_GATE_TOOL_SCOPE", "FR_GATE_DIRECTORY",
+  "FR_GATE_SEARCH", "FR_GATE_RECORD", GATE_APPS_ENV];
 const gateEnv = gateEnvironment();
-const NAME = gateEnv.OMB_GATE_NAME || "mcp";
-const SPILL_DIR = gateEnv.OMB_GATE_SPILL_DIR || "";
-const BUDGET = normalizeResultBudget(Number(gateEnv.OMB_GATE_BUDGET));
+const NAME = gateEnv.FR_GATE_NAME || "mcp";
+const SPILL_DIR = gateEnv.FR_GATE_SPILL_DIR || "";
+const BUDGET = normalizeResultBudget(Number(gateEnv.FR_GATE_BUDGET));
 const SPILL_MAX_AGE_MS = 24 * 60 * 60_000;
-const SPILL_HINT = gateEnv.OMB_GATE_SPILL_HINT === "1";
+const SPILL_HINT = gateEnv.FR_GATE_SPILL_HINT === "1";
 /** The gate serves a tool search over its upstream's tools: "auto" once they are too many to list, "always" when the turn's
  * tool menu left this server out. */
-const SEARCH = gateEnv.OMB_GATE_SEARCH === "always" || gateEnv.OMB_GATE_SEARCH === "auto" ? gateEnv.OMB_GATE_SEARCH : undefined;
-const RECORD = gateEnv.OMB_GATE_RECORD || undefined;
-const DIRECTORY = gateEnv.OMB_GATE_DIRECTORY === "1" || SEARCH !== undefined;
+const SEARCH = gateEnv.FR_GATE_SEARCH === "always" || gateEnv.FR_GATE_SEARCH === "auto" ? gateEnv.FR_GATE_SEARCH : undefined;
+const RECORD = gateEnv.FR_GATE_RECORD || undefined;
+const DIRECTORY = gateEnv.FR_GATE_DIRECTORY === "1" || SEARCH !== undefined;
 const SCHEMA_PROFILE = toolSchemaProfileFromEnv(process.env);
 const TOOL_LIMIT = toolLimitFromEnv(process.env);
 /** Read from the process env, so the plain (non --config-env) mounts an ACP engine spawns carry it. */
@@ -64,7 +64,7 @@ function fail(message: string): never {
 }
 
 function toolScope(): ToolScope | undefined {
-  const raw = gateEnv.OMB_GATE_TOOL_SCOPE;
+  const raw = gateEnv.FR_GATE_TOOL_SCOPE;
   if (raw === undefined) return;
   let value: unknown;
   try { value = JSON.parse(raw); } catch { fail("invalid tool selection JSON"); }
@@ -96,13 +96,13 @@ interface Upstream {
 function upstreamSpec(): Upstream {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(gateEnv.OMB_GATE_UPSTREAM ?? "");
+    parsed = JSON.parse(gateEnv.FR_GATE_UPSTREAM ?? "");
   } catch {
-    fail("OMB_GATE_UPSTREAM is not valid JSON");
+    fail("FR_GATE_UPSTREAM is not valid JSON");
   }
   const spec = parsed as Upstream | null;
   if (!spec || typeof spec !== "object" || typeof spec.command !== "string" || !spec.command) {
-    fail("OMB_GATE_UPSTREAM needs a command");
+    fail("FR_GATE_UPSTREAM needs a command");
   }
   return spec;
 }
@@ -239,7 +239,7 @@ const spec = upstreamSpec();
 if (SPILL_DIR) sweepSpill(SPILL_DIR);
 
 const childEnv: NodeJS.ProcessEnv = { ...process.env, ...spec.env };
-for (const key of Object.keys(childEnv)) if (key.startsWith("OMB_GATE_")) delete childEnv[key];
+for (const key of Object.keys(childEnv)) if (key.startsWith("FR_GATE_")) delete childEnv[key];
 // The gate fits and records the list; a relay behind it doing so too would record the fitted list as the full one.
 delete childEnv[TOOL_LIST_SHARE_ENV];
 delete childEnv[TOOL_LIST_RECORD_ENV];
@@ -404,7 +404,7 @@ function fromClient(line: string) {
 // MCP app's view needs the live handshake, so those always wait for it.
 const front = createListFront({ file: observer ? undefined : process.env[LIST_CACHE_ENV], label: "This tool server", waitMs: listWaitFromEnv(),
   toClient: (line) => process.stdout.write(`${line}\n`), toServer: fromClient, onListed: () => noteToolsListed(NAME),
-  secrets: secretValues({ ...process.env, ...spec.env, OMB_GATE_UPSTREAM: gateEnv.OMB_GATE_UPSTREAM }) });
+  secrets: secretValues({ ...process.env, ...spec.env, FR_GATE_UPSTREAM: gateEnv.FR_GATE_UPSTREAM }) });
 function out(line: string): void { front.fromServer(line); }
 readStdioLines(process.stdin, (line) => front.fromClient(line));
 process.stdin.on("end", () => {
@@ -442,7 +442,7 @@ readStdioLines(child.stdout, (line) => {
     const collected = request.kind === "page" ? [...request.tools, ...tools] : tools;
     const pages = request.kind === "page" ? request.pages + 1 : 1;
     if (typeof nextCursor === "string" && nextCursor && pages < MAX_PAGES) {
-      const own = `omb-search-${ownRequests++}`;
+      const own = `fr-search-${ownRequests++}`;
       pending.set(requestKey(own)!, { kind: "page", id: request.kind === "page" ? request.id : message.id, tools: collected, pages });
       child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: own, method: "tools/list", params: { cursor: nextCursor } })}\n`);
       return;

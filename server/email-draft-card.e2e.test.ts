@@ -7,7 +7,7 @@ import { createServer, type Server } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment, type VerificationServer } from "../scripts/control-fr.ts";
 import type { EmailDraftEdit } from "../shared/email-draft.ts";
 import { SessionRegistry } from "./sessions.ts";
 import { waitForExit } from "./testing/cleanup.ts";
@@ -45,7 +45,7 @@ const api = async (method: string, path: string, body?: unknown) => {
 };
 const mint = async (thread = threadId) => {
   const response = await fetch(fixture.info.url + "/api/testing/internal-capability", {
-    method: "POST", headers: { "content-type": "application/json", "x-openmausbot-test-capability": key },
+    method: "POST", headers: { "content-type": "application/json", "x-freeraven-test-capability": key },
     body: JSON.stringify({ botId, threadId: thread, kind: "connectors" }),
   });
   expect(response.status).toBe(201);
@@ -143,7 +143,7 @@ beforeAll(async () => {
   sessions.close();
   const log = openSync(fixture.info.logPath, "a", 0o600);
   const env = { ...verificationServerEnvironment({}, fixture.info.dataDir, Number(new URL(fixture.info.url).port)),
-    OMB_TEST_INTERNAL_CAPABILITY_KEY: key, OMB_COMPOSIO_API: brokerOrigin + "/api", OMB_COMPOSIO_TOOLKITS_API: brokerOrigin + "/api" };
+    FR_TEST_INTERNAL_CAPABILITY_KEY: key, FR_COMPOSIO_API: brokerOrigin + "/api", FR_COMPOSIO_TOOLKITS_API: brokerOrigin + "/api" };
   child = spawn(process.execPath, verificationServerArgs(env), {
     cwd: fileURLToPath(new URL("..", import.meta.url)),
     env,

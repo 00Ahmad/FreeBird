@@ -10,7 +10,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 function home(files: Record<string, string>) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-move-size-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-move-size-"));
   dirs.push(dir);
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });

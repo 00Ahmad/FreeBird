@@ -8,11 +8,11 @@ import { installCloudFiles } from "./cloud-sync-main.mjs";
 test("Files keeps its settings in the folder main names (the staging Admin's own), else cloud-sync", async (t) => {
   const { existsSync } = await import("node:fs");
   for (const [stateDir, folder] of [[undefined, "cloud-sync"], ["cloud-sync-staging", "cloud-sync-staging"]]) {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "omb-files-dir-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "fr-files-dir-")));
     const installed = installCloudFiles({
       app: { getPath: (name) => join(dir, name) }, ipcMain: { handle: () => {} }, dialog: {}, shell: { trashItem: async () => {} }, powerMonitor: { on: () => {} },
       fetch: async () => { throw new Error("offline"); }, localWorkspaceOnly: (_channel, handler) => handler, send: () => {}, cloudOrigin: () => null,
-      cloudAccount: () => ({ openDashboard: async () => {} }), localDataDir: join(dir, "home", ".openmausbot"), ...(stateDir ? { stateDir } : {}),
+      cloudAccount: () => ({ openDashboard: async () => {} }), localDataDir: join(dir, "home", ".freeraven"), ...(stateDir ? { stateDir } : {}),
     });
     // Close before removing: Windows will not delete a folder whose Files database is still open.
     t.after(() => { installed.close(); rmSync(dir, { recursive: true, force: true }); });
@@ -22,7 +22,7 @@ test("Files keeps its settings in the folder main names (the staging Admin's own
 });
 
 test("Files channels answer this computer's own window only, and share only a folder the person picked here", async (t) => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "omb-files-main-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "fr-files-main-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const picked = join(dir, "home", "Clients");
   mkdirSync(picked, { recursive: true });
@@ -37,7 +37,7 @@ test("Files channels answer this computer's own window only, and share only a fo
     fetch: async () => { throw new Error("offline"); },
     localWorkspaceOnly: (channel, handler) => { guards.push(channel); return handler; },
     send: () => {}, cloudOrigin: () => null, cloudAccount: () => ({ openDashboard: async () => {} }),
-    localDataDir: join(dir, "home", ".openmausbot"),
+    localDataDir: join(dir, "home", ".freeraven"),
   });
   t.after(() => installed.close());
   assert.deepEqual(guards, ["files:state", "files:pick", "files:check", "files:share", "files:stop", "files:deletes", "files:locate", "files:outputs", "files:open", "files:more-space"]);
@@ -58,35 +58,35 @@ test("Files channels answer this computer's own window only, and share only a fo
   assert.equal(await handlers.get("files:pick")({}), null);
   await assert.rejects(handlers.get("files:check")({}, "not a list"));
   await handlers.get("files:open")({}, { outputs: true });
-  assert.deepEqual(opened, [join(dir, "documents", "MausBot")]);
+  assert.deepEqual(opened, [join(dir, "documents", "FreeRaven")]);
   // before-quit runs twice when quitting: closing again must not throw.
   installed.close();
   assert.doesNotThrow(() => installed.close());
 });
 
 test("Files starts when the Documents folder can't be found, and keeps bot outputs in the home folder's Documents", async (t) => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "omb-files-documents-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "fr-files-documents-")));
   const handlers = new Map(), opened = [];
   const installed = installCloudFiles({
     app: { getPath: (name) => { if (name === "documents") throw new Error("Failed to get 'documents' path"); return join(dir, name); } },
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, dialog: {},
     shell: { trashItem: async () => {}, openPath: async (folder) => { opened.push(folder); return ""; } }, powerMonitor: { on: () => {} },
     fetch: async () => { throw new Error("offline"); }, localWorkspaceOnly: (_channel, handler) => handler, send: () => {}, cloudOrigin: () => null,
-    cloudAccount: () => ({ openDashboard: async () => {} }), localDataDir: join(dir, "home", ".openmausbot"),
+    cloudAccount: () => ({ openDashboard: async () => {} }), localDataDir: join(dir, "home", ".freeraven"),
   });
   t.after(() => { installed.close(); rmSync(dir, { recursive: true, force: true }); });
-  const outputs = join(dir, "home", "Documents", "MausBot");
+  const outputs = join(dir, "home", "Documents", "FreeRaven");
   assert.equal((await handlers.get("files:state")({})).outputs.dir, outputs);
   await handlers.get("files:open")({}, { outputs: true });
   assert.deepEqual(opened, [outputs]);
 });
 
 test("a folder added on the Files page is lent, read only, and Stop sharing takes it back from lending", async (t) => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "omb-files-lend-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "fr-files-lend-")));
   const picked = join(dir, "home", "Clients");
   mkdirSync(picked, { recursive: true });
   const handlers = new Map();
-  const env = { id: "my-cloud", origin: "https://omb-u-aaaaaaaaaaaa.fly.dev" };
+  const env = { id: "my-cloud", origin: "https://fr-u-aaaaaaaaaaaa.fly.dev" };
   let state = { enabled: false, folders: [], screen: false, internet: false, chrome: false, terminal: false };
   const saves = [];
   const sharing = {
@@ -97,7 +97,7 @@ test("a folder added on the Files page is lent, read only, and Stop sharing take
     app: { getPath: (name) => join(dir, name) }, ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) },
     dialog: { showOpenDialog: async () => ({ canceled: false, filePaths: [picked] }) }, shell: { trashItem: async () => {} }, powerMonitor: { on: () => {} },
     fetch: async () => { throw new Error("offline"); }, localWorkspaceOnly: (_channel, handler) => handler, send: () => {}, cloudOrigin: () => null,
-    cloudAccount: () => ({ openDashboard: async () => {}, state: () => ({}) }), localDataDir: join(dir, "home", ".openmausbot"),
+    cloudAccount: () => ({ openDashboard: async () => {}, state: () => ({}) }), localDataDir: join(dir, "home", ".freeraven"),
     lending: { environment: () => env, sharing: () => sharing, validate: async ([folder]) => [{ ...folder, name: "Clients" }] },
   });
   // Close before removing: Windows will not delete a folder whose Files database is still open.

@@ -5,9 +5,9 @@ import { lazyCatalogKey, LazyMcpTransport, McpLazyCatalog } from "./mcp-lazy-cat
 
 describe("mcp-lazy-catalog", () => {
   it("ignores ephemeral token/secret env keys in cache keys while distinguishing stable config", () => {
-    const a = lazyCatalogKey("composio", { command: "node", args: ["proxy.js"], env: { OMB_TOKEN: "t1", OMB_PROFILE: "std" } });
-    const b = lazyCatalogKey("composio", { command: "node", args: ["proxy.js"], env: { OMB_TOKEN: "t2", OMB_PROFILE: "std" } });
-    const c = lazyCatalogKey("composio", { command: "node", args: ["proxy.js"], env: { OMB_TOKEN: "t2", OMB_PROFILE: "compact" } });
+    const a = lazyCatalogKey("composio", { command: "node", args: ["proxy.js"], env: { FR_TOKEN: "t1", FR_PROFILE: "std" } });
+    const b = lazyCatalogKey("composio", { command: "node", args: ["proxy.js"], env: { FR_TOKEN: "t2", FR_PROFILE: "std" } });
+    const c = lazyCatalogKey("composio", { command: "node", args: ["proxy.js"], env: { FR_TOKEN: "t2", FR_PROFILE: "compact" } });
     expect(a).toBe(b);
     expect(a).not.toBe(c);
   });

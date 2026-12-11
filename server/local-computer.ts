@@ -37,22 +37,22 @@ export function gatedLocalComputer(
     args: ["--experimental-strip-types", SPAWNED_PROXIES.localComputer],
     env: {
       ...connection.env,
-      // Packaged, execPath is Electron: without this the MCP client relaunches OMB instead of the headless gate.
+      // Packaged, execPath is Electron: without this the MCP client relaunches FR instead of the headless gate.
       ELECTRON_RUN_AS_NODE: "1",
-      OMB_CUA_COMMAND: connection.command,
-      OMB_CUA_ARGS: JSON.stringify(connection.args),
-      OMB_CUA_PLATFORM: connection.platform,
-      OMB_CONTROL_URL: control.url,
-      OMB_CONTROL_TOKEN: control.token,
-      OMB_COMPUTER_JOURNAL: journal === "desk" ? "desk" : journal ? "1" : "0",
+      FR_CUA_COMMAND: connection.command,
+      FR_CUA_ARGS: JSON.stringify(connection.args),
+      FR_CUA_PLATFORM: connection.platform,
+      FR_CONTROL_URL: control.url,
+      FR_CONTROL_TOKEN: control.token,
+      FR_COMPUTER_JOURNAL: journal === "desk" ? "desk" : journal ? "1" : "0",
     },
   };
 }
 
 /** This computer's bridge also answers file tools (host-file-tools.ts); the person's approval level gates each call. */
 export function withHostFiles<T extends { env: Record<string, string>; scope?: "local-computer"; platform?: LocalComputerConnection["platform"] }>(connection: T): T {
-  if (connection.scope !== "local-computer" || !connection.env.OMB_CUA_COMMAND || !connection.platform) return connection;
-  return { ...connection, env: { ...connection.env, OMB_HOST_FILES: "1" } };
+  if (connection.scope !== "local-computer" || !connection.env.FR_CUA_COMMAND || !connection.platform) return connection;
+  return { ...connection, env: { ...connection.env, FR_HOST_FILES: "1" } };
 }
 
 type LegacyConnectionDescriptor = {
@@ -246,7 +246,7 @@ export function decodeLinuxDescriptor(value: LinuxConnectionDescriptor): LocalCo
       ...(wayland ? ["CUA_DRIVER_RS_ENABLE_WAYLAND"] : []),
     ]) ||
     (mcp.env as Record<string, unknown>).CUA_DRIVER_EMBEDDED !== "1" ||
-    (mcp.env as Record<string, unknown>).CUA_DRIVER_HOST_BUNDLE_ID !== "com.openmausbot.app" ||
+    (mcp.env as Record<string, unknown>).CUA_DRIVER_HOST_BUNDLE_ID !== "com.freeraven.app" ||
     (mcp.env as Record<string, unknown>).CUA_DRIVER_RS_UPDATE_CHECK !== "false" ||
     (mcp.env as Record<string, unknown>).CUA_DRIVER_RS_TELEMETRY_ENABLED !== "false" ||
     (wayland && (mcp.env as Record<string, unknown>).CUA_DRIVER_RS_ENABLE_WAYLAND !== "1")

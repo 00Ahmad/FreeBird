@@ -28,7 +28,7 @@ class Exit extends Error {
 }
 
 const dirs: string[] = [], open: FlippedRegistry[] = [], lines: string[] = [];
-const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-c2-recovery-")); dirs.push(dir); return dir; };
+const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-c2-recovery-")); dirs.push(dir); return dir; };
 const closeAll = () => { for (const one of open.splice(0)) one.close(); };
 
 /** A server start on `dir`: the lists load, or the start ends with an exit code and one line. */
@@ -85,8 +85,8 @@ describe("the stop: one record, one line, and nothing piling up when a service r
     const stop = readRegistryStop(dir)!;
     expect([stop.reason, stop.gap, stop.choices]).toEqual(["newer_generation", 7, ["keep-rows"]]);
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toMatch(/^OpenMausBot startup failed: the conversation database is 7 changes behind/);
-    expect(lines[0]).toContain("openmausbot doctor --data --recover registry-keep-rows");
+    expect(lines[0]).toMatch(/^FreeRaven startup failed: the conversation database is 7 changes behind/);
+    expect(lines[0]).toContain("freeraven doctor --data --recover registry-keep-rows");
     expect(lines[0], "nothing saves copies before the flip release, so restoring one is not offered").not.toContain("restore-copy");
     expect(lines[0]).toContain("moved aside in the data folder, never deleted");
   });
@@ -131,7 +131,7 @@ describe("the stop: one record, one line, and nothing piling up when a service r
   });
 
   it("a service unit does not start a stop that needs a choice again in a loop", () => {
-    expect(systemdUnit({ node: "/usr/bin/node", script: "/x/cli.mjs", serveArgs: [], user: "maus", home: "/home/maus", dataDir: "/home/maus/.openmausbot" } as never)).toContain("RestartPreventExitStatus=78");
+    expect(systemdUnit({ node: "/usr/bin/node", script: "/x/cli.mjs", serveArgs: [], user: "raven", home: "/home/raven", dataDir: "/home/raven/.freeraven" } as never)).toContain("RestartPreventExitStatus=78");
   });
 });
 
@@ -336,9 +336,9 @@ describe("a choice that could not be finished is never forgotten, and can be und
     const kept = readRegistryStop(dir)!;
     expect([kept.applying?.choice, kept.choices[0]], "the record still carries the choice, and offers its undo first").toEqual(["restore-copy", "put-back"]);
     const told = runDoctor({ dataDir: dir, version: "0.1.200", mode: "command", fix: false }).checks.find((check) => check.id === "registry-stop")!;
-    expect(told.summary).toContain("openmausbot doctor --data --recover registry-put-back");
+    expect(told.summary).toContain("freeraven doctor --data --recover registry-put-back");
     expect(lines[0]).toMatch(/a recovery choice that had started could not be finished/);
-    expect(lines[0]).toContain("openmausbot doctor --data --recover registry-put-back");
+    expect(lines[0]).toContain("freeraven doctor --data --recover registry-put-back");
     expect(lines[0]).not.toMatch(/database \(registry\.db\) is missing/);
     renameSync(`${copy}.away`, copy);
     expect(titles(start(dir).bots[0]), "the choice is finished once the copy can be read").toEqual(["Hello", "Second"]);
@@ -371,7 +371,7 @@ describe("a choice that could not be finished is never forgotten, and can be und
     expect([stop.reason, stop.choices, stop.asideAt], "not among the choices a page would show").toEqual(["db_missing", ["restore-copy"], stamp]);
     expect(offeredChoices(dir, "db_missing")).not.toContain("put-back");
     const date = new Date(stamp).toISOString().slice(0, 10);
-    expect(lines.at(-1)).toContain(`An earlier choice moved a database aside on ${date}: "openmausbot doctor --data --recover registry-put-back" puts back the conversations as they were on that date; newer ones are not shown.`);
+    expect(lines.at(-1)).toContain(`An earlier choice moved a database aside on ${date}: "freeraven doctor --data --recover registry-put-back" puts back the conversations as they were on that date; newer ones are not shown.`);
     expect(() => applyRegistryRecovery(dir, "put-back"), "the recovery API itself refuses it unless it was offered").toThrow(/not possible for this stop/);
     expect(() => applyRegistryRecovery(dir, "put-back", { stopId: stop.id }), "as the desktop's request would ask").toThrow(/not possible for this stop/);
     expect(existsSync(registryDbPath(dir))).toBe(false);
@@ -424,7 +424,7 @@ describe("which stops a service starts again from", () => {
     expect(readFileSync(join(dir, REGISTRY_STOP_FILE), "utf8"), "once it has stopped for good, restarts rewrite nothing").toBe(record);
     expect(readRegistryStop(dir)).toMatchObject({ reason: "unexpected", choices: [], repeats: 3 });
     expect(lines[1]).toContain("Nothing is wrong with your data and nothing was changed");
-    expect(lines[2]).toContain("This happened on 3 starts in a row, so OpenMausBot is not started again by itself");
+    expect(lines[2]).toContain("This happened on 3 starts in a row, so FreeRaven is not started again by itself");
     expect(lines[2]).not.toMatch(/--recover|restore/);
   });
 
@@ -511,7 +511,7 @@ describe("a choice needs a person: the doctor's own run and a plain --fix change
       const report = runDoctor({ dataDir: dir, version: "0.1.200", mode, fix: true, acquireLease: lease });
       const check = report.checks.find((one) => one.id === "registry-stop")!;
       expect([check.status, check.fixable], mode).toEqual(["problem", false]);
-      expect(check.summary).toContain("openmausbot doctor --data --recover registry-keep-rows");
+      expect(check.summary).toContain("freeraven doctor --data --recover registry-keep-rows");
       expect(snapshot(dir), mode).toEqual(before);
     }
     expect(exitOf(dir)).toBe(REGISTRY_STOP_EXIT_CODE);

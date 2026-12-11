@@ -13,7 +13,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 function setup(t, { bots = [{ id: "ledger", name: "Ledger" }] } = {}) {
   const root = mkdtempSync(join(tmpdir(), "together-background-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const data = join(root, "omb");
+  const data = join(root, "fr");
   if (bots) { mkdirSync(profileDir(data, "default"), { recursive: true }); writeFileSync(join(profileDir(data, "default"), "bots.json"), JSON.stringify(bots)); }
   const f = { cloudHome: true, on: true, shown: "cloud", running: null, busy: false, opened: [], left: 0, timers: [], clock: 0, order: [] };
   f.background = createTogetherBackground({

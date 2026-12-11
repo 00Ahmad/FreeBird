@@ -2,7 +2,7 @@
 // (remote-file.ts: a bundled copy, a disk cache, a download from main when a page asks and the copy is an hour old). It can
 // only turn a prompt off: a name in `off` stops that prompt on every server at its pages' next ask (they ask hourly). It
 // fails open: a server that can't fetch the file keeps the copy it has, and the bundled one has both prompts on. Operators
-// stop them all with OMB_UPGRADE_PROMPTS=off, and OMB_DISABLE_ANNOUNCEMENTS=1 stops them with everything else these files show.
+// stop them all with FR_UPGRADE_PROMPTS=off, and FR_DISABLE_ANNOUNCEMENTS=1 stops them with everything else these files show.
 import { join } from "node:path";
 
 import bundledJson from "../../announcements/prompts.json" with { type: "json" };
@@ -12,7 +12,7 @@ import { RemoteJsonFile, type RemoteFileOptions } from "./remote-file.ts";
 
 export { parsePromptsFlag, PROMPT_NAMES, PROMPTS_FILE, PROMPTS_URL, type PromptName, type PromptsFlag };
 export const PROMPTS_MAX_BYTES = 16 * 1024;
-export const UPGRADE_PROMPTS_ENV = "OMB_UPGRADE_PROMPTS";
+export const UPGRADE_PROMPTS_ENV = "FR_UPGRADE_PROMPTS";
 /** What a page is told: each prompt on unless something switched it off. */
 export type PromptSwitches = { upgradeCards: boolean; cloudPopup: boolean };
 

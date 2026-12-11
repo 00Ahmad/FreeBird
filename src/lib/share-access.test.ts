@@ -38,19 +38,19 @@ describe("the address picker", () => {
   });
 
   it("takes a typed address another device could open, and says why it can't take the rest", () => {
-    expect(customOrigin("maus.example.com")).toBe("https://maus.example.com");
+    expect(customOrigin("raven.example.com")).toBe("https://raven.example.com");
     expect(customOrigin("192.168.1.20:9000")).toBe("http://192.168.1.20:9000");
     expect(customOrigin("http://studio.local:8799/")).toBe("http://studio.local:8799");
-    expect(customOrigin("https://maus.example.com/pair")).toBeNull();
+    expect(customOrigin("https://raven.example.com/pair")).toBeNull();
     expect(customProblem("127.0.0.1:8799")).toBe("loopback");
     expect(customProblem("http://localhost")).toBe("loopback");
-    expect(customProblem("http://maus.example.com")).toBe("public-http");
+    expect(customProblem("http://raven.example.com")).toBe("public-http");
     expect(customProblem("not an address")).toBe("invalid");
     expect(customProblem("")).toBeNull();
   });
 });
 
-const session = (over: Partial<AccessSession> & Pick<AccessSession, "id">): AccessSession => ({ label: "MausBot on Mac", scopes: ["admin", "client"], createdAt: NOW - 9e8, lastSeenAt: NOW - MIN, ...over });
+const session = (over: Partial<AccessSession> & Pick<AccessSession, "id">): AccessSession => ({ label: "FreeRaven on Mac", scopes: ["admin", "client"], createdAt: NOW - 9e8, lastSeenAt: NOW - MIN, ...over });
 const link = (over: Partial<AccessPairing> & Pick<AccessPairing, "id">): AccessPairing => ({ createdAt: NOW, expiresAt: NOW + 10 * MIN, scopes: ["admin", "client"], audience: "own", ...over });
 
 describe("who can use this computer", () => {

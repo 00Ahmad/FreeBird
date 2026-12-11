@@ -117,7 +117,7 @@ test("only This computer's own page counts as here", () => {
   const local = { remoteAccess: false, localOrigin: "http://127.0.0.1:8799", homePath: "/__home" };
   assert.equal(localPageShown({ ...local, pageUrl: "http://127.0.0.1:8799/chat/abc" }), true);
   assert.equal(localPageShown({ ...local, pageUrl: "http://127.0.0.1:8799/__home" }), false, "the screen shown while a Cloud wakes");
-  assert.equal(localPageShown({ ...local, pageUrl: "https://omb-u-1.fly.dev/" }), false, "My Cloud");
+  assert.equal(localPageShown({ ...local, pageUrl: "https://fr-u-1.fly.dev/" }), false, "My Cloud");
   assert.equal(localPageShown({ ...local, pageUrl: "https://team.example.test/" }), false, "a team's Cloud");
   assert.equal(localPageShown({ ...local, pageUrl: "" }), false, "nothing loaded yet");
   assert.equal(localPageShown({ ...local, pageUrl: "http://127.0.0.1:8799/", remoteAccess: true }), false, "a remote client");

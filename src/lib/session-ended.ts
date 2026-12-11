@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { readSessionState } from "./session";
 import { forgetSharedSession } from "./session-reuse";
 
-const ENDED_KEY = "omb.session-ended";
+const ENDED_KEY = "fr.session-ended";
 
 let ended = false;
 let checking: Promise<void> | null = null;

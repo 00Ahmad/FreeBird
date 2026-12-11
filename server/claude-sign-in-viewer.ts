@@ -7,13 +7,13 @@ import { fromPairedDevice, isProxied, type RequestAuth } from "./request-auth.ts
  * `in-app` through the page's two steps, for everyone else. */
 export type ClaudeSignInWay = "terminal" | "in-app";
 
-const cloudRole = (env: NodeJS.ProcessEnv) => env.OMB_CLOUD_ROLE === "home" || env.OMB_CLOUD_ROLE === "team";
+const cloudRole = (env: NodeJS.ProcessEnv) => env.FR_CLOUD_ROLE === "home" || env.FR_CLOUD_ROLE === "team";
 
 /** `terminal` only for the desktop app (or a development server's own browser) at a computer that is neither a Cloud
  * home nor a Team Cloud: anywhere else nobody who sees the page can reach the server's terminal.
- * OMB_CLAUDE_SIGN_IN=in-app shows everyone the two steps, to try them at this computer; it never offers the terminal. */
+ * FR_CLAUDE_SIGN_IN=in-app shows everyone the two steps, to try them at this computer; it never offers the terminal. */
 export function claudeSignInFor(auth: RequestAuth, env: NodeJS.ProcessEnv, teamHomes: boolean): ClaudeSignInWay {
-  if (cloudRole(env) || cloudHomeConfigured(env) || teamHomes || env.OMB_CLAUDE_SIGN_IN === "in-app") return "in-app";
+  if (cloudRole(env) || cloudHomeConfigured(env) || teamHomes || env.FR_CLAUDE_SIGN_IN === "in-app") return "in-app";
   return auth.kind === "loopback" && auth.desktopViewer === true && auth.companionDevice === undefined && auth.trust !== "service" ? "terminal" : "in-app";
 }
 

@@ -25,7 +25,7 @@ const sent: Sent[] = [];
 let logs = "";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const described = async (base: string) => (await (await fetch(`${base}/.well-known/openmausbot/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number } };
+const described = async (base: string) => (await (await fetch(`${base}/.well-known/freeraven/environment`)).json()) as { environmentId: string; capabilities: { botMove?: number } };
 const botOn = async (side: Side, id: string) => ((await side("GET", "/api/bots")).body.bots as Bot[]).find((bot) => bot.id === id);
 const live = (bot: Bot | undefined) => Boolean(bot && !bot.movedTo && !bot.hidden);
 const make = async (side: Side, name: string) => (await side("POST", "/api/bots", { name, modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot as Bot;
@@ -66,7 +66,7 @@ function wire(): Main {
   });
   const localRequest = (route: string, init: RequestInit = {}) => {
     sent.push({ at: "computer", method: init.method ?? "GET", path: route });
-    return fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-openmausbot-desktop-owner": fx.ownerCapability } });
+    return fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-freeraven-desktop-owner": fx.ownerCapability } });
   };
   const windowFetch = (async (url: string | URL | Request, init: RequestInit = {}) => {
     if (String(url).startsWith(`${garage.base}/`)) sent.push({ at: "server", method: init.method ?? "GET", path: String(url).slice(garage.base.length) });

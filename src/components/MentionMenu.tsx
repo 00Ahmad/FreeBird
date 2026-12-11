@@ -16,7 +16,7 @@ import { ServiceIcon } from "./ServiceIcon";
 import { DEVS_TAG } from "../../shared/devs-mention";
 
 /** One row of the @ list: a bot, a teammate on a Team Cloud, a connected app the bot may use, a whole department,
- * everyone, or (typed, never offered) the MausBot team (@devs). */
+ * everyone, or (typed, never offered) the FreeRaven team (@devs). */
 export type MentionChoice = { id: string; name: string; bot?: Bot; person?: TeamPerson; app?: AppMention; team?: { count: number }; all?: { count: number }; devs?: true };
 
 type MentionSection = "people" | "bots" | "apps" | "groups";

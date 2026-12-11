@@ -12,7 +12,7 @@ const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
 function place() {
-  const root = mkdtempSync(join(tmpdir(), "omb-probe-cache-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-probe-cache-"));
   roots.push(root);
   const bin = join(root, "bin");
   mkdirSync(bin);
@@ -48,10 +48,10 @@ const ask = (exec: ReturnType<typeof createCliProbeCache>["exec"], cli: string, 
 describe("engine probe answers kept between desktop starts", () => {
   it("is kept only under the desktop app, in its own folder", () => {
     expect(probeCacheFile({})).toBeNull();
-    expect(probeCacheFile({ OMB_USER_DATA: "/tmp/u" })).toBeNull();
-    expect(probeCacheFile({ OMB_DESKTOP_PARENT: "1" })).toBeNull();
-    expect(probeCacheFile({ OMB_DESKTOP_PARENT: "1", OMB_USER_DATA: "relative" })).toBeNull();
-    expect(probeCacheFile({ OMB_DESKTOP_PARENT: "1", OMB_USER_DATA: join(tmpdir(), "u") })).toBe(join(tmpdir(), "u", "engine-probes.json"));
+    expect(probeCacheFile({ FR_USER_DATA: "/tmp/u" })).toBeNull();
+    expect(probeCacheFile({ FR_DESKTOP_PARENT: "1" })).toBeNull();
+    expect(probeCacheFile({ FR_DESKTOP_PARENT: "1", FR_USER_DATA: "relative" })).toBeNull();
+    expect(probeCacheFile({ FR_DESKTOP_PARENT: "1", FR_USER_DATA: join(tmpdir(), "u") })).toBe(join(tmpdir(), "u", "engine-probes.json"));
   });
 
   it("answers an unchanged program's --version and --help from the kept copy, also in the next start", async () => {

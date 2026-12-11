@@ -67,7 +67,7 @@ export function keepWarmSettings(settings: Record<string, unknown> | null, denyC
   };
 }
 
-export const KEEP_WARM_DENY_HOOK = `process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "OpenMausBot keep-warm ping: no tools" } }));\n`;
+export const KEEP_WARM_DENY_HOOK = `process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "FreeRaven keep-warm ping: no tools" } }));\n`;
 
 const count = (value: unknown): number => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
 
@@ -146,7 +146,7 @@ export async function runForkedPrompt<T>(opts: {
   const { contract, what } = opts;
   let dir: string;
   try {
-    dir = mkdtempSync(join(tmpdir(), "omb-keepwarm-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-keepwarm-"));
   } catch (error) {
     return opts.failed(`the ${what} could not start: ${(error as Error).message}`);
   }
@@ -159,7 +159,7 @@ export async function runForkedPrompt<T>(opts: {
     const mcpConfigPath = contract.mcpServers ? join(dir, "mcp.json") : null;
     if (mcpConfigPath) writeFileSync(mcpConfigPath, JSON.stringify({ mcpServers: contract.mcpServers }), { mode: 0o600 });
     // The harness's hook helper must never hear about a fork.
-    for (const key of Object.keys(env)) if (key.startsWith("OMB_HOOK_")) delete env[key];
+    for (const key of Object.keys(env)) if (key.startsWith("FR_HOOK_")) delete env[key];
     // In the packaged app process.execPath is Electron: the deny hook runs it as node.
     if (process.versions.electron) env.ELECTRON_RUN_AS_NODE = "1";
     const sdk = await loadClaudeSdk();
@@ -170,7 +170,7 @@ export async function runForkedPrompt<T>(opts: {
       options: {
         ...keepWarmOptions(contract, { sessionId: opts.sessionId, settingsPath, mcpConfigPath }, opts.persist), env, cwd: contract.cwd,
         mcpServers: { [ASK_SERVER]: ask },
-        canUseTool: async () => ({ behavior: "deny", message: "OpenMausBot keep-warm ping: no tools" }),
+        canUseTool: async () => ({ behavior: "deny", message: "FreeRaven keep-warm ping: no tools" }),
       },
       spawn: forkSpawnOptions(contract, dir), timeoutMs: opts.timeoutMs, signal: opts.signal, maxOutputBytes: 1_000_000,
       timedOut: `the ${what} timed out`, aborted: `the ${what} was interrupted`,

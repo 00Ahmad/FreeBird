@@ -1,4 +1,4 @@
-// In-process MCP transport for OpenMausBot's own built-in proxies (agents and harnessMcp) in the Chat Completions
+// In-process MCP transport for FreeRaven's own built-in proxies (agents and harnessMcp) in the Chat Completions
 // runtime: avoids spawning and tearing down up to six Node/Electron child processes per turn while invoking the exact
 // same capability-authenticated request handlers (agentsMcp / harnessMcpRequest) with identical timeout, abort and
 // schema-validation semantics.
@@ -136,7 +136,7 @@ export class InProcessMcpClient implements ChatMcpTransport {
   ): Promise<unknown[]> {
     const deadline = performance.now() + startupMs;
     const remaining = () => Math.max(0, Math.ceil(deadline - performance.now()));
-    const handshake = { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "openmausbot-chat", version: "1" } };
+    const handshake = { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "freeraven-chat", version: "1" } };
     let initialized: unknown;
     if (observer?.mount.extension) {
       try { initialized = await this.call("initialize", withUiExtension(handshake), signal, remaining(), true, startupMs); }
@@ -171,7 +171,7 @@ export class InProcessMcpClient implements ChatMcpTransport {
   }
 }
 
-/** Returns an in-process client for OpenMausBot's own built-in agents and harnessMcp proxies, or null for any external
+/** Returns an in-process client for FreeRaven's own built-in agents and harnessMcp proxies, or null for any external
  * command, custom server, or test fixture so callers fall back to stdio ChatMcpClient. */
 export function tryCreateDirectMcpClient(
   descriptor: DirectMcpServerSpec,
@@ -185,7 +185,7 @@ export function tryCreateDirectMcpClient(
     const kind = parseHarnessMcpKind(descriptor.args[1]);
     if (!kind) return null;
     const connection = {
-      url: env.OMB_HARNESS_URL ?? "",
+      url: env.FR_HARNESS_URL ?? "",
       token: env[harnessMcpTokenEnv(kind)] ?? "",
       kind,
       toolLimit: toolLimitFromEnv(env),

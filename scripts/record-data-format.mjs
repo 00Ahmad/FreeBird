@@ -20,7 +20,7 @@ export function declaredDataFormat(source) {
 /** The image labels the Cloud Admin reads to tell what a build reads and writes, a build of no release included. */
 export function dataFormatLabels(source) {
   const { reads, writes } = declaredDataFormat(source);
-  return [`org.openmausbot.data-format.reads=${reads}`, `org.openmausbot.data-format.writes=${writes}`];
+  return [`org.freeraven.data-format.reads=${reads}`, `org.freeraven.data-format.writes=${writes}`];
 }
 
 /**

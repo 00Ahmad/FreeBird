@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Model Context Protocol (MCP) server for OpenMausBot over JSON-RPC 2.0 stdio,
+// Model Context Protocol (MCP) server for FreeRaven over JSON-RPC 2.0 stdio,
 // for external agents (Hermes, Claude Desktop, Cursor, etc.).
 import { isRecord, projectMessage, sendReceipt } from "./mcp-message-projection.ts";
 import { readStdioLines } from "../server/stdio-lines.ts";
 export {
   DEFAULT_REQUEST_TIMEOUT_MS,
-  OMB_BASE_URL,
-  OpenMausBotApiError,
+  FR_BASE_URL,
+  FreeRavenApiError,
   probeBaseUrls,
   reportedBaseUrl,
   request,
@@ -14,10 +14,10 @@ export {
   resolveBaseUrl,
   validateBaseUrl,
 } from "./mcp-base-url.ts";
-import { OpenMausBotApiError, reportedBaseUrl, request, requestTimeoutMs } from "./mcp-base-url.ts";
+import { FreeRavenApiError, reportedBaseUrl, request, requestTimeoutMs } from "./mcp-base-url.ts";
 
 export function log(msg: string) {
-  process.stderr.write(`[openmausbot-mcp] ${msg}\n`);
+  process.stderr.write(`[freeraven-mcp] ${msg}\n`);
 }
 
 export interface McpToolDefinition {
@@ -52,7 +52,7 @@ const AGENT_ACTION = { readOnlyHint: false, destructiveHint: true, idempotentHin
 export const TOOLS: McpToolDefinition[] = [
   {
     name: "get_system_health",
-    description: "Check whether the OpenMausBot server is reachable.",
+    description: "Check whether the FreeRaven server is reachable.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -461,7 +461,7 @@ function optionalStringArg(
 
 function idArg(args: Record<string, unknown>, key: string): string {
   const value = stringArg(args, key);
-  if (!/^[\w-]+$/.test(value)) throw new ToolInputError(`${key} is not a valid OpenMausBot ID`);
+  if (!/^[\w-]+$/.test(value)) throw new ToolInputError(`${key} is not a valid FreeRaven ID`);
   return value;
 }
 
@@ -640,7 +640,7 @@ function sendIdArg(args: Record<string, unknown>): { sendId?: string } {
 
 /** What the server's 202 receipt says about a send: the message it stored,
  * or that it waits behind the running turn. */
-/** Hooks a caller can give a long tool call (the openmausbot CLI streams progress). */
+/** Hooks a caller can give a long tool call (the freeraven CLI streams progress). */
 export interface ToolCallHooks {
   /** Each new state of the job a wait watches. */
   onProgress?(job: Record<string, any>): void;
@@ -667,8 +667,8 @@ export async function waitForJob(
       ...(wait > 0 ? { wait: String(wait) } : {}), ...(version !== undefined ? { version } : {}) });
     const job: Record<string, any> = await fetcher(`/api/threads/${encodeURIComponent(threadId)}/job?${params.toString()}`,
       options.signal ? { signal: options.signal } : {}).catch((error: unknown) => { // a server without the route; a gone conversation is itself
-      throw error instanceof OpenMausBotApiError && error.status === 404 && !/no such conversation/.test(error.message)
-        ? new OpenMausBotApiError(404, "This OpenMausBot server cannot report a conversation's job (GET /api/threads/:id/job); update it, then wait again.") : error;
+      throw error instanceof FreeRavenApiError && error.status === 404 && !/no such conversation/.test(error.message)
+        ? new FreeRavenApiError(404, "This FreeRaven server cannot report a conversation's job (GET /api/threads/:id/job); update it, then wait again.") : error;
     });
     since = Number(job.since);
     if (job.version !== version) options.onProgress?.(job);
@@ -692,11 +692,11 @@ export async function handleToolCall(
   switch (name) {
     case "get_system_health": {
       const res = await fetcher("/api/health");
-      if (res?.app !== "openmausbot") throw new Error("The configured endpoint is not an OpenMausBot server");
+      if (res?.app !== "freeraven") throw new Error("The configured endpoint is not an FreeRaven server");
       return {
         status: "connected",
         endpoint: reportedBaseUrl(),
-        app: "openmausbot",
+        app: "freeraven",
         packaged: Boolean(res.static),
       };
     }
@@ -763,7 +763,7 @@ export async function handleToolCall(
         }),
       });
       if (!isRecord(created?.bot) || typeof created.bot.id !== "string") {
-        throw new Error("OpenMausBot did not return the created bot");
+        throw new Error("FreeRaven did not return the created bot");
       }
       return { success: true, bot: projectBot(created.bot) };
     }
@@ -781,7 +781,7 @@ export async function handleToolCall(
         body: JSON.stringify(patch),
       });
       if (!isRecord(result?.bot)) {
-        throw new Error("OpenMausBot did not return the updated bot");
+        throw new Error("FreeRaven did not return the updated bot");
       }
       return { success: true, bot: projectBot(result.bot) };
     }
@@ -850,7 +850,7 @@ export async function handleToolCall(
         }),
       });
       if (!isRecord(created?.group) || typeof created.group.id !== "string") {
-        throw new Error("OpenMausBot did not return the created channel");
+        throw new Error("FreeRaven did not return the created channel");
       }
       return { success: true, channel: projectChannel(created.group) };
     }
@@ -874,7 +874,7 @@ export async function handleToolCall(
         body: JSON.stringify(patch),
       });
       if (!isRecord(result?.group)) {
-        throw new Error("OpenMausBot did not return the updated channel");
+        throw new Error("FreeRaven did not return the updated channel");
       }
       return { success: true, channel: projectChannel(result.group) };
     }
@@ -886,7 +886,7 @@ export async function handleToolCall(
       const { sendId } = sendIdArg(args);
       const result = await fetcher(route, { method: "POST", body: JSON.stringify({ title, sendId }) });
       if (!isRecord(result?.task) || typeof result.task.threadId !== "string") {
-        throw new Error("OpenMausBot did not return the created task");
+        throw new Error("FreeRaven did not return the created task");
       }
       const activeTaskId = result.bot?.threadId ?? result.group?.threadId ?? result.task?.threadId;
       return {
@@ -925,7 +925,7 @@ export async function handleToolCall(
         body: JSON.stringify({ title }),
       });
       if (!isRecord(result?.task)) {
-        throw new Error("OpenMausBot did not return the renamed task");
+        throw new Error("FreeRaven did not return the renamed task");
       }
       return {
         success: true,
@@ -998,7 +998,7 @@ export async function handleToolCall(
           method: "PATCH",
           body: JSON.stringify({ modelSelection: selection, requireAvailableModel: true }),
         });
-        if (!isRecord(res?.task)) throw new Error("OpenMausBot did not return the updated task");
+        if (!isRecord(res?.task)) throw new Error("FreeRaven did not return the updated task");
         return { success: true, botId, task: projectTask(res.task, bot.threadId) };
       }
       if (bot.busy) throw new Error("Interrupt the bot or let it finish before changing its model");
@@ -1169,10 +1169,10 @@ export async function processMcpMessage(
           tools: {},
         },
         serverInfo: {
-          name: "openmausbot-mcp",
+          name: "freeraven-mcp",
           version: "1.1.0",
         },
-        instructions: "Use bounded read tools before mutating the OpenMausBot team. Approval grants, deletion, and computer lifecycle are intentionally unavailable.",
+        instructions: "Use bounded read tools before mutating the FreeRaven team. Approval grants, deletion, and computer lifecycle are intentionally unavailable.",
       });
     }
 
@@ -1257,9 +1257,9 @@ export async function processMcpMessage(
 }
 
 /** Serve MCP on this process's stdin and stdout until stdin closes (then
- * resolves): what `pnpm mcp`, dist-server/mcp-server.js and `openmausbot mcp` run. */
+ * resolves): what `pnpm mcp`, dist-server/mcp-server.js and `freeraven mcp` run. */
 export function runStdio(): Promise<void> {
-  log("OpenMausBot MCP server running on stdio");
+  log("FreeRaven MCP server running on stdio");
   const activeRequests = new Set<Promise<void>>();
 
   return new Promise((closed) => readStdioLines(process.stdin, (line) => {

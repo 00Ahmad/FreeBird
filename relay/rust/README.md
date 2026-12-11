@@ -1,12 +1,12 @@
-# `omb-relay` (Rust)
+# `fr-relay` (Rust)
 
-Drop-in Rust implementation of the OpenMausBot phone relay (`relay/src/`), compiled into a static Linux binary (`relay/Dockerfile.rust`) and published to GHCR by `.github/workflows/relay-rust.yml`.
+Drop-in Rust implementation of the FreeRaven phone relay (`relay/src/`), compiled into a static Linux binary (`relay/Dockerfile.rust`) and published to GHCR by `.github/workflows/relay-rust.yml`.
 
 ## Measured Load Comparison
 
 Measured locally on macOS Apple Silicon (`1,000` host control sockets, `200` concurrent spliced sessions, `100 Mbps` target bidirectional 16 KiB binary traffic, `10 s` sustained, `0` errors) via `pnpm --dir relay load:compare -- --hosts 1000 --sessions 200 --mbps 100 --seconds 10 --gate`:
 
-| Metric | Node relay | Rust `omb-relay` | Improvement |
+| Metric | Node relay | Rust `fr-relay` | Improvement |
 |---|---:|---:|---|
 | CPU cores | `0.146` | **`0.029`** | **5.0× less CPU** |
 | Idle RSS | `115 MB` | **`29 MB`** | **4.0× less RAM** |
@@ -28,15 +28,15 @@ pnpm --dir relay load:compare -- --hosts 1000 --sessions 200 --mbps 100 --second
 
 ## Production Cutover (`relay/deploy/compose.yaml`)
 
-`relay/deploy/compose.yaml` is already runtime-agnostic — both `relay/Dockerfile` (Node) and `relay/Dockerfile.rust` (Rust) expose the exact same endpoints (`/healthz`, `/readyz`, `/metrics`, `/host`, `/phone`), env vars, subprotocol (`openmausbot-relay-v1`), and image healthcheck (`--healthcheck`).
+`relay/deploy/compose.yaml` is already runtime-agnostic — both `relay/Dockerfile` (Node) and `relay/Dockerfile.rust` (Rust) expose the exact same endpoints (`/healthz`, `/readyz`, `/metrics`, `/host`, `/phone`), env vars, subprotocol (`freeraven-relay-v1`), and image healthcheck (`--healthcheck`).
 
 1. **Switch one canary node** by setting `RELAY_IMAGE` to the Rust GHCR digest or tag:
    ```bash
-   export RELAY_IMAGE=ghcr.io/milind-soni/openmausbot-relay-rust:main
+   export RELAY_IMAGE=ghcr.io/milind-soni/freeraven-relay-rust:main
    docker compose -f relay/deploy/compose.yaml up -d relay
    ```
 2. **Verify health and metrics** on the canary node:
    - `/healthz` and `/readyz` return `200`
-   - `/metrics` reports `omb_relay_hosts`, `omb_relay_sessions`, `omb_relay_process_resident_bytes`, and `omb_relay_event_loop_lag_seconds`
+   - `/metrics` reports `fr_relay_hosts`, `fr_relay_sessions`, `fr_relay_process_resident_bytes`, and `fr_relay_event_loop_lag_seconds`
    - Hosts reconnect cleanly after the `1012` graceful restart frame
 3. **Instant rollback**: point `RELAY_IMAGE` back to the Node relay image and run `docker compose -f relay/deploy/compose.yaml up -d relay`. No state or wire migration is required.

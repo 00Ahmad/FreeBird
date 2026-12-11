@@ -16,7 +16,7 @@ export function OffTheGridRow() {
   const dispatch = useStoreDispatch();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const held = forced ? t("settings.privacy.offTheGrid.forced", { variable: "OMB_OFF_THE_GRID=1" }) : !canSave ? t("settings.privacy.offTheGrid.managed") : null;
+  const held = forced ? t("settings.privacy.offTheGrid.forced", { variable: "FR_OFF_THE_GRID=1" }) : !canSave ? t("settings.privacy.offTheGrid.managed") : null;
   return (
     <SettingRow title={t("settings.privacy.offTheGrid.title")} subtitle={t("settings.privacy.offTheGrid.subtitle")} inert={held ?? undefined} inertText={held ?? undefined}
       leading={<span data-off-the-grid="" className="flex size-8 items-center justify-center rounded-full bg-ink/[0.05] text-ink-secondary"><Tent size={17} aria-hidden="true" /></span>}
@@ -41,7 +41,7 @@ export function UsageDataRow() {
   const dispatch = useStoreDispatch();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const held = offTheGrid ? t("settings.privacy.offTheGrid.held") : forcedBy ? t("settings.privacy.forced", { variable: forcedBy === "OMB_TELEMETRY" ? "OMB_TELEMETRY=0" : "DO_NOT_TRACK=1" })
+  const held = offTheGrid ? t("settings.privacy.offTheGrid.held") : forcedBy ? t("settings.privacy.forced", { variable: forcedBy === "FR_TELEMETRY" ? "FR_TELEMETRY=0" : "DO_NOT_TRACK=1" })
     : serverOff && !canSave ? t("settings.privacy.serverOff") : null;
   const subtitle = <>
     {t("settings.privacy.usageData.subtitle")}{" "}
@@ -70,7 +70,7 @@ export function DailyCheckinRow() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   if (!canSave) return null;
-  const held = offTheGrid ? t("settings.privacy.offTheGrid.held") : forced ? t("settings.privacy.forced", { variable: "OMB_DAILY_CHECKIN=0" }) : null;
+  const held = offTheGrid ? t("settings.privacy.offTheGrid.held") : forced ? t("settings.privacy.forced", { variable: "FR_DAILY_CHECKIN=0" }) : null;
   return (
     <SettingRow title={t("settings.privacy.checkin.title")} subtitle={t("settings.privacy.checkin.subtitle")} inert={held ?? undefined} inertText={held ?? undefined}
       message={failed ? <Failed /> : undefined}>

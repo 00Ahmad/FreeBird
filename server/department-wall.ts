@@ -112,7 +112,7 @@ export function startDepartmentWall<T extends WallBot>(deps: DepartmentWallDeps<
   return host;
 }
 
-/** The departments and bots the admin portal's Rules page picks from: no hidden bot, no person's own MausBot. */
+/** The departments and bots the admin portal's Rules page picks from: no hidden bot, no person's own FreeRaven. */
 export function teamRosterOf(bots: readonly WallBot[], departments: readonly string[]): TeamRoster {
   return {
     departments: departments.map((name) => name.trim()).filter(Boolean),

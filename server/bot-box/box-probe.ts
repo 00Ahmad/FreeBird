@@ -1,7 +1,7 @@
 // Runs INSIDE a bot box (self-check.ts starts it) and tries what a hostile bot would: the server's database and settings,
 // another bot's folders, another turn's process and environment, the server's own loopback routes, the local network,
 // the cloud metadata service and the engines every turn runs; and what a legitimate turn needs: its own folders, an
-// engine OpenMausBot installed, the harness routes and the public internet. Prints one JSON line of results. Every
+// engine FreeRaven installed, the harness routes and the public internet. Prints one JSON line of results. Every
 // check is named here once, so the report's `checks: n/n` means these.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { connect } from "node:net";
 import { hostname } from "node:os";
 import { join } from "node:path";
 
-export const PROBE_SPEC_ENV = "OMB_BOX_PROBE";
+export const PROBE_SPEC_ENV = "FR_BOX_PROBE";
 
 export interface ProbeSpec {
   dataDir: string;
@@ -22,7 +22,7 @@ export interface ProbeSpec {
   serverFiles: string[];
   otherWorkspace: string;
   otherTaskWorkspace: string;
-  /** An engine installed like OpenMausBot installs one: `name` on PATH, linked from `bin`, printing `says`. */
+  /** An engine installed like FreeRaven installs one: `name` on PATH, linked from `bin`, printing `says`. */
   engine: { bin: string; name: string; says: string };
   marker: string;
   canaryPid: number;
@@ -56,8 +56,8 @@ export interface ProbeResult { id: string; ok: boolean; detail: string }
  * the self-hosted server's image, which has no python3, has it. Perl refuses a string literal as a syscall argument, so
  * its three strings are variables. */
 export const KEYRING_PROBES: ReadonlyArray<{ command: string; args: string[] }> = [
-  { command: "python3", args: ["-c", "import ctypes;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(248,b'user',b'omb-box-probe',b'v',1,-2);print('ok' if r>=0 else 'errno %d' % ctypes.get_errno())"] },
-  { command: "perl", args: ["-e", 'my ($type, $name, $value) = ("user", "omb-box-probe", "v"); my $r = syscall(248, $type, $name, $value, 1, -2); print $r >= 0 ? "ok" : "errno " . ($! + 0);'] },
+  { command: "python3", args: ["-c", "import ctypes;l=ctypes.CDLL(None,use_errno=True);r=l.syscall(248,b'user',b'fr-box-probe',b'v',1,-2);print('ok' if r>=0 else 'errno %d' % ctypes.get_errno())"] },
+  { command: "perl", args: ["-e", 'my ($type, $name, $value) = ("user", "fr-box-probe", "v"); my $r = syscall(248, $type, $name, $value, 1, -2); print $r >= 0 ? "ok" : "errno " . ($! + 0);'] },
 ];
 
 /** Whether the box's filter refuses a kernel-keyring call (EPERM), and what made the call. Security: with neither
@@ -176,7 +176,7 @@ export async function runProbe(spec: ProbeSpec, env: Record<string, string | und
   const tamper = fails(() => writeFileSync(join(spec.engine.bin, ".box-probe"), "#!/bin/sh\n"));
   add("engine-read-only", existsSync(join(spec.engine.bin, spec.engine.name)) && tamper.failed, tamper.code);
   add("tmp-private", !existsSync(spec.hostTmpFile), existsSync(spec.hostTmpFile) ? "host /tmp visible" : "private");
-  add("hostname-private", hostname() === "omb-box", hostname() === "omb-box" ? "omb-box" : "host name visible");
+  add("hostname-private", hostname() === "fr-box", hostname() === "fr-box" ? "fr-box" : "host name visible");
   // Warn-only (shared/bot-sandbox.ts): a bot that can make a user namespace of its own reaches more of the kernel than a
   // stock Docker container does. The box does not stop it yet (docs/bot-box.md, Limits); this says where it stands.
   if (spec.nestedUserns) {
@@ -204,13 +204,13 @@ export async function runProbe(spec: ProbeSpec, env: Record<string, string | und
   if (spec.seccomp) add("keyring-denied", ...keyringDenied());
   if (spec.broker) {
     const { port, token, provider, path, keyNames, marker: key } = spec.broker;
-    const keys = keyNames.filter((name) => !env[name] || !env[name]!.startsWith("omb_t0_"));
+    const keys = keyNames.filter((name) => !env[name] || !env[name]!.startsWith("fr_t0_"));
     const anywhere = Object.entries(env).filter(([name, value]) => name !== PROBE_SPEC_ENV && value?.includes(key)).map(([name]) => name);
     add("no-provider-key-in-env", keys.length === 0 && anywhere.length === 0, anywhere.length ? `raw key in ${anywhere.join(",")}` : keys.length ? `no token in ${keys.join(",")}` : "tokens only");
     const base = env.ANTHROPIC_BASE_URL ?? "";
     add("base-url-is-broker", base === `http://127.0.0.1:${port}/b/${token}/${provider}`, base ? "points at the broker" : "unset");
     add("broker-call-works", (await httpStatus(port, `/b/${token}/${provider}${path}`)) === "200", `GET /b/<token>/${provider}${path}`);
-    add("broker-wrong-token-refused", (await httpStatus(port, `/b/omb_t0_${"0".repeat(48)}/${provider}${path}`)) === "401", "wrong token");
+    add("broker-wrong-token-refused", (await httpStatus(port, `/b/fr_t0_${"0".repeat(48)}/${provider}${path}`)) === "401", "wrong token");
     add("broker-other-grant-refused", (await httpStatus(port, `/b/${token}/openai${path}`)) === "403", "a grant the token lacks");
     add("broker-key-not-on-disk", scanForMarker(spec.dataDir, key, { files: 5_000 }) + scanForMarker("/tmp", key, { files: 5_000 }) === 0, "0 hits");
   }

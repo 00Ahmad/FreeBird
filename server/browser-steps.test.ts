@@ -157,7 +157,7 @@ describe("the refs a bot holds", () => {
  * home's own daemon is never found: every read must go through the remote engine. */
 async function setup(options: { record?: boolean; stopped?: () => boolean; clock?: boolean; shell?: boolean; inputLog?: BrowserInputLog; remote?: boolean; act?: (name: string, args: Record<string, unknown>) => RunnerResult | Promise<RunnerResult> } = {}) {
   const daemon = await new FakeRelay("bot-steps").start();
-  const root = join(mkdtempSync(join(tmpdir(), "omb-steps-")), "evidence");
+  const root = join(mkdtempSync(join(tmpdir(), "fr-steps-")), "evidence");
   const evidence = new BrowserEvidence({ root, statfs: async () => ({ bavail: 1e9, bsize: 4096 }) });
   cleanup.push(() => daemon.close(), () => rmSync(join(root, ".."), { recursive: true, force: true }));
   const tick = { time: Date.now() };

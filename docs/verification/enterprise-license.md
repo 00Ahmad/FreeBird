@@ -5,7 +5,7 @@
 - Find the bundled enterprise layer in every shipped layout: a checkout
   (`enterprise/` beside `server/`), the npm package (`<package>/enterprise/`
   beside `dist-server/`), and the Docker image and packaged desktop, which
-  carry `dist-server/` alone (`dist-server/enterprise/`). `OMB_ENTERPRISE_DIR`,
+  carry `dist-server/` alone (`dist-server/enterprise/`). `FR_ENTERPRISE_DIR`,
   when set, is the only place looked at.
 - From 30 days before a key expires: `expiresInDays` on `/api/edition`, a
   warning in the startup log, and a banner in Settings for admins. The dates
@@ -15,13 +15,13 @@
   `graceEndsAt` on `/api/edition`, and a banner saying until when. Then they
   stop, without a restart. The key format and signature check are unchanged.
 - On a server install the key may be in `<data>/license.key`, in
-  `OMB_LICENSE_KEY`, or in `<data>/license.last-good` (the last one accepted);
+  `FR_LICENSE_KEY`, or in `<data>/license.last-good` (the last one accepted);
   the one issued last wins. The file is checked once a minute and everything
   read hourly; a broken, missing or older file keeps the licence in force, even
   across a restart, until its grace ends, logged once. Desktops, Cloud homes
-  and hosted workspaces read `OMB_LICENSE_KEY` alone, as before.
+  and hosted workspaces read `FR_LICENSE_KEY` alone, as before.
 - Optional `seats`, `plan`, `sub`, `server` and `iat` claims in the same
-  `omb1` / `v: 1` format, accepted by servers from before them.
+  `fr1` / `v: 1` format, accepted by servers from before them.
 - `GET /api/license` (owner or admin): validity, source, plan, seats, expiry
   and days of grace left, never the key.
 
@@ -38,7 +38,7 @@ pnpm test:packaged-server
 checks which copy wins, the warning window, the grace period and the moment it
 ends. `enterprise/server/register.test.ts` issues keys with a throwaway signing
 pair and checks the layer accepts a key that lapsed less than 14 days ago and
-refuses it after. `server/license-expiry-api.test.ts` boots the `control-omb`
+refuses it after. `server/license-expiry-api.test.ts` boots the `control-fr`
 fixture with a stand-in layer whose key expires in 12 days, expired 2 days
 ago, or expires in 90 days, and reads `/api/edition`, the server log, and
 `/api/config` as an admin and as a chat-only device.
@@ -54,6 +54,6 @@ against the built image.
   throwaway signing keys and a temporary home. No real license key, hosted
   tenant or cloud Admin was involved; this is not production qualification.
 - The cloud Admin's own license check (`verifyLicenseKey` called directly) has
-  no grace period; only the OMB server's `register()` path does.
+  no grace period; only the FR server's `register()` path does.
 - The Settings banner is proven from fixtures in
   `src/components/LicenseExpiryBanner.test.ts`, not driven headlessly.

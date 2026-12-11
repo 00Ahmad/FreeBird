@@ -10,7 +10,7 @@ import { CLOUD, LOCAL, world as homeWorld } from "./fixtures/home-window-world.m
 
 const ORIGIN = "http://127.0.0.1:8799";
 
-function world({ ready = true, jar = ["omb_session_8799_3f2aabcdef01", "omb_session_8800_3f2aabcdef01", "theme"], open = true } = {}) {
+function world({ ready = true, jar = ["fr_session_8799_3f2aabcdef01", "fr_session_8800_3f2aabcdef01", "theme"], open = true } = {}) {
   const w = { ready, clock: 1_000, jar: [...jar], removed: [], reloads: 0, open };
   const win = { isDestroyed: () => !w.open, webContents: { reload: () => { w.reloads++; } } };
   w.repair = createLocalSignInRepair({
@@ -30,8 +30,8 @@ function world({ ready = true, jar = ["omb_session_8799_3f2aabcdef01", "omb_sess
 test("drops this server's ended session cookie, keeps another port's and other cookies, and loads the page again", async () => {
   const w = world();
   await w.repair();
-  assert.deepEqual(w.removed, ["omb_session_8799_3f2aabcdef01"]);
-  assert.deepEqual(w.jar, ["omb_session_8800_3f2aabcdef01", "theme"]);
+  assert.deepEqual(w.removed, ["fr_session_8799_3f2aabcdef01"]);
+  assert.deepEqual(w.jar, ["fr_session_8800_3f2aabcdef01", "theme"]);
   assert.equal(w.reloads, 1);
 });
 

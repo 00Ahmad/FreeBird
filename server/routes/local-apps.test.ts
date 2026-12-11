@@ -77,7 +77,7 @@ async function fixture(seen: (person: string, threadId: string) => boolean = () 
     if (result instanceof Promise || !result.ok) throw new Error("not updated");
   };
   const folderPage = async (threadId = bot.threadId) => {
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "omb-local-app-")));
+    const root = realpathSync(mkdtempSync(join(tmpdir(), "fr-local-app-")));
     mkdirSync(join(root, "dash"));
     writeFileSync(join(root, "dash", "index.html"), "<h1>Dash</h1><script src='app.js'></script>");
     writeFileSync(join(root, "dash", "data.csv"), "region,total\nNorth,12");

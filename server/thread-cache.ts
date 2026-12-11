@@ -11,10 +11,10 @@ export interface ThreadState {
 export const THREAD_IDLE_MS = 10 * 60_000;
 const SWEEP_EVERY_MS = 60_000;
 /** Parsed transcripts kept in memory at most, as approxBytes counts them (string length, about half what V8 holds for
- * them): 256 MB, 48 MB on a small box; OMB_THREAD_CACHE_MB overrides. Past it the least recently used go first, but never
+ * them): 256 MB, 48 MB on a small box; FR_THREAD_CACHE_MB overrides. Past it the least recently used go first, but never
  * a busy conversation's, the one just read, or one read in the last few seconds. */
 export function threadCacheMaxBytes(env: Record<string, string | undefined> = process.env, small: boolean = isSmallBox(boxMemory().bytes)): number {
-  const configured = Number(env.OMB_THREAD_CACHE_MB);
+  const configured = Number(env.FR_THREAD_CACHE_MB);
   return (configured > 0 ? configured : small ? 48 : 256) * 1024 * 1024;
 }
 export const THREAD_CACHE_MAX_BYTES = threadCacheMaxBytes();

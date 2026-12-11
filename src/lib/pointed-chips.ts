@@ -126,7 +126,7 @@ export interface FileCommentEntry extends FileComment {
 
 let comments: Readonly<Record<string, readonly FileCommentEntry[]>> = {};
 const NO_COMMENTS: readonly FileCommentEntry[] = [];
-const COMMENTS_KEY = "omb-file-comments";
+const COMMENTS_KEY = "fr-file-comments";
 const STATUSES: readonly string[] = ["open", "queued", "sent", "resolved"] satisfies FileCommentStatus[];
 
 function isStoredComment(value: unknown): value is FileCommentEntry {

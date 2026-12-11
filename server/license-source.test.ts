@@ -9,7 +9,7 @@ import { LICENSE_REREAD_MS, licenseFilePath, readLicenseFile, startLicenseRefres
 
 const dirs: string[] = [];
 const temp = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-license-source-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-license-source-"));
   dirs.push(dir);
   return dir;
 };
@@ -28,8 +28,8 @@ describe("reading license.key", () => {
     expect(await readLicenseFile(join(data, "no-such-folder"))).toEqual({ state: "absent" });
     writeFileSync(join(data, "license.key"), "  \r\n");
     expect(await readLicenseFile(data)).toEqual({ state: "absent" });
-    writeFileSync(join(data, "license.key"), "omb1.claims.signature\r\n");
-    expect(await readLicenseFile(data)).toEqual({ state: "present", key: "omb1.claims.signature" });
+    writeFileSync(join(data, "license.key"), "fr1.claims.signature\r\n");
+    expect(await readLicenseFile(data)).toEqual({ state: "present", key: "fr1.claims.signature" });
   });
 
   it("refuses to read what cannot be a licence: a folder, or a large file", async () => {
@@ -49,7 +49,7 @@ describe("reading license.key", () => {
       expect(await readLicenseFile(data)).toEqual({ state: "unreadable", error: `${join(data, "license.key")} is not a file` });
       rmSync(join(data, "license.key"));
     }
-    writeFileSync(join(data, "elsewhere"), "omb1.claims.signature");
+    writeFileSync(join(data, "elsewhere"), "fr1.claims.signature");
     symlinkSync(join(data, "elsewhere"), join(data, "license.key"));
     expect(await readLicenseFile(data)).toEqual({ state: "unreadable", error: `${join(data, "license.key")} is a link; put the licence itself there` });
   });
@@ -58,15 +58,15 @@ describe("reading license.key", () => {
 describe("the kept copy of the last good licence", () => {
   it("is written in one step, readable by this user only, and not rewritten when unchanged", async () => {
     const data = temp();
-    await writeLastGood(data, "omb1.first.key");
+    await writeLastGood(data, "fr1.first.key");
     const path = join(data, "license.last-good");
-    expect(readFileSync(path, "utf8")).toBe("omb1.first.key\n");
+    expect(readFileSync(path, "utf8")).toBe("fr1.first.key\n");
     if (posix) expect(statSync(path).mode & 0o777).toBe(0o600);
     const written = statSync(path).mtimeMs;
-    await writeLastGood(data, "omb1.first.key");
+    await writeLastGood(data, "fr1.first.key");
     expect(statSync(path).mtimeMs).toBe(written);
-    await writeLastGood(data, "omb1.second.key");
-    expect(readFileSync(path, "utf8")).toBe("omb1.second.key\n");
+    await writeLastGood(data, "fr1.second.key");
+    expect(readFileSync(path, "utf8")).toBe("fr1.second.key\n");
     expect(readdirSync(data)).toEqual(["license.last-good"]); // no temporary file left behind
   });
 });
@@ -89,7 +89,7 @@ describe("re-reading it", () => {
 
   it("never keeps the process alive", () => {
     const data = temp();
-    writeFileSync(join(data, "license.key"), "omb1.claims.signature");
+    writeFileSync(join(data, "license.key"), "fr1.claims.signature");
     const source = pathToFileURL(join(import.meta.dirname, "license-source.ts")).href;
     const program = `import { startLicenseRefresh } from ${JSON.stringify(source)};
       startLicenseRefresh({ dataDir: ${JSON.stringify(data)}, refresh: async () => {} });

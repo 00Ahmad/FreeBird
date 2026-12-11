@@ -6,7 +6,7 @@ import { setLocale } from "@/lib/i18n";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const RELAY_INVITE = "openmausbot://pair?address=relay-only.invalid%3A443&token=t0k&name=VPS&e2e=eyJoIjoiaCJ9";
+const RELAY_INVITE = "freeraven://pair?address=relay-only.invalid%3A443&token=t0k&name=VPS&e2e=eyJoIjoiaCJ9";
 let offer: Record<string, unknown> = {};
 vi.mock("@/state/api", () => ({
   api: async (path: string, init?: { method?: string }) => path === "/api/auth/pairing" && init?.method === "POST" ? offer
@@ -53,7 +53,7 @@ it("keeps the typed code when a server has neither a public address nor a relay"
 });
 
 it("keeps the server's own link in the QR when it has a public address", async () => {
-  const panel = await showPhoneCode({ url: "https://maus.example.com/pair#code=ABCD-EFGH-IJKL", inviteUrl: RELAY_INVITE });
+  const panel = await showPhoneCode({ url: "https://raven.example.com/pair#code=ABCD-EFGH-IJKL", inviteUrl: RELAY_INVITE });
   expect(panel.querySelector("[data-pair-qr]")).not.toBeNull();
   expect(panel.querySelector("[data-pairing-code]")?.textContent).toBe("ABCD-EFGH-IJKL");
 });

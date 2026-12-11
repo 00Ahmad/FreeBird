@@ -14,7 +14,7 @@ vi.mock("node:fs", async (importOriginal) => {
   return { ...fs, mkdtempSync: vi.fn(fs.mkdtempSync) };
 });
 const originalMkdtemp = (await vi.importActual<typeof import("node:fs")>("node:fs")).mkdtempSync;
-const detection = detectBox({ env: { ...process.env, OMB_BOT_BOX: "1" } });
+const detection = detectBox({ env: { ...process.env, FR_BOT_BOX: "1" } });
 const roots: string[] = [];
 afterEach(() => {
   vi.mocked(mkdtempSync).mockReset().mockImplementation(originalMkdtemp);
@@ -23,13 +23,13 @@ afterEach(() => {
 
 describe.skipIf(detection.box !== "bwrap")("Antigravity profile staging in real bubblewrap", () => {
   it("keeps the staging directories in place and the sibling token writable", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-profile-staging-"));
+    const root = mkdtempSync(join(tmpdir(), "fr-profile-staging-"));
     roots.push(root);
     const home = join(root, "home");
-    const dataDir = join(home, ".openmausbot");
+    const dataDir = join(home, ".freeraven");
     const profile = join(dataDir, "providers", "antigravity", "account");
     const appData = join(profile, "antigravity-acp");
-    const skills = join(appData, "omb-skills");
+    const skills = join(appData, "fr-skills");
     const token = join(appData, "acp_token.json");
     const outside = join(home, "escaped");
     const cwd = join(dataDir, "task-workspaces", "bot", "thread");

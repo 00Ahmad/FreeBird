@@ -139,7 +139,7 @@ function sourceImageExtension(source: string | undefined): string | null {
   if (!source) return null;
   let pathname = source;
   try {
-    pathname = decodeURIComponent(new URL(source, "https://openmausbot.invalid").pathname);
+    pathname = decodeURIComponent(new URL(source, "https://freeraven.invalid").pathname);
   } catch {
     pathname = source.split(/[?#]/, 1)[0] ?? source;
   }
@@ -317,7 +317,7 @@ export function useLocalFileSave(filePath: string, name?: string, message?: Mess
           ? { allowOutsideWorkspace: true }
           : { list: true };
       const response = await requestMessageFile(filePath, message, controller.signal, requestOptions);
-      if (response.headers.get("x-openmausbot-folder") === "1") {
+      if (response.headers.get("x-freeraven-folder") === "1") {
         const listing = await response.json() as MessageFolderListing;
         if (!mounted.current || controller.signal.aborted) return;
         setState("idle");

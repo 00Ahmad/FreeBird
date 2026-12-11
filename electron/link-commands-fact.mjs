@@ -15,7 +15,7 @@ export function createLinkCommandsFact({ server, log }) {
   const send = () => {
     const proc = server();
     if (!proc) return;
-    const message = { type: "openmausbot:link-commands", ...fact }, said = JSON.stringify(message);
+    const message = { type: "freeraven:link-commands", ...fact }, said = JSON.stringify(message);
     if (sent?.proc === proc && sent.said === said) return;
     try {
       proc.postMessage(message);

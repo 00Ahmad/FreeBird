@@ -130,11 +130,11 @@ function render(data) {
   summary.append(money);
 
   const toRender = shots.filter((shot) => UNPAID.has(shot.state ?? "planned") && Number(shot.usd) > 0);
-  if (toRender.length && window.mausbot?.send) {
+  if (toRender.length && window.freeraven?.send) {
     const cost = dollars(toRender.reduce((sum, shot) => sum + Number(shot.usd), 0));
     const go = el("button", "go", `Go · ${toRender.length} ${toRender.length === 1 ? "shot" : "shots"}, about ${cost}`);
     go.type = "button";
-    go.onclick = () => window.mausbot.send(`Render the storyboard in ${data.project || "this project"}, shots ${toRender.map((shot) => shot.id).join(", ")}, for about ${cost}.`);
+    go.onclick = () => window.freeraven.send(`Render the storyboard in ${data.project || "this project"}, shots ${toRender.map((shot) => shot.id).join(", ")}, for about ${cost}.`);
     summary.append(go);
   }
   root.append(summary);

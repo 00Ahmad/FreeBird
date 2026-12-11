@@ -119,8 +119,8 @@ const TextStartDriver = createAcpDriver({
 });
 
 const CONTROL_PLANE_FIXTURE = {
-  OMB_CLOUD_READY_TOKEN: "ready-should-not-leak", OMB_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
-  OMB_LICENSE_KEY: "license-should-not-leak", OMB_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
+  FR_CLOUD_READY_TOKEN: "ready-should-not-leak", FR_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
+  FR_LICENSE_KEY: "license-should-not-leak", FR_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
 };
 
 describe("skipSubscriptionAuthForLocalInject", () => {
@@ -286,7 +286,7 @@ describe("ACP turns (fake CLI)", () => {
     delete process.env.AGY_ACP_DEFAULT_MODEL;
     ensureDirs();
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-acp-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-acp-test-"));
   });
 
   afterEach(async () => {
@@ -317,7 +317,7 @@ describe("ACP turns (fake CLI)", () => {
     delete process.env.CURSOR_API_KEY;
     delete process.env.CURSOR_AUTH_TOKEN;
     delete process.env.BOX_TOKEN;
-    delete process.env.OMB_TTS_KEY;
+    delete process.env.FR_TTS_KEY;
     if (savedAgyModel !== undefined) process.env.AGY_ACP_DEFAULT_MODEL = savedAgyModel;
     else delete process.env.AGY_ACP_DEFAULT_MODEL;
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) delete process.env[name];
@@ -330,17 +330,17 @@ describe("ACP turns (fake CLI)", () => {
     delete process.env.FAKE_ACP_TOOL_MS;
     delete process.env.FAKE_ACP_USAGE_UPDATES_FILE;
     delete process.env.FAKE_ACP_UPDATES_FILE;
-    delete process.env.OMB_ACP_PLAN_LINES;
+    delete process.env.FR_ACP_PLAN_LINES;
     delete process.env.FAKE_ACP_DUMP_PROMPT;
-    delete process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS;
-    delete process.env.OMB_ACP_QUIET_NOTICE_MS;
-    delete process.env.OMB_ACP_QUIET_TICK_MS;
+    delete process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS;
+    delete process.env.FR_ACP_QUIET_NOTICE_MS;
+    delete process.env.FR_ACP_QUIET_TICK_MS;
     delete process.env.FAKE_ACP_QUIET_MS;
     delete process.env.FAKE_ACP_QWEN_LOG;
     delete process.env.FAKE_ACP_LOG_EVERY_MS;
     delete process.env.QWEN_HOME;
-    delete process.env.OMB_ACP_SESSION_IDLE_MS;
-    delete process.env.OMB_ACP_SESSION_IDLE_MIN_MS;
+    delete process.env.FR_ACP_SESSION_IDLE_MS;
+    delete process.env.FR_ACP_SESSION_IDLE_MIN_MS;
     delete process.env.FAKE_ACP_LAUNCH_COUNT_FILE;
     recorder?.stop();
     await instance?.dispose();
@@ -547,7 +547,7 @@ describe("ACP turns (fake CLI)", () => {
       .toBe("Standing rules.\n\nMemory: likes quiet hours.\n\nfirst");
     expect(await send("second", "Memory: likes quiet hours.")).toBe("second");
     expect(await send("third", "Memory: moved to Toronto."))
-      .toBe("Context from OpenMausBot updated since this conversation started; it replaces any earlier copy:\n\nMemory: moved to Toronto.\n\nthird");
+      .toBe("Context from FreeRaven updated since this conversation started; it replaces any earlier copy:\n\nMemory: moved to Toronto.\n\nthird");
     expect(await send("fourth", "")).toContain("have been cleared");
     expect(await send("fifth", "")).toBe("fifth");
   });
@@ -927,7 +927,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   it("shows one finished step each time an agent's plan reads differently", async () => {
-    process.env.OMB_ACP_PLAN_LINES = "1";
+    process.env.FR_ACP_PLAN_LINES = "1";
     const { report, send, lastTurn } = await reportingThread("plan-lines");
     report(
       plan(["pending", "Read the brief"], ["pending", "Write the tests"], ["pending", "Ship it"]),
@@ -965,7 +965,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   it("bounds a plan line and redacts it before it is cut", async () => {
-    process.env.OMB_ACP_PLAN_LINES = "1";
+    process.env.FR_ACP_PLAN_LINES = "1";
     const { report, send, lastTurn } = await reportingThread("plan-redacted");
     const secret = "xai-" + "a".repeat(40);
     report(plan(["in_progress", `Rotate the deploy key ${secret} on every runner in the fleet, then check each one of them twice`]));
@@ -977,7 +977,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   it("does not take a plan for the turn's reply", async () => {
-    process.env.OMB_ACP_PLAN_LINES = "1";
+    process.env.FR_ACP_PLAN_LINES = "1";
     process.env.FAKE_ACP_MODE = "empty-reply";
     const { report, send, lastTurn } = await reportingThread("plan-no-reply");
     report(plan(["in_progress", "Read the brief"]));
@@ -1219,7 +1219,7 @@ describe("ACP turns (fake CLI)", () => {
     process.env.CURSOR_API_KEY = "cursor-should-not-leak";
     process.env.CURSOR_AUTH_TOKEN = "cursor-token-should-not-leak";
     process.env.BOX_TOKEN = "box-should-not-leak";
-    process.env.OMB_TTS_KEY = "tts-should-not-leak";
+    process.env.FR_TTS_KEY = "tts-should-not-leak";
     Object.assign(process.env, CONTROL_PLANE_FIXTURE);
 
     await instance.adapter.sendTurn({ threadId: "t-hygiene", text: "go" });
@@ -1232,7 +1232,7 @@ describe("ACP turns (fake CLI)", () => {
     expect(seen.env.CURSOR_API_KEY).toBeUndefined();
     expect(seen.env.CURSOR_AUTH_TOKEN).toBeUndefined();
     expect(seen.env.BOX_TOKEN).toBeUndefined();
-    expect(seen.env.OMB_TTS_KEY).toBeUndefined();
+    expect(seen.env.FR_TTS_KEY).toBeUndefined();
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) expect(seen.env[name]).toBeUndefined();
   });
 
@@ -1248,7 +1248,7 @@ describe("ACP turns (fake CLI)", () => {
         composio: {
           command: process.execPath,
           args: ["/tmp/connector-proxy.js"],
-          env: { OMB_CONNECTOR_UPSTREAM_URL: "http://127.0.0.1:8799/api/internal/connectors/mcp" },
+          env: { FR_CONNECTOR_UPSTREAM_URL: "http://127.0.0.1:8799/api/internal/connectors/mcp" },
         },
       },
     });
@@ -1257,11 +1257,11 @@ describe("ACP turns (fake CLI)", () => {
       name: "composio",
       command: process.execPath,
       args: ["/tmp/connector-proxy.js"],
-      env: [{ name: "OMB_CONNECTOR_UPSTREAM_URL", value: "http://127.0.0.1:8799/api/internal/connectors/mcp" }],
+      env: [{ name: "FR_CONNECTOR_UPSTREAM_URL", value: "http://127.0.0.1:8799/api/internal/connectors/mcp" }],
     });
   });
 
-  it("hands an agent that reaches MCP servers by URL OpenMausBot's own servers as endpoints of this server, no proxy process", async () => {
+  it("hands an agent that reaches MCP servers by URL FreeRaven's own servers as endpoints of this server, no proxy process", async () => {
     await create(createAcpDriver({ ...SELECT_MODEL_SUPPORT, driverKind: "httpMcpTest", selectModel: undefined, ownMcpOverHttp: true }));
     const dump = join(scratch, "own-http.json");
     process.env.FAKE_ACP_DUMP = dump;
@@ -1269,7 +1269,7 @@ describe("ACP turns (fake CLI)", () => {
     await instance.adapter.sendTurn({
       threadId: "t-own-http", text: "go",
       integrations: {
-        browser: { command: process.execPath, args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { OMB_HARNESS_URL: harness, OMB_MCP_TOKEN_BROWSER: "synthetic-browser-capability" } },
+        browser: { command: process.execPath, args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { FR_HARNESS_URL: harness, FR_MCP_TOKEN_BROWSER: "synthetic-browser-capability" } },
         custom: { notes: { command: process.execPath, args: ["/tmp/notes-mcp.js"], env: {} } },
       },
     });
@@ -1287,15 +1287,15 @@ describe("ACP turns (fake CLI)", () => {
     { advertised: "http", setting: undefined, form: "url" },
     { advertised: undefined, setting: undefined, form: "stdio" },
     { advertised: "http", setting: "0", form: "stdio" },
-  ])("gives an agent OpenMausBot's own servers by URL in its first session when its initialize says it takes them (advertised=$advertised, OMB_OWN_MCP_HTTP=$setting)", async ({ advertised, setting, form }) => {
+  ])("gives an agent FreeRaven's own servers by URL in its first session when its initialize says it takes them (advertised=$advertised, FR_OWN_MCP_HTTP=$setting)", async ({ advertised, setting, form }) => {
     if (advertised) process.env.FAKE_ACP_MCP_TRANSPORTS = advertised;
-    if (setting) vi.stubEnv("OMB_OWN_MCP_HTTP", setting);
+    if (setting) vi.stubEnv("FR_OWN_MCP_HTTP", setting);
     try {
       await create(createAcpDriver({ ...SELECT_MODEL_SUPPORT, driverKind: "advertisedHttpMcpTest", selectModel: undefined, ownMcpOverHttp: "advertised" }));
       const dump = join(scratch, "acme-own-http.json");
       process.env.FAKE_ACP_DUMP = dump;
       const harness = "http://127.0.0.1:8799";
-      const browser = { command: process.execPath, args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { OMB_HARNESS_URL: harness, OMB_MCP_TOKEN_BROWSER: "synthetic-browser-capability" } };
+      const browser = { command: process.execPath, args: ["/app/dist-server/harness-mcp-proxy.js", "browser"], env: { FR_HARNESS_URL: harness, FR_MCP_TOKEN_BROWSER: "synthetic-browser-capability" } };
       const notes = { command: process.execPath, args: ["/tmp/notes-mcp.js"], env: {} };
       await instance.adapter.sendTurn({ threadId: "t-acme-own-http", text: "go", integrations: { browser, custom: { notes } } });
       expect(await recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
@@ -1303,7 +1303,7 @@ describe("ACP turns (fake CLI)", () => {
       expect(sent[1]).toEqual({ name: "notes", command: process.execPath, args: ["/tmp/notes-mcp.js"], env: [] });
       expect(sent[0]).toEqual(form === "url"
         ? { type: "http", name: "browser", url: `${harness}/api/internal/mcp-http/browser`, headers: [{ name: "authorization", value: "Bearer synthetic-browser-capability" }] }
-        : { name: "browser", command: process.execPath, args: browser.args, env: [{ name: "OMB_HARNESS_URL", value: harness }, { name: "OMB_MCP_TOKEN_BROWSER", value: "synthetic-browser-capability" }] });
+        : { name: "browser", command: process.execPath, args: browser.args, env: [{ name: "FR_HARNESS_URL", value: harness }, { name: "FR_MCP_TOKEN_BROWSER", value: "synthetic-browser-capability" }] });
       const { env } = JSON.parse(readFileSync(dump, "utf8")) as { env: Record<string, string> };
       if (setting !== "0") for (const name of ["NO_PROXY", "no_proxy"]) expect(env[name]!.split(",")).toEqual(expect.arrayContaining(["127.0.0.1", "localhost", "::1"]));
     } finally {
@@ -1317,7 +1317,7 @@ describe("ACP turns (fake CLI)", () => {
     const dump = join(scratch, "data.json");
     process.env.FAKE_ACP_DUMP = dump;
     process.env.FAKE_ACP_DUMP_PROMPT = "1";
-    const data = { command: process.execPath, args: [join(scratch, "data-proxy.mjs")], env: { OMB_DATA_TOKEN: "synthetic-turn-capability" } };
+    const data = { command: process.execPath, args: [join(scratch, "data-proxy.mjs")], env: { FR_DATA_TOKEN: "synthetic-turn-capability" } };
     expect(instance.adapter.capabilities.dataMcp).toBe(true);
     await instance.adapter.sendTurn({
       threadId: "t-data", text: "Update the existing result.", system: BUILT_IN_DATA_SYSTEM_PROMPT,
@@ -1325,7 +1325,7 @@ describe("ACP turns (fake CLI)", () => {
     });
     expect(await recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
     expect(JSON.parse(readFileSync(`${dump}.mcp.json`, "utf8"))).toEqual(excluded ? [] : [{
-      name: "data", ...data, env: [{ name: "OMB_DATA_TOKEN", value: "synthetic-turn-capability" }],
+      name: "data", ...data, env: [{ name: "FR_DATA_TOKEN", value: "synthetic-turn-capability" }],
     }]);
     const prompt = JSON.parse(readFileSync(`${dump}.prompt.json`, "utf8")) as Array<{ type: string; text?: string }>;
     expect(prompt.find(block => block.type === "text")?.text).toContain(BUILT_IN_DATA_SYSTEM_PROMPT.trim());
@@ -1461,14 +1461,14 @@ describe("ACP turns (fake CLI)", () => {
   };
 
   const proxied = (server: { command?: string; args?: string[]; env?: Array<{ name: string; value: string }> }) => {
-    const value = server.env?.find((entry) => entry.name === "OMB_REMOTE_MCP_SERVER")?.value;
+    const value = server.env?.find((entry) => entry.name === "FR_REMOTE_MCP_SERVER")?.value;
     return value === undefined ? undefined : JSON.parse(value);
   };
 
   it.each([
     ["advertises no remote transport", undefined],
     ["advertises http and sse", "http,sse"],
-  ])("mounts every url server as OpenMausBot's connector for an agent that %s", async (_name, transports) => {
+  ])("mounts every url server as FreeRaven's connector for an agent that %s", async (_name, transports) => {
     if (transports) process.env.FAKE_ACP_MCP_TRANSPORTS = transports;
     try {
       await create();
@@ -1483,7 +1483,7 @@ describe("ACP turns (fake CLI)", () => {
       expect(docs.args.join(" ")).toContain("mcp-remote-proxy");
       expect(docs.args.join(" ")).not.toContain("tok-docs");
       expect(proxied(docs)).toEqual(remoteServers.docs);
-      expect(docs.env.some((entry: { name: string }) => entry.name === "OMB_REMOTE_MCP_DIRECTORY")).toBe(false);
+      expect(docs.env.some((entry: { name: string }) => entry.name === "FR_REMOTE_MCP_DIRECTORY")).toBe(false);
       expect(proxied(seen.mcpServers.find((server: { name: string }) => server.name === "legacy"))).toEqual(remoteServers.legacy);
     } finally {
       delete process.env.FAKE_ACP_MCP_TRANSPORTS;
@@ -1491,7 +1491,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   // The fake agent connects each mounted server with a handshake a strict server refuses.
-  it("lists a strict url server's tools through OpenMausBot's connector, even for an agent that speaks http", async () => {
+  it("lists a strict url server's tools through FreeRaven's connector, even for an agent that speaks http", async () => {
     const strict = await startFakeHttpMcp({ strictInitialize: "http-400", strictSchema: "2025-11-25",
       tools: [{ name: "report", inputSchema: { type: "object" } }, { name: "campaigns", inputSchema: { type: "object" } }],
       requireHeader: { name: "Authorization", value: "Bearer tok-voluum" } });
@@ -1504,7 +1504,7 @@ describe("ACP turns (fake CLI)", () => {
       expect(await recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: true });
       const text = recorder.events.find((event) => event.type === "item.completed" && (event as { itemType?: string }).itemType === "assistant_text");
       expect((text as { text?: string } | undefined)?.text).toBe("voluum: report,campaigns");
-      expect(strict.initializes).toEqual([{ protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "OpenMausBot tool proxy", version: "1" } }]);
+      expect(strict.initializes).toEqual([{ protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "FreeRaven tool proxy", version: "1" } }]);
     } finally {
       delete process.env.FAKE_ACP_MCP_TRANSPORTS;
       await strict.close();
@@ -2099,7 +2099,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   it("does not expire an agent while a person is answering an approval", async () => {
-    process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
+    process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
     await create(AcmeDriver, "permission");
     await instance.adapter.sendTurn({ threadId: "t-idle-approval", text: "go", approvalMode: "ask" });
     const opened = await recorder.until(e => e.type === "request.opened");
@@ -2112,7 +2112,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   it.each([AcmeDriver, QwenAgentDriver])("does not expire $driverKind while a tool it started is still running", async (driver) => {
-    process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
+    process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
     process.env.FAKE_ACP_TOOL_MS = "600";
     await create(driver, "slow-tool");
     await instance.adapter.sendTurn({ threadId: "t-slow-tool", text: "go" });
@@ -2153,7 +2153,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   it.each([AcmeDriver, QwenAgentDriver])("still fails $driverKind when it goes silent once its tool has finished", async (driver) => {
-    process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
+    process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
     await create(driver, "stall-after-tool");
     await instance.adapter.sendTurn({ threadId: "t-stall-tool", text: "go" });
     expect(await recorder.until(e => e.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "rpc_error" });
@@ -2164,8 +2164,8 @@ describe("ACP turns (fake CLI)", () => {
   it("tells the person what a quiet agent is doing, then finishes the turn", async () => {
     // Test the driver's notices, not how fast this OS starts ps/PowerShell.
     vi.spyOn(quietStatus, "sampleProcessTree").mockResolvedValue({ cpuMs: 0, connections: 1 });
-    process.env.OMB_ACP_QUIET_NOTICE_MS = "150";
-    process.env.OMB_ACP_QUIET_TICK_MS = "50";
+    process.env.FR_ACP_QUIET_NOTICE_MS = "150";
+    process.env.FR_ACP_QUIET_TICK_MS = "50";
     process.env.FAKE_ACP_QUIET_MS = "700";
     await create(AcmeDriver, "quiet-then-answer");
     await instance.adapter.sendTurn({ threadId: "t-quiet", text: "go" });
@@ -2178,8 +2178,8 @@ describe("ACP turns (fake CLI)", () => {
 
   it("does not count idle time before a new prompt toward the quiet notice", async () => {
     vi.spyOn(quietStatus, "sampleProcessTree").mockResolvedValue({ cpuMs: 0, connections: 1 });
-    process.env.OMB_ACP_QUIET_NOTICE_MS = "400";
-    process.env.OMB_ACP_QUIET_TICK_MS = "50";
+    process.env.FR_ACP_QUIET_NOTICE_MS = "400";
+    process.env.FR_ACP_QUIET_TICK_MS = "50";
     process.env.FAKE_ACP_QUIET_MS = "200";
     await create(AcmeDriver, "quiet-then-answer");
     await instance.adapter.sendTurn({ threadId: "t-quiet-idle", text: "one" });
@@ -2195,9 +2195,9 @@ describe("ACP turns (fake CLI)", () => {
     vi.spyOn(quietStatus, "sampleProcessTree").mockResolvedValue({ cpuMs: 0, connections: 1 });
     process.env.QWEN_HOME = scratch;
     // Margins wide enough for a slow Windows runner: the log must be read well inside the idle guard.
-    process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "1500";
-    process.env.OMB_ACP_QUIET_NOTICE_MS = "150";
-    process.env.OMB_ACP_QUIET_TICK_MS = "50";
+    process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "1500";
+    process.env.FR_ACP_QUIET_NOTICE_MS = "150";
+    process.env.FR_ACP_QUIET_TICK_MS = "50";
     process.env.FAKE_ACP_QUIET_MS = "3500";
     process.env.FAKE_ACP_QWEN_LOG = JSON.stringify([
       "[ERROR] [OPENAI_ERROR] OpenAI API Error: 429 rate limited {",
@@ -2269,7 +2269,7 @@ describe("ACP turns (fake CLI)", () => {
   });
 
   it("an agent that goes silent mid-answer is failed and closed by the prompt idle guard", async () => {
-    process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
+    process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "150";
     await create(AcmeDriver, "stall-after-text");
     await instance.adapter.sendTurn({ threadId: "t-stall", text: "go" });
 
@@ -2279,7 +2279,7 @@ describe("ACP turns (fake CLI)", () => {
     expect(err?.message).toMatch(/no tool running/i);
     // Plain words for the person: no setting names.
     expect(err?.message).toMatch(/Send the message again to retry\.$/);
-    expect(err?.message).not.toContain("OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS");
+    expect(err?.message).not.toContain("FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS");
     expect(err).toMatchObject({ stalled: true });
     expect(recorder.events.some((e) => e.type === "content.delta")).toBe(true);
     expect(instance.adapter.hasSession("t-stall")).toBe(false);
@@ -2634,7 +2634,7 @@ describe("ACP turns (fake CLI)", () => {
     });
 
     it("acknowledges before a prompt timeout and never offers startup recovery afterward", async () => {
-      process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "100";
+      process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "100";
       await create(AcmeDriver, "stall-after-text");
       const ack = await instance.adapter.sendTurn({ threadId: "startup-prompt", text: "go", startupRecovery: true });
       expect(recorder.events.some((event) => event.type === "turn.completed")).toBe(false);
@@ -2739,7 +2739,7 @@ describe("ACP turns (fake CLI)", () => {
       };
       afterEach(() => {
         delete process.env.FAKE_ACP_RPC_FAILURE_GATE; delete process.env.FAKE_ACP_RPC_FAILURE_AFTER_OUTPUT;
-        delete process.env.FAKE_ACP_RPC_FAILURE_AFTER_USAGE; delete process.env.FAKE_ACP_UPDATES_FILE; delete process.env.OMB_ACP_QUIET_TICK_MS;
+        delete process.env.FAKE_ACP_RPC_FAILURE_AFTER_USAGE; delete process.env.FAKE_ACP_UPDATES_FILE; delete process.env.FR_ACP_QUIET_TICK_MS;
       });
 
       it("holds the ACK through the prompt and rejects once its child stops, without terminal events", async () => {
@@ -2791,7 +2791,7 @@ describe("ACP turns (fake CLI)", () => {
       });
 
       it("stops the prompt's quiet watch when it hands the turn to recovery", async () => {
-        process.env.OMB_ACP_QUIET_TICK_MS = "4321";
+        process.env.FR_ACP_QUIET_TICK_MS = "4321";
         const started = vi.spyOn(globalThis, "setInterval");
         const cleared = vi.spyOn(globalThis, "clearInterval");
         await refusePrompt();
@@ -2889,7 +2889,7 @@ describe("ACP turns (fake CLI)", () => {
       });
 
       it("never offers a stalled prompt to recovery", async () => {
-        process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "100";
+        process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "100";
         await refusePrompt(refused, "hang");
         const ack = await instance.adapter.sendTurn({ threadId: "unreached-stall", text: "go", startupRecovery: true });
         expect(await recorder.until((event) => event.type === "turn.completed" && event.turnId === ack.turnId))
@@ -3057,8 +3057,8 @@ describe("ACP turns (fake CLI)", () => {
 
     it("closes the idle process and resumes on the next turn", async () => {
       // Ten seconds is the floor; give the poll room past it.
-      process.env.OMB_ACP_SESSION_IDLE_MIN_MS = "10000";
-      process.env.OMB_ACP_SESSION_IDLE_MS = "10000";
+      process.env.FR_ACP_SESSION_IDLE_MIN_MS = "10000";
+      process.env.FR_ACP_SESSION_IDLE_MS = "10000";
       countFile = join(scratch, "launches");
       rpcFile = join(scratch, "rpc.json");
       process.env.FAKE_ACP_LAUNCH_COUNT_FILE = countFile;
@@ -3135,7 +3135,7 @@ describe("ACP turns (fake CLI)", () => {
       const integration = (token: string) => ({
         command: process.execPath,
         args: [FAKE_CLI],
-        env: { OMB_COMMS_TOKEN: token },
+        env: { FR_COMMS_TOKEN: token },
       });
       const first = await instance.adapter.sendTurn({
         threadId: "t-pool-token",
@@ -3180,7 +3180,7 @@ describe("ACP turns (fake CLI)", () => {
         config: { cli: FAKE_CLI, fullAuto: false },
       });
       recorder = recordEvents(instance.adapter);
-      const integration = (token: string) => ({ command: process.execPath, args: [FAKE_CLI], env: { OMB_COMMS_TOKEN: token } });
+      const integration = (token: string) => ({ command: process.execPath, args: [FAKE_CLI], env: { FR_COMMS_TOKEN: token } });
       const first = await instance.adapter.sendTurn({ threadId: "qwen-stop", text: "one", integrations: { agents: integration("one") } });
       await recorder.until((e) => e.type === "turn.completed" && e.turnId === first.turnId);
 
@@ -3240,7 +3240,7 @@ describe("ACP turns (fake CLI)", () => {
         return kill(child, timeout);
       });
       if (reason === "prompt stall") {
-        process.env.OPENMAUS_ACP_PROMPT_IDLE_TIMEOUT_MS = "100";
+        process.env.FREERAVEN_ACP_PROMPT_IDLE_TIMEOUT_MS = "100";
         process.env.FAKE_ACP_MODE = "stall-after-text";
       }
       instance = await QwenAgentDriver.create({
@@ -3249,7 +3249,7 @@ describe("ACP turns (fake CLI)", () => {
         config: { cli: FAKE_CLI, fullAuto: false },
       });
       recorder = recordEvents(instance.adapter);
-      const integration = (token: string) => ({ agents: { command: process.execPath, args: [FAKE_CLI], env: { OMB_COMMS_TOKEN: token } } });
+      const integration = (token: string) => ({ agents: { command: process.execPath, args: [FAKE_CLI], env: { FR_COMMS_TOKEN: token } } });
       try {
         const first = await instance.adapter.sendTurn({ threadId: "qwen-retry", text: "one", integrations: integration("one") });
         expect(await recorder.until((e) => e.type === "turn.completed" && e.turnId === first.turnId))
@@ -3304,7 +3304,7 @@ describe("ACP turns (fake CLI)", () => {
       const integration = (token: string) => ({
         command: process.execPath,
         args: [FAKE_CLI],
-        env: { OMB_COMMS_TOKEN: token },
+        env: { FR_COMMS_TOKEN: token },
       });
       const first = await instance.adapter.sendTurn({
         threadId: "t-pool-reject",
@@ -3383,7 +3383,7 @@ describe("ACP snapshot", () => {
   });
 
   it("kimi checks KIMI_CODE_HOME before the child HOME", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-kimi-auth-"));
+    const scratch = mkdtempSync(join(tmpdir(), "fr-kimi-auth-"));
     const kimiHome = join(scratch, "custom-kimi-home");
     const childHome = join(scratch, "child-home");
     mkdirSync(join(childHome, ".kimi-code", "credentials"), { recursive: true });
@@ -3408,7 +3408,7 @@ describe("ACP snapshot", () => {
   });
 
   it("droid resolves the signed-in CLI before falling back to FACTORY_API_KEY", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-droid-auth-"));
+    const scratch = mkdtempSync(join(tmpdir(), "fr-droid-auth-"));
     const overrideHome = join(scratch, "custom-home");
     const childHome = join(scratch, "child-home");
     mkdirSync(join(childHome, ".factory"), { recursive: true });
@@ -3464,7 +3464,7 @@ describe("ACP snapshot", () => {
   });
 
   it("droid reads custom models, favourites order, and the configured default", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-droid-models-"));
+    const scratch = mkdtempSync(join(tmpdir(), "fr-droid-models-"));
     mkdirSync(join(scratch, ".factory"), { recursive: true });
     writeFileSync(
       join(scratch, ".factory", "settings.json"),
@@ -3499,7 +3499,7 @@ describe("ACP snapshot", () => {
   });
 
   it("droid falls back to the built-in catalog when settings.json is unreadable", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-droid-nosettings-"));
+    const scratch = mkdtempSync(join(tmpdir(), "fr-droid-nosettings-"));
     mkdirSync(join(scratch, ".factory"), { recursive: true });
     writeFileSync(join(scratch, ".factory", "settings.json"), "{ not json");
 
@@ -3520,7 +3520,7 @@ describe("ACP snapshot", () => {
   });
 
   it("kimi resolves default credentials from the child HOME", async () => {
-    const scratch = mkdtempSync(join(tmpdir(), "omb-kimi-home-"));
+    const scratch = mkdtempSync(join(tmpdir(), "fr-kimi-home-"));
     const credentialDir = join(scratch, ".kimi-code", "credentials");
     mkdirSync(credentialDir, { recursive: true });
     writeFileSync(join(credentialDir, "kimi-code.json"), "{}");

@@ -38,7 +38,7 @@ function atLeast(version, minimum) {
 /** A run that sends no analytics whatever its switch says: a development build, the smoke tests, CI. Main keeps to it
  * here, and the pages this desktop shows are told the switch is off (desktop-prefs.mjs). */
 export function analyticsSilenced({ packaged, env }) {
-  return !packaged || env.OMB_SMOKE_TEST === "1" || Boolean(env.CI);
+  return !packaged || env.FR_SMOKE_TEST === "1" || Boolean(env.CI);
 }
 
 /**

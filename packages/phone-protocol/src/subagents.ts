@@ -10,7 +10,7 @@ export type SubagentEntry =
   | { kind: "text"; text: string }
   | { kind: "tool"; itemId: string; name?: string; input?: string; output?: string; ok?: boolean };
 
-/** A provider-native child run stored on its parent conversation, never as an OpenMausBot thread. */
+/** A provider-native child run stored on its parent conversation, never as an FreeRaven thread. */
 export interface SubagentRecord {
   agentId: string;
   parentItemId: string;
