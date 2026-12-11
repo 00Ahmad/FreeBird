@@ -18,7 +18,7 @@ const { foundAntigravityCli, resolveAntigravityRuntime } = await import("./antig
 const WINDOWS = process.platform === "win32";
 const scratch: string[] = [];
 const folder = () => {
-  const directory = mkdtempSync(join(tmpdir(), "omb-antigravity-found-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-antigravity-found-"));
   scratch.push(directory);
   return directory;
 };

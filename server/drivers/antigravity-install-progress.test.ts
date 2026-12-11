@@ -12,7 +12,7 @@ import type { AntigravityCliReleaseAsset } from "./antigravity-cli-release.ts";
 const WINDOWS = process.platform === "win32";
 const NAME = WINDOWS ? "agy.exe" : "antigravity";
 const scratch: string[] = [];
-const folder = () => { const directory = mkdtempSync(join(tmpdir(), "omb-antigravity-progress-")); scratch.push(directory); return directory; };
+const folder = () => { const directory = mkdtempSync(join(tmpdir(), "fr-antigravity-progress-")); scratch.push(directory); return directory; };
 afterEach(async () => { for (const directory of scratch.splice(0)) await removeTempDir(directory); });
 
 async function release(version: string) {

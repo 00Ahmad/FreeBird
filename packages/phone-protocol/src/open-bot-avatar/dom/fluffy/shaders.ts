@@ -10,12 +10,12 @@ import { SOCKET_PAD } from './socket.ts';
 /** The values of the `pass` uniform. */
 export const PASS = { body: 0, shell: 1, strand: 2 } as const;
 
-/** MausBot: the values of the `finish` uniform. Matte and metallic draw the body pass alone. */
+/** FreeRaven: the values of the `finish` uniform. Matte and metallic draw the body pass alone. */
 export const FINISH = { fluffy: 0, matte: 1, metallic: 2 } as const;
 
-/** MausBot: cross-sections per strand; enough to let a strand wave. */
+/** FreeRaven: cross-sections per strand; enough to let a strand wave. */
 export const STRAND_SECTIONS = 6;
-/** MausBot: the pile's shape. */
+/** FreeRaven: the pile's shape. */
 export const PILE = { lift: 2.6, lean: 1.6, strandMin: 3.0, strandMax: 5.6, wave: 0.3, root: 1.1, stand: 0.55, frizz: 0.42, fine: 0.8, shade: 1, tuft: 0.34, form: 1 };
 
 /** A number as a GLSL float literal. */
@@ -53,7 +53,7 @@ float socketDistance(vec3 p, vec3 normal, out vec2 uv, out vec3 local) {
   return FAR;
 }`;
 
-// MausBot: the body with no pile. `d` is the distance to the nearer eye's contour.
+// FreeRaven: the body with no pile. `d` is the distance to the nearer eye's contour.
 const bareSurface = `
 vec3 bareSurface(vec3 n, vec3 light, float d) {
   float lambert = dot(n, light);

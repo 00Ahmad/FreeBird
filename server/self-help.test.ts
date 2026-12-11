@@ -5,16 +5,16 @@ import { join } from "node:path";
 
 import { ABOUT_PAGE_CHARS, guideRoutes, pageParts, routedPages, routePage, selfHelpAbout, withoutLinks } from "./self-help.ts";
 
-const shipped = readFileSync(join(import.meta.dirname, "..", "skills", "openmausbot-docs", "SKILL.md"), "utf8");
+const shipped = readFileSync(join(import.meta.dirname, "..", "skills", "freeraven-docs", "SKILL.md"), "utf8");
 const routes = guideRoutes(shipped);
 
 describe("app_settings about", () => {
   it("names this version, gives no link, and carries the routes table when asked about nothing", () => {
-    const text = selfHelpAbout("0.1.195", "---\nname: openmausbot-docs\n---\n# OpenMausBot, documented\n\nRead `~/.openmausbot/config.json`.\n\n## Where a question goes\n\n| Asks about | Page |\n| --- | --- |\n| Memory | `memory.md` |\n\n## Rules that hold everywhere\n\n- Read the file back.");
-    expect(text.split("\n")[0]).toBe("This is OpenMausBot 0.1.195.");
+    const text = selfHelpAbout("0.1.195", "---\nname: freeraven-docs\n---\n# FreeRaven, documented\n\nRead `~/.freeraven/config.json`.\n\n## Where a question goes\n\n| Asks about | Page |\n| --- | --- |\n| Memory | `memory.md` |\n\n## Rules that hold everywhere\n\n- Read the file back.");
+    expect(text.split("\n")[0]).toBe("This is FreeRaven 0.1.195.");
     expect(text).not.toMatch(/https?:\/\//);
     expect(text).toContain("## Where a question goes\n\n| Asks about | Page |");
-    expect(text).not.toContain("~/.openmausbot");
+    expect(text).not.toContain("~/.freeraven");
     expect(text).not.toContain("Read the file back");
   });
 
@@ -38,7 +38,7 @@ describe("about never sends a bot to the data folder's files", () => {
 
   it("names config.json only to forbid it, whatever the guide says", () => {
     const text = selfHelpAbout("0.1.195", shipped);
-    expect(text).not.toMatch(/~\/\.openmausbot|read what you need|edited by hand|OMB_DATA_DIR/);
+    expect(text).not.toMatch(/~\/\.freeraven|read what you need|edited by hand|FR_DATA_DIR/);
     expect(text.match(/config\.json/g)).toEqual(["config.json"]);
     expect(text).toContain("Never open config.json or another file in the data folder; they hold saved keys.");
   });

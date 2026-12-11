@@ -39,7 +39,7 @@ describe("header values the box's gates send", () => {
   });
 
   it("a provider key saved with a trailing newline becomes a clean header", () => {
-    const rewrite = brokerRewrite({ OPENAI_API_KEY: `${KEY}\n` }, "omb_t0_token", 18080);
+    const rewrite = brokerRewrite({ OPENAI_API_KEY: `${KEY}\n` }, "fr_t0_token", 18080);
     expect(rewrite.grants.openai!.headers.authorization).toBe(`Bearer ${KEY}`);
   });
 
@@ -97,7 +97,7 @@ describe.skipIf(process.platform === "win32")("the credential broker with a save
       res.writeHead(req.headers.authorization === `Bearer ${KEY}` ? 200 : 401, { "content-type": "application/json" }).end("{}");
     });
     await new Promise<void>((resolve) => upstream!.listen(0, "127.0.0.1", resolve));
-    dir = mkdtempSync(join(tmpdir(), "omb-broker-headers-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-broker-headers-"));
     broker = await openCredentialBroker({ socketPath: join(dir, "b.sock") });
     return (upstream.address() as { port: number }).port;
   }
@@ -138,12 +138,12 @@ describe.skipIf(process.platform === "win32")("the credential broker with a save
 
   it("a home started with bad keys already saved on disk checks its servers at start without crashing, and keeps answering", async () => {
     mcp = await startFakeHttpMcp({ requireHeaders: { authorization: `Bearer ${KEY}` } });
-    dir = mkdtempSync(join(tmpdir(), "omb-saved-keys-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-saved-keys-"));
     // config.json exactly as an earlier version left it: the values were never trimmed or checked beyond CR/LF.
     const server = (authorization: string) => ({ type: "http", url: mcp!.url, headers: { authorization }, enabled: true });
     writeFileSync(join(dir, "config.json"), JSON.stringify({ mcpServers: { pasted: server(NEWLINE), control: server(CONTROL), curly: server(CURLY) } }));
     const host = fileURLToPath(new URL("../testing/saved-key-broker-host.ts", import.meta.url));
-    const proc = spawn(process.execPath, ["--experimental-strip-types", host, dir], { env: { ...process.env, OMB_DATA_DIR: dir }, stdio: ["ignore", "pipe", "pipe"] });
+    const proc = spawn(process.execPath, ["--experimental-strip-types", host, dir], { env: { ...process.env, FR_DATA_DIR: dir }, stdio: ["ignore", "pipe", "pipe"] });
     child = proc;
     let stderr = "";
     proc.stderr!.on("data", (chunk) => { stderr += chunk; });

@@ -43,7 +43,7 @@ describe("a check that could not finish", () => {
 });
 
 describe("cliPresent", () => {
-  const dir = () => { const made = mkdtempSync(join(tmpdir(), "omb-cli-present-")); scratch.push(made); return made; };
+  const dir = () => { const made = mkdtempSync(join(tmpdir(), "fr-cli-present-")); scratch.push(made); return made; };
 
   it("finds an executable file without starting it", () => {
     const bin = dir(), file = join(bin, "opencode");

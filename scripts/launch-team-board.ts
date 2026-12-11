@@ -15,12 +15,12 @@ import { fileURLToPath } from "node:url";
 import { cloudPairingSignature } from "../server/cloud-home.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const HOST = "omb-team-board.local.test";
+const HOST = "fr-team-board.local.test";
 const EDGE = { host: HOST, "x-forwarded-for": "203.0.113.9", "x-forwarded-proto": "https", origin: `https://${HOST}` };
 const TEAM = { id: "team-board-local", name: "Board test" };
 /** The only variables that cross from this shell: provider keys, and the board's test clock if you want it faster. */
-const PASS_THROUGH = ["OMB_ANTHROPIC_API_KEY", "OMB_OPENAI_API_KEY", "OMB_OPENROUTER_API_KEY", "OPENAI_COMPAT_API_KEY", "OPENAI_COMPAT_URL",
-  "OPENAI_COMPAT_MODEL", "OPENAI_COMPAT_PROVIDER", "OMB_BOARD_TIME_SCALE"];
+const PASS_THROUGH = ["FR_ANTHROPIC_API_KEY", "FR_OPENAI_API_KEY", "FR_OPENROUTER_API_KEY", "OPENAI_COMPAT_API_KEY", "OPENAI_COMPAT_URL",
+  "OPENAI_COMPAT_MODEL", "OPENAI_COMPAT_PROVIDER", "FR_BOARD_TIME_SCALE"];
 
 const freePort = () => new Promise<number>((resolve, reject) => {
   const server = createServer();
@@ -28,8 +28,8 @@ const freePort = () => new Promise<number>((resolve, reject) => {
   server.listen(0, "127.0.0.1", () => { const { port } = server.address() as { port: number }; server.close(() => resolve(port)); });
 });
 
-const root = mkdtempSync(join(tmpdir(), "omb-team-board-"));
-const dataDir = join(root, ".openmausbot");
+const root = mkdtempSync(join(tmpdir(), "fr-team-board-"));
+const dataDir = join(root, ".freeraven");
 mkdirSync(dataDir, { recursive: true });
 const port = await freePort();
 const secret = randomBytes(32).toString("base64url");
@@ -39,9 +39,9 @@ const offline = `data:text/javascript,${encodeURIComponent('const real = globalT
 const child = spawn(process.execPath, [...(process.argv.includes("--offline") ? ["--import", offline] : []), join(ROOT, "server", "index.ts")], {
   cwd: ROOT,
   env: {
-    PATH: process.env.PATH, HOME: root, USERPROFILE: root, OMB_DATA_DIR: dataDir, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
-    OMB_CLOUD_ROLE: "team", OMB_CLOUD_TEAM_ID: TEAM.id, OMB_CLOUD_TEAM_NAME: TEAM.name, OMB_CLOUD_MACHINE_ID: randomUUID(),
-    OMB_CLOUD_ADMIN_URL: "https://cloud.example.test", OMB_CLOUD_BOOTSTRAP_SECRET: secret, OMB_PUBLIC_URL: `https://${HOST}`, ...passed,
+    PATH: process.env.PATH, HOME: root, USERPROFILE: root, FR_DATA_DIR: dataDir, FR_PORT: String(port), FR_WEBHOOK_PORT: String(port + 1),
+    FR_CLOUD_ROLE: "team", FR_CLOUD_TEAM_ID: TEAM.id, FR_CLOUD_TEAM_NAME: TEAM.name, FR_CLOUD_MACHINE_ID: randomUUID(),
+    FR_CLOUD_ADMIN_URL: "https://cloud.example.test", FR_CLOUD_BOOTSTRAP_SECRET: secret, FR_PUBLIC_URL: `https://${HOST}`, ...passed,
   },
   stdio: ["ignore", "inherit", "inherit"],
 });
@@ -61,7 +61,7 @@ async function pair(email: string, role: "owner" | "member"): Promise<string> {
   const body = JSON.stringify({ label: "Board test", ttlSeconds: 300, team: TEAM, member: { email, role } });
   const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
   const minted = await fetch(`${base}/api/cloud/pairing`, { method: "POST", headers: { ...EDGE, "content-type": "application/json",
-    "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce, "x-omb-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}` }, body });
+    "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce, "x-fr-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}` }, body });
   if (!minted.ok) throw new Error(`pairing ${email}: ${minted.status} ${await minted.text()}`);
   const { code } = await minted.json() as { code: string };
   const paired = await fetch(`${base}/api/auth/pair`, { method: "POST", headers: { ...EDGE, "content-type": "application/json" }, body: JSON.stringify({ code }) });

@@ -127,7 +127,7 @@ export function selfHelpAbout(version: string, guide: string | null, features: r
     ...(found.unshipped ? [`The docs page for this is ${found.unshipped}; this install does not ship its docs.`, ""] : []),
     ...(settings.length ? ["In Settings:", ...settings.map((line) => `- ${line}`), ""] : []),
     ...(nothing ? [`Nothing in this version's docs or Settings matches ${JSON.stringify(found.topic)}. Call about once more with the words of a row below; if that finds nothing too, say the app's docs do not cover it.`, ""] : []),
-    `This is OpenMausBot ${version}.`,
+    `This is FreeRaven ${version}.`,
     "Live values come from app_settings get, and engines from list_models; they win over any page. Never open config.json or another file in the data folder; they hold saved keys.",
     "Something not working: app_settings doctor.",
     ...(features.length ? ["", "Turned on here:", ...features.map((line) => `- ${line}`)] : []),

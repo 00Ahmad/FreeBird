@@ -70,7 +70,7 @@ describe.skipIf(!found || process.platform !== "win32")("Windows speech helpers 
     ].join("; "));
     const [matching, installed] = has.split(" ").map(Number);
     if (matching > 0) return; // this runner's display language has a desktop recognizer: the hand-over never happens
-    const dir = mkdtempSync(path.join(os.tmpdir(), "omb-speech-"));
+    const dir = mkdtempSync(path.join(os.tmpdir(), "fr-speech-"));
     try {
       copyFileSync(CLASSIC, path.join(dir, "speech-helper.ps1"));
       const helper = (stub) => {

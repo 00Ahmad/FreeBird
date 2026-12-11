@@ -18,7 +18,7 @@ import type { BotRecord, GroupRecord } from "./store.ts";
 import { handFlip, metaOf, plainBots, rowsOf, seedFlipped } from "./testing/flipped-folder.ts";
 
 const dirs: string[] = [], open: FlippedRegistry[] = [], logs: string[] = [];
-const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-c2-reader-")); dirs.push(dir); return dir; };
+const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-c2-reader-")); dirs.push(dir); return dir; };
 const registry = (dir: string) => { const one = new FlippedRegistry(undefined, { dataDir: dir, log: (line) => logs.push(line) }); open.push(one); return one; };
 const stopOf = (run: () => unknown): RegistryLoadError => {
   try { run(); } catch (error) { expect(error).toBeInstanceOf(RegistryLoadError); return error as RegistryLoadError; }

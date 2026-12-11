@@ -1,6 +1,6 @@
 // The idea of gating the background skill review on what a turn showed comes from Hermes
 // Agent's review cadence (agent/review_signals.py, MIT, Copyright (c) 2025 Nous Research);
-// the signals themselves are OpenMausBot's.
+// the signals themselves are FreeRaven's.
 import type { ReviewMessage } from "./skill-review.ts";
 
 // Only an explicit ask (/refine, Review this now) or a tool that recovered counts: words in a

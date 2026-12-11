@@ -10,7 +10,7 @@ import { endTurn, type AcpTurn } from "./turn-state.ts";
 
 const EXPIRED = "Kimi's sign-in has expired. Sign in again in Settings → AI.";
 let root = "";
-beforeEach(() => { root = mkdtempSync(join(tmpdir(), "omb-kimi-expired-")); });
+beforeEach(() => { root = mkdtempSync(join(tmpdir(), "fr-kimi-expired-")); });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 const emptyTurn = () => ({

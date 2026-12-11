@@ -22,7 +22,7 @@ export async function bundleCompanion(outdir = join(root, "dist-companion")) {
     // are absent. Do not embed the build host's native modules in a release.
     external: ["bufferutil", "utf-8-validate"],
     banner: {
-      js: 'import { createRequire as __ombCreateRequire } from "node:module";\nconst require = __ombCreateRequire(import.meta.url);',
+      js: 'import { createRequire as __frCreateRequire } from "node:module";\nconst require = __frCreateRequire(import.meta.url);',
     },
   });
   writeFileSync(join(outdir, "package.json"), '{"type":"module"}\n');

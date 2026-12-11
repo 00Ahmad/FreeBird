@@ -2,7 +2,7 @@
 // - The page's address is its stable link, /api/published-pages/<id>/. It answers only the owner: a request the sign-in
 //   gate vouches for (an admin session, or this computer's own app), or a browser holding the page's own cookie.
 // - That cookie comes from a one-time code. The owner's app asks for one (POST .../open) and opens the stable link with
-//   `?omb_page_code=` in a browser; the code is spent on first use, two minutes at most, and the answer moves the browser to the
+//   `?fr_page_code=` in a browser; the code is spent on first use, two minutes at most, and the answer moves the browser to the
 //   link without it. The cookie is HttpOnly, scoped to that page's path, and answers only while the page is still
 //   owner-only and the session that asked for it is still signed in.
 // - The page runs in an opaque-origin sandbox, which sends no cookie with its own files, so its relative URLs resolve to
@@ -21,9 +21,9 @@ import type { PublishedPageFiles } from "./owner-files.ts";
 
 export const OWNER_PAGE_FILES_PREFIX = "/api/owner-page-files/";
 export const OWNER_PAGE_PREFIX = "/api/published-pages/";
-export const OWNER_PAGE_COOKIE = "omb_owner_page";
+export const OWNER_PAGE_COOKIE = "fr_owner_page";
 /** The one-time code's query name: one a page is unlikely to use for itself. */
-export const OWNER_PAGE_CODE = "omb_page_code";
+export const OWNER_PAGE_CODE = "fr_page_code";
 const OWNER_PAGE_PATH = /^\/api\/published-pages\/([a-z0-9]{20,63})(\/.*)?$/;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const DAY_MS = 24 * 60 * 60_000;

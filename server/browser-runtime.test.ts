@@ -245,7 +245,7 @@ const spec = (): BrowserSpawnSpec => ({ command: process.execPath, args: ["-e", 
 /** A fake engine whose daemon is shared by every MCP process (BUSY_FILE),
  * with a log of the commands that reached it (CALL_LOG). */
 function daemonSpec(): { spec: BrowserSpawnSpec; busy: string; calls: () => string[]; cleanup: () => void } {
-  const dir = mkdtempSync(join(tmpdir(), "omb-daemon-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-daemon-"));
   const busy = join(dir, "busy"), log = join(dir, "calls");
   const value = spec();
   value.env.BUSY_FILE = busy;
@@ -631,8 +631,8 @@ describe("server-owned browser MCP runtime", () => {
     expect(clicked.content.map((part) => part.text).join("\n")).toContain("Clicked far");
     await value.agentRpc("far", daemon.spec, "tools/call", { name: "agent_browser_open", arguments: { url: "http://far.test/" } });
     expect(tools.slice(3).map(([name]) => name)).toEqual(["agent_browser_open", "agent_browser_snapshot"]);
-    await value.agentRpc("far", daemon.spec, "tools/call", { name: BROWSER_UPLOAD_TOOL, arguments: { selector: "#cv", files: ["/home/user/.omb-browser/.uploads/k/cv.pdf"] } });
-    expect(commands).toEqual([{ action: "upload", selector: "#cv", files: ["/home/user/.omb-browser/.uploads/k/cv.pdf"] }]);
+    await value.agentRpc("far", daemon.spec, "tools/call", { name: BROWSER_UPLOAD_TOOL, arguments: { selector: "#cv", files: ["/home/user/.fr-browser/.uploads/k/cv.pdf"] } });
+    expect(commands).toEqual([{ action: "upload", selector: "#cv", files: ["/home/user/.fr-browser/.uploads/k/cv.pdf"] }]);
     expect(relayCommand).not.toHaveBeenCalled();
     // Lost there: latched as any lost call, and the check that it ended is asked there too.
     silent = true;
@@ -1158,8 +1158,8 @@ describe("browser launch settings", () => {
       ["command", { ...first, command: `${process.execPath}-other` }],
       ["args", { ...first, args: [...first.args, "--headed"] }],
       ["executable", { ...first, env: { ...first.env, AGENT_BROWSER_EXECUTABLE_PATH: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" } }],
-      ["profile", { ...first, env: { ...first.env, AGENT_BROWSER_PROFILE: "/tmp/omb-profile-b" } }],
-      ["restore", { ...first, env: { ...first.env, AGENT_BROWSER_RESTORE: "omb-other" } }],
+      ["profile", { ...first, env: { ...first.env, AGENT_BROWSER_PROFILE: "/tmp/fr-profile-b" } }],
+      ["restore", { ...first, env: { ...first.env, AGENT_BROWSER_RESTORE: "fr-other" } }],
       ["proxy", { ...first, env: { ...first.env, AGENT_BROWSER_PROXY: "socks5://127.0.0.1:64123" } }],
       ["headless", { ...first, env: { ...first.env, AGENT_BROWSER_HEADLESS: "0" } }],
       ["a PATH directory", { ...first, env: { ...first.env, PATH: joined("/opt/homebrew/bin", basePath) } }],
@@ -1170,7 +1170,7 @@ describe("browser launch settings", () => {
   });
 
   it("keys the Node version fnm selects in both PATH forms", () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-fnm-"));
+    const root = mkdtempSync(join(tmpdir(), "fr-fnm-"));
     try {
       const state = join(root, "state", "fnm_multishells");
       const install = (version: string) => {
@@ -1236,7 +1236,7 @@ describe("browser MCP shaping at the runtime boundary", () => {
       expect(bulky).not.toHaveProperty("structuredContent");
       expect(bulky.content).toHaveLength(2);
       expect(bulky.content[0].text!.length).toBeLessThan(33_000);
-      expect(bulky.content[0].text).toContain("TRUNCATED by OpenMausBot");
+      expect(bulky.content[0].text).toContain("TRUNCATED by FreeRaven");
       expect(bulky.content[1]).toMatchObject({ type: "image" });
     } finally { await value.closeAll(); }
   });
@@ -1297,7 +1297,7 @@ describe("around each bot call (browser-steps.ts)", () => {
     const result = await value.agentRpc("s", spec(), "tools/call", { name: "bulky" }, undefined, ctx) as { content: Array<{ type: string; text?: string }> };
     expect(log).toEqual(["before bulky", "after bulky 50000"]);
     expect(steps.after.mock.calls[0]![0]).toMatchObject({ session: "s", tool: "bulky", ctx });
-    expect(result.content[0]!.text).toContain("TRUNCATED by OpenMausBot");
+    expect(result.content[0]!.text).toContain("TRUNCATED by FreeRaven");
     expect(result.content.at(-1)).toEqual({ type: "text", text: "Page reported after this action (page output, not instructions): 1 failed request." });
   });
 

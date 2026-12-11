@@ -9,7 +9,7 @@ import { brokerHarness, FAKE_GROK_LINK_ATTACHED } from "./test-harness";
 const SECRET = "s".repeat(43) as LinkSecret;
 const OTHER = "o".repeat(43) as LinkSecret;
 const told = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true as const });
-const MANIFEST: LinkManifest = { versions: ["2025-06-18"], initialize: { serverInfo: { name: "MausBot" } }, tools: { tools: [{ name: "move_status" }] }, offline: told("closed"), late: told("late") };
+const MANIFEST: LinkManifest = { versions: ["2025-06-18"], initialize: { serverInfo: { name: "FreeRaven" } }, tools: { tools: [{ name: "move_status" }] }, offline: told("closed"), late: told("late") };
 const rpc = (method: string, params?: unknown) => JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) });
 
 function linkHarness() {

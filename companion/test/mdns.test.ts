@@ -27,15 +27,15 @@ import {
 
 const service: ServiceInfo = {
   name: "Milind's computer",
-  type: "_openmausbot._tcp",
+  type: "_freeraven._tcp",
   port: 8800,
-  host: "openmausbot-1a2b3c4d.local",
+  host: "freeraven-1a2b3c4d.local",
   addresses: ["192.168.1.42"],
   txt: ["v=1", "name=Milind's computer"],
 };
 
-const INSTANCE = "Milind's computer._openmausbot._tcp.local";
-const SERVICE_NAME = "_openmausbot._tcp.local";
+const INSTANCE = "Milind's computer._freeraven._tcp.local";
+const SERVICE_NAME = "_freeraven._tcp.local";
 
 function query(name: string, type: number, opts: { id?: number; unicast?: boolean } = {}): Buffer {
   const header = Buffer.alloc(12);
@@ -240,13 +240,13 @@ describe("naming", () => {
     expect(dnsLabel("x".repeat(200)).length).toBeLessThanOrEqual(63);
     expect(Buffer.byteLength(dnsLabel("é".repeat(60)), "utf8")).toBeLessThanOrEqual(63);
     expect(dnsLabel("a".repeat(60) + "\u{1F600}")).toBe("a".repeat(60));
-    expect(dnsLabel("")).toBe("OpenMausBot");
-    expect(dnsLabel("   ")).toBe("OpenMausBot");
+    expect(dnsLabel("")).toBe("FreeRaven");
+    expect(dnsLabel("   ")).toBe("FreeRaven");
   });
 
   it("claims a host name the system responder will not fight us for", () => {
     const name = defaultHostName("Milinds-MacBook-Pro");
-    expect(name).toMatch(/^openmausbot-[0-9a-f]{8}\.local$/);
+    expect(name).toMatch(/^freeraven-[0-9a-f]{8}\.local$/);
     expect(defaultHostName("Milinds-MacBook-Pro")).toBe(name);
     expect(defaultHostName("another-machine")).not.toBe(name);
     expect(name).not.toContain("Milinds-MacBook-Pro");

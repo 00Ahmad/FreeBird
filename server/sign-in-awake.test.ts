@@ -104,7 +104,7 @@ describe("an engine sign-in on a Cloud home", () => {
   const written = () => [existsSync(join(home, SIGN_IN_TRACE_FILE)) ? readFileSync(join(home, SIGN_IN_TRACE_FILE), "utf8") : "", ...lines, JSON.stringify(trace.summary())].join("\n");
 
   beforeEach(() => {
-    home = mkdtempSync(join(tmpdir(), "omb-sign-in-awake-"));
+    home = mkdtempSync(join(tmpdir(), "fr-sign-in-awake-"));
     clock = 1_800_000_000_000;
     lines = [];
     trace = createSignInTrace({ dataDir: home, log: (line) => lines.push(line) });

@@ -7,14 +7,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 it("wakes the same bot in the same conversation at its time with no human action, and Cancel stops another", async () => {
-  const folder = mkdtempSync(join(tmpdir(), "omb-check-backs-"));
+  const folder = mkdtempSync(join(tmpdir(), "fr-check-backs-"));
   const gate = join(folder, "finish");
   // The check-backs' clock moves on a minute once the turn has ended (server/testing/check-back-clock-hooks.mjs), not the wall clock.
-  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate, FAKE_CLAUDE_VERSION: "2.0.76", OMB_TEST_CHECK_BACK_CLOCK: "1" });
+  const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate, FAKE_CLAUDE_VERSION: "2.0.76", FR_TEST_CHECK_BACK_CLOCK: "1" });
   const evidence: unknown[] = [];
   const api = async (method: string, path: string, body?: unknown, expected = 200, token?: string) => {
     const response = await fetch(fixture.info.url + path, {
@@ -36,7 +36,7 @@ it("wakes the same bot in the same conversation at its time with no human action
   const turnToken = async () => {
     let token = "";
     await expect.poll(() => {
-      try { token = dump().mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN; } catch { return false; }
+      try { token = dump().mcpConfig.mcpServers.agents.env.FR_COMMS_TOKEN; } catch { return false; }
       return Boolean(token);
     }, { timeout: 15_000 }).toBe(true);
     return token;
@@ -47,7 +47,7 @@ it("wakes the same bot in the same conversation at its time with no human action
     const transcript = async (): Promise<any[]> => (await api("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).messages;
     const lines = async () => (await transcript()).filter((m) => m.checkBack).map((m) => m.checkBack);
 
-    await runControlOmb(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Merge it, then check CI in a minute", "--url", fixture.info.url]);
+    await runControlFr(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Merge it, then check CI in a minute", "--url", fixture.info.url]);
     const asked = await turnToken();
     const made = await api("POST", "/api/internal/check-backs", { when: "in 1 minute", note: "see if CI passed" }, 201, asked);
     expect(made.text).toMatch(/check-back id [\w-]+/);
@@ -110,8 +110,8 @@ it("sets a check-back through the real tool call on a bot at Ask, with no card a
     expect(made.status).toBe(201);
     const bot = made.body.bot;
     expect((await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" })).status).toBe(200);
-    await runControlOmb(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Chase the client in two hours if they haven't replied", "--url", fixture.info.url]);
-    await runControlOmb(["wait", "--bot", bot.id, "--timeout", "60", "--url", fixture.info.url]);
+    await runControlFr(["send", "--bot", bot.id, "--task", bot.threadId, "--text", "Chase the client in two hours if they haven't replied", "--url", fixture.info.url]);
+    await runControlFr(["wait", "--bot", bot.id, "--timeout", "60", "--url", fixture.info.url]);
     const rows = (await api("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).body.messages as any[];
     expect(rows.filter((m) => m.checkBack).map((m) => m.checkBack)).toMatchObject([{ status: "pending", note: "see if the client replied" }]);
     expect(rows.filter((m) => m.kind === "options" || m.card)).toEqual([]);

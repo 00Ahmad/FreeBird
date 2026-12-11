@@ -894,7 +894,7 @@ export class LiveCallController {
     const socket = call.socket;
     if (!socket || socket.readyState !== SOCKET_OPEN || call.state.status === "ended") return false;
     try {
-      socket.send(JSON.stringify({ ...event, event_id: `omb_${++call.eventCounter}` }));
+      socket.send(JSON.stringify({ ...event, event_id: `fr_${++call.eventCounter}` }));
       return true;
     } catch {
       return false;

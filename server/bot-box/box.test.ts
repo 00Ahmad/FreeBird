@@ -16,16 +16,16 @@ import { waitForExit } from "../procs.ts";
 const bridge = { socat: "/usr/bin/socat", bridgeScript: "/app/dist-server/bot-box/box-bridge.js", node: "/usr/local/bin/node" };
 
 describe("BoxRunner.wrap", () => {
-  const setup = { dataDir: "/data/.openmausbot", home: "/data", codeRoots: ["/app"], engineRoots: engineInstallRoots("/data/.openmausbot"), bridges: [{ name: "egress", port: BOX_EGRESS_PORT, socket: "/data/.openmausbot/box/egress.sock" }, { name: "harness", port: 8799, socket: "/data/.openmausbot/box/harness.sock" }] };
+  const setup = { dataDir: "/data/.freeraven", home: "/data", codeRoots: ["/app"], engineRoots: engineInstallRoots("/data/.freeraven"), bridges: [{ name: "egress", port: BOX_EGRESS_PORT, socket: "/data/.freeraven/box/egress.sock" }, { name: "harness", port: 8799, socket: "/data/.freeraven/box/harness.sock" }] };
 
   // An engine installed in the app's npm prefix: the absolute path the driver resolved, or the bare name looked up on the
   // PATH it was handed (the prefix's bin first), both read through the bin link's relative target.
-  it.skipIf(process.platform === "win32")("an engine OpenMausBot installed runs inside: its path, the bin folder on PATH and the package the link points at are there, read-only", () => {
+  it.skipIf(process.platform === "win32")("an engine FreeRaven installed runs inside: its path, the bin folder on PATH and the package the link points at are there, read-only", () => {
     const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge, setup, denyEnv: new Set() });
     const bin = join(npmEnginesPrefix(setup.dataDir), "bin");
     const target = join(bin, "..", "lib", "node_modules", "opencode-ai", "bin", "opencode.exe");
     for (const command of [join(bin, "opencode"), "opencode"]) {
-      const wrapped = runner.wrap({ command, args: ["acp"], cwd: "/data/.openmausbot/task-workspaces/b1/t1", env: { PATH: `${bin}:/usr/local/bin:/usr/bin`, HOME: "/data" } });
+      const wrapped = runner.wrap({ command, args: ["acp"], cwd: "/data/.freeraven/task-workspaces/b1/t1", env: { PATH: `${bin}:/usr/local/bin:/usr/bin`, HOME: "/data" } });
       const inner = wrapped.args.slice(wrapped.args.indexOf("--") + 1);
       expect(inner.slice(-2)).toEqual([command, "acp"]);
       expect(wrapped.env.PATH!.split(":")[0]).toBe(bin);
@@ -39,8 +39,8 @@ describe("BoxRunner.wrap", () => {
   it("runs the engine under bwrap with the plan, the allow-listed environment and the proxy pointed at the gate", () => {
     const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge, setup, denyEnv: new Set(["COMPOSIO_API_KEY"]) });
     const wrapped = runner.wrap({
-      command: "/usr/local/bin/claude", args: ["-p", "--output-format", "stream-json"], cwd: "/data/.openmausbot/task-workspaces/b1/t1",
-      env: { PATH: "/usr/bin", HOME: "/data", ANTHROPIC_API_KEY: "k", COMPOSIO_API_KEY: "c", OMB_CLOUD_BOOTSTRAP_SECRET: "s", RANDOM_SECRET: "r" },
+      command: "/usr/local/bin/claude", args: ["-p", "--output-format", "stream-json"], cwd: "/data/.freeraven/task-workspaces/b1/t1",
+      env: { PATH: "/usr/bin", HOME: "/data", ANTHROPIC_API_KEY: "k", COMPOSIO_API_KEY: "c", FR_CLOUD_BOOTSTRAP_SECRET: "s", RANDOM_SECRET: "r" },
     });
     expect(wrapped.command).toBe("/usr/bin/bwrap");
     expect(wrapped.args.slice(0, 3)).toEqual(["--ro-bind", "/usr", "/usr"]);
@@ -56,7 +56,7 @@ describe("BoxRunner.wrap", () => {
   });
 
   it("makes the uploads folder of a turn in its bot's own folder before the box starts, so a later turn's upload shows in a running box", () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-box-uploads-"));
+    const dataDir = mkdtempSync(join(tmpdir(), "fr-box-uploads-"));
     try {
       const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge, setup: { ...setup, dataDir }, denyEnv: new Set() });
       runner.wrap({ command: "/usr/local/bin/claude", args: [], cwd: join(dataDir, "workspaces", "b1"), botId: "b1", conversationFolder: join(dataDir, "task-workspaces", "b1", "t1"), env: { PATH: "/usr/bin" } });
@@ -88,11 +88,11 @@ describe("BoxRunner.wrap", () => {
   // The box's paths are POSIX paths inside it, which Windows' path module would write with drive letters and backslashes.
   it.skipIf(process.platform === "win32")("a relay is bound in and dialed by the Node bridge, even where socat bridges the gates; a shared-network box has none", () => {
     const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge, setup, denyEnv: new Set() });
-    const relay = "/data/.openmausbot/box/relay-ab12.sock";
-    const wrapped = runner.wrap({ command: "/data/.openmausbot/tools/agy", args: ["--uid="], env: { PATH: "/usr/bin" }, relay });
-    expect(wrapped.args.join(" ")).toContain(`--bind ${relay} /run/omb/relay.sock`);
+    const relay = "/data/.freeraven/box/relay-ab12.sock";
+    const wrapped = runner.wrap({ command: "/data/.freeraven/tools/agy", args: ["--uid="], env: { PATH: "/usr/bin" }, relay });
+    expect(wrapped.args.join(" ")).toContain(`--bind ${relay} /run/fr/relay.sock`);
     const inner = wrapped.args.slice(wrapped.args.indexOf("--") + 1);
-    expect(inner).toEqual([bridge.node, bridge.bridgeScript, "--bridge=3128=/run/omb/egress.sock", "--bridge=8799=/run/omb/harness.sock", "--relay=/run/omb/relay.sock", "--", "/data/.openmausbot/tools/agy", "--uid="]);
+    expect(inner).toEqual([bridge.node, bridge.bridgeScript, "--bridge=3128=/run/fr/egress.sock", "--bridge=8799=/run/fr/harness.sock", "--relay=/run/fr/relay.sock", "--", "/data/.freeraven/tools/agy", "--uid="]);
     const shared = runner.wrap({ command: "/opt/chrome", args: [], env: {}, net: "shared", relay });
     expect(shared.args).not.toContain(relay);
     expect(shared.args.slice(shared.args.indexOf("--") + 1)).toEqual(["/opt/chrome"]);
@@ -119,16 +119,16 @@ describe("BoxRunner.wrap", () => {
 
   it("the env-all mutation hands over the whole environment (so the self-check can prove the allow-list)", () => {
     const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge, setup: { ...setup, mutate: new Set(["env-all" as const]) }, denyEnv: new Set() });
-    expect(runner.wrap({ command: "x", args: [], env: { OMB_CLOUD_BOOTSTRAP_SECRET: "s", EMPTY: undefined } }).env).toMatchObject({ OMB_CLOUD_BOOTSTRAP_SECRET: "s" });
+    expect(runner.wrap({ command: "x", args: [], env: { FR_CLOUD_BOOTSTRAP_SECRET: "s", EMPTY: undefined } }).env).toMatchObject({ FR_CLOUD_BOOTSTRAP_SECRET: "s" });
   });
 });
 
 describe("the box's hardening (T0c)", () => {
   it("hands each box the seccomp filter on descriptor 3, and the no-seccomp mutation leaves it out", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-seccomp-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-seccomp-"));
     const file = join(dir, "seccomp.bpf");
     writeFileSync(file, seccompBytes());
-    const setup = { dataDir: "/data/.openmausbot", home: "/data", codeRoots: ["/app"], engineRoots: [], bridges: [] };
+    const setup = { dataDir: "/data/.freeraven", home: "/data", codeRoots: ["/app"], engineRoots: [], bridges: [] };
     const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge, setup, denyEnv: new Set(), seccompFile: file });
     const wrapped = runner.wrap({ command: "/usr/bin/x", args: [], env: {} });
     expect(wrapped.args).toContain("--seccomp");
@@ -150,7 +150,7 @@ describe("the box's hardening (T0c)", () => {
   it("gives the filter file 0600 even when a looser file is already there", () => {
     // writeFileSync's mode applies only when it creates the file, so this is the case that used to slip through.
     if (process.platform === "win32" || !seccompSupported()) return;
-    const dir = mkdtempSync(join(tmpdir(), "omb-seccomp-mode-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-seccomp-mode-"));
     const file = join(dir, "seccomp.bpf");
     writeFileSync(file, "a stale filter");
     chmodSync(file, 0o644);
@@ -178,7 +178,7 @@ describe("BotBox", () => {
     for (const box of boxes.splice(0)) await box.stop();
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
   });
-  const temp = () => { const dir = mkdtempSync(join(tmpdir(), "omb-box-")); dirs.push(dir); return dir; };
+  const temp = () => { const dir = mkdtempSync(join(tmpdir(), "fr-box-")); dirs.push(dir); return dir; };
 
   it("off: wraps nothing and reports why", async () => {
     const box = new BotBox();
@@ -210,12 +210,12 @@ describe("BotBox", () => {
     const wrapped = box.wrap({ command: "/usr/bin/codex", args: ["app-server"], env: { PATH: "/usr/bin" } })!;
     expect(wrapped.command).toBe("/usr/bin/bwrap");
     expect(wrapped.args).toContain(join(dataDir, "box", "harness.sock"));
-    expect(wrapped.args).toContain("/run/omb/harness.sock");
-    expect(wrapped.args).toContain("/run/omb/broker.sock");
+    expect(wrapped.args).toContain("/run/fr/harness.sock");
+    expect(wrapped.args).toContain("/run/fr/broker.sock");
     expect(box.report()).toMatchObject({ box: "bwrap", bridge: "node", boxed: 1, checks: null, broker: { on: true, tokens: 0 } });
     // A key becomes a token bound to this process; releasing it (the process exit) revokes it.
     const keyed = box.wrap({ command: "/usr/local/bin/claude", args: [], cwd: join(dataDir, "task-workspaces", "b1", "t1"), env: { PATH: "/usr/bin", ANTHROPIC_API_KEY: "sk-ant-real", XAI_API_KEY: "xai-real" } })!;
-    expect(keyed.token).toMatch(/^omb_t0_[a-f0-9]{48}$/);
+    expect(keyed.token).toMatch(/^fr_t0_[a-f0-9]{48}$/);
     expect(keyed.env.ANTHROPIC_API_KEY).toBe(keyed.token);
     expect(keyed.env.ANTHROPIC_BASE_URL).toBe(`http://127.0.0.1:18080/b/${keyed.token}/anthropic`);
     expect(JSON.stringify(keyed.env)).not.toContain("sk-ant-real");
@@ -239,7 +239,7 @@ describe("BotBox", () => {
     boxes.push(box);
     const lines: string[] = [];
     const detection = await box.start({
-      dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_BOT_BOX: "required", OMB_SERVER_IMAGE: "1" }, log: (line) => lines.push(line),
+      dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_BOT_BOX: "required", FR_SERVER_IMAGE: "1" }, log: (line) => lines.push(line),
       detect: () => ({ box: "off", reason: "userns-refused", tools: null }),
     });
     expect(detection.box).toBe("off");
@@ -256,14 +256,14 @@ describe("BotBox", () => {
     const box = new BotBox();
     boxes.push(box);
     const lines: string[] = [];
-    await box.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_SERVER_IMAGE: "1" }, log: (line) => lines.push(line), detect: () => ({ box: "off", reason: "userns-refused", tools: null }) });
+    await box.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_SERVER_IMAGE: "1" }, log: (line) => lines.push(line), detect: () => ({ box: "off", reason: "userns-refused", tools: null }) });
     expect(box.refusing()).toBe(false);
     expect(box.wrap({ command: "claude", args: [], env: {} })).toBeNull();
     expect(box.sandboxStatus()).toEqual({ state: "off", reason: "userns-refused", required: false, checks: null });
     expect(lines[0]).toMatch(/^bot box: off \(userns-refused\): bots run beside the server, able to read its settings and keys\. On a server installed with deploy\/install\.sh, run the install command again/);
     const off = new BotBox();
     boxes.push(off);
-    await off.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_IMAGE: "server", OMB_BOT_BOX: "0" }, log: () => {} });
+    await off.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_IMAGE: "server", FR_BOT_BOX: "0" }, log: () => {} });
     expect(off.sandboxStatus()).toEqual({ state: "off", reason: "switched-off", required: false, checks: null });
   });
 
@@ -276,13 +276,13 @@ describe("BotBox", () => {
         detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
       return { box, lines };
     };
-    const warned = await started({ OMB_BOT_BOX: "required", OMB_SERVER_IMAGE: "1" });
+    const warned = await started({ FR_BOT_BOX: "required", FR_SERVER_IMAGE: "1" });
     warned.box.noteChecks({ passed: 30, total: 32, failed: ["hostname-private", "nested-userns-blocked"], at: 1 }, (line) => warned.lines.push(line));
     expect(warned.box.refusing()).toBe(false);
     expect(warned.box.wrap({ command: "/usr/bin/true", args: [], env: { PATH: "/usr/bin" } })?.command).toBe("/usr/bin/bwrap");
     expect(warned.box.sandboxStatus()).toEqual({ state: "on", reason: null, required: true, checks: { passed: 30, total: 32, failed: ["hostname-private", "nested-userns-blocked"], warned: ["hostname-private", "nested-userns-blocked"] } });
 
-    const failed = await started({ OMB_BOT_BOX: "required", OMB_SERVER_IMAGE: "1" });
+    const failed = await started({ FR_BOT_BOX: "required", FR_SERVER_IMAGE: "1" });
     failed.box.noteChecks({ passed: 31, total: 33, failed: ["config-hidden", "nested-userns-blocked"], at: 1 }, (line) => failed.lines.push(line));
     expect(failed.box.refusing()).toBe(true);
     expect(() => failed.box.wrap({ command: "/usr/bin/true", args: [], env: {} })).toThrow(/requires the bots' sandbox, and its self-check failed a check that must pass/);
@@ -290,12 +290,12 @@ describe("BotBox", () => {
     expect(failed.box.sandboxStatus()).toMatchObject({ state: "refusing", reason: "self-check-failed", required: true, checks: { failed: ["config-hidden", "nested-userns-blocked"], warned: ["nested-userns-blocked"] } });
     expect(failed.lines.at(-1)).toBe("bot box: REQUIRED and its self-check failed (config-hidden): every bot's command is refused until the server starts again with a self-check that passes.");
 
-    const silent = await started({ OMB_BOT_BOX: "required", OMB_SERVER_IMAGE: "1" });
+    const silent = await started({ FR_BOT_BOX: "required", FR_SERVER_IMAGE: "1" });
     silent.box.noteChecks({ passed: 0, total: 0, failed: [], at: 1, error: "the probe did not answer within 60000 ms" }, () => {});
     expect(silent.box.refusing()).toBe(true);
 
     // Not required (a server image someone runs by hand): the failure is shown, and bots run as before.
-    const shown = await started({ OMB_SERVER_IMAGE: "1" });
+    const shown = await started({ FR_SERVER_IMAGE: "1" });
     shown.box.noteChecks({ passed: 31, total: 32, failed: ["config-hidden"], at: 1 }, () => {});
     expect(shown.box.refusing()).toBe(false);
     expect(shown.box.sandboxStatus()).toMatchObject({ state: "on", checks: { failed: ["config-hidden"], warned: [] } });
@@ -320,7 +320,7 @@ describe("BotBox", () => {
     const required = new BotBox();
     boxes.push(required);
     const lines: string[] = [];
-    const detection = await required.start({ dataDir: blocked(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_BOT_BOX: "required", OMB_SERVER_IMAGE: "1" }, log: (line) => lines.push(line), detect: () => tools });
+    const detection = await required.start({ dataDir: blocked(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_BOT_BOX: "required", FR_SERVER_IMAGE: "1" }, log: (line) => lines.push(line), detect: () => tools });
     expect(detection).toEqual({ box: "off", reason: "start-failed", tools: null });
     expect(required.enabled()).toBe(false);
     expect(required.refusing()).toBe(true);
@@ -332,14 +332,14 @@ describe("BotBox", () => {
     const image = new BotBox();
     boxes.push(image);
     const imageLines: string[] = [];
-    await image.start({ dataDir: blocked(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_SERVER_IMAGE: "1" }, log: (line) => imageLines.push(line), detect: () => tools });
+    await image.start({ dataDir: blocked(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_SERVER_IMAGE: "1" }, log: (line) => imageLines.push(line), detect: () => tools });
     expect(image.refusing()).toBe(true);
     expect(() => image.wrap({ command: "claude", args: [], env: {} })).toThrow(/could not start: it could not open its gates/);
     expect(image.sandboxStatus()).toEqual({ state: "refusing", reason: "start-failed", required: false, checks: null });
     expect(imageLines[1]).toMatch(/^bot box: found but it could not start \(start-failed\)/);
     // A Cloud home (Team Clouds too) and a desktop that switched the box on: the start fails, so the server never serves
     // a bot unconfined, and the gates it opened are closed again.
-    for (const env of [{ OMB_CLOUD_ROLE: "home" }, { OMB_CLOUD_ROLE: "team" }, { OMB_BOT_BOX: "1" }]) {
+    for (const env of [{ FR_CLOUD_ROLE: "home" }, { FR_CLOUD_ROLE: "team" }, { FR_BOT_BOX: "1" }]) {
       const box = new BotBox();
       boxes.push(box);
       await expect(box.start({ dataDir: blocked(), home: temp(), port: 8799, denyEnv: new Set(), env, log: () => {}, detect: () => tools }), JSON.stringify(env)).rejects.toThrow();
@@ -356,7 +356,7 @@ describe("BotBox", () => {
     expect(box.refusing()).toBe(false);
     const cloud = new BotBox();
     boxes.push(cloud);
-    await cloud.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_CLOUD_ROLE: "home" }, log: () => {}, detect: () => ({ box: "off", reason: "userns-refused", tools: null }) });
+    await cloud.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_CLOUD_ROLE: "home" }, log: () => {}, detect: () => ({ box: "off", reason: "userns-refused", tools: null }) });
     expect(cloud.sandboxStatus()).toBeNull();
     expect(cloud.refusing()).toBe(false);
     expect(cloud.wrap({ command: "claude", args: [], env: {} })).toBeNull();
@@ -365,7 +365,7 @@ describe("BotBox", () => {
   it.skipIf(process.platform === "win32")("required and on: wraps, and the admin sees the self-check", async () => {
     const box = new BotBox();
     boxes.push(box);
-    await box.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_BOT_BOX: "required" }, log: () => {}, detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
+    await box.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_BOT_BOX: "required" }, log: () => {}, detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
     expect(box.refusing()).toBe(false);
     expect(box.hardensServerReads()).toBe(true);
     expect(box.wrap({ command: "/usr/bin/codex", args: [], env: { PATH: "/usr/bin" } })?.command).toBe("/usr/bin/bwrap");
@@ -378,12 +378,12 @@ describe("BotBox", () => {
   it.skipIf(process.platform === "win32")("on a Cloud home the box is on, and the server's own engine reads stay as they were", async () => {
     const cloud = new BotBox();
     boxes.push(cloud);
-    await cloud.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_CLOUD_ROLE: "home" }, log: () => {}, detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
+    await cloud.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_CLOUD_ROLE: "home" }, log: () => {}, detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
     expect(cloud.enabled()).toBe(true);
     expect(cloud.hardensServerReads()).toBe(false);
     const image = new BotBox();
     boxes.push(image);
-    await image.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { OMB_SERVER_IMAGE: "1" }, log: () => {}, detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
+    await image.start({ dataDir: temp(), home: temp(), port: 8799, denyEnv: new Set(), env: { FR_SERVER_IMAGE: "1" }, log: () => {}, detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
     expect(image.hardensServerReads()).toBe(true);
   });
 
@@ -402,7 +402,7 @@ describe("the box a bot's Chrome runs in", () => {
     for (const box of boxes.splice(0)) await box.stop();
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
   });
-  const temp = () => { const dir = mkdtempSync(join(tmpdir(), "omb-box-")); dirs.push(dir); return dir; };
+  const temp = () => { const dir = mkdtempSync(join(tmpdir(), "fr-box-")); dirs.push(dir); return dir; };
 
   it("is no box off a Cloud home, which is what Windows gets", () => {
     expect(new BotBox().browserBox(9, []), "no box off a Cloud home").toBeNull();
@@ -413,7 +413,7 @@ describe("the box a bot's Chrome runs in", () => {
   it.skipIf(process.platform === "win32")("has the host's network and the read-only paths asked for, and none of HOME or the data folder", async () => {
     const box = new BotBox();
     boxes.push(box);
-    const dataDir = join(temp(), "home", ".openmausbot"), home = dirname(dataDir);
+    const dataDir = join(temp(), "home", ".freeraven"), home = dirname(dataDir);
     mkdirSync(dataDir, { recursive: true });
     await box.start({ dataDir, home, port: 8799, denyEnv: new Set(), env: {}, log: () => {}, detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: "/usr/bin/bwrap", socat: null } }) });
     const uploads = join(dataDir, "browser-uploads");
@@ -441,7 +441,7 @@ describe("spawnCli goes through the box", () => {
 
   it.skipIf(process.platform === "win32")("a bot spawn runs under the box's command; other spawns and box: false do not", async () => {
     const { botBox } = await import("./box.ts");
-    const dir = mkdtempSync(join(tmpdir(), "omb-spawn-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-spawn-"));
     dirs.push(dir);
     // A stand-in for bwrap: records its argv, then runs what follows `--`.
     const fakeBwrap = join(dir, "fake-bwrap.sh"), record = join(dir, "argv.txt");
@@ -452,7 +452,7 @@ describe("spawnCli goes through the box", () => {
       // /usr/bin/true stands in for socat: the shell init starts it, waits once, and execs the engine.
       detect: () => ({ box: "bwrap", reason: null, tools: { bwrap: fakeBwrap, socat: "/usr/bin/true" } }),
     });
-    const run = async (owner: "bot" | "openmausbot", box?: false) => {
+    const run = async (owner: "bot" | "freeraven", box?: false) => {
       rmSync(record, { force: true });
       const child = spawnCli("/bin/sh", ["-c", "echo ran"], { stdio: ["pipe", "pipe", "pipe"], env: { PATH: "/usr/bin:/bin", HOME: dir, SECRET_THING: "x" }, box }, owner);
       let out = "";
@@ -464,28 +464,28 @@ describe("spawnCli goes through the box", () => {
     expect(boxed.boxed).toBe(true);
     expect(boxed.out).toBe("ran");
     expect(boxed.argv).toContain("--unshare-net");
-    expect(boxed.argv).toContain("/run/omb/egress.sock");
+    expect(boxed.argv).toContain("/run/fr/egress.sock");
     const engines = npmEnginesPrefix(join(dir, "data"));
-    expect(boxed.argv, "the engines OpenMausBot installed, read-only").toContain(`--ro-bind-try\n${engines}\n${engines}\n`);
-    expect((await run("openmausbot")).boxed).toBe(false);
+    expect(boxed.argv, "the engines FreeRaven installed, read-only").toContain(`--ro-bind-try\n${engines}\n${engines}\n`);
+    expect((await run("freeraven")).boxed).toBe(false);
     expect((await run("bot", false)).boxed).toBe(false);
     expect(botBox.report().boxed).toBe(1);
   });
 
   it.skipIf(process.platform === "win32")("where the box is required and did not start, a bot spawn throws before anything runs; other spawns still run", async () => {
     const { botBox } = await import("./box.ts");
-    const dir = mkdtempSync(join(tmpdir(), "omb-spawn-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-spawn-"));
     dirs.push(dir);
     const marker = join(dir, "ran.txt");
     await botBox.stop();
-    await botBox.start({ dataDir: join(dir, "data"), home: dir, port: 8799, denyEnv: new Set(), env: { OMB_BOT_BOX: "required" }, log: () => {}, detect: () => ({ box: "off", reason: "no-bwrap", tools: null }) });
-    const spawnIt = (owner: "bot" | "openmausbot", box?: false) => spawnCli("/bin/sh", ["-c", `echo ran > ${marker}`], { stdio: ["pipe", "pipe", "pipe"], env: { PATH: "/usr/bin:/bin", HOME: dir }, box }, owner);
+    await botBox.start({ dataDir: join(dir, "data"), home: dir, port: 8799, denyEnv: new Set(), env: { FR_BOT_BOX: "required" }, log: () => {}, detect: () => ({ box: "off", reason: "no-bwrap", tools: null }) });
+    const spawnIt = (owner: "bot" | "freeraven", box?: false) => spawnCli("/bin/sh", ["-c", `echo ran > ${marker}`], { stdio: ["pipe", "pipe", "pipe"], env: { PATH: "/usr/bin:/bin", HOME: dir }, box }, owner);
     expect(() => spawnIt("bot")).toThrow(/bubblewrap is not installed in this server's image\. The bot's command was not run\./);
     expect(existsSync(marker)).toBe(false);
     // A configured server asked into the box is refused too; a spawn of the server's own (a login, a probe) is not.
-    expect(() => spawnCli("/bin/sh", ["-c", `echo ran > ${marker}`], { stdio: ["pipe", "pipe", "pipe"], env: { PATH: "/usr/bin:/bin" }, box: { configured: true } }, "openmausbot")).toThrow(/requires the bots' sandbox/);
+    expect(() => spawnCli("/bin/sh", ["-c", `echo ran > ${marker}`], { stdio: ["pipe", "pipe", "pipe"], env: { PATH: "/usr/bin:/bin" }, box: { configured: true } }, "freeraven")).toThrow(/requires the bots' sandbox/);
     expect(existsSync(marker)).toBe(false);
-    await waitForExit(spawnIt("openmausbot"), 10_000);
+    await waitForExit(spawnIt("freeraven"), 10_000);
     expect(readFileSync(marker, "utf8").trim()).toBe("ran");
     rmSync(marker);
     await waitForExit(spawnIt("bot", false), 10_000);
@@ -497,7 +497,7 @@ describe("spawnCli goes through the box", () => {
 describe("BoxRunner.lend", () => {
   // A plan over the Linux box's POSIX paths, which Windows' path module would join with backslashes.
   it.skipIf(process.platform === "win32")("puts a conversation's lent folders (a memory layer) back read-write in its boxes only, until they are taken back", () => {
-    const dataDir = "/data/.openmausbot";
+    const dataDir = "/data/.freeraven";
     const setup = { dataDir, home: "/data", codeRoots: ["/app"], engineRoots: [], bridges: [{ name: "egress", port: BOX_EGRESS_PORT, socket: `${dataDir}/box/egress.sock` }, { name: "harness", port: 8799, socket: `${dataDir}/box/harness.sock` }] };
     const runner = new BoxRunner({ bwrap: "/usr/bin/bwrap", bridge, setup, denyEnv: new Set() });
     const layer = join(dataDir, "workspaces", "bot-a--member-p_ada");

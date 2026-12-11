@@ -1,4 +1,4 @@
-// The test checks of the thread rows (OMB_THREAD_ROWS_CHECK=1 or trace; docs/design/threads-in-sqlite.md, section 4 (b)):
+// The test checks of the thread rows (FR_THREAD_ROWS_CHECK=1 or trace; docs/design/threads-in-sqlite.md, section 4 (b)):
 //   1. after each flush, the rows equal the file as it is on disk, read and parsed again (never the writer's own strings);
 //   2. a save that names what it changed (upsertThread/upsertThreads) must name every thread it changed: the text built
 //      from the named threads only must equal the whole serialization, as a flipped folder would write it.
@@ -62,9 +62,9 @@ export function checkNamedSave(text: RegistryText<BotRecord, TaskRecord>, bots: 
       problems.push(`thread ${task.threadId} of bot ${bot.id} (${fields.join(", ") || "its text"})${stacks ? fields.map((field) => stacks.get(field) ? `\n    ${field} was set at:\n      ${stacks.get(field)}` : `\n    ${field}: no recorded stack (added or deleted)`).join("") : ""}`);
     }
   });
-  const error = new Error(`thread rows check: a save changed what it did not name: ${problems.join("; ")}. Name the thread in its save (ThreadChange, upsertThread or changedInPlace)${trace ? "" : "; OMB_THREAD_ROWS_CHECK=trace prints the line that made the change"}.`);
+  const error = new Error(`thread rows check: a save changed what it did not name: ${problems.join("; ")}. Name the thread in its save (ThreadChange, upsertThread or changedInPlace)${trace ? "" : "; FR_THREAD_ROWS_CHECK=trace prints the line that made the change"}.`);
   // A deferred save's failure is only logged (save-batch.ts); the test setup fails the test from this list.
-  ((globalThis as { ombThreadRowsCheckFailures?: string[] }).ombThreadRowsCheckFailures ??= []).push(error.message);
+  ((globalThis as { frThreadRowsCheckFailures?: string[] }).frThreadRowsCheckFailures ??= []).push(error.message);
   throw error;
 }
 

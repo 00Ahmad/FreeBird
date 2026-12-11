@@ -327,8 +327,8 @@ function rememberLiveSpawn(child: ChildProcess, line: readonly string[]): void {
 }
 
 /** `bot`: an engine running bots' turns, whose own servers that bot's browser may open on a server host.
- * `openmausbot`: everything else (logins, probes, the browser engine itself). */
-export type CliOwner = "bot" | "openmausbot";
+ * `freeraven`: everything else (logins, probes, the browser engine itself). */
+export type CliOwner = "bot" | "freeraven";
 
 /** The bot box (server/bot-box): a `bot` spawn runs in it where it is on; `box` asks for one for another owner, with more
  * paths or the host's network, and `false` keeps a spawn out of it. */
@@ -410,7 +410,7 @@ export function spawnCli(
   cli: string,
   args: string[],
   opts: CliSpawnOptions,
-  owner: CliOwner = "openmausbot",
+  owner: CliOwner = "freeraven",
 ): ChildProcessByStdio<Writable, Readable, Readable> {
   const resolved = resolveCli(cli, args);
   assertSafeCliArgv(resolved);

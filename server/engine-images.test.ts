@@ -13,7 +13,7 @@ import { removeTempDir } from "./testing/cleanup.ts";
 
 const folders: string[] = [];
 afterAll(async () => { for (const folder of folders) await removeTempDir(folder); });
-const scratch = () => { const dir = mkdtempSync(join(tmpdir(), "omb-engine-images-")); folders.push(dir); return dir; };
+const scratch = () => { const dir = mkdtempSync(join(tmpdir(), "fr-engine-images-")); folders.push(dir); return dir; };
 
 const signedIn = { state: "available" as const, authenticated: true };
 const CODEX_LOGIN: EngineImageFacts = { driverKind: "codex", snapshot: { ...signedIn, billing: "subscription", account: { method: "login" } } };

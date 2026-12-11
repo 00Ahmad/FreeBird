@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 function dataFolder(): string {
-  const baseDir = mkdtempSync(join(tmpdir(), "omb-antigravity-opt-in-"));
+  const baseDir = mkdtempSync(join(tmpdir(), "fr-antigravity-opt-in-"));
   scratch.push(baseDir);
   return baseDir;
 }
@@ -71,10 +71,10 @@ function recordingFetch() {
 }
 
 describe.skipIf(!pinned || WINDOWS)("a computer that has the Classic runtime", () => {
-  it("reads OMB_ANTIGRAVITY_NATIVE_CLI only when it is exactly 1", async () => {
+  it("reads FR_ANTIGRAVITY_NATIVE_CLI only when it is exactly 1", async () => {
     expect((await import("./antigravity-cli-install.ts")).ANTIGRAVITY_CLI_FIRST).toBe(false);
     for (const value of ["0", "true", "yes", ""]) {
-      vi.stubEnv("OMB_ANTIGRAVITY_NATIVE_CLI", value);
+      vi.stubEnv("FR_ANTIGRAVITY_NATIVE_CLI", value);
       vi.resetModules();
       expect((await import("./antigravity-cli-install.ts")).ANTIGRAVITY_CLI_FIRST, value).toBe(false);
     }

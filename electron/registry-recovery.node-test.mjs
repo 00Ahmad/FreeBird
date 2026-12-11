@@ -18,7 +18,7 @@ const html = (url) => decodeURIComponent(url.slice("data:text/html;charset=utf-8
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 function folder(t, stop) {
-  const dir = mkdtempSync(path.join(tmpdir(), "omb-recovery-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "fr-recovery-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   if (stop) writeStop(dir, stop);
   return dir;
@@ -40,7 +40,7 @@ function fakeWindow() {
     showing: (url) => { current = url; },
     /** A navigation to `url`, as a click or a script on whatever page is showing would cause. Returns whether it was prevented. */
     go(url) { let prevented = false; navigate?.({ preventDefault() { prevented = true; } }, url); return prevented; },
-    press(action) { const token = /omb-recovery:\/\/([0-9a-f]{32})\//.exec(html(current))?.[1]; return this.go(`omb-recovery://${token}/${action}`); },
+    press(action) { const token = /fr-recovery:\/\/([0-9a-f]{32})\//.exec(html(current))?.[1]; return this.go(`fr-recovery://${token}/${action}`); },
   };
 }
 
@@ -77,7 +77,7 @@ test("the desktop and the server agree on the file, the exit codes, the variable
 });
 
 function readRegistryStopOf(stop) {
-  const dir = mkdtempSync(path.join(tmpdir(), "omb-recovery-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "fr-recovery-"));
   try { writeStop(dir, stop); return readRegistryStop(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -98,10 +98,10 @@ test("a stop record is read strictly: an id, a known reason, known choices; anyt
 });
 
 test("a link is the page's token, an action, and for a choice one of the four ids", () => {
-  assert.deepEqual(parseRecoveryUrl(`omb-recovery://${TOKEN}/choose/keep-rows`), { token: TOKEN, action: "choose", choice: "keep-rows" });
-  assert.deepEqual(parseRecoveryUrl(`omb-recovery://${TOKEN}/quit`), { token: TOKEN, action: "quit" });
-  assert.deepEqual(parseRecoveryUrl(`omb-recovery://${TOKEN}/retry?x=1`), { token: TOKEN, action: "retry" });
-  for (const bad of ["omb-recovery://choose/keep-rows", `omb-recovery://${TOKEN}/choose/delete-everything`, `omb-recovery://${TOKEN}/choose`, `omb-recovery://${TOKEN}/quit/now`, "https://example.com", null]) {
+  assert.deepEqual(parseRecoveryUrl(`fr-recovery://${TOKEN}/choose/keep-rows`), { token: TOKEN, action: "choose", choice: "keep-rows" });
+  assert.deepEqual(parseRecoveryUrl(`fr-recovery://${TOKEN}/quit`), { token: TOKEN, action: "quit" });
+  assert.deepEqual(parseRecoveryUrl(`fr-recovery://${TOKEN}/retry?x=1`), { token: TOKEN, action: "retry" });
+  for (const bad of ["fr-recovery://choose/keep-rows", `fr-recovery://${TOKEN}/choose/delete-everything`, `fr-recovery://${TOKEN}/choose`, `fr-recovery://${TOKEN}/quit/now`, "https://example.com", null]) {
     assert.equal(parseRecoveryUrl(bad), null, String(bad));
   }
 });
@@ -166,7 +166,7 @@ test("a person can act on it: plain words on the buttons, the loss on each choic
   assert.doesNotMatch(none, /data-choice=/);
   const working = html(buildRecoveryPage({ stop: { id: "a", reason: "db_missing", retry: false, choices: ["before-rows"], detail: "" }, token: TOKEN, logDir: "/logs", state: "working" }, englishText));
   assert.match(working, /Working on it/);
-  assert.doesNotMatch(working, /omb-recovery:\/\//, "nothing to press while a choice is applied");
+  assert.doesNotMatch(working, /fr-recovery:\/\//, "nothing to press while a choice is applied");
 });
 
 test("the page is shown only for a folder whose server this process saw stop in this run", (t) => {
@@ -189,13 +189,13 @@ test("a navigation from any page, with no stop: nothing restarts and no server s
   const f = fixture({ down: false }), w = fakeWindow();
   const dir = folder(t);
   f.controller.show(w.win, dir);
-  assert.equal(w.go("omb-recovery://choose/before-rows"), false, "no handler is even attached to a window that never showed the page");
+  assert.equal(w.go("fr-recovery://choose/before-rows"), false, "no handler is even attached to a window that never showed the page");
   f.start(dir, REGISTRY_STOP_EXIT_CODE);
   writeStop(dir, olderCopy);
   f.start(dir, REGISTRY_STOP_EXIT_CODE);
   f.controller.show(w.win, dir);
   w.showing("http://127.0.0.1:8799/"); // the app's own page is showing again
-  for (const url of ["omb-recovery://choose/before-rows", `omb-recovery://${TOKEN}/choose/keep-rows`, `omb-recovery://${TOKEN}/retry`]) {
+  for (const url of ["fr-recovery://choose/before-rows", `fr-recovery://${TOKEN}/choose/keep-rows`, `fr-recovery://${TOKEN}/retry`]) {
     assert.equal(w.go(url), true, "the scheme is never navigated to");
   }
   await settle();
@@ -210,11 +210,11 @@ test("a press is refused unless it carries this page's token, from this page, fo
   f.controller.show(w.win, dir);
   const refused = async (why, act) => { const before = f.starts.length; act(); await settle(); await settle(); assert.equal(f.starts.length, before, why); assert.match(f.logs.at(-1), /a press was ignored/, why); };
   await refused("a choice that was not offered", () => w.press("choose/take-inline"));
-  await refused("another token", () => w.go(`omb-recovery://${TOKEN}/choose/restore-copy`));
+  await refused("another token", () => w.go(`fr-recovery://${TOKEN}/choose/restore-copy`));
   await refused("retry on a stop that needs a choice", () => w.press("retry"));
   const page = w.loads.at(-1);
   w.showing(`${page}#`);
-  await refused("not the page this window was given", () => w.go(`omb-recovery://${/omb-recovery:\/\/([0-9a-f]{32})\//.exec(html(page))[1]}/choose/restore-copy`));
+  await refused("not the page this window was given", () => w.go(`fr-recovery://${/fr-recovery:\/\/([0-9a-f]{32})\//.exec(html(page))[1]}/choose/restore-copy`));
   w.showing(page);
   f.state.down = false;
   await refused("a server is running", () => w.press("choose/restore-copy"));
@@ -274,7 +274,7 @@ test("a press shows that it was taken, starts the server once with the choice an
   f.onStart = () => { f.start(dir, undefined); return true; };
   assert.equal(w.press("choose/keep-rows"), true);
   assert.match(html(w.loads.at(-1)), /Working on it/, "feedback at once");
-  w.go(`omb-recovery://${TOKEN}/choose/keep-rows`);
+  w.go(`fr-recovery://${TOKEN}/choose/keep-rows`);
   await settle(); await settle();
   assert.equal(f.starts.length, 2, "a second press while it works starts nothing more");
   assert.deepEqual(f.starts.at(-1), { dir, env: { PATH: "/bin", [REGISTRY_RECOVERY_ENV]: "keep-rows:0123456789abcdef" } });

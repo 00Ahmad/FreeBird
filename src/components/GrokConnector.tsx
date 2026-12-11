@@ -67,7 +67,7 @@ export function GrokConnectorPart() {
   }, [local]);
 
   if (!local) return (
-    <SettingsGroup label={t("grokMove.connector.group")} block="mausbot-mcp"><SettingsRows><div data-import-section="grok-connector" className="contents">
+    <SettingsGroup label={t("grokMove.connector.group")} block="freeraven-mcp"><SettingsRows><div data-import-section="grok-connector" className="contents">
       <SettingRow title={t("grokMove.connector.title")} subtitle={t("grokMove.connector.off")} leading={<SettingsMark><Plug size={18} /></SettingsMark>}
         inert={t("grokMove.connector.thisComputer")} inertText={t("grokMove.connector.thisComputer")}>
         <button type="button" className="ui-button" tabIndex={-1}>{t("grokMove.connect.start")}</button>
@@ -85,7 +85,7 @@ export function GrokConnectorPart() {
   const turnOff = () => void grokConnector("DELETE").then(setConnector, () => {});
 
   return (
-    <SettingsGroup label={t("grokMove.connector.group")} block="mausbot-mcp"><SettingsRows><div data-import-section="grok-connector" className="flex flex-col">
+    <SettingsGroup label={t("grokMove.connector.group")} block="freeraven-mcp"><SettingsRows><div data-import-section="grok-connector" className="flex flex-col">
       <SettingRow title={t("grokMove.connector.title")} subtitle={t(url ? grokReachLine(connector.reach) : "grokMove.connector.off")}
         leading={<SettingsMark><Plug size={18} /></SettingsMark>}
         message={failed ? <span role="alert" className="text-danger">{t("grokMove.connect.failed")}</span> : undefined}>

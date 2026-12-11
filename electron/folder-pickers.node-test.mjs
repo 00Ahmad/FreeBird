@@ -36,7 +36,7 @@ test("cancelling the skill folder picker returns null", async (t) => {
 });
 
 test("a selected skill folder returns its relative files and skipped entries", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "omb-skill-picker-"));
+  const root = await mkdtemp(join(tmpdir(), "fr-skill-picker-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "references"));
   await mkdir(join(root, ".git"));

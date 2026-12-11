@@ -120,7 +120,7 @@ describe("runCodexBackgroundRoute", () => {
 
 describe("codexBackgroundProviderArgs", () => {
   let home: string;
-  beforeEach(() => { home = mkdtempSync(join(tmpdir(), "omb-codex-provider-test-")); });
+  beforeEach(() => { home = mkdtempSync(join(tmpdir(), "fr-codex-provider-test-")); });
   afterEach(async () => { await removeTempDir(home); });
 
   const argsFor = (toml: string, model = "mygw::glm-5", file = "config.toml") => {
@@ -145,12 +145,12 @@ describe("codexBackgroundProviderArgs", () => {
       'model_providers.mygw.wire_api="responses"',
       "model_providers.mygw.request_max_retries=2",
       'model_providers.mygw.query_params=[ "a", "b", ]',
-      'model_providers.mygw.env_http_headers.X-Team="OPENMAUSBOT_CODEX_MYGW_HEADER_1"',
-      'model_providers.mygw.env_key="OPENMAUSBOT_CODEX_MYGW_TOKEN"',
+      'model_providers.mygw.env_http_headers.X-Team="FREERAVEN_CODEX_MYGW_HEADER_1"',
+      'model_providers.mygw.env_key="FREERAVEN_CODEX_MYGW_TOKEN"',
     ]);
     expect(args.join(" ")).not.toMatch(/secret|other\.example|mine-mcp/);
-    expect(env.OPENMAUSBOT_CODEX_MYGW_TOKEN).toBe("sk-gateway-secret");
-    expect(env.OPENMAUSBOT_CODEX_MYGW_HEADER_1).toBe("team-secret");
+    expect(env.FREERAVEN_CODEX_MYGW_TOKEN).toBe("sk-gateway-secret");
+    expect(env.FREERAVEN_CODEX_MYGW_HEADER_1).toBe("team-secret");
   });
 
   it("reads inline and dotted provider tables, and a profile file's", () => {
@@ -172,17 +172,17 @@ describe("codexBackgroundProviderArgs", () => {
     ].join("\n"));
     expect(headers.overrides).toEqual([
       'model_providers.mygw.base_url="https://gw.example/v1"',
-      'model_providers.mygw.env_http_headers.Authorization="OPENMAUSBOT_CODEX_MYGW_HEADER_1"',
-      'model_providers.mygw.env_http_headers.X-Team="OPENMAUSBOT_CODEX_MYGW_HEADER_2"',
+      'model_providers.mygw.env_http_headers.Authorization="FREERAVEN_CODEX_MYGW_HEADER_1"',
+      'model_providers.mygw.env_http_headers.X-Team="FREERAVEN_CODEX_MYGW_HEADER_2"',
     ]);
     expect(headers.args.join(" ")).not.toContain("secret");
-    expect(headers.env.OPENMAUSBOT_CODEX_MYGW_HEADER_1).toBe("Bearer sk-inline-secret");
-    expect(headers.env.OPENMAUSBOT_CODEX_MYGW_HEADER_2).toBe("team, {secret}");
+    expect(headers.env.FREERAVEN_CODEX_MYGW_HEADER_1).toBe("Bearer sk-inline-secret");
+    expect(headers.env.FREERAVEN_CODEX_MYGW_HEADER_2).toBe("team, {secret}");
 
     const provider = argsFor('[model_providers]\nmygw = { base_url = "https://gw.example/v1", experimental_bearer_token = "sk-inline-token" }\n');
-    expect(provider.overrides).toEqual(['model_providers.mygw.base_url="https://gw.example/v1"', 'model_providers.mygw.env_key="OPENMAUSBOT_CODEX_MYGW_TOKEN"']);
+    expect(provider.overrides).toEqual(['model_providers.mygw.base_url="https://gw.example/v1"', 'model_providers.mygw.env_key="FREERAVEN_CODEX_MYGW_TOKEN"']);
     expect(provider.args.join(" ")).not.toContain("sk-inline-token");
-    expect(provider.env.OPENMAUSBOT_CODEX_MYGW_TOKEN).toBe("sk-inline-token");
+    expect(provider.env.FREERAVEN_CODEX_MYGW_TOKEN).toBe("sk-inline-token");
   });
 
   it("leaves out a header it cannot read as a string, and an inline table it cannot parse, rather than copy either into argv", () => {
@@ -247,8 +247,8 @@ describe("Codex generateMemoryText (fake CLI)", () => {
         HOME: scratch,
         CODEX_HOME: join(scratch, ".codex"),
         FAKE_CODEX_TEXT_LOG: log,
-        ...(managed ? { OPENMAUSBOT_COMPANY_API_KEY: "synthetic-company-fixture" } : {}),
-        ...(endpoint ? { OPENMAUSBOT_CODEX_API_KEY: "synthetic-endpoint-key" } : {}),
+        ...(managed ? { FREERAVEN_COMPANY_API_KEY: "synthetic-company-fixture" } : {}),
+        ...(endpoint ? { FREERAVEN_CODEX_API_KEY: "synthetic-endpoint-key" } : {}),
         ...environment,
       },
       enabled: true,
@@ -264,7 +264,7 @@ describe("Codex generateMemoryText (fake CLI)", () => {
 
   beforeEach(() => {
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-codex-bg-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-codex-bg-test-"));
     log = join(scratch, "exec.jsonl");
     mkdirSync(join(scratch, ".codex"), { recursive: true });
   });
@@ -301,7 +301,7 @@ describe("Codex generateMemoryText (fake CLI)", () => {
     const folder = call!.argv[call!.argv.indexOf("--cd") + 1]!;
     expect(realpathSync.native(dirname(folder))).toBe(realpathSync.native(dirname(call!.cwd)));
     expect(basename(folder)).toBe(basename(call!.cwd));
-    expect(basename(folder)).toMatch(/^omb-codex-background-/);
+    expect(basename(folder)).toMatch(/^fr-codex-background-/);
     expect(call!.cwd).not.toBe(scratch);
     expect(existsSync(call!.cwd)).toBe(false);
     expect(call!.env.CODEX_HOME).toBe(join(scratch, ".codex"));
@@ -320,13 +320,13 @@ describe("Codex generateMemoryText (fake CLI)", () => {
     const codex = await create({}, false, true);
     await codex.generateMemoryText!("hello");
     const [call] = calls();
-    expect(call!.argv).toContain('model_provider="openmaus_endpoint"');
-    expect(call!.argv).toContain('model_providers.openmaus_endpoint.base_url="https://gateway.example/v1"');
+    expect(call!.argv).toContain('model_provider="freeraven_endpoint"');
+    expect(call!.argv).toContain('model_providers.freeraven_endpoint.base_url="https://gateway.example/v1"');
     expect(modelsRun()).toEqual(["gateway-model"]);
-    expect(call!.env.OPENMAUSBOT_CODEX_API_KEY).toBe("synthetic-endpoint-key");
+    expect(call!.env.FREERAVEN_CODEX_API_KEY).toBe("synthetic-endpoint-key");
     expect(JSON.stringify(call!.argv)).not.toContain("synthetic-endpoint-key");
     await codex.dispose();
-    const keyless = await create({ OPENMAUSBOT_CODEX_API_KEY: "" }, false, true);
+    const keyless = await create({ FREERAVEN_CODEX_API_KEY: "" }, false, true);
     await expect(keyless.generateMemoryText!("hello")).rejects.toThrow(/Direct API key/);
   });
 
@@ -335,10 +335,10 @@ describe("Codex generateMemoryText (fake CLI)", () => {
     await codex.generateMemoryText!("hello");
     const [call] = calls();
     expect(call!.argv[call!.argv.indexOf("--model") + 1]).toBe("gpt-6-luna");
-    expect(call!.argv).toContain('model_provider="openmaus_company"');
-    expect(call!.env.OPENMAUSBOT_COMPANY_API_KEY).toBe("synthetic-company-fixture");
+    expect(call!.argv).toContain('model_provider="freeraven_company"');
+    expect(call!.env.FREERAVEN_COMPANY_API_KEY).toBe("synthetic-company-fixture");
     await codex.dispose();
-    const keyless = await create({ OPENMAUSBOT_COMPANY_API_KEY: "" }, true);
+    const keyless = await create({ FREERAVEN_COMPANY_API_KEY: "" }, true);
     await expect(keyless.generateMemoryText!("hello")).rejects.toThrow(/Company model access is unavailable/);
   });
 

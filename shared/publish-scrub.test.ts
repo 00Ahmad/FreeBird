@@ -21,7 +21,7 @@ describe("scrubText", () => {
   it("removes the shapes from the submissions that leaked", () => {
     const leaked = [
       "Work in /Users/arjunmehta/WorkSpace/clients/northwind before anything else.",
-      "Write the report to /Users/arjunmehta/.openmausbot/workspaces/0b9c3a52-8d61-4f0e-a2b7-5c1e9d4f3a10/reports/q4.md",
+      "Write the report to /Users/arjunmehta/.freeraven/workspaces/0b9c3a52-8d61-4f0e-a2b7-5c1e9d4f3a10/reports/q4.md",
       "Contact arjun.mehta@northwind-labs.com or +91 98765 43210.",
     ].join("\n");
     const { text, counts } = scrubText(leaked);
@@ -37,7 +37,7 @@ describe("scrubText", () => {
   });
 
   it("is quick on long hostile text", () => {
-    const hostile = ["+1 ".repeat(200_000), "/Users/".repeat(100_000), "a@".repeat(200_000), "/.openmausbot/x".repeat(50_000),
+    const hostile = ["+1 ".repeat(200_000), "/Users/".repeat(100_000), "a@".repeat(200_000), "/.freeraven/x".repeat(50_000),
       "-----BEGIN PRIVATE KEY-----\n".repeat(20_000), "Bearer ".repeat(100_000), "C:\\Users\\A B C D ".repeat(50_000)];
     const started = performance.now();
     for (const text of hostile) scrubText(text, { names: ["Jane Doe"] });
@@ -47,7 +47,7 @@ describe("scrubText", () => {
 
 describe("personalNames", () => {
   it("keeps real names and drops common words, short words, addresses and the credit", () => {
-    expect(personalNames(["root", "node", "omb", "bob", "jane.doe@acme.io", "  Jane   Doe ", "janedoe", "", undefined, null])).toEqual(["Jane Doe", "janedoe"]);
+    expect(personalNames(["root", "node", "fr", "bob", "jane.doe@acme.io", "  Jane   Doe ", "janedoe", "", undefined, null])).toEqual(["Jane Doe", "janedoe"]);
     expect(personalNames(["Jane Doe", "janedoe"], "jane doe")).toEqual(["janedoe"]);
     expect(personalNames(["Jane Doe", "Jane Doe", "JANE DOE"])).toHaveLength(1);
   });

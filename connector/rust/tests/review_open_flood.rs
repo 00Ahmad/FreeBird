@@ -6,8 +6,8 @@ mod support;
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
-use omb_connector::link::{ConnectorConfig, LINK_OVERFLOWED, run_once};
-use omb_connector::sites::parse_network_site;
+use fr_connector::link::{ConnectorConfig, LINK_OVERFLOWED, run_once};
+use fr_connector::sites::parse_network_site;
 use tokio::net::TcpListener;
 use tokio_tungstenite::tungstenite::Message;
 

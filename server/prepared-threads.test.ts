@@ -56,7 +56,7 @@ describe("conversations made ahead of a blank chat's first message", () => {
   });
 
   it("removes at start every one a previous run left waiting", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-prepared-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-prepared-"));
     dirs.push(dir);
     const file = join(dir, "prepared-threads.json");
     const before = world(file);

@@ -27,11 +27,11 @@ describe("packaged native modules", () => {
   });
 
   it("declares every natively required package in the npm manifest at the app's exact pin", () => {
-    const checkout = mkdtempSync(join(tmpdir(), "omb-npm-package-"));
+    const checkout = mkdtempSync(join(tmpdir(), "fr-npm-package-"));
     temporaryDirectories.push(checkout);
     const pins = Object.fromEntries(nativelyRequired().map((name, i) => [name, `9.9.${i}`]));
     writeFileSync(join(checkout, "package.json"), JSON.stringify({ version: "0.0.1", dependencies: { ...pins, react: "19.0.0" } }));
-    for (const file of ["dist-server/index.js", "dist-server/openmausbot.js", "dist/index.html", "LICENSE"]) {
+    for (const file of ["dist-server/index.js", "dist-server/freeraven.js", "dist/index.html", "LICENSE"]) {
       mkdirSync(join(checkout, file, ".."), { recursive: true });
       writeFileSync(join(checkout, file), "");
     }

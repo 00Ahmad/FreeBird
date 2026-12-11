@@ -2,7 +2,7 @@
 // in plain words before it is accepted, on an isolated fixture; once the hold is let go the room takes both.
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { launchVerificationServer, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-fr.ts";
 import { RESTARTING_REFUSAL } from "./restart-hold.ts";
 
 const owner = randomBytes(32).toString("base64url");
@@ -10,8 +10,8 @@ const realFetch = globalThis.fetch;
 let fixture: VerificationServer;
 
 beforeAll(async () => {
-  globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-openmausbot-desktop-owner": owner } });
-  fixture = await launchVerificationServer({ ...process.env, OMB_TEST_DESKTOP_OWNER_TOKEN: owner });
+  globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-freeraven-desktop-owner": owner } });
+  fixture = await launchVerificationServer({ ...process.env, FR_TEST_DESKTOP_OWNER_TOKEN: owner });
 }, 90_000);
 afterAll(async () => {
   globalThis.fetch = realFetch;

@@ -1,7 +1,7 @@
 # The bot box
 
-On a MausBot Cloud home every bot turn runs in a box: the engine (Claude Code, Codex, Grok Build, OpenCode, the ACP agents),
-every shell command it runs, the MCP servers it starts and OpenMausBot's own helper proxies all live inside one
+On a FreeRaven Cloud home every bot turn runs in a box: the engine (Claude Code, Codex, Grok Build, OpenCode, the ACP agents),
+every shell command it runs, the MCP servers it starts and FreeRaven's own helper proxies all live inside one
 unprivileged [bubblewrap](https://github.com/containers/bubblewrap) sandbox for that process's lifetime. The server,
 its database, its settings, other bots' folders and other turns' processes are not in it. Code: `server/bot-box/`.
 
@@ -9,9 +9,9 @@ its database, its settings, other bots' folders and other turns' processes are n
 
 | Inside the box | What it is |
 |---|---|
-| `/usr`, `/etc`, the bots' browser folders under `/opt`, the server's own code folder, read-only | The image: engine CLIs, node, python, git, the bots' browser. `/opt` and `/var/lib` are not bound whole: on a self-hosted host they hold other services' files a bot must not read; the browser's own folders (`/opt/openmausbot-browser`, `/opt/google/chrome`) and a server installed under `/opt` are what is shown |
-| `HOME`, read-write | What bots and engines keep there: settings, tools, caches, git config. Of the engines' sign-in files (`~/.claude/.credentials.json`, `~/.codex/auth.json`, the rest of `ENGINE_FOLDERS` in `server/engine-homes/layout.ts`) only the one of the engine account the process runs is there, bound over itself so a refresh writes in place; every other engine's and account's is an empty read-only file; every folder between HOME and those files is bound over itself, so a bot cannot rename one away; and a process that names no engine (a shell step, an MCP server) has none (`server/bot-box/sign-in-masks.ts`). Grok Build's sign-in is not in HOME at all: it stays in the server's data folder and reaches the engine process only in ACP `authenticate`. The edge's certificate folder (`~/.omb-edge`) is an empty private folder. On a Team Cloud this is the turn's audience's engine home instead, with the team's engine sign-in files bound into it, and the server's HOME is not there at all ([team-cloud.md](team-cloud.md#engine-homes)) |
-| the data folder (`~/.openmausbot`), **an empty private folder** | `messages.db`, `config.json`, logins, the server's sockets, every other bot's folders are not there |
+| `/usr`, `/etc`, the bots' browser folders under `/opt`, the server's own code folder, read-only | The image: engine CLIs, node, python, git, the bots' browser. `/opt` and `/var/lib` are not bound whole: on a self-hosted host they hold other services' files a bot must not read; the browser's own folders (`/opt/freeraven-browser`, `/opt/google/chrome`) and a server installed under `/opt` are what is shown |
+| `HOME`, read-write | What bots and engines keep there: settings, tools, caches, git config. Of the engines' sign-in files (`~/.claude/.credentials.json`, `~/.codex/auth.json`, the rest of `ENGINE_FOLDERS` in `server/engine-homes/layout.ts`) only the one of the engine account the process runs is there, bound over itself so a refresh writes in place; every other engine's and account's is an empty read-only file; every folder between HOME and those files is bound over itself, so a bot cannot rename one away; and a process that names no engine (a shell step, an MCP server) has none (`server/bot-box/sign-in-masks.ts`). Grok Build's sign-in is not in HOME at all: it stays in the server's data folder and reaches the engine process only in ACP `authenticate`. The edge's certificate folder (`~/.fr-edge`) is an empty private folder. On a Team Cloud this is the turn's audience's engine home instead, with the team's engine sign-in files bound into it, and the server's HOME is not there at all ([team-cloud.md](team-cloud.md#engine-homes)) |
+| the data folder (`~/.freeraven`), **an empty private folder** | `messages.db`, `config.json`, logins, the server's sockets, every other bot's folders are not there |
 | put back inside it: the turn's working folder and the bot's own folder (`workspaces/<bot>`), read-write | What the turn works on, and the bot's memory and skills. On a Team Cloud a turn that is not the team's has the bot's own folder read-only, and its own memory layer read-write ([team-cloud.md](team-cloud.md#the-audience-rule)) |
 | put back: this turn's permission socket (the engine's question and approval helper reaches the server through it), and, read-only, the conversation's own hook token folder (the hook helper's bearer, renewed each turn) and the files its command line names (MCP config, system prompt) | What the driver made for this one process |
 | private `/tmp`, `/var/tmp`, `/run`, `/dev`, `/proc` | Its own PID namespace: other turns' processes do not exist for it |
@@ -19,10 +19,10 @@ its database, its settings, other bots' folders and other turns' processes are n
 | a network namespace with loopback only | Two loopback ports are bridged to unix sockets from outside (below); nothing else on the machine's loopback is reachable, and there is no route out |
 
 The environment is an allow-list (`server/bot-box/env.ts`): the engine's own settings and keys, the harness capability
-tokens and a few names a shell expects. Of OpenMausBot's own `OMB_*` variables only those a bot's engine, hooks and MCP
-proxies read pass (`BOX_ENV_OMB_NAMES`); every other one an operator sets on the server, such as `OMB_SIGNIN_SMTP_URL`,
-stays out. Every `OMB_CLOUD_*` setting, the server's own placement (`OMB_DATA_DIR`, `OMB_PORT`), the CLI's session
-token and server address (`OPENMAUSBOT_TOKEN`, `OPENMAUSBOT_URL`) and the workspace credentials are refused whatever
+tokens and a few names a shell expects. Of FreeRaven's own `FR_*` variables only those a bot's engine, hooks and MCP
+proxies read pass (`BOX_ENV_FR_NAMES`); every other one an operator sets on the server, such as `FR_SIGNIN_SMTP_URL`,
+stays out. Every `FR_CLOUD_*` setting, the server's own placement (`FR_DATA_DIR`, `FR_PORT`), the CLI's session
+token and server address (`FREERAVEN_TOKEN`, `FREERAVEN_URL`) and the workspace credentials are refused whatever
 a driver passed.
 
 ## The two gates
@@ -43,23 +43,23 @@ neither bridge.
 
 An engine that signs in through a callback on `127.0.0.1` (Antigravity's Google sign-in) listens on the box's own
 loopback, which the server cannot reach. That box alone gets one more unix socket (`server/bot-box/relay.ts`), bound in
-at `/run/omb/relay.sock`: the in-box Node bridge dials out to it and keeps one connection waiting, and when someone
+at `/run/fr/relay.sock`: the in-box Node bridge dials out to it and keeps one connection waiting, and when someone
 pastes the redirect from another computer the server writes the callback's port on that connection and sends the
 request through it. Only the server ever chooses the port, the box reaches nothing new on the host, and the server never
 connects to a path inside the box.
 
 ## When it is on
 
-`server/bot-box/detect.ts`: on by default on a Cloud home (`OMB_CLOUD_ROLE=home` or `team`), tried by default in the
-self-hosted server image (`OMB_SERVER_IMAGE=1`, set by the Dockerfile's `server` target; not `OMB_IMAGE`, which an
-install's `.env` uses for the image's name; builds from before the rename said `OMB_IMAGE=server`, which still counts),
+`server/bot-box/detect.ts`: on by default on a Cloud home (`FR_CLOUD_ROLE=home` or `team`), tried by default in the
+self-hosted server image (`FR_SERVER_IMAGE=1`, set by the Dockerfile's `server` target; not `FR_IMAGE`, which an
+install's `.env` uses for the image's name; builds from before the rename said `FR_IMAGE=server`, which still counts),
 off everywhere else (the desktop
-app, a server run from source) unless `OMB_BOT_BOX=1`; `OMB_BOT_BOX=0` turns it off. It is never on without a working
+app, a server run from source) unless `FR_BOT_BOX=1`; `FR_BOT_BOX=0` turns it off. It is never on without a working
 unprivileged bubblewrap: if the kernel refuses user namespaces or the image has no `bwrap`, the box reports `off` with
 the reason, and the Admin shows it. Both images install `bubblewrap` and `socat` (the in-box bridges; without socat a
 bundled Node bridge does the same).
 
-`OMB_BOT_BOX=required` is on with no way down: when the box cannot start, every spawn it would have wrapped is refused
+`FR_BOT_BOX=required` is on with no way down: when the box cannot start, every spawn it would have wrapped is refused
 (`BoxRequiredError`, `EBOXREQUIRED`) instead of running unboxed, `/api/health/engines` counts no engine (so an update
 that leads there is rolled back by `deploy/update.sh`), and the log says so at every start. The installer
 (`deploy/install.sh`) sets it through `deploy/box/compose.box.yaml`, beside the four `security_opt` lines a stock Docker
@@ -70,7 +70,7 @@ With `required`, three more things refuse every spawn rather than let it run in 
 reason in the log and in Settings, until the server starts again without it:
 
 - the box was found but could not open its gates (`start-failed`): the server keeps serving instead of crash-looping.
-  The server image does the same without `required`. Everywhere else (a Cloud home, a desktop with `OMB_BOT_BOX=1`) the
+  The server image does the same without `required`. Everywhere else (a Cloud home, a desktop with `FR_BOT_BOX=1`) the
   error stops the server's start, as it always did, so no bot runs unconfined where the box was meant to hold;
 - the self-check the server runs a few seconds after start fails a check that must pass, or gives no answer
   (`self-check-failed`). The checks that only warn (`BOX_WARN_ONLY_CHECKS` in `shared/bot-sandbox.ts`, the same list as
@@ -79,7 +79,7 @@ reason in the log and in Settings, until the server starts again without it:
 
 `deploy/update.sh` never moves an install whose `COMPOSE_FILE` includes `compose.box.yaml` to an image without the
 marker, `--allow-older` included: under the host's sandbox profiles such an image would run every bot unconfined.
-`OMB_BOX_SELF_CHECK_MUTATE` (CI only) weakens the boot self-check's own fixture boxes, so the image's smoke can show a
+`FR_BOX_SELF_CHECK_MUTATE` (CI only) weakens the boot self-check's own fixture boxes, so the image's smoke can show a
 required box refusing turns.
 `node dist-server/bot-box/box-check.js --exec -- CMD` runs one command in a box planned as a bot's turn is, in the
 server's own layout.
@@ -88,7 +88,7 @@ Cost on Fly (measured, T0 build notes): about 5 ms and 3 MB per box, plus one so
 
 ## Tool caches
 
-`server/bot-box/tool-caches.ts`, behind `OMB_CACHE_ROOT` (default off; `1`/`on` turns it on, only on a Cloud home, never
+`server/bot-box/tool-caches.ts`, behind `FR_CACHE_ROOT` (default off; `1`/`on` turns it on, only on a Cloud home, never
 on a desktop). With it on, the box gives each process the tools' own cache variables, so what a bot's tools download
 lands in one folder, `cache` in the box's HOME, instead of all over it:
 
@@ -106,7 +106,7 @@ lands in one folder, `cache` in the box's HOME, instead of all over it:
   arguments are the same with the switch on or off (pinned by a test). The app's own rebuildable files stay in the data
   folder's `cache/` (`NODE_COMPILE_CACHE`), which the box hides.
 - **Only a folder the server made.** On the first spawn for a HOME (never at start), the server makes `cache` there and
-  writes a `CACHEDIR.TAG` (the standard signature, plus a line naming OpenMausBot). A `cache` that is already there
+  writes a `CACHEDIR.TAG` (the standard signature, plus a line naming FreeRaven). A `cache` that is already there
   without that tag and with anything in it is the person's own: nothing is written in it, and that HOME's tools keep
   their own places. An empty one is marked and used (a start that made it may have stopped before writing the tag). A link
   named `cache` is never the server's. The cache cap (below) works only in a tagged folder.
@@ -140,19 +140,19 @@ lands in one folder, `cache` in the box's HOME, instead of all over it:
   tool downloads once more what the old folder held (an npx package, a model). Something run offline from the old place
   (`HF_HUB_OFFLINE=1` with a model there) fails until it is downloaded again. A later cleanup may delete the old folders
   in the table's third column.
-- **Box off, no change.** A Cloud whose box is off (`OMB_BOT_BOX=0`, or no working bubblewrap) runs its bots unboxed
+- **Box off, no change.** A Cloud whose box is off (`FR_BOT_BOX=0`, or no working bubblewrap) runs its bots unboxed
   with today's environment.
 
 ### Tool caches: the cap
 
-`server/cache-sweep/`, behind `OMB_CACHE_SWEEP`. It is off by default; `1`/`on` turns it on, and only on a Cloud
+`server/cache-sweep/`, behind `FR_CACHE_SWEEP`. It is off by default; `1`/`on` turns it on, and only on a Cloud
 home. With it off, nothing is read, started or deleted: no state file is read, no timer starts, and the two admin routes
 are not there. With it on, making it at start reads nothing either; its first tick is 5 minutes after the server answers.
 
 - **Caps.** The smaller of 10 GB and 15% of the volume (`limits.ts`), once for the tools' cache folders and once for the
   app's own `<data folder>/cache`. On a Team Cloud the tools' cap is split evenly between the cache folders there (the
   server's HOME and each audience's engine home), so one member's caches never push out another's. Overrides:
-  `OMB_CACHE_CAP_TOOLS` and `OMB_CACHE_CAP_APP`, in bytes or as `4G`, `512M`.
+  `FR_CACHE_CAP_TOOLS` and `FR_CACHE_CAP_APP`, in bytes or as `4G`, `512M`.
 - **Which folders.** Only a tools root the server made (its `CACHEDIR.TAG`, above), and only while the tools' switch is
   on and the bot box is live. In it, only these whole folders, by fixed name: `npm`, `pip`, `uv`, `huggingface/hub`,
   `huggingface/xet`, `bun`. Nothing else in a root is counted, listed or touched: not a
@@ -181,7 +181,7 @@ are not there. With it on, making it at start reads nothing either; its first ti
   `O_NOFOLLOW`, and each step names one child of an open folder through `/proc/self/fd/<fd>/<name>`, so the kernel
   resolves it from that open folder, never again by path. A link is never entered (`O_NOFOLLOW`), a folder on another
   filesystem is never entered, and `unlink`/`rmdir` act on the link itself. A folder above that a bot swaps for a link
-  changes nothing. A folder about to go is renamed to `.omb-trash-<random>` in the same open parent (never moved
+  changes nothing. A folder about to go is renamed to `.fr-trash-<random>` in the same open parent (never moved
   elsewhere, never put back), then emptied and removed; whatever a removal that stopped part-way left under that name,
   the next pass in that root finishes the same way (a link there is removed as a link). A walk goes at most 128 folders
   deep, so a bot's endlessly nested folders cannot use up the server's open files or memory; what lies deeper stays.
@@ -222,8 +222,8 @@ kernel than a stock Docker container does; the self-check reports it as `nested-
 The server's own reads of the engines run outside any box with the server's HOME, so they must never load what a bot
 planted there: Codex's account and catalog reads name OpenAI's provider (a planted provider's `auth.command` ran in
 `codex app-server`'s model list), and a background Claude call is isolated wherever the box is on or required, whatever
-`OMB_CLAUDE_INHERIT_USER_CONFIG` says (a call that loads the person's settings runs their `apiKeyHelper` and hooks).
-`server/drivers/planted-home-config.test.ts`, with `OMB_REAL_ENGINE_CHECKS=1`, runs the real CLIs against a planted HOME.
+`FR_CLAUDE_INHERIT_USER_CONFIG` says (a call that loads the person's settings runs their `apiKeyHelper` and hooks).
+`server/drivers/planted-home-config.test.ts`, with `FR_REAL_ENGINE_CHECKS=1`, runs the real CLIs against a planted HOME.
 
 - **Local VM (Docker) computer use.** The computer MCP talks to the Local VM over the host's Docker socket. The box does not expose that socket (mounting it would be root-equivalent on the host), so with the bot box on a Local VM turn fails early with a clear message instead of "MCP server exited". Use this computer, a Cloud computer, or turn the box off for Local VM work.
 
@@ -245,7 +245,7 @@ planted there: Codex's account and catalog reads name OpenAI's provider (a plant
 
 Keys stay in the server process; boxes get tokens (`server/bot-box/broker.ts`). When a bot spawn is boxed, each provider
 key in its environment (`ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `OPENAI_API_KEY`, `GEMINI_API_KEY`/`GOOGLE_API_KEY`)
-is replaced by a per-process token (`omb_t0_…`, random, bound to the bot and the conversation, 24 h at most, revoked
+is replaced by a per-process token (`fr_t0_…`, random, bound to the bot and the conversation, 24 h at most, revoked
 when the process exits), and the provider's base URL (`ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, `GOOGLE_GEMINI_BASE_URL`)
 points at `http://127.0.0.1:18080/b/<token>/<provider>` inside the box, bridged to the broker's unix socket. The broker
 drops whatever credential header the client sent, adds the real key, and forwards to the provider's fixed upstream
@@ -284,15 +284,15 @@ or files, the base URL is the broker, a call with the token reaches the upstream
 | Mount namespace (bubblewrap) | every boxed process | reading the server's data folder, other bots' folders, other turns' files in `/tmp`, `/.fly`, other engines' and accounts' sign-ins in HOME; writing anywhere but its own folders | reading the engine's own login in HOME (its identity) and sign-ins of engines outside `ENGINE_FOLDERS`; a path a driver puts back on purpose |
 | PID namespace | every boxed process | seeing, reading the environment of, or signalling another turn's or the server's processes | nothing inside the same box |
 | Network namespace + the two gates | every boxed process with its own network | reaching this machine's other listeners, the local network, link-local, metadata, Fly's private network; any route out except the egress gate; any server route except `/api/internal/*` | what the harness routes allow with a valid per-turn bearer; a public destination |
-| Environment allow-list | every boxed process | `OMB_CLOUD_*`, the server's placement, workspace credentials, any `OMB_*` setting a boxed process does not read, any unlisted name | the engines' own settings |
+| Environment allow-list | every boxed process | `FR_CLOUD_*`, the server's placement, workspace credentials, any `FR_*` setting a boxed process does not read, any unlisted name | the engines' own settings |
 | Credential broker (T0b) | every boxed process with its own network | holding a provider key or an MCP header; using a token after its process or conversation ends; choosing the upstream | keys with no base-URL setting (named in the report); subscription logins |
 | seccomp filter (T0c) | every boxed process on x86-64 | 34 system calls that only reach the kernel's attack surface: mount family, kernel modules, bpf, perf, userfaultfd, the kernel keyring, `open_by_handle_at`, `setns`, kexec, reboot, swap, clock setting, I/O ports (EPERM); a process of another architecture (killed) | anything an engine, shell, git, npm, python or Chrome uses: all allowed |
-| `hidepid=invisible` on the host's /proc (T0c) | the whole machine, set by the root supervisor at boot, which then starts itself again through `setpriv` without CAP_SYS_ADMIN and CAP_SETPCAP (an own server's connector grants those two only for that remount, and only to an image that drops them) | a `maus` process outside a box (the browser engine, a helper) listing or reading root's processes | `maus` processes seeing each other; a box has its own /proc anyway |
-| `/.fly` root-only (T0c) | the whole machine | a `maus` process reaching Fly's local API socket | nothing else |
+| `hidepid=invisible` on the host's /proc (T0c) | the whole machine, set by the root supervisor at boot, which then starts itself again through `setpriv` without CAP_SYS_ADMIN and CAP_SETPCAP (an own server's connector grants those two only for that remount, and only to an image that drops them) | a `raven` process outside a box (the browser engine, a helper) listing or reading root's processes | `raven` processes seeing each other; a box has its own /proc anyway |
+| `/.fly` root-only (T0c) | the whole machine | a `raven` process reaching Fly's local API socket | nothing else |
 
-Not built, and why: a **separate Linux user per bot**. The server runs as `maus` under a root supervisor and cannot
+Not built, and why: a **separate Linux user per bot**. The server runs as `raven` under a root supervisor and cannot
 switch uid; a per-bot uid needs a privileged spawn service (stdio over FIFOs, kills by proxy, file ownership across
 everything the server reads from the workspaces) which is a slice of its own, and with the user namespace the host
-sees the box as `maus` anyway. **nftables** rules would add nothing to a box with its own network namespace, and for
+sees the box as `raven` anyway. **nftables** rules would add nothing to a box with its own network namespace, and for
 the whole machine they would have to allow Fly's resolver on the private network; left for the separate-user design.
-`OMB_CLOUD_HARDEN=0` skips the two supervisor steps if a machine ever needs that.
+`FR_CLOUD_HARDEN=0` skips the two supervisor steps if a machine ever needs that.

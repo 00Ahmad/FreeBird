@@ -2,7 +2,7 @@
 // Chrome on a Team Cloud: a member added to a department sees and chats with its restricted bots (one added later
 // too), a Lead edits them and manages the people, and taking someone off takes it all away. The sidebar shows a department's name
 // alone on its line, and the row of a default group nobody opened looks like, and stays where, the group it becomes.
-// Run with OMB_UI_E2E=1; OMB_DEPARTMENT_SHOTS=DIR keeps the screenshots.
+// Run with FR_UI_E2E=1; FR_DEPARTMENT_SHOTS=DIR keeps the screenshots.
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -14,13 +14,13 @@ import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { TOUR_STEPS } from "../../src/lib/guided-tour.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "./cloud-send-fixture.ts";
-import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-omb-ui.ts";
+import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-fr-ui.ts";
 import { mountPreview, REPO_ROOT } from "./preview-fixture.ts";
 
-const enabled = process.env.OMB_UI_E2E === "1";
-if (!enabled) console.info("skipping the department access UI e2e: set OMB_UI_E2E=1");
+const enabled = process.env.FR_UI_E2E === "1";
+if (!enabled) console.info("skipping the department access UI e2e: set FR_UI_E2E=1");
 
-const SHOTS = process.env.OMB_DEPARTMENT_SHOTS || join(REPO_ROOT, ".omb-scratch", "department-access");
+const SHOTS = process.env.FR_DEPARTMENT_SHOTS || join(REPO_ROOT, ".fr-scratch", "department-access");
 const OLIVE = { email: "olive.hartmann@acme.test", role: "owner" as const };
 const MIRA = { email: "mira.castellanos@acme.test", role: "member" as const };
 const LEO = { email: "leo.okafor@acme.test", role: "member" as const };
@@ -47,7 +47,7 @@ async function openApp(token: string, session = "d0") {
   // agent-browser 0.37 refuses a socket path over 103 bytes, and it lives under this home.
   const home = join(fx.root, `b-${session}`);
   mkdirSync(join(home, "tmp"), { recursive: true });
-  const socketDir = process.env.AGENT_BROWSER_SOCKET_DIR || (process.platform === "win32" ? undefined : `/tmp/omb-dept-${process.pid}-${session}`);
+  const socketDir = process.env.AGENT_BROWSER_SOCKET_DIR || (process.platform === "win32" ? undefined : `/tmp/fr-dept-${process.pid}-${session}`);
   if (socketDir) mkdirSync(socketDir, { recursive: true });
   const env = { ...sessionEnv({ home, session, chrome: tools.chrome }), ...(socketDir ? { AGENT_BROWSER_SOCKET_DIR: socketDir } : {}) };
   const browser = (...args: string[]) => agentBrowser(tools.binary, env, args, 120_000);

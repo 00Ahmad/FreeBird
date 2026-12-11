@@ -16,7 +16,7 @@ afterEach(() => {
 
 /** A throwaway working directory holding one generated tree. */
 function workspace(name: string): { dir: string; generated: string } {
-  const dir = mkdtempSync(join(tmpdir(), "omb-clean-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-clean-"));
   made.push(dir);
   const generated = join(dir, name);
   mkdirSync(generated, { recursive: true });

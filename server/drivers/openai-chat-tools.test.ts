@@ -133,7 +133,7 @@ afterEach(async () => {
 });
 
 async function fixture(script: Script, provider: Provider = "openai-compat", apiKey = API_KEY_CANARY) {
-  const directory = mkdtempSync(join(tmpdir(), "omb-chat-tools-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-chat-tools-"));
   const requests: ChatRequest[] = [];
   const rpcStarted = deferred<{ name: string; args: Record<string, unknown> }>();
   const server = createServer(async (request, response) => {
@@ -405,7 +405,7 @@ describe("a searched MCP catalog", () => {
 });
 
 describe("approvals that follow the other engines", () => {
-  it("runs OpenMausBot's own agents tools without a card, while a configured server's tool still asks", async () => {
+  it("runs FreeRaven's own agents tools without a card, while a configured server's tool still asks", async () => {
     const auditReady = deferred();
     const f = await fixture((_body, response, round) => {
       if (round === 1) void auditReady.promise.then(() => sse(response, [chunk({ tool_calls: [toolCall("agents_write", '{"name":"peer","value":"sent"}', "call_agents")] }, "tool_calls")]));
@@ -1631,7 +1631,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
       composio: catalog(syntheticToolNames("router", 7)), data: catalog(syntheticToolNames("table", 5)), ...more };
     const names = Object.entries(others).flatMap(([key, server]) => key === "localComputer" ? ["computer"] : key === "custom" ? Object.keys(server as object) : [key]);
     // Started once the turn's tool session has every other server in hand, so the ones that start in the background are listed from the first request.
-    const gates = mkdtempSync(join(tmpdir(), "omb-chat-tools-settled-"));
+    const gates = mkdtempSync(join(tmpdir(), "fr-chat-tools-settled-"));
     cleanups.push(() => removeTempDir(gates));
     mountSettled.gates = gates;
     return { ...others, agents: catalog(syntheticToolNames("agent", agents), { after: names.map((name) => join(gates, name)) }) };
@@ -1640,7 +1640,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
   it("sends a hosted model's first request without waiting for a slow server, and lists its tools from the next round", async () => {
     // The slow server cannot start until the first request has arrived: a turn that waited for it would give up on it
     // first, so its tools could never be listed in the next round, however slow the runner.
-    const gate = mkdtempSync(join(tmpdir(), "omb-chat-tools-slow-"));
+    const gate = mkdtempSync(join(tmpdir(), "fr-chat-tools-slow-"));
     cleanups.push(() => removeTempDir(gate));
     const go = join(gate, "go");
     let settledBeforeFirst: boolean | null = null;
@@ -1661,7 +1661,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
   });
 
   it("lists fewer tools when servers that joined after a tool call go past the provider's limit", async () => {
-    const gate = mkdtempSync(join(tmpdir(), "omb-chat-tools-gate-"));
+    const gate = mkdtempSync(join(tmpdir(), "fr-chat-tools-gate-"));
     cleanups.push(() => removeTempDir(gate));
     const go = join(gate, "go");
     const notes = catalog(syntheticToolNames("note", 5), { after: [go] });

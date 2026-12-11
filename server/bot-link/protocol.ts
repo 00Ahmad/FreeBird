@@ -53,7 +53,7 @@ const botId = z.string().regex(/^[\w-]{1,128}$/u);
  * sends the other only what its level reads. 1: the first version, whose hello takes a bot's id, name, title,
  * description, model and level and nothing else. 2: a bot's look, Chief mark and own thread too. 3: a hello's place may say
  * what kind of place it is; levels 1 and 2 read a hello's place strictly, so one with a `kind` is dropped whole there. */
-export const LEVEL_HEADER = "x-omb-bot-link";
+export const LEVEL_HEADER = "x-fr-bot-link";
 export const PROTOCOL_LEVEL = 3;
 export const levelOf = (header: string | string[] | null | undefined): number => { const said = Number(Array.isArray(header) ? header[0] : header); return Number.isInteger(said) && said >= 1 ? Math.min(said, PROTOCOL_LEVEL) : 1; };
 const name = z.string().trim().min(1).max(120);

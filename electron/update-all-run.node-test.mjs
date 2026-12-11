@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { appPlan, createUpdateAll, enginesPlan, serverPlan, surveyServer, UPDATE_ALL } from "./update-all-run.mjs";
 
-const COMMAND = "cd /opt/mausbot && sudo ./update.sh";
+const COMMAND = "cd /opt/freeraven && sudo ./update.sh";
 
 /** A saved server's update routes. Once it was asked to update, each read of GET /api/updates/server first applies the
  * next of `steps` (the host's runner moving on), so a test lays out what the server goes through, poll by poll. */
@@ -20,7 +20,7 @@ function fakeServer(clock, { current = "0.1.170", latest = "0.1.175", mode = "bu
     if (path === "/api/updates/server" && method === "POST") server.asked = true;
     if (path === "/api/updates/server" && method === "GET" && server.asked) server.steps.shift()?.(server);
     if (server.down) throw new TypeError("fetch failed");
-    if (path === "/.well-known/openmausbot/environment") return Response.json({ environmentId: "env-1", version: server.current });
+    if (path === "/.well-known/freeraven/environment") return Response.json({ environmentId: "env-1", version: server.current });
     if (path.startsWith("/api/updates/engines")) {
       if (!server.engines) return Response.json({ error: "no route" }, { status: 404 });
       if (method === "POST") server.engines.pressed = (server.engines.pressed ?? 0) + 1;
@@ -172,7 +172,7 @@ test("a server is done only once its descriptor reads back the latest it named, 
   assert.deepEqual([...new Set(views.map((view) => view.rows.vps?.phase))], [undefined, "updating", "restarting", "done"]);
   const calls = w.servers["vps.example.com"].calls;
   assert.deepEqual(calls.at(-1), { method: "DELETE", path: "/api/updates/hold", origin: "https://vps.example.com", credentials: "include" }, "then its hold is let go");
-  assert.deepEqual(calls.at(-2), { method: "GET", path: "/.well-known/openmausbot/environment", origin: "https://vps.example.com", credentials: "omit" });
+  assert.deepEqual(calls.at(-2), { method: "GET", path: "/.well-known/freeraven/environment", origin: "https://vps.example.com", credentials: "omit" });
   assert.equal(calls.filter((call) => call.method === "POST" && call.path === "/api/updates/server").length, 1);
 });
 
@@ -181,7 +181,7 @@ test("a read-back that gets no answer is asked again, never taken for another ve
   const w = world({ "vps.example.com": { steps: [running, down, backOn("0.1.175")] } });
   const handle = w.servers["vps.example.com"].handle;
   w.servers["vps.example.com"].handle = async (path, init) => {
-    if (path === "/.well-known/openmausbot/environment" && !w.servers["vps.example.com"].down && misses-- > 0) throw new TypeError("fetch failed");
+    if (path === "/.well-known/freeraven/environment" && !w.servers["vps.example.com"].down && misses-- > 0) throw new TypeError("fetch failed");
     return handle(path, init);
   };
   const { run, finished } = runner(w);

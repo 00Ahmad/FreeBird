@@ -62,10 +62,10 @@ posixOnly("conversation branching e2e (fake ACP fleet)", () => {
 
   beforeAll(async () => {
     chmodSync(FAKE_CLI, 0o755);
-    home = mkdtempSync(join(tmpdir(), "omb-branch-test-"));
-    mkdirSync(join(home, ".openmausbot"), { recursive: true });
+    home = mkdtempSync(join(tmpdir(), "fr-branch-test-"));
+    mkdirSync(join(home, ".freeraven"), { recursive: true });
     writeFileSync(
-      join(home, ".openmausbot", "config.json"),
+      join(home, ".freeraven", "config.json"),
       JSON.stringify({
         instances: {
           happy: { driver: "customAcp", environment: { FAKE_ACP_MODELS: "fake-model" }, config: { cli: FAKE_CLI, fullAuto: true } },
@@ -85,7 +85,7 @@ posixOnly("conversation branching e2e (fake ACP fleet)", () => {
       ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
       HOME: home,
       USERPROFILE: home,
-      OMB_PORT: String(PORT),
+      FR_PORT: String(PORT),
       ...noHostContainerEnv(home),
     };
     if (process.env.PATH) env.PATH = process.env.PATH;
@@ -264,7 +264,7 @@ posixOnly("conversation branching e2e (fake ACP fleet)", () => {
       // the fake's reply is fixed, so the proof lives in the native protocol
       // tee: the prompt each engine received must carry the history it lacks
       const bot = await getBot(created.id);
-      const log = readFileSync(join(home, ".openmausbot", "native", `${bot.threadId}.ndjson`), "utf8");
+      const log = readFileSync(join(home, ".freeraven", "native", `${bot.threadId}.ndjson`), "utf8");
       const prompts = log
         .split("\n")
         .filter(Boolean)

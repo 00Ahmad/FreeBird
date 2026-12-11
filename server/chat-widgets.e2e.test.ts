@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { widgetActions, type WidgetRoot } from "../shared/widget.ts";
 import { WIDGET_SAMPLES } from "../shared/widget-samples.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
 it("shows, replaces and answers a widget on a bot's own conversation, once per press", async () => {
-  const gates = mkdtempSync(join(tmpdir(), "omb-chat-widgets-"));
+  const gates = mkdtempSync(join(tmpdir(), "fr-chat-widgets-"));
   const gate = join(gates, "finish");
   const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate, FAKE_CLAUDE_VERSION: "2.1.270" });
   const evidence: unknown[] = [];
@@ -26,7 +26,7 @@ it("shows, replaces and answers a widget on a bot's own conversation, once per p
     return result;
   };
   const control = async (...args: string[]) => {
-    const result = await runControlOmb([...args, "--url", fixture.info.url]) as any;
+    const result = await runControlFr([...args, "--url", fixture.info.url]) as any;
     evidence.push({ command: args, result });
     return result;
   };
@@ -45,7 +45,7 @@ it("shows, replaces and answers a widget on a bot's own conversation, once per p
     await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", "What is open?");
     let token = "";
     await expect.poll(() => {
-      try { token = dump().mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN; }
+      try { token = dump().mcpConfig.mcpServers.agents.env.FR_COMMS_TOKEN; }
       catch { return false; }
       return Boolean(token);
     }, { timeout: 15_000 }).toBe(true);
@@ -124,7 +124,7 @@ it("shows, replaces and answers a widget on a bot's own conversation, once per p
       expect(await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, sendId: "widget-press-another-01", widgetAction }, 409))
         .toEqual({ error: "This was already answered." });
     }
-    token = dump().mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+    token = dump().mcpConfig.mcpServers.agents.env.FR_COMMS_TOKEN;
     expect(await card({ tool: "update_widget", widget_id: draft.messageId, widget: WIDGET_SAMPLES.buildStatus }, 409, token))
       .toEqual({ error: "The person already answered that widget. Show a new one." });
     const next = await card({ tool: "show_widget", widget: WIDGET_SAMPLES.buildStatus, fallback_text: "  Build 25 is uploading.  " }, 201, token);
@@ -156,7 +156,7 @@ it("shows, replaces and answers a widget on a bot's own conversation, once per p
 }, 90_000);
 
 it("queues a widget press as its own turn while the bot is busy, with its full payload", async () => {
-  const gates = mkdtempSync(join(tmpdir(), "omb-widget-press-own-turn-"));
+  const gates = mkdtempSync(join(tmpdir(), "fr-widget-press-own-turn-"));
   const gate = join(gates, "finish");
   const fixture = await launchVerificationServer({ FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: gate, FAKE_CLAUDE_VERSION: "2.1.270" });
   const api = async (method: string, path: string, body?: unknown, expected = 200, token?: string) => {
@@ -169,7 +169,7 @@ it("queues a widget press as its own turn while the bot is busy, with its full p
     expect(response.status, JSON.stringify(result)).toBe(expected);
     return result;
   };
-  const control = (...args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+  const control = (...args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
   const dump = () => JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
   const turnPrompt = (): string => {
     const content = dump().prompt?.message?.content;
@@ -184,7 +184,7 @@ it("queues a widget press as its own turn while the bot is busy, with its full p
     await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", "Show a card");
     let token = "";
     await expect.poll(() => {
-      try { token = dump().mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN; }
+      try { token = dump().mcpConfig.mcpServers.agents.env.FR_COMMS_TOKEN; }
       catch { return false; }
       return Boolean(token);
     }, { timeout: 15_000 }).toBe(true);

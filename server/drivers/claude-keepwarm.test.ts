@@ -68,7 +68,7 @@ describe("ClaudeDriver keep-warm (fake CLI)", () => {
   beforeEach(async () => {
     ensureDirs();
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-keepwarm-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-keepwarm-test-"));
     process.env.FAKE_CLAUDE_PING_DUMP = join(scratch, "ping.json");
     instance = await ClaudeDriver.create({
       instanceId: "claude-keepwarm",
@@ -108,7 +108,7 @@ describe("ClaudeDriver keep-warm (fake CLI)", () => {
     expect(argv[argv.indexOf("--permission-prompt-tool") + 1]).toBe("stdio");
     expect(dump.systemPrompt).toBe("You are Editor.");
     expect(dump.settings.hooks).toEqual({ PreToolUse: [expect.objectContaining({ matcher: "*" })] });
-    expect(Object.keys(dump.env).filter((key) => key.startsWith("OMB_HOOK_"))).toEqual([]);
+    expect(Object.keys(dump.env).filter((key) => key.startsWith("FR_HOOK_"))).toEqual([]);
   });
 
   it("refuses without a live session, and while a turn runs", async () => {

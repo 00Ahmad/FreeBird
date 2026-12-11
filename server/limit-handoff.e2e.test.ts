@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 
 const LIMIT_LINE = "stopped on a teammate's AI usage limit";
@@ -23,11 +23,11 @@ async function withLimitedHandoff(setup: { continueAfterLimit: boolean; chief: u
   passReset: (resetsAt: number) => Promise<void>;
 }) => Promise<void>) {
   // No engine reports usage here: what the server knows of the limit comes from the refusal itself.
-  const usageDir = mkdtempSync(join(tmpdir(), "omb-limit-handoff-usage-"));
+  const usageDir = mkdtempSync(join(tmpdir(), "fr-limit-handoff-usage-"));
   const usageFile = join(usageDir, "plan-usage.json");
   writeFileSync(usageFile, JSON.stringify({ providers: [] }));
   // The engines under test are in config.json before the server's one start.
-  const fixture = await launchVerificationServer({ OMB_TEST_LIMIT_CLOCK: "1", OMB_TEST_RESUME_CLOCK: "1", OMB_TEST_PLAN_USAGE_FILE: usageFile },
+  const fixture = await launchVerificationServer({ FR_TEST_LIMIT_CLOCK: "1", FR_TEST_RESUME_CLOCK: "1", FR_TEST_PLAN_USAGE_FILE: usageFile },
     undefined, undefined, undefined, undefined, { scripted: true }, [], undefined, undefined, (config, dataDir) => {
       config.instances.helper = { ...config.instances.claude, displayName: "Helper Claude",
         environment: { ...config.instances.claude.environment, FAKE_CLAUDE_LIMITED_FILE: join(dataDir, "helper-limited.json") } };
@@ -46,7 +46,7 @@ async function withLimitedHandoff(setup: { continueAfterLimit: boolean; chief: u
     expect(response.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
     return result;
   };
-  const control = async (...args: string[]) => await runControlOmb([...args, "--url", url]) as any;
+  const control = async (...args: string[]) => await runControlFr([...args, "--url", url]) as any;
   try {
     // The starter Chief would answer a failed run with a turn of its own; stepped down, only the turns under test run.
     const { bots } = await api("GET", "/api/bots") as { bots: Array<{ id: string; chiefOfStaff?: boolean }> };

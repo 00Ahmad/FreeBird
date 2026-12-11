@@ -1,4 +1,4 @@
-// The desktop's one-shot recovery request (registry-recovery-env.ts): OMB_REGISTRY_RECOVERY acts only against the stop
+// The desktop's one-shot recovery request (registry-recovery-env.ts): FR_REGISTRY_RECOVERY acts only against the stop
 // it answers, once, and is never left in the server's environment.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,7 +23,7 @@ class Exit extends Error {
   constructor(code: number) { super(`exit ${code}`); this.code = code; }
 }
 const dirs: string[] = [], open: FlippedRegistry[] = [], lines: string[] = [];
-const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-c2-env-")); dirs.push(dir); return dir; };
+const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-c2-env-")); dirs.push(dir); return dir; };
 /** One server start with the variable set to `request` (as a service file or a shell would leave it on every start). */
 function start(dir: string, request: string | null): BotRecord[] | number {
   for (const one of open.splice(0)) one.close();
@@ -50,7 +50,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
 });
 
-describe("OMB_REGISTRY_RECOVERY", () => {
+describe("FR_REGISTRY_RECOVERY", () => {
   it("is taken out of the environment when it is read, so no child of the server inherits it", () => {
     const env: NodeJS.ProcessEnv = { [REGISTRY_RECOVERY_ENV]: " keep-rows:abc ", PATH: "/bin" };
     expect(takeRecoveryRequest(env)).toBe("keep-rows:abc");

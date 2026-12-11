@@ -147,7 +147,7 @@ describe("createOpenAIChatRuntime tool approvals", () => {
   afterEach(() => { for (const d of mcpDir.splice(0)) rmSync(d, { recursive: true, force: true }); });
 
   const toolServer = (receipt?: string): { command: string; args: string[]; env: Record<string, string> } => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-chat-approval-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-chat-approval-"));
     mcpDir.push(dir);
     const script = join(dir, "fake-mcp.mjs");
     writeFileSync(script, `#!/usr/bin/env node
@@ -175,7 +175,7 @@ describe("createOpenAIChatRuntime tool approvals", () => {
   };
 
   it.each(["openai", "grok", "mistral", "minimax"] as const)("scopes %s schemas and blocks a remembered native question even under Full access", async (driver) => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-api-scope-")); mcpDir.push(dir);
+    const dir = mkdtempSync(join(tmpdir(), "fr-api-scope-")); mcpDir.push(dir);
     const receipt = join(dir, "calls.txt");
     const calls = [
       { index: 0, id: "selected", type: "function", function: { name: "fx_write", arguments: "{}" } },
@@ -301,7 +301,7 @@ describe("createOpenAIChatRuntime tool approvals", () => {
   }, 20_000);
 
   it("ends the turn on a failed tool call, never asks the model to run it again, and does not continue it by itself", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-chat-toolerr-")); mcpDir.push(dir);
+    const dir = mkdtempSync(join(tmpdir(), "fr-chat-toolerr-")); mcpDir.push(dir);
     const script = join(dir, "fake-fail-mcp.mjs");
     writeFileSync(script, `#!/usr/bin/env node
       const send = (m) => process.stdout.write(JSON.stringify(m) + "\\n");
@@ -568,7 +568,7 @@ describe("createOpenAIChatRuntime mid-turn steer", () => {
   afterEach(() => { for (const d of mcpDir.splice(0)) rmSync(d, { recursive: true, force: true }); });
 
   const toolServer = () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-chat-steer-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-chat-steer-"));
     mcpDir.push(dir);
     const script = join(dir, "fake-mcp.mjs");
     writeFileSync(script, `#!/usr/bin/env node
@@ -1101,7 +1101,7 @@ describe("createOpenAIChatRuntime transient retries", () => {
     // A local server on port 503: the notice names its host, and the bare "503" in it must not
     // read as a 5xx status. The completions POST hangs until the notice aborts it, like a frozen
     // server; the /models probe fails so the watcher fires.
-    vi.stubEnv("OPENMAUS_OPENAI_COMPAT_PROBE_MS", "200");
+    vi.stubEnv("FREERAVEN_OPENAI_COMPAT_PROBE_MS", "200");
     let requests = 0;
     try {
       vi.stubGlobal("fetch", vi.fn(async (url: string | URL, init?: { signal?: AbortSignal }) => {
@@ -1202,7 +1202,7 @@ describe("createOpenAIChatRuntime transient retries", () => {
 });
 
 describe("createOpenAIChatRuntime output-limit continuation", () => {
-  const LENGTH_CONTINUATION = "[OpenMausBot: your reply was cut at the output limit. Continue exactly where you stopped.]";
+  const LENGTH_CONTINUATION = "[FreeRaven: your reply was cut at the output limit. Continue exactly where you stopped.]";
   const stream = (delta: Record<string, unknown>, finishReason: string) =>
     `data: ${JSON.stringify({ choices: [{ index: 0, delta }] })}\n\n`
     + `data: ${JSON.stringify({ choices: [{ index: 0, delta: {}, finish_reason: finishReason }], usage: { prompt_tokens: 10, completion_tokens: 4 } })}\n\n`;

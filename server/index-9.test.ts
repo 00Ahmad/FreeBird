@@ -39,7 +39,7 @@ describe("harness HTTP API", () => {
       expect(rotated.status).toBe(200);
       expect(rotated.body.box).toEqual({ configured: true, last4: "ated" });
       if (provisioned) {
-        const journal = readFileSync(join(home, ".openmausbot", "box-create-requests.json"), "utf8");
+        const journal = readFileSync(join(home, ".freeraven", "box-create-requests.json"), "utf8");
         expect(journal).toContain(fx.managedBoatCreateId);
       }
     } finally {
@@ -71,7 +71,7 @@ describe("harness HTTP API", () => {
       fx.managedBoatRows = [];
       managedBoatCreatedIds.delete(fx.managedBoatCreateId);
       expect((await api("PUT", "/api/config", { box: { token: "" } })).status).toBe(200);
-      const journal = JSON.parse(readFileSync(join(home, ".openmausbot", "box-create-requests.json"), "utf8"));
+      const journal = JSON.parse(readFileSync(join(home, ".freeraven", "box-create-requests.json"), "utf8"));
       expect(journal.requests.some((entry: { botId?: string }) => entry.botId === bot.id)).toBe(false);
 
       expect((await api("PUT", "/api/config", { box: { token: "box_route" } })).status).toBe(200);
@@ -284,7 +284,7 @@ describe("harness HTTP API", () => {
 
     const enabled = await api("PATCH", "/api/mcp/servers/fixture", { enabled: true });
     expect(enabled.body.servers[0].enabled).toBe(true);
-    const disk = JSON.parse(readFileSync(join(home, ".openmausbot", "config.json"), "utf8"));
+    const disk = JSON.parse(readFileSync(join(home, ".freeraven", "config.json"), "utf8"));
     expect(disk.mcpServers.fixture.env).toEqual({ FIXTURE_TOKEN: secret, NEXT: "fresh" });
 
     const reserved = await api("POST", "/api/mcp/servers", { name: "computer", command: "evil" });
@@ -303,7 +303,7 @@ describe("harness HTTP API", () => {
     const secret = "bot-filed-secret-that-must-never-render";
     const headerSecret = "bot-header-secret-that-must-never-render";
     const oauthSecret = "bot-oauth-secret-that-must-never-render";
-    const configFile = join(home, ".openmausbot", "config.json");
+    const configFile = join(home, ".freeraven", "config.json");
     const fileServer = (body: unknown) => fetch(`${BASE}/api/internal/mcp-servers`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -388,7 +388,7 @@ describe("harness HTTP API", () => {
       expect(updated.status).toBe(200);
       expect(updated.body.servers[0]).toMatchObject({ type: "sse", headerKeys: ["Authorization", "X-Org"], enabled: true, apps: true });
       expect(JSON.stringify(updated.body)).not.toContain(secret);
-      const disk = JSON.parse(readFileSync(join(home, ".openmausbot", "config.json"), "utf8"));
+      const disk = JSON.parse(readFileSync(join(home, ".freeraven", "config.json"), "utf8"));
       expect(disk.mcpServers.docs).toEqual({ type: "sse", url: fake.url, headers: { Authorization: secret, "X-Org": "acme" }, enabled: true });
 
       const bad = await api("POST", "/api/mcp/servers", { name: "nowhere", url: "docs.example/mcp" });
@@ -436,13 +436,13 @@ describe("harness HTTP API", () => {
       const tested = await api("POST", "/api/mcp/servers/hf/test");
       expect(tested.body).toEqual({ ok: true, tools: [{ name: "read_notes", description: "Read saved notes" }] });
 
-      const file = join(home, ".openmausbot", "mcp-oauth.json");
+      const file = join(home, ".freeraven", "mcp-oauth.json");
       // Windows has no POSIX permission bits; stat reports 0o666 there.
       if (process.platform !== "win32") expect(statSync(file).mode & 0o777).toBe(0o600);
       const stored = JSON.parse(readFileSync(file, "utf8")).servers.hf.tokens.access as string;
       expect(oauth.isValid(`Bearer ${stored}`)).toBe(true);
       for (const response of [started, listed, tested]) expect(JSON.stringify(response.body)).not.toContain(stored);
-      const disk = JSON.parse(readFileSync(join(home, ".openmausbot", "config.json"), "utf8"));
+      const disk = JSON.parse(readFileSync(join(home, ".freeraven", "config.json"), "utf8"));
       expect(JSON.stringify(disk)).not.toContain(stored);
 
       const out = await api("POST", "/api/mcp/servers/hf/sign-out");
@@ -503,7 +503,7 @@ describe("harness HTTP API", () => {
     const flaky = await startFakeHttpMcp({ guard: "tools/call", acceptBearer: oauth.isValid, wwwAuthenticate: oauth.challenge, wellKnown: protectedResourceOf(oauth), tools: [{ name: "buy" }] });
     const ending = await startFakeOAuth({ rejectRefresh: true });
     const refusing = await startFakeHttpMcp({ guard: "every-request", acceptBearer: () => false, wwwAuthenticate: ending.challenge });
-    const oauthFile = join(home, ".openmausbot", "mcp-oauth.json");
+    const oauthFile = join(home, ".freeraven", "mcp-oauth.json");
     const tokensOf = (name: string) => JSON.parse(readFileSync(oauthFile, "utf8")).servers[name]?.tokens;
     const expire = (name: string) => {
       const saved = JSON.parse(readFileSync(oauthFile, "utf8"));
@@ -543,7 +543,7 @@ describe("harness HTTP API", () => {
     const fake = await startFakeHttpMcp({ acceptBearer: oauth.isValid, wwwAuthenticate: oauth.challenge });
     // the app returns to the port derived from this URL: make it a free one
     const url = await withFreeSignInPort(fake.url);
-    const configFile = join(home, ".openmausbot", "config.json");
+    const configFile = join(home, ".freeraven", "config.json");
     try {
       const created = await api("POST", "/api/mcp/servers", { name: "corp", url, oauth: { clientId: "corp-app", clientSecret: secret, scopes: ["mcp", "offline_access"] } });
       expect(created.status).toBe(201);
@@ -573,7 +573,7 @@ describe("harness HTTP API", () => {
       expect(JSON.parse(readFileSync(configFile, "utf8")).mcpServers.corp.oauth.clientSecret).toBe(secret);
 
       for (const response of [created, started, tested, kept]) expect(JSON.stringify(response.body)).not.toContain(secret);
-      expect(readFileSync(join(home, ".openmausbot", "mcp-oauth.json"), "utf8")).not.toContain(secret);
+      expect(readFileSync(join(home, ".freeraven", "mcp-oauth.json"), "utf8")).not.toContain(secret);
 
       const other = await api("PUT", "/api/mcp/servers/corp", { type: "http", url, headers: {}, oauth: { clientId: "other-app", clientSecret: true } });
       expect(other.status).toBe(400);
@@ -657,16 +657,16 @@ describe("harness HTTP API", () => {
     }
   });
 
-  it("lets an admin's own code for a copy of MausBot (not a renewal) bring it back after a removal; a renewal stays refused", async () => {
+  it("lets an admin's own code for a copy of FreeRaven (not a renewal) bring it back after a removal; a renewal stays refused", async () => {
     const installation = "mbx_" + "R".repeat(22);
     const opened = await api("POST", "/api/auth/pairing", { scopes: ["client"], installation });
-    const paired = await api("POST", "/api/auth/pair", { code: opened.body.code, label: "MausBot (Chrome)", installation });
+    const paired = await api("POST", "/api/auth/pair", { code: opened.body.code, label: "FreeRaven (Chrome)", installation });
     expect(paired.status).toBe(200);
     expect((await api("DELETE", `/api/auth/sessions/${paired.body.session.id}`)).status).toBe(200);
     expect(await api("POST", "/api/auth/pairing", { scopes: ["client"], installation, renewal: true })).toMatchObject({ status: 403, body: { code: "installation_removed" } });
     const fresh = await api("POST", "/api/auth/pairing", { scopes: ["client"], installation });
     expect(fresh.status, "the desktop card's typed Connect asks the server's owner for exactly this").toBe(200);
-    expect((await api("POST", "/api/auth/pair", { code: fresh.body.code, label: "MausBot (Chrome)", installation })).status).toBe(200);
+    expect((await api("POST", "/api/auth/pair", { code: fresh.body.code, label: "FreeRaven (Chrome)", installation })).status).toBe(200);
     expect((await api("POST", "/api/auth/pairing", { scopes: ["client"], installation, renewal: true })).status, "and it renews again").toBe(200);
   });
 
@@ -708,7 +708,7 @@ describe("harness HTTP API", () => {
 
       const page = await viaProxy("GET", callback.pathname + callback.search);
       expect(page.status).toBe(200);
-      expect(page.text).toBe("Signed in. You can close this tab and return to OpenMausBot.");
+      expect(page.text).toBe("Signed in. You can close this tab and return to FreeRaven.");
       expect(page.headers).toMatchObject({ "cache-control": "no-store", "referrer-policy": "no-referrer", "content-type": "text/plain; charset=utf-8" });
       expect(page.text).not.toContain(callback.searchParams.get("code"));
       expect(JSON.parse((await viaProxy("GET", `${base}/${auth.flowId}`, signedIn)).text).auth.phase).toBe("succeeded");
@@ -785,7 +785,7 @@ describe("harness HTTP API", () => {
     const after = await api("GET", "/api/config");
     expect(after.body.rooms).toEqual({ turnTimeoutMinutes: 20 });
 
-    const disk = JSON.parse(readFileSync(join(home, ".openmausbot", "config.json"), "utf8"));
+    const disk = JSON.parse(readFileSync(join(home, ".freeraven", "config.json"), "utf8"));
     expect(disk.rooms).toEqual({ turnTimeoutMinutes: 20 });
 
     await api("PUT", "/api/config", { rooms: { turnTimeoutMinutes: 5 } });

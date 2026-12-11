@@ -4,7 +4,7 @@ import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "no
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 const alive = (pid: number): boolean => { try { process.kill(pid, 0); return true; } catch { return false; } };
@@ -25,7 +25,7 @@ it("opening a conversation whose engine has closed starts it from the bot's last
     return value;
   };
   const control = async (...args: string[]) => {
-    const result = await runControlOmb([...args, "--url", url]) as any;
+    const result = await runControlFr([...args, "--url", url]) as any;
     evidence.push({ command: args, result });
     return result;
   };
@@ -35,14 +35,14 @@ it("opening a conversation whose engine has closed starts it from the bot's last
   // carries the app's owner capability.
   const owner = randomBytes(32).toString("base64url");
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-openmausbot-desktop-owner": owner } });
+  globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-freeraven-desktop-owner": owner } });
   try {
     // Restarted with an idle time short enough to see the engine close, and without the free-memory reading so the
     // runner's free memory does not decide the outcome.
     await waitForExit(fixture.child, { signal: "SIGTERM" });
     const log = openSync(logPath, "a", 0o600);
-    const env = { ...verificationServerEnvironment({ OMB_TEST_DESKTOP_OWNER_TOKEN: owner }, dataDir, Number(new URL(url).port)), OMB_SESSION_IDLE_MS: "10000",
-      OMB_ENGINE_PRESTART: "unmetered", FAKE_CLAUDE_LAUNCHES: launchesFile, FAKE_CLAUDE_PROMPTS: promptsFile, FAKE_CLAUDE_MCP_RECONNECT: join(dataDir, "relists.jsonl") };
+    const env = { ...verificationServerEnvironment({ FR_TEST_DESKTOP_OWNER_TOKEN: owner }, dataDir, Number(new URL(url).port)), FR_SESSION_IDLE_MS: "10000",
+      FR_ENGINE_PRESTART: "unmetered", FAKE_CLAUDE_LAUNCHES: launchesFile, FAKE_CLAUDE_PROMPTS: promptsFile, FAKE_CLAUDE_MCP_RECONNECT: join(dataDir, "relists.jsonl") };
     server = spawn(process.execPath, verificationServerArgs(env), { cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log] });
     closeSync(log);
     await expect.poll(async () => {

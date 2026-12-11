@@ -13,7 +13,7 @@ import { flushNativeLog } from "./native.ts";
 
 async function replay(frames: { before: unknown[]; after: unknown[] }, check: (events: ReturnType<typeof recordEvents>["events"], log: string) => void) {
   ensureDirs();
-  const scratch = mkdtempSync(join(tmpdir(), "omb-child-frames-")), path = join(scratch, "frames.json");
+  const scratch = mkdtempSync(join(tmpdir(), "fr-child-frames-")), path = join(scratch, "frames.json");
   writeFileSync(path, JSON.stringify(frames));
   const instance = await ClaudeDriver.create({ instanceId: "claude-child-fixture", displayName: "Fixture", enabled: true,
     config: { cli: fileURLToPath(new URL("../testing/fake-claude-cli.ts", import.meta.url)), permissionMode: "acceptEdits" },

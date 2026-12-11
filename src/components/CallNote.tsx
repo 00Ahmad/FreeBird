@@ -9,7 +9,7 @@ import { openKeySettings } from "./keys/key-focus";
 
 // A call listens as it starts and again on "Try microphone", and each try puts the same note back, so a dismissed note
 // stays dismissed for the rest of the session (this window). A different note still shows.
-const DISMISSED_KEY = "openmausbot.call-note.dismissed";
+const DISMISSED_KEY = "freeraven.call-note.dismissed";
 function dismissedBefore(note: string): boolean {
   try { return sessionStorage.getItem(DISMISSED_KEY) === note; } catch { return false; }
 }

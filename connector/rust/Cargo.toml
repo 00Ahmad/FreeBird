@@ -1,15 +1,15 @@
 [package]
-name = "omb-connector"
+name = "fr-connector"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [[bin]]
-name = "omb-connector"
+name = "fr-connector"
 path = "src/main.rs"
 
 [lib]
-name = "omb_connector"
+name = "fr_connector"
 path = "src/lib.rs"
 
 [dependencies]

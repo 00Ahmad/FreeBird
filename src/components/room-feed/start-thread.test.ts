@@ -43,7 +43,7 @@ describe("a line sent from the room feed", () => {
   it("starts no thread while the server restarts to update, keeps the draft and says why in the server's words", async () => {
     const onError = vi.fn();
     const dispatch = vi.fn();
-    const words = "OpenMausBot is restarting to update. Send this again in a few minutes.";
+    const words = "FreeRaven is restarting to update. Send this again in a few minutes.";
     const refused = async () => { throw new ApiError(words, 409, { error: words, code: "restarting" }); };
     expect(await startFeedThread(send({ onError }), dispatch, refused as never)).toBeNull();
     expect(onError).toHaveBeenCalledOnce();

@@ -7,6 +7,7 @@ export const INBOX_WATCH_MS = 120_000;
 const TIMEOUT_MS = 10_000;
 
 /**
+ * `parked`: asks an office whose server runs in the background (a `port` place) for its count.
  * @param {{
  *   places(): Array<{ id: string, origin?: string | null, local?: boolean }>,
  *   activeId(): string,
@@ -16,15 +17,18 @@ const TIMEOUT_MS = 10_000;
  *   shown(): boolean,
  *   changed(): void,
  *   setTimer?: typeof setInterval,
+ *   parked?(port: number, route: string, init?: RequestInit): Promise<Response>,
  * }} deps `places`: every saved place with its address, this computer `local`; `shown`: the window can be seen, so a rail is.
  */
-export function createPlaceInboxWatch({ places, activeId, local, cloudFetch, asleep, shown, changed, setTimer = setInterval }) {
+export function createPlaceInboxWatch({ places, activeId, local, cloudFetch, asleep, shown, changed, setTimer = setInterval, parked = null }) {
   const counts = new Map();
   let started = false, reading = null;
 
   async function countOf(place) {
     const signal = AbortSignal.timeout(TIMEOUT_MS);
-    const response = await (place.local
+    const response = await (place.port !== undefined && parked
+      ? parked(place.port, "/api/inbox/count", { signal })
+      : place.local
       ? local("/api/inbox/count", { signal })
       : cloudFetch(`${place.origin}/api/inbox/count`, { headers: BACKGROUND_HEADERS, credentials: "include", cache: "no-store", redirect: "error", signal }));
     if (!response?.ok) return null;
@@ -32,8 +36,8 @@ export function createPlaceInboxWatch({ places, activeId, local, cloudFetch, asl
     return Number.isSafeInteger(body?.count) && body.count >= 0 ? body.count : null;
   }
 
-  async function read() {
-    const listed = places().filter((place) => place.local || (place.origin && !asleep(place.origin)));
+  async function read(onlyOffices = false) {
+    const listed = places().filter((place) => onlyOffices ? place.port !== undefined : place.local || place.port !== undefined || (place.origin && !asleep(place.origin)));
     const before = JSON.stringify([...counts]);
     await Promise.all(listed.map(async (place) => {
       const count = await countOf(place).catch(() => undefined);
@@ -57,8 +61,15 @@ export function createPlaceInboxWatch({ places, activeId, local, cloudFetch, asl
     void look();
   }
 
+  let readingOffices = null;
   return {
     look,
+    /** Only the offices running in the background, which are on this computer: cheap enough to ask often. */
+    lookOffices() {
+      if (readingOffices || !shown()) return readingOffices ?? Promise.resolve();
+      readingOffices = read(true).finally(() => { readingOffices = null; });
+      return readingOffices;
+    },
     /** Something waits in this place, and the window is showing another one. */
     waiting(id) {
       start();

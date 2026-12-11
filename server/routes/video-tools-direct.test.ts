@@ -14,7 +14,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 const DATA_URL = `data:image/png;base64,${PNG.toString("base64")}`;
 const GEMINI: VideoCredentials = { tts: { geminiKey: KEY } };
 const XAI: VideoCredentials = { xai: { key: KEY } };
-const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "omb-video-direct-")));
+const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "fr-video-direct-")));
 
 function setup(cfg: VideoCredentials) {
   const fake = fakeDirectVideo();

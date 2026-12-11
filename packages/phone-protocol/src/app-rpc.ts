@@ -18,20 +18,20 @@ export const APP_RPC_METHODS = ["tools/call", "tools/list", "resources/read", "r
 export type AppRpcMethod = (typeof APP_RPC_METHODS)[number];
 
 /** What a bot's page may ask its own server for, each only when the page declared it (show_html `uses`):
- * `mausbot/data/query` {sql, params?} → {columns, rows, truncated}; `mausbot/state/get` {key} → {value?};
- * `mausbot/state/set` {key, value?} (no value removes the key) → {}; `mausbot/state/keys` {} → {keys};
- * `mausbot/connectors/call` {connector | server, tool, arguments?, engaged} → {result, truncated?} where `engaged` is the
+ * `freeraven/data/query` {sql, params?} → {columns, rows, truncated}; `freeraven/state/get` {key} → {value?};
+ * `freeraven/state/set` {key, value?} (no value removes the key) → {}; `freeraven/state/keys` {} → {keys};
+ * `freeraven/connectors/call` {connector | server, tool, arguments?, engaged} → {result, truncated?} where `engaged` is the
  * host's own word on whether the person clicked in the page just now, never the page's;
- * `mausbot/connectors/list` {} → {connectors: [{connector | server, label, connected, tools}]}. */
+ * `freeraven/connectors/list` {} → {connectors: [{connector | server, label, connected, tools}]}. */
 export const PAGE_RPC_METHODS = [
-  "mausbot/data/query", "mausbot/state/get", "mausbot/state/set", "mausbot/state/keys", "mausbot/connectors/call", "mausbot/connectors/list",
+  "freeraven/data/query", "freeraven/state/get", "freeraven/state/set", "freeraven/state/keys", "freeraven/connectors/call", "freeraven/connectors/list",
 ] as const;
 export type PageRpcMethod = (typeof PAGE_RPC_METHODS)[number];
 /** What a page method needs the page to have declared. */
 export type PageUse = "data" | "state" | "connectors";
 
 export function pageMethodUse(method: PageRpcMethod): PageUse {
-  return method === "mausbot/data/query" ? "data" : method.startsWith("mausbot/connectors/") ? "connectors" : "state";
+  return method === "freeraven/data/query" ? "data" : method.startsWith("freeraven/connectors/") ? "connectors" : "state";
 }
 
 export const RPC_METHOD_NOT_FOUND = -32601;

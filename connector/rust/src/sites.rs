@@ -1,4 +1,4 @@
-//! Allowlist parsing and matching for the MausBot office network connector.
+//! Allowlist parsing and matching for the FreeRaven office network connector.
 //!
 //! Matches `shared/network-sites.ts` and `allowed()` in `scripts/network-connector.mjs`:
 //! a site is `host:port`, where `host` is a DNS name (`snipeit.corp`), a wildcard name

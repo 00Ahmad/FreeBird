@@ -75,7 +75,7 @@ export function openFlippedDb(dataDir: string, tries = OPEN_BUSY_TRIES): OpenedR
   try {
     const version = Number((db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version);
     if (version > FLIPPED_VERSION) {
-      throw new RegistryLoadError("db_newer_version", `the conversation database was written by a newer OpenMausBot (its format is ${version}; this version reads up to ${FLIPPED_VERSION})`);
+      throw new RegistryLoadError("db_newer_version", `the conversation database was written by a newer FreeRaven (its format is ${version}; this version reads up to ${FLIPPED_VERSION})`);
     }
     const layout = getMetaWord(db, "layout");
     if (layout !== "rows" && layout !== "flipping") {

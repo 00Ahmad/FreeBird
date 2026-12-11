@@ -50,7 +50,7 @@ afterEach(() => {
   host.remove();
 });
 
-const ownUser = { userId: "openmausbot_this", apps: [], accounts: 0, overCap: [], foreign: false };
+const ownUser = { userId: "freeraven_this", apps: [], accounts: 0, overCap: [], foreign: false };
 
 describe("the Composio users row under the key", () => {
   it("offers the account's other connected apps, default first, and uses the chosen set", async () => {
@@ -67,7 +67,7 @@ describe("the Composio users row under the key", () => {
 
     fx.api.mockResolvedValueOnce({
       available: true, current: { userId: "default", apps: ["gmail", "slack"], accounts: 2, overCap: [], foreign: true },
-      others: [{ userId: "pg-test-1", apps: ["notion"], accounts: 1, overCap: [] }], previous: "openmausbot_this", truncated: false,
+      others: [{ userId: "pg-test-1", apps: ["notion"], accounts: 1, overCap: [] }], previous: "freeraven_this", truncated: false,
     });
     flushSync(() => host.querySelector<HTMLButtonElement>("[data-composio-users-use]")!.click());
     await settle();

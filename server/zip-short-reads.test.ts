@@ -33,7 +33,7 @@ afterEach(async () => {
 });
 
 function archive(method: 0 | 8 = 8): { file: string; out: string } {
-  scratch = mkdtempSync(join(tmpdir(), "omb-zip-short-"));
+  scratch = mkdtempSync(join(tmpdir(), "fr-zip-short-"));
   const file = join(scratch, "fixture.zip"), out = join(scratch, "out");
   writeFileSync(file, buildZip([{ name: "nested/世界.txt", data: "complete contents\n", method }]));
   mkdirSync(out);

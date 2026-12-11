@@ -66,8 +66,8 @@ describe("paged conversation lists", () => {
   const deletions = (frames: any[]) => frames.filter((frame) => frame.kind === "thread.deleted").map((frame) => ({ botId: frame.botId, threadIds: frame.threadIds }));
 
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), "omb-thread-pages-"));
-    const data = join(home, ".openmausbot");
+    home = mkdtempSync(join(tmpdir(), "fr-thread-pages-"));
+    const data = join(home, ".freeraven");
     mkdirSync(data, { recursive: true });
     // One deliberately unknown driver: no engine CLI runs, nothing answers.
     writeFileSync(join(data, "config.json"), JSON.stringify({ features: { browser: false }, instances: { ghost: { driver: "not-a-real-driver", displayName: "Ghost" } } }));
@@ -78,7 +78,7 @@ describe("paged conversation lists", () => {
       env: {
         ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
         ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
+        HOME: home, USERPROFILE: home, FR_PORT: String(port), FR_WEBHOOK_PORT: String(port + 1),
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

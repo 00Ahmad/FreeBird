@@ -11,7 +11,7 @@ import { createTurnTimings } from "./turn-timings.ts";
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
-const tempDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-start-")); dirs.push(dir); return dir; };
+const tempDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-start-")); dirs.push(dir); return dir; };
 
 describe("how a turn's engine got to its first token", () => {
   it("times the driver, the process's start, each tool server and the first token, from the person's message", () => {

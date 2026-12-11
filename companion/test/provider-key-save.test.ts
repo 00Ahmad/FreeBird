@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createE2EOrigin } from "../src/e2e/origin.ts";
 import { createProxyHandler, type ProxyListener, type ProxyOptions } from "../src/proxy.ts";
 
-const TOKEN = "omb_test_token";
+const TOKEN = "fr_test_token";
 const servers: Server[] = [];
 
 const listen = async (server: Server): Promise<number> => {

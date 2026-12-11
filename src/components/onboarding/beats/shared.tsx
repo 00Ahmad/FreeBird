@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
-import type { MausMotion, MausState } from "@/lib/mascot";
+import type { RavenMotion, RavenState } from "@/lib/mascot";
 
 export interface BeatProps {
   onNext: () => void;
   onSkip: () => void;
-  setMascot: (state: MausState) => void;
-  bump: (motion: Exclude<MausMotion, "none">) => void;
+  setMascot: (state: RavenState) => void;
+  bump: (motion: Exclude<RavenMotion, "none">) => void;
 }
 
 export const inputClass =

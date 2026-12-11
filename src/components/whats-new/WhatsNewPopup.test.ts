@@ -11,13 +11,13 @@ const { WhatsNewPopup } = await import("./WhatsNewPopup");
 const BOTH: WhatsNewView = { slides: ["pro", "team"], audience: "none", signedIn: true, staging: false,
   plans: { pro: { name: "Pro", terms: "Pro · $49/month + tax · 14-day money-back" }, team: { name: "Team", terms: "Free for 3 days, then $40/month + tax" } } };
 const TEAM_ONLY: WhatsNewView = { ...BOTH, slides: ["team"], audience: "own", plans: { team: BOTH.plans.team } };
-const PRO = "Meet the new MausBot Cloud", TEAM = "Shared bots for your whole team";
+const PRO = "Meet the new FreeRaven Cloud", TEAM = "Shared bots for your whole team";
 
 let host: HTMLDivElement, root: Root, opener: HTMLButtonElement;
 let steps: Array<[WhatsNewAction, WhatsNewSlide]>;
 const props = { report: vi.fn((action: WhatsNewAction, slide: WhatsNewSlide) => void steps.push([action, slide])), onBuy: vi.fn(), onSetUpServer: vi.fn(), onAddKey: vi.fn(), onDone: vi.fn() };
 const NEW: WhatsNewView = { ...BOTH, slides: ["server", "modelgo", "team", "together"], audience: "other", plans: {}, addKey: true };
-const SERVER = "Your own server, no terminal needed", MODELGO = "ModelGo is now in MausBot";
+const SERVER = "Your own server, no terminal needed", MODELGO = "ModelGo is now in FreeRaven";
 const show = async (view: WhatsNewView = BOTH) => { await act(async () => { root.render(createElement(WhatsNewPopup, { view, ...props })); }); };
 const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')!;
 const title = () => document.getElementById(dialog().getAttribute("aria-labelledby")!)!.textContent;
@@ -118,15 +118,15 @@ describe("the What's new popup", () => {
     expect(props.onDone).not.toHaveBeenCalled();
   });
 
-  it("the Team slide: shared bots first, each person's own MausBot as their inbox, what the team shares, its loop and Start a Team", async () => {
+  it("the Team slide: shared bots first, each person's own FreeRaven as their inbox, what the team shares, its loop and Start a Team", async () => {
     await show(TEAM_ONLY);
     const slide = live();
     expect(title()).toBe(TEAM);
-    expect(slide.textContent).toContain("Everyone chats with the same bots, like one Support bot and one Sales bot, and hands them work. Each person's own MausBot is their inbox: anything for them lands there.");
+    expect(slide.textContent).toContain("Everyone chats with the same bots, like one Support bot and one Sales bot, and hands them work. Each person's own FreeRaven is their inbox: anything for them lands there.");
     for (const point of ["Connected apps, set up once for everyone", "Group chats with teammates and bots together", "Team memory the bots share",
       "Bots hand work to each other across the team", "Choose who can use each bot"]) expect(slide.textContent).toContain(point);
     expect(slide.textContent).toContain("Free for 3 days, then $40/month + tax");
-    expect(slide.querySelector("video")!.getAttribute("aria-label")).toBe("A team's group chat in MausBot: messages from people and bots, each with its replies.");
+    expect(slide.querySelector("video")!.getAttribute("aria-label")).toBe("A team's group chat in FreeRaven: messages from people and bots, each with its replies.");
     expect([...slide.querySelectorAll("button")].map(item => item.textContent)).toEqual(["Start a Team"]);
     expect(button("Next")).toBeUndefined(); expect(button("Back")).toBeUndefined(); expect(button("Slide 1 of 1"), "one slide has no dots").toBeUndefined();
     expect(steps).toEqual([["seen", "team"]]);
@@ -141,12 +141,12 @@ describe("the What's new popup", () => {
 
     vi.clearAllMocks(); await show();
     await click("See the new Cloud"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/cloud?src=app_whats_new_pro");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.freeraven.com/cloud?src=app_whats_new_pro");
     expect(props.onDone).toHaveBeenCalledOnce(); expect(steps.at(-1)).toEqual(["see_cloud", "pro"]);
 
     vi.clearAllMocks(); await show(); await click("Next");
     await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.freeraven.com/pro/buy?plan=team&src=app_whats_new_team");
     expect(props.onDone).toHaveBeenCalledOnce(); expect(steps.at(-1)).toEqual(["start_team", "team"]);
     expect(props.onBuy).not.toHaveBeenCalled();
   });
@@ -162,7 +162,7 @@ describe("the What's new popup", () => {
   it("an app on the staging Admin opens the staging Cloud website", async () => {
     await show({ ...BOTH, staging: true }); await click("Next");
     await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://omb-cloud-staging.fly.dev/pro/buy?plan=team&src=app_whats_new_team");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://fr-cloud-staging.fly.dev/pro/buy?plan=team&src=app_whats_new_team");
   });
 
   it("a browser that won't open keeps it up and says so", async () => {
@@ -202,7 +202,7 @@ describe("the What's new popup", () => {
     await show(NEW);
     const slide = live();
     expect(title()).toBe(SERVER); expect(live().getAttribute("aria-label")).toBe("Slide 1 of 4");
-    expect(slide.textContent).toContain("Pick a Mac or Linux machine you can sign in to with SSH, like a Mac mini at home or one you rent. MausBot installs itself there and stays connected. It's in Settings → Devices → Add a device → Your own server.");
+    expect(slide.textContent).toContain("Pick a Mac or Linux machine you can sign in to with SSH, like a Mac mini at home or one you rent. FreeRaven installs itself there and stays connected. It's in Settings → Devices → Add a device → Your own server.");
     const clip = slide.querySelector("video")!;
     expect(clip.getAttribute("src")).toMatch(/server-dark\.mp4/); expect(clip.getAttribute("poster")).toMatch(/server-dark\.webp/);
     expect(clip.getAttribute("aria-label")).toBe("Settings, Devices, Add your own server: a machine is picked, each step checks off, and it's ready.");
@@ -251,7 +251,7 @@ describe("the What's new popup", () => {
   });
 
   it("a Team Cloud's Owner or Admin: Invite your team opens the team's People page", async () => {
-    const url = "https://cloud.openmausbot.com/team/t1/people?invite=1";
+    const url = "https://cloud.freeraven.com/team/t1/people?invite=1";
     await show({ ...BOTH, slides: ["team"], plans: {}, team: { kind: "invite", url } });
     expect([...live().querySelectorAll("button")].map(item => item.textContent)).toEqual(["Invite your team"]);
     await click("Invite your team"); await flush();
@@ -264,6 +264,6 @@ describe("the What's new popup", () => {
     await show({ ...BOTH, slides: ["team"], audience: "other", plans: { team: { name: "Team", terms: "$40 a month for 2 people, $12 for each extra person." } }, team: { kind: "start", inApp: false } });
     expect(live().textContent).toContain("$40 a month for 2 people, $12 for each extra person.");
     await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
+    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.freeraven.com/pro/buy?plan=team&src=app_whats_new_team");
   });
 });

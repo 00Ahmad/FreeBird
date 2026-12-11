@@ -22,7 +22,7 @@ describe("the files a move must list", () => {
     { operation: "lstat", excluded: false },
     { operation: "lstat", excluded: true },
   ] as const)("handles $operation failures without omitting carried files (excluded: $excluded)", async ({ operation, excluded }) => {
-    const dataDir = await fs.mkdtemp(join(tmpdir(), "omb-move-inventory-"));
+    const dataDir = await fs.mkdtemp(join(tmpdir(), "fr-move-inventory-"));
     const folder = join(dataDir, "workspaces", "b1", "reports");
     const file = join(folder, "report.txt");
     await fs.mkdir(folder, { recursive: true });

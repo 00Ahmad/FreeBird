@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../../scripts/control-fr.ts";
 import type { DataPage, DataSheet } from "../../shared/data-surface.ts";
 
 const key = "data-working-folder-fixture";
@@ -19,8 +19,8 @@ async function api<T>(method: string, path: string, body?: unknown, headers: Rec
 }
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer({ OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
-  expect(await runControlOmb(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
+  fixture = await launchVerificationServer({ FR_TEST_INTERNAL_CAPABILITY_KEY: key });
+  expect(await runControlFr(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
 }, 60_000);
 
 afterAll(async () => { await fixture?.close(); });
@@ -33,7 +33,7 @@ async function task(botId: string, title: string, amount: number) {
   const { task } = await api<{ task: { threadId: string } }>("POST", `/api/bots/${botId}/tasks`, { title, cwd });
   const { token } = await api<{ token: string }>("POST", "/api/testing/internal-capability", {
     botId, threadId: task.threadId, kind: "data",
-  }, { "x-openmausbot-test-capability": key });
+  }, { "x-freeraven-test-capability": key });
   return {
     cwd,
     load: async (source: string, name: string) => {

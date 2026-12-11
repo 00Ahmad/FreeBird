@@ -48,7 +48,7 @@ beforeEach(() => {
   saveAnswer = () => json(201, { app: SAVED });
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (path, init) => {
-    const url = new URL(path, "http://omb.test");
+    const url = new URL(path, "http://fr.test");
     if (url.pathname === "/api/local-apps" && init?.method === "POST") return saveAnswer();
     if (url.pathname === "/api/local-apps") return json(200, { apps: listed });
     return json(200, botHtmlDocument({ messageId: "a1", rev: 0, html: "<p>board</p>" }));

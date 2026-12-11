@@ -18,7 +18,7 @@ import { DATA_DIR } from "./config.ts";
 export const DEFAULT_BACKEND_ORIGIN = "https://backend.composio.dev";
 
 export function apiBase() {
-  return (process.env.OMB_COMPOSIO_API ?? `${DEFAULT_BACKEND_ORIGIN}/api/v3.1`).replace(/\/$/, "");
+  return (process.env.FR_COMPOSIO_API ?? `${DEFAULT_BACKEND_ORIGIN}/api/v3.1`).replace(/\/$/, "");
 }
 
 /** Node's `Headers` (Node 22) quotes a refused value in its error, so a key with a line break would reach logs and replies. */
@@ -60,7 +60,7 @@ export function projectHeaders(apiKey: string, json = false) {
   let headers: Headers;
   if (isPersonalKey(apiKey)) {
     const scope = personalScopes.get(projectFingerprint(apiKey));
-    if (!scope) throw inputError("Save your personal Composio key again in Settings, so OpenMausBot finds your Composio For You apps.", 409);
+    if (!scope) throw inputError("Save your personal Composio key again in Settings, so FreeRaven finds your Composio For You apps.", 409);
     headers = personalKeyHeaders(apiKey, scope.orgId);
     headers.set("x-project-id", scope.projectId);
   } else {
@@ -141,7 +141,7 @@ export interface AuthConfigChoice {
 }
 
 export interface ProjectAuthConfigs {
-  /** Toolkit -> the config OpenMausBot uses for it: the one a bot named while it stays usable, else the most recently created. */
+  /** Toolkit -> the config FreeRaven uses for it: the one a bot named while it stays usable, else the most recently created. */
   choices: Record<string, AuthConfigChoice>;
   /** The choices a Session can name now, being on for Tool Router. */
   configs: AuthConfigMap;
@@ -291,7 +291,7 @@ export function noAuthConfigReason(toolkit: string): string {
 }
 
 function toolRouterOffReason(toolkit: string, id: string, said: string): string {
-  return `OpenMausBot could not turn on Tool Router for your ${toolkit} auth config ${id}, which Composio needs before it `
+  return `FreeRaven could not turn on Tool Router for your ${toolkit} auth config ${id}, which Composio needs before it `
     + `uses it. Check that your Composio project key may edit auth configs. Composio said: ${said}`;
 }
 
@@ -306,14 +306,14 @@ async function checkAuthConfigPick(apiKey: string, toolkit: string, id: string):
     signal: AbortSignal.timeout(15_000),
   });
   if (res.status === 400 || res.status === 404) {
-    throw inputError(`Composio has no auth config ${id} in the project OpenMausBot uses. Copy the id from Auth Configs in that Composio project.`);
+    throw inputError(`Composio has no auth config ${id} in the project FreeRaven uses. Copy the id from Auth Configs in that Composio project.`);
   }
   if (!res.ok) throw new Error(await responseError(res, `Composio auth config: HTTP ${res.status}`));
   const item = authConfigItemSchema.parse(await res.json());
   const owner = item.toolkit?.slug ? canonicalToolkitSlug(item.toolkit.slug) : toolkit;
   if (owner !== toolkit) throw inputError(`Auth config ${id} is for ${owner}, not ${toolkit}.`);
   if (item.is_composio_managed === true) {
-    throw inputError(`Auth config ${id} is Composio's own sign-in for ${toolkit}, which OpenMausBot already uses, so no auth_config_id is needed.`);
+    throw inputError(`Auth config ${id} is Composio's own sign-in for ${toolkit}, which FreeRaven already uses, so no auth_config_id is needed.`);
   }
   if (!usableConfig(item)) throw inputError(`Auth config ${id} for ${toolkit} is disabled. Enable it in your Composio project, then connect again.`);
 }

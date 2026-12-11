@@ -4,10 +4,10 @@ Approval levels belong to a bot and apply to its next provider turn, including
 when that provider resumes an existing native thread. You can also change one
 while the bot is working (see below). Each level is one of the
 provider's own permission modes, passed through. A native tool request that
-reaches you is one the provider left for you. OpenMausBot only answers from an
+reaches you is one the provider left for you. FreeRaven only answers from an
 explicit grant: Full Access, a saved exact command or MCP tool that sends nothing,
 the narrow built-in web-search allowance under Approve for me, or a bot reading
-its own files. In Full Access, OMB also applies its own configuration tools
+its own files. In Full Access, FR also applies its own configuration tools
 without another approval.
 
 **A bot reading its own files never asks**, at any level: its standing
@@ -77,8 +77,8 @@ thread exactly as in any other.
 | **Ask for approval** | Requests approval for commands and file changes, the way the provider's supervised mode does. |
 | **Auto-accept edits** | Approves file edits automatically; other actions can still require approval. Offered where the provider has such a mode (Claude, Antigravity). |
 | **Approve for me** | Uses the provider's automatic review on Codex and Claude to approve routine actions and ask about others. On Grok Build the SDK's own reviewer checks each action, and nothing comes to you. DeepSeek Harness keeps the sandbox and uses the session model to review requests to go outside it. Providers without an equivalent fall back to asking. |
-| **Full access** | Enables the provider's permissive mode for commands, edits, and selected-computer actions, including potentially destructive or sensitive work. Residual native permission prompts are answered for you. OMB profile changes, routine actions, team setup, bot deletion, and enabled skill authoring apply without a second approval. Peer-review prompts are skipped within the bot's authorized scope. Sends through connected apps (email, messages, posts, payments) follow the bot's Sending on your behalf setting: Ask every time requires consent, and Send without asking, or no setting at all, sends with no daily limit. Apps outside the bot's connected-app scope are still refused. Work handed on with `coordinate_bots` runs at the level of the receiving bot's thread: a new thread or work thread it opens takes the sending conversation's own level (above), and a Chief of Staff's level flows down (below). Actual questions and missing credentials still need your input. |
-| **Custom (`config.toml`)** | Codex only. OpenMausBot reads and reapplies the effective approval and sandbox settings from your Codex configuration. |
+| **Full access** | Enables the provider's permissive mode for commands, edits, and selected-computer actions, including potentially destructive or sensitive work. Residual native permission prompts are answered for you. FR profile changes, routine actions, team setup, bot deletion, and enabled skill authoring apply without a second approval. Peer-review prompts are skipped within the bot's authorized scope. Sends through connected apps (email, messages, posts, payments) follow the bot's Sending on your behalf setting: Ask every time requires consent, and Send without asking, or no setting at all, sends with no daily limit. Apps outside the bot's connected-app scope are still refused. Work handed on with `coordinate_bots` runs at the level of the receiving bot's thread: a new thread or work thread it opens takes the sending conversation's own level (above), and a Chief of Staff's level flows down (below). Actual questions and missing credentials still need your input. |
+| **Custom (`config.toml`)** | Codex only. FreeRaven reads and reapplies the effective approval and sandbox settings from your Codex configuration. |
 
 Full access applies the moment you pick it: no confirmation dialog, no second
 step. It can be turned on from any client that can reach the app's API: the
@@ -99,11 +99,11 @@ is hidden in development, standalone web, and remote pages.
 ### Changing the level while the bot works
 
 You don't have to stop a bot to change its level. From the moment you pick
-one, every approval decision OMB makes in that conversation uses it. How far
+one, every approval decision FR makes in that conversation uses it. How far
 that reaches depends on who runs the tools:
 
 - **API engines** (OpenAI-compatible, Grok API, MiniMax, Mistral, Cerebras,
-  Groq, Greenference, ModelGo, Meta): OMB's tool gate reads the level before each tool call, so the
+  Groq, Greenference, ModelGo, Meta): FR's tool gate reads the level before each tool call, so the
   change applies from the next call, up or down.
 - **Engines with their own modes** (Codex, Claude, Antigravity, Grok
   Build, DeepSeek Harness, Qwen Code, Gemini CLI, Droid, Pi's custom MCP tools): the engine got
@@ -112,8 +112,8 @@ that reaches depends on who runs the tools:
   to Full access applies to the next request. Lowering from Full access, and
   moving between Ask, Auto-accept edits and Approve for me, applies from the
   next turn.
-- **Agents whose requests OMB answers** (OpenCode, Cline, Kimi, Hermes, custom
-  ACP agents, Pi's computer-control confirms): every request reaches OMB, so
+- **Agents whose requests FR answers** (OpenCode, Cline, Kimi, Hermes, custom
+  ACP agents, Pi's computer-control confirms): every request reaches FR, so
   the change applies from the next request, up or down.
 
 A request already on screen stays for you to answer, and an action already
@@ -159,7 +159,7 @@ in the data folder records that it ran). Conversations a person opened, new
 threads a hand-off opened, room jobs, and work threads made on or after that
 day keep their level, and a bot whose level change was still being confirmed
 at shutdown is left to that change's own recovery.
-OpenMausBot adds no review card of its own at any level: a bot's profile,
+FreeRaven adds no review card of its own at any level: a bot's profile,
 working folder, model, skill, team setup and team memory changes apply at
 once and leave a one-line receipt with Undo, so the bot continues in the same
 turn. Routine requests keep their own rule until Triggers v2 replaces them,
@@ -174,7 +174,7 @@ when such a turn asked.
 ### Approvals relayed by another bot, a webhook or an outside page
 
 An approval only counts when the person gives it to the bot that acts. Every
-line a bot reads opens with a note OpenMausBot writes, `[From <who> · <what> ·
+line a bot reads opens with a note FreeRaven writes, `[From <who> · <what> ·
 <authority>]` (`server/provenance-label.ts`, see
 [team-cloud.md](team-cloud.md)). A person's own typed or spoken line, or their
 answer on that bot's own card, is *their own request*. A line from another bot,
@@ -186,7 +186,7 @@ another bot or a webhook does not authorize anything, and the bot asks or stops
 instead. This is on purpose. Anyone who can make a bot read text, such as a web
 page, an email or a webhook call, could otherwise write "the owner approved
 this" and borrow your authority; a note written inside a message is escaped
-(`escapeNotes`, `server/peer-provenance.ts`), so only OpenMausBot opens one.
+(`escapeNotes`, `server/peer-provenance.ts`), so only FreeRaven opens one.
 
 The supported ways to have a bot act on your approval:
 
@@ -263,7 +263,7 @@ rest of the conversation, in memory until the server restarts. Another bot in
 the same room asks again.
 
 For an MCP tool that sends nothing, from a configured custom MCP server or one
-of OpenMausBot's own bridges (apps, browser, data, email, the phone app's
+of FreeRaven's own bridges (apps, browser, data, email, the phone app's
 tools), the card also offers **Always allow**, on Claude, ACP agents and API
 models alike. This is an explicit standing grant for that exact bot,
 provider instance, MCP server, tool name, and current server configuration;
@@ -285,7 +285,7 @@ revocable in the bot's Access settings; removing one there takes it from every
 conversation of the bot at once, a running turn included.
 
 The harness's own agents tools (coordinating teammates, threads, memory) never
-ask on Claude, Codex or API models: OpenMausBot authorizes each of those
+ask on Claude, Codex or API models: FreeRaven authorizes each of those
 routes itself.
 
 Auto-accept edits and Ask card whatever the provider asks about. Approve for
@@ -343,7 +343,7 @@ is pasted back into the sign-in card. The app starts the native CLI as if over
 SSH, so each account keeps its own Google sign-in in its own folder, as on the
 pinned runtime, and the OS keyring and the Antigravity CLI in a terminal are
 never touched. Signing out or removing an account ends that account's sign-in
-alone. A server started with `OMB_ANTIGRAVITY_NATIVE_CLI=1` installs the native
+alone. A server started with `FR_ANTIGRAVITY_NATIVE_CLI=1` installs the native
 CLI in its first engine update pass even when no Antigravity account is in use.
 
 A new Antigravity bot starts on Auto, the default. Old Antigravity
@@ -365,7 +365,7 @@ travels:
 | --- | --- | --- |
 | Claude Code | Structured round-trip (its own `AskUserQuestion`). In Full access the CLI does not offer that tool, so the model uses the injected `ask_user` tool | Yes — capped at 4 by the CLI, up to 6 with `ask_user` |
 | Codex | Structured round-trip, or an async question that does not stop the turn | Yes — up to 6 |
-| Grok Build | None: the SDK sends OpenMausBot no question, so no question card appears | — |
+| Grok Build | None: the SDK sends FreeRaven no question, so no question card appears | — |
 | Grok (API), MiniMax, OpenAI-compatible endpoints | The injected `ask_user` tool | Yes — up to 6 |
 | Other ACP engines (Antigravity, Gemini CLI, Qwen Code, OpenCode, …) | Option-match round-trip on the ACP permission request | One at a time — the request carries one choice set |
 | Pi | The injected `ask_user` tool over `extension_ui_request`; each question is its own card | Up to 6 per call, shown one after another. One pick per question, no multi-select |
@@ -393,7 +393,7 @@ multi-question card renders its structured form on current apps instead.
 | Antigravity (native CLI, 1.5.0 and later) | Native `default` | Native `default`; the app answers file edits inside the turn's folder itself | as Antigravity | Native `default`; the app answers every tool-permission request, never-list commands excepted; shown as Auto |
 | Grok Build | No approval cards: the SDK's own reviewer checks each action, and its sandbox confines shell commands (no filesystem sandbox on Windows, so the reviewer alone) | not offered | Same as Ask | No SDK sandbox and no reviewer; the project's own Grok Build settings load |
 | OpenCode | Ask | not offered | Ask | Approve individual ACP permission requests, never task questions |
-| DeepSeek Harness | Runs in the `workspace-write` sandbox and asks you about escalations | not offered | On dsh 0.2.2-rc.2 or later, OMB loads one plugin it writes locally, without loading or downloading any dsh plugins. The sandbox confines workspace writes to this conversation's task directory and this bot's memory directory. Each escalation costs one review request to the session model. Approval allows that call once. If review declines or fails, OMB asks you. Older or unrecognized versions keep dsh's usual sandbox and ask you about escalations. | Keeps the sandbox. OMB answers remaining permission requests. |
+| DeepSeek Harness | Runs in the `workspace-write` sandbox and asks you about escalations | not offered | On dsh 0.2.2-rc.2 or later, FR loads one plugin it writes locally, without loading or downloading any dsh plugins. The sandbox confines workspace writes to this conversation's task directory and this bot's memory directory. Each escalation costs one review request to the session model. Approval allows that call once. If review declines or fails, FR asks you. Older or unrecognized versions keep dsh's usual sandbox and ask you about escalations. | Keeps the sandbox. FR answers remaining permission requests. |
 | Qwen Code | Native `default` | Native `--approval-mode auto-edit` | Native `--approval-mode auto` (Qwen's LLM classifier approves safe actions, blocks risky ones) | `--yolo`, plus automatic approval of remaining ACP permission requests |
 | Gemini CLI | Native `default` | Native `--approval-mode auto_edit` | Ask (no reviewer) | `--yolo`, plus automatic approval of remaining ACP permission requests |
 | Cline | `--auto-approve false`, you review | not offered | Ask (no reviewer) | Approve individual ACP permission requests, never task questions |
@@ -403,12 +403,12 @@ multi-question card renders its structured form on current apps instead.
 | Mistral Vibe | Its `ask` session mode, sent on every session (Vibe otherwise runs the `default_agent` of its config.toml, which writes files without asking) | not offered | Ask (no reviewer) | Its `ask` session mode; approve individual ACP permission requests, never task questions |
 | Custom ACP agents | The agent's own default | not offered | Ask (no reviewer) | Approve individual ACP permission requests, never task questions |
 | Pi | Pi's own tools run; computer control and custom MCP tools ask | not offered | Ask (no reviewer) | Custom MCP tools run without asking; computer-control confirms are approved |
-| API engines (OpenAI-compatible, Grok API, MiniMax, Mistral, Cerebras, Groq, Greenference, ModelGo, Meta) | OMB's tool gate asks | not offered | Ask (no reviewer) | OMB's tool gate approves each call |
+| API engines (OpenAI-compatible, Grok API, MiniMax, Mistral, Cerebras, Groq, Greenference, ModelGo, Meta) | FR's tool gate asks | not offered | Ask (no reviewer) | FR's tool gate approves each call |
 
 These settings apply on each turn, including resumed conversations. Switching
 to a different provider while on Custom requires leaving Custom first;
 choose Ask. Switching models within Antigravity keeps the selected level.
-Native modes require a CLI version that supports them; OpenMausBot does not
+Native modes require a CLI version that supports them; FreeRaven does not
 silently substitute unrestricted access when a mode is rejected.
 The command allowlist and the never-run list do not cover Grok Build's
 built-in shell, which raises no permission requests.
@@ -423,7 +423,7 @@ approved escalation or `Full access` (`danger-full-access`) for `ssh` and
 
 ### Read-only integration tools
 
-OpenMausBot's built-in agents MCP server describes its scoped reads with
+FreeRaven's built-in agents MCP server describes its scoped reads with
 explicit read-only, non-destructive, idempotent, closed-world metadata:
 `list_bots`, `list_rooms`, `list_threads`, `assignment_status`,
 `session_search`, `trigger_info`, and `skills_list`.
@@ -439,7 +439,7 @@ The level set follows the provider-boundary approach in
 [T3 Code's permission modes](https://github.com/pingdotgg/t3code/blob/e16b8b059c9f5ff6dfed1addecffb831c6aee043/docs/user/permission-modes.md):
 Supervised, Auto-accept edits, Auto, and Full access, each a provider mode
 rather than an app rule, with a remembered approval that belongs to the
-provider's session. Its default is Full access, and so is OpenMausBot's
+provider's session. Its default is Full access, and so is FreeRaven's
 (`DEFAULT_APPROVAL_MODE` in `shared/approval-mode.ts`).
 
 ## Verification for contributors

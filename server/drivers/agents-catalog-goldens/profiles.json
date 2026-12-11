@@ -1436,7 +1436,7 @@
       "app_settings"
     ]
   },
-  "default+mausbot": {
+  "default+freeraven": {
     "bytes": 65257,
     "sha256": "ef3d3054413e6a3d65361bd622ba8560f761d62fa80ceb810590c0eafb0128ea",
     "tools": [
@@ -1502,7 +1502,7 @@
       "mark_notifications_read"
     ]
   },
-  "skills+shared+voice+mausbot": {
+  "skills+shared+voice+freeraven": {
     "bytes": 73377,
     "sha256": "97c25681b189788e55639b221465f55cd781654b49c041ef869885d8db578458",
     "tools": [

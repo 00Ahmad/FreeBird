@@ -2,15 +2,15 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { CHILD_REPORT, LATE_CHILD_REPORT, claudeSubagentReports } from "./testing/claude-subagent-fixture.ts";
 
 it("publishes only the parent reply when native workers return long and late reports", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-child-chat-")), path = join(scratch, "frames.json");
+  const scratch = mkdtempSync(join(tmpdir(), "fr-child-chat-")), path = join(scratch, "frames.json");
   writeFileSync(path, JSON.stringify(claudeSubagentReports()));
   const fixture = await launchVerificationServer({ FAKE_CLAUDE_EXTRA_FRAMES: path });
   const { url, dataDir } = fixture.info;
-  const control = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+  const control = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
   const get = async (route: string) => (await fetch(url + route, { headers: { origin: url }, signal: AbortSignal.timeout(10_000) })).json() as Promise<any>;
   try {
     const created = await control("new-bot", "--name", "Coordinator fixture");

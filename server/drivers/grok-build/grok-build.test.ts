@@ -1,4 +1,4 @@
-// Grok Build through OpenMausBot's ACP runtime: the real engine process (bridge.ts) on a fake `@cursor/sdk`.
+// Grok Build through FreeRaven's ACP runtime: the real engine process (bridge.ts) on a fake `@cursor/sdk`.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -24,8 +24,8 @@ const PLAN_REFUSAL = "[plan_required] Cloud Agent is not available for free user
 
 beforeEach(() => {
   ensureDirs();
-  scratch = mkdtempSync(join(tmpdir(), "omb-grok-build-"));
-  process.env.OMB_GROK_BUILD_TEST_SDK = FAKE_SDK;
+  scratch = mkdtempSync(join(tmpdir(), "fr-grok-build-"));
+  process.env.FR_GROK_BUILD_TEST_SDK = FAKE_SDK;
   modelRequests.length = 0;
   freeKeys.clear();
   vi.stubGlobal("fetch", async (url: string, init: { headers: Record<string, string> }) => {
@@ -33,7 +33,7 @@ beforeEach(() => {
     if (freeKeys.has(init.headers.Authorization?.replace(/^Bearer /, "") ?? "")) {
       return new Response(JSON.stringify({ error: { code: "plan_required", message: PLAN_REFUSAL } }), { status: 403 });
     }
-    if (String(url).endsWith("/v1/me")) return new Response(JSON.stringify({ apiKeyName: "OpenMausBot", createdAt: "2026-12-01", userEmail: "paid@example.com" }), { status: 200 });
+    if (String(url).endsWith("/v1/me")) return new Response(JSON.stringify({ apiKeyName: "FreeRaven", createdAt: "2026-12-01", userEmail: "paid@example.com" }), { status: 200 });
     return new Response(JSON.stringify({ items: [{ id: "auto", displayName: "Auto" }, { id: "composer-2.5", displayName: "Composer 2.5" }] }), { status: 200 });
   });
 });
@@ -44,7 +44,7 @@ afterEach(async () => {
   instance = undefined;
   recorder = undefined;
   vi.unstubAllGlobals();
-  delete process.env.OMB_GROK_BUILD_TEST_SDK;
+  delete process.env.FR_GROK_BUILD_TEST_SDK;
   await removeTempDir(scratch);
 });
 
@@ -60,7 +60,7 @@ async function start(environment: Record<string, string> = {}, instanceId = `gro
     environment: {
       HOME: scratch,
       USERPROFILE: scratch,
-      OPENMAUSBOT_PROBE_LOCAL_INJECT: "0",
+      FREERAVEN_PROBE_LOCAL_INJECT: "0",
       FAKE_GROK_BUILD_LOG: join(scratch, "sdk.jsonl"),
       ...environment,
     },
@@ -179,7 +179,7 @@ describe("Grok Build engine", () => {
   });
 
   it("shows the to-do list as a plan step", async () => {
-    await start({ CURSOR_API_KEY: "key_from_settings_ab12", FAKE_GROK_BUILD_TOOL: "todos", OMB_ACP_PLAN_LINES: "1" });
+    await start({ CURSOR_API_KEY: "key_from_settings_ab12", FAKE_GROK_BUILD_TOOL: "todos", FR_ACP_PLAN_LINES: "1" });
     const { turnId } = await turn("Plan it.");
     expect(textOf(turnId)).toBe("Hello from Grok Build");
   });
@@ -258,7 +258,7 @@ describe("Grok Build sign-in", () => {
     expect(existsSync(credentialPath(directory))).toBe(true);
     expect(existsSync(pendingCredentialPath(directory))).toBe(false);
     if (process.platform !== "win32") expect(statSync(credentialPath(directory)).mode & 0o777).toBe(0o600);
-    expect(log().find((entry) => entry.call === "login")).toMatchObject({ openBrowser: false, apiKeyName: "OpenMausBot", store: true });
+    expect(log().find((entry) => entry.call === "login")).toMatchObject({ openBrowser: false, apiKeyName: "FreeRaven", store: true });
     expect(await instance!.snapshot()).toMatchObject({ authenticated: true, account: { method: "login", email: "person@example.com" } });
 
     await instance!.signOut!();

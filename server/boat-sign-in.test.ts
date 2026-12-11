@@ -31,7 +31,7 @@ const MINUTE = 60_000;
 
 let fake: FakeBoat;
 let clock = 1_800_000_000_000;
-const savedApi = process.env.OMB_BOAT_API;
+const savedApi = process.env.FR_BOAT_API;
 const savedKey = process.env.BOX_TOKEN;
 
 /** What was saved, in order, beside the bearers the fake saw: the order is the proof of "saved before used". */
@@ -71,11 +71,11 @@ const tokensOf = (value: string | null) => JSON.parse(value ?? "{}") as { access
 
 beforeAll(async () => {
   fake = await startFakeBoat(BOAT_SIGN_IN_CLIENT_ID, REDIRECTS);
-  process.env.OMB_BOAT_API = fake.api;
+  process.env.FR_BOAT_API = fake.api;
 });
 afterAll(async () => {
   await fake.close();
-  if (savedApi === undefined) delete process.env.OMB_BOAT_API; else process.env.OMB_BOAT_API = savedApi;
+  if (savedApi === undefined) delete process.env.FR_BOAT_API; else process.env.FR_BOAT_API = savedApi;
   if (savedKey === undefined) delete process.env.BOX_TOKEN; else process.env.BOX_TOKEN = savedKey;
 });
 beforeEach(() => {
@@ -559,7 +559,7 @@ describe("the tokens stay on the server", () => {
 
 describe("where the connection is kept", () => {
   let dir: string;
-  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "omb-boat-sign-in-")); });
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fr-boat-sign-in-")); });
   afterEach(async () => { await removeTempDir(dir); });
 
   it("an app run from source keeps it in an owner-only file that no backup carries", async () => {
@@ -618,7 +618,7 @@ describe("where the connection is kept", () => {
       post: (message) => {
         if (!answering) return false;
         if (message.op === "write") kept.value = message.value ?? null;
-        queueMicrotask(() => store.receive({ type: "openmausbot:boat-sign-in-store-result", requestId: message.requestId, ok: true, ...(message.op === "read" ? { value: kept.value } : {}) }));
+        queueMicrotask(() => store.receive({ type: "freeraven:boat-sign-in-store-result", requestId: message.requestId, ok: true, ...(message.op === "read" ? { value: kept.value } : {}) }));
         return true;
       },
     });
@@ -673,7 +673,7 @@ describe("on the server", () => {
   });
 
   beforeEach(async () => {
-    dir = mkdtempSync(join(tmpdir(), "omb-boat-sign-in-host-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-boat-sign-in-host-"));
     transitions.clear();
     http = createServer((req, res) => {
       void host.callback(req, res, new URL(req.url ?? "/", "http://127.0.0.1")).then((answered) => { if (!answered) res.writeHead(418).end(); });
@@ -754,7 +754,7 @@ describe("on the server", () => {
     const strangers: Array<[string, RequestAuth, Record<string, string>]> = [
       ["a shared server's local caller", { kind: "loopback", scopes: [], trust: "service" } as unknown as RequestAuth, {}],
       ["a paired phone", { kind: "loopback", scopes: [], companionDevice: "phone-1" } as unknown as RequestAuth, {}],
-      ["a companion request", owner, { "x-openmausbot-companion": "1" }],
+      ["a companion request", owner, { "x-freeraven-companion": "1" }],
       ["a signed-in session", { kind: "session", scopes: ["admin", "client"], session: {} } as unknown as RequestAuth, {}],
     ];
     for (const [who, auth, headers] of strangers) {

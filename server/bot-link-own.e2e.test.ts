@@ -1,7 +1,7 @@
 // A real server that is one person's alone takes the link their other places make to it, and ends those links once
 // someone else can sign in. Disposable home; nothing outside this machine is asked.
 import { expect, it } from "vitest";
-import { launchVerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer } from "../scripts/control-fr.ts";
 import { PAIR_PATH, SYNC_PATH } from "./bot-link/protocol.ts";
 
 it("a server that is one person's alone takes their links, and ends them once someone else can sign in", async () => {
@@ -10,12 +10,12 @@ it("a server that is one person's alone takes their links, and ends them once so
     const base = fixture.info.url;
     const post = async (path: string, body: unknown, token?: string, more: Record<string, string> = {}) => {
       const response = await fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json", origin: base, ...(token ? { authorization: `Bearer ${token}` } : {}), ...more }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) });
-      return { status: response.status, level: response.headers.get("x-omb-bot-link"), body: await response.json() as Record<string, any> };
+      return { status: response.status, level: response.headers.get("x-fr-bot-link"), body: await response.json() as Record<string, any> };
     };
-    const takesLinks = async () => ((await (await fetch(`${base}/.well-known/openmausbot/environment`)).json()) as { capabilities: { botLink?: number } }).capabilities.botLink;
-    const exchange = (token: string) => post(SYNC_PATH, { fresh: true, ack: 0, frames: [], wait: 0 }, token, { "x-omb-bot-link": "3" });
-    // `openmausbot pair` on that server, then the link opened in the owner's app: a session of the admin scope.
-    const owner = (await post("/api/auth/pair", { code: (await post("/api/auth/pairing", { label: "My desktop" })).body.code, label: "OpenMausBot app" })).body.token as string;
+    const takesLinks = async () => ((await (await fetch(`${base}/.well-known/freeraven/environment`)).json()) as { capabilities: { botLink?: number } }).capabilities.botLink;
+    const exchange = (token: string) => post(SYNC_PATH, { fresh: true, ack: 0, frames: [], wait: 0 }, token, { "x-fr-bot-link": "3" });
+    // `freeraven pair` on that server, then the link opened in the owner's app: a session of the admin scope.
+    const owner = (await post("/api/auth/pair", { code: (await post("/api/auth/pairing", { label: "My desktop" })).body.code, label: "FreeRaven app" })).body.token as string;
     const computer = { id: "desk-environment", name: "Desk" };
 
     expect(await takesLinks()).toBe(3);

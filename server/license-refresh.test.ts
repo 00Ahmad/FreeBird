@@ -16,12 +16,12 @@ const temp = (prefix: string) => {
 /** A stand-in layer: a key is `lic:` and the licence as JSON; anything else is refused the way a forged key is, and a
  * licence past its grace the way the real layer refuses it. */
 function fakeLayer(): string {
-  const dir = temp("omb-license-layer-");
+  const dir = temp("fr-license-layer-");
   mkdirSync(join(dir, "server"));
   writeFileSync(join(dir, "server", "index.js"), `export function register({ licenseKey, graceDays }) {
-    if (!licenseKey.startsWith("lic:")) throw new Error("OMB_LICENSE_KEY signature does not match any OpenMausBot signing key");
+    if (!licenseKey.startsWith("lic:")) throw new Error("FR_LICENSE_KEY signature does not match any FreeRaven signing key");
     const claims = JSON.parse(licenseKey.slice(4));
-    if (claims.expiresAt && Date.now() >= Date.parse(claims.expiresAt) + graceDays * 86400000) throw new Error("OMB_LICENSE_KEY expired on " + claims.expiresAt);
+    if (claims.expiresAt && Date.now() >= Date.parse(claims.expiresAt) + graceDays * 86400000) throw new Error("FR_LICENSE_KEY expired on " + claims.expiresAt);
     return claims;
   }`);
   return dir;
@@ -44,18 +44,18 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
   vi.setSystemTime(at("2026-12-01T00:00:00Z"));
   layer = fakeLayer();
-  data = temp("omb-license-data-");
+  data = temp("fr-license-data-");
   log.mockReset();
 });
 
 afterEach(async () => {
   vi.useRealTimers();
-  await loadEnterpriseLayer({ dir: join(tmpdir(), "omb-enterprise-absent"), licenseKey: undefined });
+  await loadEnterpriseLayer({ dir: join(tmpdir(), "fr-enterprise-absent"), licenseKey: undefined });
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
 describe("where the licence is read from", () => {
-  it("reads <data>/license.key and OMB_LICENSE_KEY, the file winning a tie, and keeps a copy of the one accepted", async () => {
+  it("reads <data>/license.key and FR_LICENSE_KEY, the file winning a tie, and keeps a copy of the one accepted", async () => {
     writeFileSync(keyFile(), `${licence("From file", { seats: 20, plan: "business-server" })}\r\n`);
     const status = await loadEnterpriseLayer({ dir: layer, dataDir: data, licenseKey: licence("From env") });
     expect(status).toEqual({ edition: "enterprise", customer: "From file", features: ["budgets"], expiresAt: "2027-01-01" });
@@ -77,7 +77,7 @@ describe("where the licence is read from", () => {
       expect(status.customer).toBe("From env");
       expect(warn).toHaveBeenCalledTimes(1);
       expect(String(warn.mock.calls[0][0])).toBe(
-        `the licence in ${keyFile()} was refused: OMB_LICENSE_KEY signature does not match any OpenMausBot signing key; using OMB_LICENSE_KEY instead`,
+        `the licence in ${keyFile()} was refused: FR_LICENSE_KEY signature does not match any FreeRaven signing key; using FR_LICENSE_KEY instead`,
       );
     } finally {
       warn.mockRestore();
@@ -85,10 +85,10 @@ describe("where the licence is read from", () => {
   });
 
   it("at start, a broken file with nothing else is the open-source edition with a notice, never a crash", async () => {
-    writeFileSync(keyFile(), "omb1.forged.key");
+    writeFileSync(keyFile(), "fr1.forged.key");
     const status = await loadEnterpriseLayer({ dir: layer, dataDir: data, licenseKey: undefined });
     expect(status.edition).toBe("oss");
-    expect(status.notice).toBe(`enterprise layer disabled: the licence in ${keyFile()} was refused: OMB_LICENSE_KEY signature does not match any OpenMausBot signing key`);
+    expect(status.notice).toBe(`enterprise layer disabled: the licence in ${keyFile()} was refused: FR_LICENSE_KEY signature does not match any FreeRaven signing key`);
     expect(licenseState()).toMatchObject({ valid: false, source: null, plan: null, notice: status.notice });
   });
 
@@ -100,7 +100,7 @@ describe("where the licence is read from", () => {
       const status = await loadEnterpriseLayer({ dir: layer, dataDir: data, licenseKey: licence("New env", { issued: "2026-12-01", expiresAt: "2027-02-01" }) });
       expect(status.customer).toBe("New env");
       expect(licenseState()).toMatchObject({ valid: true, source: "env", graceDaysLeft: null });
-      expect(String(warn.mock.calls[0]?.[0])).toBe(`the licence in ${keyFile()} was issued before the one in OMB_LICENSE_KEY; using OMB_LICENSE_KEY instead`);
+      expect(String(warn.mock.calls[0]?.[0])).toBe(`the licence in ${keyFile()} was issued before the one in FR_LICENSE_KEY; using FR_LICENSE_KEY instead`);
     } finally {
       warn.mockRestore();
     }
@@ -134,7 +134,7 @@ describe("the kept copy: a restart keeps a licence still in its paid period", ()
   });
 
   it("gains nothing from a forged kept copy", async () => {
-    writeFileSync(lastGood(), "omb1.forged.copy\n");
+    writeFileSync(lastGood(), "fr1.forged.copy\n");
     const status = await loadEnterpriseLayer({ dir: layer, dataDir: data, licenseKey: undefined });
     expect(status.edition).toBe("oss");
     expect(status.notice).toContain(`the licence in ${lastGood()} was refused`);
@@ -145,7 +145,7 @@ describe("the kept copy: a restart keeps a licence still in its paid period", ()
 describe("reading the licence again while the server runs", () => {
   it("is started only with a layer, a data folder and a licence at start", async () => {
     expect((await loadEnterpriseLayer({ dir: layer, dataDir: data, licenseKey: undefined })).notice)
-      .toBe("enterprise layer present but there is no licence: neither license.key nor OMB_LICENSE_KEY is set");
+      .toBe("enterprise layer present but there is no licence: neither license.key nor FR_LICENSE_KEY is set");
     expect(licenseRefreshWanted()).toBe(false);
     await loadEnterpriseLayer({ dir: layer, licenseKey: licence("Desktop") });
     expect(licenseRefreshWanted()).toBe(false); // no data folder: a desktop or a Cloud home
@@ -180,7 +180,7 @@ describe("reading the licence again while the server runs", () => {
     const nothing = () => false;
     const base = { desktopManaged: false, cloudHome: false, hostedWorkspace: false, serverRoot: join(data, "dist-server"), env: {} };
     expect(licensePlace({ ...base, exists: docker })).toBe("server");
-    expect(licensePlace({ ...base, exists: nothing, env: { OMB_PODMAN_SERVICE: "1" } })).toBe("server");
+    expect(licensePlace({ ...base, exists: nothing, env: { FR_PODMAN_SERVICE: "1" } })).toBe("server");
     expect(licensePlace({ ...base, exists: (path) => path === "/run/.containerenv" })).toBe("server");
     expect(licensePlace({ ...base, exists: nothing })).toBe("files");
     for (const where of [{ desktopManaged: true }, { cloudHome: true }, { hostedWorkspace: true }]) {
@@ -189,7 +189,7 @@ describe("reading the licence again while the server runs", () => {
   });
 
   it("does nothing on a desktop or a Cloud home: no files read or kept, no re-read started", async () => {
-    // server/index.ts passes no data folder there (licensePlace "none"), so only OMB_LICENSE_KEY counts, as before.
+    // server/index.ts passes no data folder there (licensePlace "none"), so only FR_LICENSE_KEY counts, as before.
     writeFileSync(keyFile(), licence("Ignored file"));
     const status = await loadEnterpriseLayer({ dir: layer, licenseKey: licence("Desktop env") });
     expect(status.customer).toBe("Desktop env");
@@ -214,7 +214,7 @@ describe("reading the licence again while the server runs", () => {
       await last;
       expect(refreshed).toHaveBeenCalledTimes(1);
       expect(licenseState()).toMatchObject({ valid: true, seats: 25, expiresAt: "2027-02-01" });
-      expect(log).toHaveBeenCalledWith("licence changed: openmausbot enterprise edition for First until 2027-02-01: budgets");
+      expect(log).toHaveBeenCalledWith("licence changed: freeraven enterprise edition for First until 2027-02-01: budgets");
       await vi.advanceTimersByTimeAsync(LICENSE_REREAD_MS);
       expect(refreshed).toHaveBeenCalledTimes(2);
     } finally {
@@ -290,7 +290,7 @@ describe("reading the licence again while the server runs", () => {
     expect(entitled("budgets")).toBe(true);
     expect(log).toHaveBeenCalledTimes(1);
     expect(log.mock.calls[0][0]).toBe(
-      `the licence in ${keyFile()} was refused: OMB_LICENSE_KEY signature does not match any OpenMausBot signing key; using license.last-good instead`,
+      `the licence in ${keyFile()} was refused: FR_LICENSE_KEY signature does not match any FreeRaven signing key; using license.last-good instead`,
     );
     rmSync(keyFile());
     rmSync(lastGood());

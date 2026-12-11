@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const saved = process.env.OMB_DESKTOP_PARENT;
+const saved = process.env.FR_DESKTOP_PARENT;
 afterEach(() => {
-  if (saved === undefined) delete process.env.OMB_DESKTOP_PARENT; else process.env.OMB_DESKTOP_PARENT = saved;
+  if (saved === undefined) delete process.env.FR_DESKTOP_PARENT; else process.env.FR_DESKTOP_PARENT = saved;
   vi.useRealTimers();
   vi.resetModules();
 });
 
 async function probe(desktop: boolean) {
   vi.resetModules();
-  if (desktop) process.env.OMB_DESKTOP_PARENT = "1"; else delete process.env.OMB_DESKTOP_PARENT;
+  if (desktop) process.env.FR_DESKTOP_PARENT = "1"; else delete process.env.FR_DESKTOP_PARENT;
   return import("./launch-probe.ts");
 }
 

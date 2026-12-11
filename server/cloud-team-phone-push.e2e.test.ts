@@ -65,7 +65,7 @@ beforeAll(async () => {
       const raw = Buffer.concat(chunks).toString("utf8");
       const headers = req.headers as Record<string, string>;
       const action = url.slice(CLOUD_HOME_PUSH_ADMIN_PATH.length);
-      relayed.push({ action, raw, body: JSON.parse(raw), signed: (headers["x-omb-cloud-signature"] ?? "").startsWith("v1=") && headers["x-omb-cloud-machine"] === TEAM_MACHINE });
+      relayed.push({ action, raw, body: JSON.parse(raw), signed: (headers["x-fr-cloud-signature"] ?? "").startsWith("v1=") && headers["x-fr-cloud-machine"] === TEAM_MACHINE });
       if (action === "unregister") { res.writeHead(204); res.end(); return; }
       res.writeHead(action === "register" ? 200 : 202, { "content-type": "application/json" });
       res.end("{}");
@@ -73,7 +73,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((resolve) => adminServer.listen(0, "127.0.0.1", resolve));
   fx = await launchCloudSendFixture({ onePasswordToken: "ops_fake-team-push", team: { id: "team-acme-push", name: "Acme", engine: ENGINE, env: {
-    OMB_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(adminServer.address() as AddressInfo).port}`,
+    FR_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(adminServer.address() as AddressInfo).port}`,
   } } });
   team = fx.team!;
   cleo = (await team.pair(CLEO)).token!;
@@ -106,7 +106,7 @@ it("with no switch set, both phones register through the Admin, signed as this C
 it("offers no Live Activities: a phone's activity tokens are neither kept nor registered", async () => {
   for (const token of [cleo, ben]) {
     const put = await team.as(token, "PUT", "/api/push/activity", {
-      scheme: "openmausbot", headlines: { needsYou: "{name} needs you", working: "{name} is working" },
+      scheme: "freeraven", headlines: { needsYou: "{name} needs you", working: "{name} is working" },
       startToken: START_TOKEN, activities: [{ botId: scout.id, token: ACTIVITY_TOKEN }],
     });
     expect(put.status, JSON.stringify(put.body)).toBe(200);

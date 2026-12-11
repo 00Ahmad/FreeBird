@@ -17,13 +17,13 @@ const TOKEN = /^auth_tokens\/[\w.-]{1,512}$/;
 
 /** Only a loopback http URL is accepted, read at call time. */
 export function geminiLiveBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
-  const override = env.OMB_GEMINI_LIVE_URL?.trim() ?? "";
+  const override = env.FR_GEMINI_LIVE_URL?.trim() ?? "";
   return /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(override) ? override : GEMINI_BASE;
 }
 
-/** `model` is OMB_GEMINI_LIVE_MODEL when that is a model id, else the configured model, else the default Live model. */
+/** `model` is FR_GEMINI_LIVE_MODEL when that is a model id, else the configured model, else the default Live model. */
 export function geminiLiveEndpoint(env: NodeJS.ProcessEnv = process.env, configuredModel?: string): LiveEndpoint {
-  const model = parseGeminiLiveModel(env.OMB_GEMINI_LIVE_MODEL) ?? parseGeminiLiveModel(configuredModel) ?? GEMINI_LIVE_MODEL;
+  const model = parseGeminiLiveModel(env.FR_GEMINI_LIVE_MODEL) ?? parseGeminiLiveModel(configuredModel) ?? GEMINI_LIVE_MODEL;
   return { provider: "gemini", apiBase: `${geminiLiveBaseUrl(env)}/${API_VERSION}`, model };
 }
 

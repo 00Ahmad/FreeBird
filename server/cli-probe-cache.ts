@@ -1,6 +1,6 @@
 // An engine CLI's `--version` and `--help` answers, kept between starts of the desktop app: they cannot change while the
 // program file is the same, and each start used to run them again (a process each, hundreds of ms for a Node CLI, more on
-// Windows). Only under the desktop app (its own folder, OMB_USER_DATA, never the data folder); any other server runs every
+// Windows). Only under the desktop app (its own folder, FR_USER_DATA, never the data folder); any other server runs every
 // probe as before. Only successful answers are kept, never a sign-in check (`auth status`), whose answer changes.
 //
 // The key is the program file itself, and the interpreter a script names (`#!/usr/bin/env node` is the `node` on the probe's
@@ -31,7 +31,7 @@ type ExecCli = typeof execCli;
 
 /** The file the desktop app keeps the answers in; null on any other server. */
 export function probeCacheFile(env: NodeJS.ProcessEnv = process.env): string | null {
-  return env.OMB_DESKTOP_PARENT === "1" && env.OMB_USER_DATA && isAbsolute(env.OMB_USER_DATA) ? join(env.OMB_USER_DATA, PROBE_CACHE_FILE) : null;
+  return env.FR_DESKTOP_PARENT === "1" && env.FR_USER_DATA && isAbsolute(env.FR_USER_DATA) ? join(env.FR_USER_DATA, PROBE_CACHE_FILE) : null;
 }
 
 
@@ -174,6 +174,6 @@ let shared: ReturnType<typeof createCliProbeCache> | null = null;
 
 /** execCli for `--version` and `--help` probes: the desktop app's kept answer when the program is unchanged. */
 export const execCliProbe: ExecCli = (cli, args, opts: ExecFileOptions, cb) => {
-  shared ??= createCliProbeCache({ file: probeCacheFile(), appVersion: process.env.OMB_APP_VERSION ?? "dev" });
+  shared ??= createCliProbeCache({ file: probeCacheFile(), appVersion: process.env.FR_APP_VERSION ?? "dev" });
   shared.exec(cli, args, opts, cb);
 };

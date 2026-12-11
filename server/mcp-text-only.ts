@@ -10,7 +10,7 @@
 export const TEXT_ONLY_PROMPT_NOTE = "(Your model for this conversation reads text only. Reading an image file with a file tool, or keeping a picture a tool returned, makes every later reply fail. Say you cannot see it, or attach the file unchanged.)";
 
 /** Set in the environment of every MCP server a turn mounts for a model that reads text only. */
-export const TEXT_ONLY_TOOLS_ENV = "OMB_MCP_TEXT_ONLY";
+export const TEXT_ONLY_TOOLS_ENV = "FR_MCP_TEXT_ONLY";
 
 export function textOnlyToolsFromEnv(env: NodeJS.ProcessEnv = process.env): boolean {
   return env[TEXT_ONLY_TOOLS_ENV] === "1";

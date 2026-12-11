@@ -19,7 +19,7 @@ import { createVideoDailyCap } from "./video-daily-cap.ts";
 import { createVideoProviders, type VideoCredentials } from "./video-generation.ts";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
-const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "omb-media-router-")));
+const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "fr-media-router-")));
 const OPENAI = { openai: { key: "sk-openai" } };
 const GEMINI = { imageGen: { geminiKey: "AIza-gemini" } };
 const OPENROUTER = { openrouter: { key: "sk-or-v1-secret" } };

@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 
-const directory = mkdtempSync(join(tmpdir(), "omb-memory-search-bench-"));
-process.env.OMB_BENCH = "1";
-process.env.OMB_DATA_DIR = directory;
+const directory = mkdtempSync(join(tmpdir(), "fr-memory-search-bench-"));
+process.env.FR_BENCH = "1";
+process.env.FR_DATA_DIR = directory;
 const { TeamMemory } = await import("../server/team-memory.ts");
 try {
   const entries = Array.from({ length: 2_000 }, (_, i) => ({

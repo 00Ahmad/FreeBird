@@ -5,7 +5,7 @@
 /** How long a hold lasts unless its updater asks again. */
 export const RESTART_HOLD_MS = 10 * 60_000;
 
-export const RESTARTING_REFUSAL = "OpenMausBot is restarting to update. Send this again in a few minutes.";
+export const RESTARTING_REFUSAL = "FreeRaven is restarting to update. Send this again in a few minutes.";
 
 /** Who restarts this server: Update all on a desktop app, or this desktop app's own quiet install. */
 export type RestartBy = "update-all" | "quiet-install";

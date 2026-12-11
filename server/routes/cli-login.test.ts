@@ -19,8 +19,8 @@ async function listen(overrides: Partial<CliLoginDeps> = {}) {
   const revoked: string[] = [];
   const deps: CliLoginDeps = {
     sessions: {
-      openPairing: vi.fn(() => ({ id: "p1", code: "C", credential: "omb_pair_credential", expiresAt: now + 60_000 })),
-      exchange: vi.fn(() => ({ ok: true as const, token: "omb_sess_minted", session: { id: "s1", label: "t", scopes: ["admin", "client"], createdAt: now, lastSeenAt: now, expiresAt: now + 1 } as never })),
+      openPairing: vi.fn(() => ({ id: "p1", code: "C", credential: "fr_pair_credential", expiresAt: now + 60_000 })),
+      exchange: vi.fn(() => ({ ok: true as const, token: "fr_sess_minted", session: { id: "s1", label: "t", scopes: ["admin", "client"], createdAt: now, lastSeenAt: now, expiresAt: now + 1 } as never })),
       revoke: vi.fn((id: string) => { revoked.push(id); return true; }),
     },
     refusal: () => null, loopbackRefusal: () => null, environment: () => ({ environmentId: "env" }), changed: vi.fn(),

@@ -17,7 +17,7 @@ const servers: Server[] = [];
 const dirs: string[] = [];
 afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))));
-  await loadEnterpriseLayer({ dir: join(tmpdir(), "omb-enterprise-absent"), licenseKey: undefined });
+  await loadEnterpriseLayer({ dir: join(tmpdir(), "fr-enterprise-absent"), licenseKey: undefined });
   resetLicenseRouteForTests();
   registerSeatSources(null);
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -45,13 +45,13 @@ describe("GET /api/license", () => {
   });
 
   it("tells the owner the licence state, and never the key", async () => {
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
-    const data = mkdtempSync(join(tmpdir(), "omb-license-route-data-"));
+    const layer = mkdtempSync(join(tmpdir(), "fr-license-route-layer-"));
+    const data = mkdtempSync(join(tmpdir(), "fr-license-route-data-"));
     dirs.push(layer, data);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"),
       `export function register({ licenseKey }) { return { customer: "Acme", features: ["budgets"], expiresAt: "2099-01-01", seats: 20, plan: "business-server", sub: "sub_secret_id", server: licenseKey.slice(0, 4) }; }`);
-    const key = "omb1.eyJjbGFpbXMiOnRydWV9.c2lnbmF0dXJl";
+    const key = "fr1.eyJjbGFpbXMiOnRydWV9.c2lnbmF0dXJl";
     writeFileSync(join(data, "license.key"), key);
     await loadEnterpriseLayer({ dir: layer, dataDir: data, licenseKey: undefined });
 
@@ -64,7 +64,7 @@ describe("GET /api/license", () => {
       valid: true, source: "file", customer: "Acme", plan: "business-server", seats: 20, features: ["budgets"],
       expiresAt: "2099-01-01", graceEndsAt: "2099-01-15", graceDaysLeft: null, notice: null,
     });
-    expect(text).not.toContain("omb1");
+    expect(text).not.toContain("fr1");
     expect(text).not.toContain("c2lnbmF0dXJl");
     expect(text).not.toContain("sub_secret_id");
     expect((await fetch(`${base}/api/license`, { method: "POST" })).status).toBe(405);
@@ -91,9 +91,9 @@ describe("GET /api/license", () => {
     }
   });
 
-  async function licensed(key = "omb1.eyJjbGFpbXMiOnRydWV9.c2lnbmF0dXJl") {
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
-    const data = mkdtempSync(join(tmpdir(), "omb-license-route-data-"));
+  async function licensed(key = "fr1.eyJjbGFpbXMiOnRydWV9.c2lnbmF0dXJl") {
+    const layer = mkdtempSync(join(tmpdir(), "fr-license-route-layer-"));
+    const data = mkdtempSync(join(tmpdir(), "fr-license-route-data-"));
     dirs.push(layer, data);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"),
@@ -104,7 +104,7 @@ describe("GET /api/license", () => {
   }
   const service: RequestAuth = { kind: "loopback", scopes: ["client"], trust: "service" };
 
-  it("answers the MausBot connector on a shared server six fields of state, only for a digest of a licence this server accepted", async () => {
+  it("answers the FreeRaven connector on a shared server six fields of state, only for a digest of a licence this server accepted", async () => {
     const key = await licensed();
     const base = await serve(service);
     const read = (proof?: string) => fetch(`${base}/api/license`, proof === undefined ? {} : { headers: { [LICENSE_PROOF_HEADER]: proof } });
@@ -112,9 +112,9 @@ describe("GET /api/license", () => {
     expect(answer.status).toBe(200);
     const text = await answer.text();
     expect(JSON.parse(text)).toEqual({ valid: true, plan: "business-server", seats: 20, expiresAt: "2099-01-01", graceDaysLeft: null, source: "file" });
-    for (const hidden of ["Acme", "budgets", "omb1", "c2lnbmF0dXJl", "seatsUsed"]) expect(text).not.toContain(hidden);
+    for (const hidden of ["Acme", "budgets", "fr1", "c2lnbmF0dXJl", "seatsUsed"]) expect(text).not.toContain(hidden);
     // A bot's shell knows no licence: a digest of anything else, the key itself, or nothing is refused.
-    for (const proof of [undefined, "", licenseStateProof("omb1.other.licence"), key, "0".repeat(64)]) {
+    for (const proof of [undefined, "", licenseStateProof("fr1.other.licence"), key, "0".repeat(64)]) {
       const refused = await read(proof);
       expect(refused.status, String(proof)).toBe(403);
       expect(await refused.text()).not.toContain("valid");
@@ -128,8 +128,8 @@ describe("GET /api/license", () => {
     const refused = await fetch(`${member}/api/license`, { headers: proof });
     expect(refused.status).toBe(403);
     expect(await refused.text()).not.toContain("valid");
-    // A desktop or a Cloud home reads OMB_LICENSE_KEY alone (no data folder): the same digest of the same licence opens nothing.
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
+    // A desktop or a Cloud home reads FR_LICENSE_KEY alone (no data folder): the same digest of the same licence opens nothing.
+    const layer = mkdtempSync(join(tmpdir(), "fr-license-route-layer-"));
     dirs.push(layer);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"), `export function register() { return { customer: "Acme", features: [], expiresAt: "2099-01-01", seats: 20 }; }`);
@@ -142,8 +142,8 @@ describe("GET /api/license", () => {
     const base = await serve(session(["admin", "client"]));
     const shown = async () => ((await (await fetch(`${base}/api/license`)).json()) as { shown: boolean }).shown;
     // A free server that never had a licence: nothing new.
-    const data = mkdtempSync(join(tmpdir(), "omb-license-route-data-"));
-    const layer = mkdtempSync(join(tmpdir(), "omb-license-route-layer-"));
+    const data = mkdtempSync(join(tmpdir(), "fr-license-route-data-"));
+    const layer = mkdtempSync(join(tmpdir(), "fr-license-route-layer-"));
     dirs.push(data, layer);
     mkdirSync(join(layer, "server"));
     writeFileSync(join(layer, "server", "index.js"), `export function register() { return { customer: "Acme", features: [], expiresAt: "2099-01-01" }; }`);
@@ -151,14 +151,14 @@ describe("GET /api/license", () => {
     expect(await shown()).toBe(false);
     // Connected: the connector's read through the owner's loopback.
     const owner = await serve({ kind: "loopback", scopes: ["admin", "client"] });
-    await fetch(`${owner}/api/license`, { headers: { "x-openmausbot-connector": "customer-run" } });
+    await fetch(`${owner}/api/license`, { headers: { "x-freeraven-connector": "customer-run" } });
     expect(await shown()).toBe(true);
     resetLicenseRouteForTests();
     // The same header from a bot's shell on a shared server, without a proof, is refused and changes nothing.
-    await fetch(`${await serve(service)}/api/license`, { headers: { "x-openmausbot-connector": "customer-run" } });
+    await fetch(`${await serve(service)}/api/license`, { headers: { "x-freeraven-connector": "customer-run" } });
     expect(await shown()).toBe(false);
     // A licence, even one this server refused, shows the card from then on.
-    writeFileSync(join(data, "license.key"), "omb1.not.genuine");
+    writeFileSync(join(data, "license.key"), "fr1.not.genuine");
     await loadEnterpriseLayer({ dir: layer, dataDir: data, licenseKey: undefined, serverInstall: true });
     expect(await shown()).toBe(true);
   });
@@ -168,7 +168,7 @@ describe("GET /api/license", () => {
     const key = await licensed();
     const owner = await serve(session(["admin", "client"]));
     expect(await (await fetch(`${owner}/api/license`)).json()).toMatchObject({ valid: true, seats: 20, seatsUsed: 23, seatDomains: ["@acme.test"], files: true, connected: false, shown: true });
-    // The connector's read marks the licence as delivered by MausBot; an owner's own read with a digest counts as well.
+    // The connector's read marks the licence as delivered by FreeRaven; an owner's own read with a digest counts as well.
     const connector = await serve(service);
     expect((await fetch(`${connector}/api/license`, { headers: { [LICENSE_PROOF_HEADER]: licenseStateProof(key) } })).status).toBe(200);
     expect(await (await fetch(`${owner}/api/license`)).json()).toMatchObject({ source: "file", connected: true });

@@ -51,7 +51,7 @@ afterEach(async () => {
 
 async function setup(options: { team?: boolean; origins?: string[]; lifetimeMs?: number } = {}) {
   const provider: FakePostiz = await startFakePostiz({ signInPage: SIGN_IN_PAGE });
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-mcp-sign-in-card-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-mcp-sign-in-card-"));
   const url = `${provider.url}/mcp-oauth-dynamic`;
   const cfg = { mcpServers: { linear: { type: "http", url, headers: {}, enabled: true } } } as unknown as AppConfig;
 
@@ -169,10 +169,10 @@ describe("the Sign in card", () => {
     const f = await setup();
     const posted = await f.signIn();
     expect(posted.status).toBe(202);
-    expect(posted.body.text).toBe("A Sign in card for linear is now visible to the person. End this turn and wait; OpenMausBot resumes you when they finish.");
+    expect(posted.body.text).toBe("A Sign in card for linear is now visible to the person. End this turn and wait; FreeRaven resumes you when they finish.");
     expect(posted.card).toMatchObject({
       role: "bot", kind: "connector",
-      text: "Linear's MCP server needs a sign-in. Open this conversation in OpenMausBot to sign in.",
+      text: "Linear's MCP server needs a sign-in. Open this conversation in FreeRaven to sign in.",
       connector: {
         source: "mcp", slug: "linear", label: "Linear", status: "required",
         description: `Kiwi added Linear's MCP server (${new URL(f.url).host}). Sign in so Kiwi can use it.`,
@@ -270,19 +270,19 @@ describe("the Sign in card", () => {
     expect(local.current(card).connector).toMatchObject({ status: "required" });
     expect(local.current(card).connector!.error).toBeUndefined();
 
-    const reachable = await setup({ origins: ["https://omb.example.com"] });
+    const reachable = await setup({ origins: ["https://fr.example.com"] });
     const other = (await reachable.signIn()).card;
     const link = new URL((await reachable.authorize(other, phone)).body.url as string);
-    expect(link.searchParams.get("redirect_uri")).toBe("https://omb.example.com/mcp-oauth/callback");
+    expect(link.searchParams.get("redirect_uri")).toBe("https://fr.example.com/mcp-oauth/callback");
   });
 
   it("a remote session uses the public callback origin", async () => {
-    const f = await setup({ origins: ["https://omb.example.com"] });
+    const f = await setup({ origins: ["https://fr.example.com"] });
     const { card } = await f.signIn();
-    const away = { host: "omb.example.com", origin: "https://omb.example.com", "x-forwarded-proto": "https" };
+    const away = { host: "fr.example.com", origin: "https://fr.example.com", "x-forwarded-proto": "https" };
     const authorized = await f.authorize(card, session("olive@acme.test", ["admin", "client"]), away);
     const link = new URL(authorized.body.url as string);
-    expect(link.searchParams.get("redirect_uri")).toBe("https://omb.example.com/mcp-oauth/callback");
+    expect(link.searchParams.get("redirect_uri")).toBe("https://fr.example.com/mcp-oauth/callback");
     expect(await f.approve(link.href)).toBe(200);
     expect(f.current(card).connector).toMatchObject({ status: "connected", resumed: true });
   });
@@ -291,7 +291,7 @@ describe("the Sign in card", () => {
     const f = await setup();
     const { card } = await f.signIn();
     const olive = session("olive@acme.test", ["admin", "client"]);
-    const noVouchedOrigin = { host: "omb.example.com", "x-forwarded-proto": "https" };
+    const noVouchedOrigin = { host: "fr.example.com", "x-forwarded-proto": "https" };
     expect(await f.authorize(card, olive, noVouchedOrigin)).toEqual({ status: 409, body: { error: "Finish this sign-in in Apps → MCP servers." } });
     expect(f.provider.counts.register, "decided before any client is registered").toBe(0);
     expect(f.current(card).connector).toMatchObject({ status: "required" });
@@ -299,23 +299,23 @@ describe("the Sign in card", () => {
     expect(onTheMac.status).toBe(200);
     expect(await f.approve(onTheMac.body.url as string)).toBe(200);
 
-    const preRegistered = await setup({ origins: ["https://omb.example.com"] });
-    (preRegistered.cfg.mcpServers!.linear as { oauth?: unknown }).oauth = { clientId: "omb-app" };
+    const preRegistered = await setup({ origins: ["https://fr.example.com"] });
+    (preRegistered.cfg.mcpServers!.linear as { oauth?: unknown }).oauth = { clientId: "fr-app" };
     const other = (await preRegistered.signIn()).card;
-    const away = { host: "omb.example.com", origin: "https://omb.example.com", "x-forwarded-proto": "https" };
+    const away = { host: "fr.example.com", origin: "https://fr.example.com", "x-forwarded-proto": "https" };
     expect(await preRegistered.authorize(other, olive, away)).toEqual({ status: 409, body: { error: "Finish this sign-in in Apps → MCP servers." } });
     expect(preRegistered.mcpOAuth.authState("linear", preRegistered.url)).toBe("none");
     expect(preRegistered.current(other).connector).toMatchObject({ status: "required" });
   });
 
   it("a second tap from a browser elsewhere replaces a sign-in that would come back to this computer", async () => {
-    const f = await setup({ origins: ["https://omb.example.com"] });
+    const f = await setup({ origins: ["https://fr.example.com"] });
     const { card } = await f.signIn();
     const onTheMac = new URL((await f.authorize(card)).body.url as string);
     expect(onTheMac.searchParams.get("redirect_uri")).toMatch(/^http:\/\/127\.0\.0\.1:\d+\//);
-    const away = { host: "omb.example.com", origin: "https://omb.example.com", "x-forwarded-proto": "https" };
+    const away = { host: "fr.example.com", origin: "https://fr.example.com", "x-forwarded-proto": "https" };
     const fromThePhone = new URL((await f.authorize(card, session("olive@acme.test", ["admin", "client"]), away)).body.url as string);
-    expect(fromThePhone.searchParams.get("redirect_uri")).toBe("https://omb.example.com/mcp-oauth/callback");
+    expect(fromThePhone.searchParams.get("redirect_uri")).toBe("https://fr.example.com/mcp-oauth/callback");
     expect(f.current(card).connector).toMatchObject({ status: "authorizing" });
     expect(await f.approve(onTheMac.href).catch(() => "listener closed")).toBe("listener closed");
     expect(await f.approve(fromThePhone.href)).toBe(200);
@@ -394,12 +394,12 @@ describe("the Sign in card", () => {
     const refused = await f.authorize(card);
     expect(refused).toMatchObject({ status: 400, body: { code: "no-registration", error: expect.stringContaining("only signs in apps registered with it in advance") } });
     expect(f.current(card).connector).toMatchObject({ status: "failed", error: refused.body.error, resumed: true });
-    expect(f.answers).toEqual([{ messageId: card.id, text: `OpenMausBot MCP sign-in for linear: ${refused.body.error as string} Nothing was signed in.` }]);
+    expect(f.answers).toEqual([{ messageId: card.id, text: `FreeRaven MCP sign-in for linear: ${refused.body.error as string} Nothing was signed in.` }]);
     await f.authorize(card);
     expect(f.answers).toHaveLength(1);
   });
 
-  it("a server that signs in apps only by a client ID metadata document says OpenMausBot can't do that yet", async () => {
+  it("a server that signs in apps only by a client ID metadata document says FreeRaven can't do that yet", async () => {
     const f = await setup();
     const oauth = await startFakeOAuth({ noRegistration: true, clientIdMetadataDocument: true });
     const mcp = await startFakeHttpMcp({ acceptBearer: oauth.isValid, wwwAuthenticate: oauth.challenge });
@@ -407,9 +407,9 @@ describe("the Sign in card", () => {
     f.cfg.mcpServers!.linear = { type: "http", url: mcp.url, headers: {}, enabled: true } as never;
     const { card } = await f.signIn();
     const refused = await f.authorize(card);
-    expect(refused).toMatchObject({ status: 400, body: { code: "no-registration", error: "This server signs in apps by a published app ID (a client ID metadata document), which OpenMausBot doesn't support yet." } });
+    expect(refused).toMatchObject({ status: 400, body: { code: "no-registration", error: "This server signs in apps by a published app ID (a client ID metadata document), which FreeRaven doesn't support yet." } });
     expect(f.current(card).connector).toMatchObject({ status: "failed", error: refused.body.error, resumed: true });
-    expect(f.answers).toEqual([{ messageId: card.id, text: `OpenMausBot MCP sign-in for linear: ${refused.body.error as string} Nothing was signed in.` }]);
+    expect(f.answers).toEqual([{ messageId: card.id, text: `FreeRaven MCP sign-in for linear: ${refused.body.error as string} Nothing was signed in.` }]);
   });
 
   it("a server that registers no apps, refused before the turn parks, still reaches the bot once it parks", async () => {
@@ -426,7 +426,7 @@ describe("the Sign in card", () => {
     expect(f.current(card).connector!.resumed).toBeFalsy();
     const waited = resumableCards({ activePath: (threadId: string) => f.store.messagesFor(threadId) } as never, "main-chat", 0);
     expect(waited.map((entry) => entry.id)).toEqual([card.id]);
-    expect(f.cards.parkedAnswer(f.current(card).connector!)).toBe(`OpenMausBot MCP sign-in for linear: ${refused.body.error as string} Nothing was signed in.`);
+    expect(f.cards.parkedAnswer(f.current(card).connector!)).toBe(`FreeRaven MCP sign-in for linear: ${refused.body.error as string} Nothing was signed in.`);
     expect(f.cards.parkedAnswer({ ...f.current(card).connector!, resumed: true })).toBeNull();
   });
 

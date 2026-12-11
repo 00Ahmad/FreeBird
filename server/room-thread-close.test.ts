@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 let home: string;
 
 async function freshRoom() {
-  home = mkdtempSync(join(tmpdir(), "omb-room-close-"));
+  home = mkdtempSync(join(tmpdir(), "fr-room-close-"));
   vi.resetModules();
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);

@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { useStableCallback } from "./use-stable-callback";
 
 /** Each entry the hook adds keeps its place above the start in its history state, so a press can tell Back from Forward. */
-const ENTRY = "ombPhoneBack";
+const ENTRY = "frPhoneBack";
 
 function entryOf(state: unknown): number | undefined {
   const entry = typeof state === "object" && state !== null ? (state as Record<string, unknown>)[ENTRY] : undefined;

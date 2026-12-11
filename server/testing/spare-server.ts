@@ -4,7 +4,7 @@
 // folder of its own; only the start moves earlier.
 import { afterAll } from "vitest";
 
-import type { VerificationServer } from "../../scripts/control-omb.ts";
+import type { VerificationServer } from "../../scripts/control-fr.ts";
 
 type Spare = { key: string; server: Promise<VerificationServer> };
 

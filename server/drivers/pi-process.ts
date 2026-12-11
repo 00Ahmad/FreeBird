@@ -42,8 +42,8 @@ export interface PiTurnLink {
   close(): void;
 }
 
-/** Lines the OpenMausBot extension writes when a tool server could not be mounted: a process missing tools is not kept. */
-const MOUNT_FAILURE = "[openmausbot-pi-mcp] ";
+/** Lines the FreeRaven extension writes when a tool server could not be mounted: a process missing tools is not kept. */
+const MOUNT_FAILURE = "[freeraven-pi-mcp] ";
 
 export class PiProcess {
   /** The session file the process has open; null until pi named it. */

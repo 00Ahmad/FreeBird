@@ -3,7 +3,7 @@
 //   disposable v1 -> v2 upgrade, and v3 left byte-for-byte untouched.
 // - `mayDiscardRows(dataDir)` & `folderState(dataDir)` fencing all six stage-(b) discard/rebuild paths + doctor,
 //   plus moving damaged databases aside (`registry.db.damaged-<time>`) instead of deleting them.
-// - Folder state inspected BEFORE OMB_THREAD_ROWS or remote rowsOff, and refreshed flags never retiring a flipped run.
+// - Folder state inspected BEFORE FR_THREAD_ROWS or remote rowsOff, and refreshed flags never retiring a flipped run.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,7 +27,7 @@ import { threadRowsSwitch } from "./thread-rows-switch.ts";
 const env = { ...process.env };
 const tempDirs: string[] = [];
 const makeTemp = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-c1-fences-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-c1-fences-"));
   tempDirs.push(dir);
   return dir;
 };
@@ -196,8 +196,8 @@ describe("mayDiscardRows and folderState", () => {
 describe("all six stage-(b) discard/rebuild paths & doctor are fenced by mayDiscardRows", () => {
   beforeEach(() => {
     freshDataDir();
-    process.env.OMB_THREAD_ROWS = "shadow";
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS = "shadow";
+    process.env.FR_THREAD_ROWS_CHECK = "";
     rowFaults.failNext = null;
     rowFaults.errcode = 13;
     rowFaults.beforeCommit = null;
@@ -311,14 +311,14 @@ describe("all six stage-(b) discard/rebuild paths & doctor are fenced by mayDisc
 describe("folder state is decided BEFORE any switch", () => {
   beforeEach(() => {
     freshDataDir();
-    process.env.OMB_THREAD_ROWS = "";
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS = "";
+    process.env.FR_THREAD_ROWS_CHECK = "";
   });
 
-  it("ignores OMB_THREAD_ROWS=off (with one log line) and remote rowsOff (version or *) for a flipped folder", () => {
+  it("ignores FR_THREAD_ROWS=off (with one log line) and remote rowsOff (version or *) for a flipped folder", () => {
     const logs: string[] = [];
     const decidedEnvOff = threadRowsSwitch({
-      env: { OMB_THREAD_ROWS: "off" },
+      env: { FR_THREAD_ROWS: "off" },
       version: "0.1.198",
       remoteRowsOff: () => true,
       flipped: true,
@@ -326,7 +326,7 @@ describe("folder state is decided BEFORE any switch", () => {
     });
     expect(decidedEnvOff).toEqual({ mode: "shadow", source: "flipped folder" });
     expect(logs).toHaveLength(1);
-    expect(logs[0]).toContain("OMB_THREAD_ROWS=off is ignored");
+    expect(logs[0]).toContain("FR_THREAD_ROWS=off is ignored");
 
     const decidedRemoteOff = threadRowsSwitch({
       env: {},
@@ -346,8 +346,8 @@ describe("folder state is decided BEFORE any switch", () => {
     db.exec("INSERT INTO registry_meta VALUES ('layout', 'rows'); PRAGMA user_version = 3;");
     db.close();
 
-    // Even with OMB_THREAD_ROWS=off AND remote flag saying "*", createRegistry keeps rows active with source "flipped folder".
-    process.env.OMB_THREAD_ROWS = "off";
+    // Even with FR_THREAD_ROWS=off AND remote flag saying "*", createRegistry keeps rows active with source "flipped folder".
+    process.env.FR_THREAD_ROWS = "off";
     mkdirSync(join(DATA_DIR, "providers", "announcements"), { recursive: true });
     writeFileSync(threadRowsFlagCachePath(DATA_DIR), JSON.stringify({
       fetchedAtMs: Date.now(),
@@ -367,8 +367,8 @@ describe("folder state is decided BEFORE any switch", () => {
     }
   });
 
-  it("unflipped folder still honours OMB_THREAD_ROWS=off and Store works normally", () => {
-    process.env.OMB_THREAD_ROWS = "off";
+  it("unflipped folder still honours FR_THREAD_ROWS=off and Store works normally", () => {
+    process.env.FR_THREAD_ROWS = "off";
     const store = new Store(REGISTRY_SELECTION);
     store.createBot({ name: "Ada" }, { seedMessages: false });
     flushLaterSaves();

@@ -36,7 +36,7 @@ const bot = (overrides: Partial<Bot> = {}): Bot => ({
   id: "scout", threadId: "scout-main", mainThreadId: "scout-main", name: "Scout", title: "", description: "", notifications: true, color: "green", unread: false,
   modelSelection: { instanceId: "claude", model: "test" }, messages: [], tasks: [MAIN, OWN], ...overrides,
 } as Bot);
-const MINE = bot({ id: "mine", name: "MausBot", threadId: "mine-main", mainThreadId: "mine-main", defaultBot: { person: "ada@acme.test" } as never, tasks: [task("mine-main", "Inbox")] });
+const MINE = bot({ id: "mine", name: "FreeRaven", threadId: "mine-main", mainThreadId: "mine-main", defaultBot: { person: "ada@acme.test" } as never, tasks: [task("mine-main", "Inbox")] });
 const ROOM = { id: "room-1", name: "Relaunch", threadId: "room-thread", unread: false, members: [], messages: [] } as unknown as Group;
 const acme = (extra: Partial<AppState> = {}): AppState =>
   ({ ...initialState, config: { team: { id: "team-acme", name: "Acme" } }, bots: [bot(), MINE], groups: [ROOM], selectedId: "scout", activeView: "chat", ...extra }) as unknown as AppState;
@@ -174,7 +174,7 @@ describe("the Just me / Team switch at the top of a team's sidebar", () => {
     sidebar();
     expect(host.querySelector("[data-team-side-hint]")).toBeNull();
     expect(host.querySelector('[role="radiogroup"]')?.getAttribute("title")).toBe("Just me is private, even from admins. Team is shared.");
-    expect(stored.has("omb.team-private-chats.team-acme")).toBe(true);
+    expect(stored.has("fr.team-private-chats.team-acme")).toBe(true);
   });
 });
 
@@ -206,7 +206,7 @@ describe("the switch follows the conversation by the message box", () => {
     expect(checked()).toBe("team");
     expect(savedTeamSide()).toBe("team");
     box(acme({ selectedId: "mine" }), { bot: MINE });
-    expect(checked(), "their own MausBot, picked from search").toBe("me");
+    expect(checked(), "their own FreeRaven, picked from search").toBe("me");
     expect(savedTeamSide()).toBe("me");
     expect(fixture.dispatch).not.toHaveBeenCalled();
   });
@@ -226,7 +226,7 @@ describe("the switch follows the conversation by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked(), "the switch does not move for it").toBe("me");
     expect(savedTeamSide()).toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("fr.team-side.team-acme.ada@acme.test")).not.toBe("team");
   });
 
   it("goes back to the person's own chat when the bot's own pick puts its shared chat on screen under them, and keeps their choice", () => {
@@ -237,7 +237,7 @@ describe("the switch follows the conversation by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked()).toBe("me");
     expect(savedTeamSide(), "nobody chose Team").toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("fr.team-side.team-acme.ada@acme.test")).not.toBe("team");
   });
 
   it("does not take the shared chat the app opened as it started, before it knew this is a team, for the person's choice", () => {
@@ -249,7 +249,7 @@ describe("the switch follows the conversation by the message box", () => {
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "ada-own" });
     expect(checked()).toBe("me");
     expect(savedTeamSide(), "nobody chose Team").toBe("me");
-    expect(stored.get("omb.team-side.team-acme.ada@acme.test")).not.toBe("team");
+    expect(stored.get("fr.team-side.team-acme.ada@acme.test")).not.toBe("team");
   });
 
   it("after a reload with Team chosen, goes to the bot's shared chat and keeps Team", () => {

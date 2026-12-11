@@ -8,7 +8,7 @@ import { listenUrlPath, publishListenUrl, readListenUrl, unpublishListenUrl } fr
 let dir: string;
 let exitListeners: unknown[];
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "omb-listen-url-"));
+  dir = mkdtempSync(join(tmpdir(), "fr-listen-url-"));
   exitListeners = process.listeners("exit");
 });
 afterEach(() => {

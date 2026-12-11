@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", () => new Promise(() => {}));
   localStorage.clear();
   // The recent list is drawn in Advanced mode.
-  localStorage.setItem("omb-advanced-mode", "1");
+  localStorage.setItem("fr-advanced-mode", "1");
   setLocale("en");
   dispatch.mockClear();
   onClose.mockClear();

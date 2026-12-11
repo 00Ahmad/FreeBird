@@ -1,4 +1,4 @@
-// Loaded the way the packaged app loads it: from a tree outside node_modules named by OMB_DUCKDB_DIR.
+// Loaded the way the packaged app loads it: from a tree outside node_modules named by FR_DUCKDB_DIR.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -20,7 +20,7 @@ vi.mock("../box-memory.ts", async (original) => ({
   boxMemory: () => ({ bytes: 16 * 1024 ** 3, cgroupLimit: null }),
 }));
 
-const root = mkdtempSync(join(tmpdir(), "omb-data-engine-"));
+const root = mkdtempSync(join(tmpdir(), "fr-data-engine-"));
 const outOfTree = join(root, "duckdb-resources");
 const nodeApi = realpathSync(join(process.cwd(), "node_modules", "@duckdb", "node-api"));
 const bindings = realpathSync(join(nodeApi, "..", "node-bindings"));
@@ -36,7 +36,7 @@ function engine(overrides: Partial<DataEngineOptions> = {}): DataEngine {
   const created = createDataEngine({
     botFolder: (botId) => join(root, "bots", botId),
     dataDir: join(root, "data"),
-    env: { ...process.env, OMB_DUCKDB_DIR: outOfTree, OMB_RESOURCES_PATH: undefined },
+    env: { ...process.env, FR_DUCKDB_DIR: outOfTree, FR_RESOURCES_PATH: undefined },
     ...overrides,
   });
   engines.push(created);
@@ -82,12 +82,12 @@ describe("closing", () => {
 });
 
 describe("loading the binding", () => {
-  it("prefers OMB_DUCKDB_DIR, then a staged resources tree, then node_modules", () => {
+  it("prefers FR_DUCKDB_DIR, then a staged resources tree, then node_modules", () => {
     const staged = join(root, "resources");
     mkdirSync(join(staged, "duckdb"), { recursive: true });
-    expect(duckdbDirectory({ OMB_DUCKDB_DIR: "/x", OMB_RESOURCES_PATH: staged })).toBe("/x");
-    expect(duckdbDirectory({ OMB_RESOURCES_PATH: staged })).toBe(join(staged, "duckdb"));
-    expect(duckdbDirectory({ OMB_RESOURCES_PATH: join(root, "nowhere") })).toBeNull();
+    expect(duckdbDirectory({ FR_DUCKDB_DIR: "/x", FR_RESOURCES_PATH: staged })).toBe("/x");
+    expect(duckdbDirectory({ FR_RESOURCES_PATH: staged })).toBe(join(staged, "duckdb"));
+    expect(duckdbDirectory({ FR_RESOURCES_PATH: join(root, "nowhere") })).toBeNull();
     expect(duckdbDirectory({})).toBeNull();
   });
 
@@ -103,10 +103,10 @@ describe("loading the binding", () => {
 
   it("names the directory and an action when the binding is missing, in one line, without throwing", async () => {
     const missing = join(root, "no-binding-here");
-    const e = engine({ env: { ...process.env, OMB_DUCKDB_DIR: missing } });
+    const e = engine({ env: { ...process.env, FR_DUCKDB_DIR: missing } });
     const reason = e.unavailable();
     expect(reason).toContain(missing);
-    expect(reason).toMatch(/OMB_DUCKDB_DIR/);
+    expect(reason).toMatch(/FR_DUCKDB_DIR/);
     expect(reason).not.toContain("\n");
     const error = await failure(e.forBot("x"));
     expect(error.error.code).toBe("engine_unavailable");
@@ -118,7 +118,7 @@ describe("loading the binding", () => {
     const fresh = join(root, "duckdb-status");
     cpSync(outOfTree, fresh, { recursive: true });
     const changed = vi.fn();
-    const e = engine({ env: { ...process.env, OMB_DUCKDB_DIR: fresh }, confirmInstalledMs: 0 });
+    const e = engine({ env: { ...process.env, FR_DUCKDB_DIR: fresh }, confirmInstalledMs: 0 });
     e.onInstalledChange(changed);
     expect(e.installed()).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -128,7 +128,7 @@ describe("loading the binding", () => {
     expect(e.installed()).toBe(true);
     await Promise.resolve();
     expect(changed).not.toHaveBeenCalled();
-    expect(engine({ env: { ...process.env, OMB_DUCKDB_DIR: join(root, "no-binding-here") } }).installed()).toBe(false);
+    expect(engine({ env: { ...process.env, FR_DUCKDB_DIR: join(root, "no-binding-here") } }).installed()).toBe(false);
   });
 
   it("tells its listeners when files that looked right do not load at the first statement", async () => {
@@ -136,7 +136,7 @@ describe("loading the binding", () => {
     cpSync(outOfTree, broken, { recursive: true });
     writeFileSync(join(broken, "node_modules", "@duckdb", `node-bindings-${process.platform}-${process.arch}`, "duckdb.node"), "not a library");
     const changed = vi.fn();
-    const e = engine({ env: { ...process.env, OMB_DUCKDB_DIR: broken }, confirmInstalledMs: 0 });
+    const e = engine({ env: { ...process.env, FR_DUCKDB_DIR: broken }, confirmInstalledMs: 0 });
     e.onInstalledChange(changed);
     expect(e.installed()).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -180,7 +180,7 @@ describe("instance settings", () => {
     expect(settings.autoinstall_known_extensions).toBe("false");
     expect(settings.autoload_known_extensions).toBe("true");
     expect(settings.preserve_insertion_order).toBe("false");
-    expect(instanceSettings("/b", "/d", "v1", { OMB_DUCKDB_MEMORY_LIMIT: "3GB", OMB_DUCKDB_MAX_TEMP_SIZE: "1GB" })).toMatchObject({ memory_limit: "3GB", max_temp_directory_size: "1GB" });
+    expect(instanceSettings("/b", "/d", "v1", { FR_DUCKDB_MEMORY_LIMIT: "3GB", FR_DUCKDB_MAX_TEMP_SIZE: "1GB" })).toMatchObject({ memory_limit: "3GB", max_temp_directory_size: "1GB" });
   });
 
   it("sizes threads and memory from the container's limits, not the host's", () => {
@@ -191,14 +191,14 @@ describe("instance settings", () => {
     expect(instanceSettings("/b", "/d", "v1", {}, { cpus: 0.5, memoryBytes: 512 * 1024 ** 2 })).toMatchObject({ threads: "1", memory_limit: `${SMALL_BOX_DUCKDB_MIB}MiB` });
   });
 
-  it("gives each bot's instance 192 MiB and two threads on a small box, unless OMB_DUCKDB_MEMORY_LIMIT says otherwise", () => {
+  it("gives each bot's instance 192 MiB and two threads on a small box, unless FR_DUCKDB_MEMORY_LIMIT says otherwise", () => {
     expect(instanceSettings("/b", "/d", "v1", {}, { cpus: 4, memoryBytes: 2 * 1024 ** 3 })).toMatchObject({ threads: "2", memory_limit: "192MiB" });
     expect(instanceSettings("/b", "/d", "v1", {}, { cpus: 4, memoryBytes: 2.5 * 1024 ** 3 })).toMatchObject({ threads: "2", memory_limit: "192MiB" });
-    expect(instanceSettings("/b", "/d", "v1", { OMB_DUCKDB_MEMORY_LIMIT: "512MiB" }, { cpus: 4, memoryBytes: 2 * 1024 ** 3 })).toMatchObject({ memory_limit: "512MiB" });
+    expect(instanceSettings("/b", "/d", "v1", { FR_DUCKDB_MEMORY_LIMIT: "512MiB" }, { cpus: 4, memoryBytes: 2 * 1024 ** 3 })).toMatchObject({ memory_limit: "512MiB" });
   });
 
   it("applies them to the opened database", async () => {
-    const e = engine({ env: { ...process.env, OMB_DUCKDB_DIR: outOfTree, OMB_DUCKDB_MEMORY_LIMIT: "300MiB" } });
+    const e = engine({ env: { ...process.env, FR_DUCKDB_DIR: outOfTree, FR_DUCKDB_MEMORY_LIMIT: "300MiB" } });
     const db = await e.forBot("settings");
     const names = ["memory_limit", "threads", "temp_directory", "extension_directory", "allow_persistent_secrets", "preserve_insertion_order", "autoinstall_known_extensions", "autoload_known_extensions"];
     const result = await db.run(`SELECT ${names.map((name) => `current_setting('${name}')`).join(", ")}`, bot);
@@ -503,9 +503,9 @@ describe("a bot's database", () => {
     await db.run("UPDATE counted SET replacement = 9", panel);
     expect((await db.stats("counted")).columns[0]).toMatchObject({ min: "9", max: "9", approxUnique: 1 });
     await db.materialise("SELECT 1 AS before", "cached", bot);
-    await db.stats("omb_results.cached");
+    await db.stats("fr_results.cached");
     await db.materialise("SELECT 2 AS after", "cached", bot);
-    expect((await db.stats("omb_results.cached")).columns[0]).toMatchObject({ name: "after", min: "2", max: "2" });
+    expect((await db.stats("fr_results.cached")).columns[0]).toMatchObject({ name: "after", min: "2", max: "2" });
   });
 
   it("bins numbers and dates into twenty equal widths and counts the top text values", async () => {

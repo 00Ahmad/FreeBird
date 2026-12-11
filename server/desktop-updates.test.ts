@@ -13,7 +13,7 @@ describe("localVmUpdateNeed", () => {
     expect(localVmUpdateNeed(status({ imageMatches: false }), true)).toBe("recreate");
     expect(localVmUpdateNeed(status({ imageMatches: false, image: false }), false)).toBe("image");
     expect(localVmUpdateNeed(status({ container: "missing", image: false, imageMatches: false }), true)).toBe("image");
-    // Nothing to update: a current desktop, a person who never used the VM, a container OpenMausBot did not make, no runtime.
+    // Nothing to update: a current desktop, a person who never used the VM, a container FreeRaven did not make, no runtime.
     expect(localVmUpdateNeed(status({}), true)).toBeNull();
     expect(localVmUpdateNeed(status({ container: "missing", image: false, imageMatches: false }), false)).toBeNull();
     expect(localVmUpdateNeed(status({ managed: false, imageMatches: false }), true)).toBeNull();
@@ -34,7 +34,7 @@ describe("vpsDesktopOutdated", () => {
 });
 
 describe("createLocalVmUpdater", () => {
-  const target: LocalVmTarget = { key: "bot:abc", containerName: "openmausbot-computer-abc", workspaceDir: "/nonexistent", viewerPort: null, label: "abc" };
+  const target: LocalVmTarget = { key: "bot:abc", containerName: "freeraven-computer-abc", workspaceDir: "/nonexistent", viewerPort: null, label: "abc" };
   const setup = (opts: { held?: () => boolean } = {}) => {
     let current = status({ imageMatches: false, image: false });
     const calls: string[] = [];
@@ -113,7 +113,7 @@ describe("createLocalVmUpdater", () => {
       "fc-cache -f",
     ];
     const message = [
-      "Command failed: podman build --force-rm -t localhost/openmausbot/cua-local-vm:driver-0.58.1-v10 /tmp/openmausbot-cua-image-WmpQDs",
+      "Command failed: podman build --force-rm -t localhost/freeraven/cua-local-vm:driver-0.58.1-v10 /tmp/freeraven-cua-image-WmpQDs",
       `+ ${fontStep[0]}`,
       `+ ${fontStep[1]}`,
       "container exited on killed",
@@ -126,7 +126,7 @@ describe("createLocalVmUpdater", () => {
       "bot:copy": "could not copy the desktop's Firefox profile: tar: short read.",
       "bot:fits": [`Command failed: ${"x".repeat(150)}`, cause, `Error: building at STEP "${"y".repeat(200)}"`].join("\n"),
       "bot:run": `Command failed: podman ${containerRunArgs("podman", "PASSWORDXYZ", target).join(" ")}\n`,
-      "bot:newline": `Command failed: docker ${containerRunArgs("docker", "QZJXQZJX", { ...target, workspaceDir: "/tmp/omb\n/vm-home" }).join(" ")}\n`
+      "bot:newline": `Command failed: docker ${containerRunArgs("docker", "QZJXQZJX", { ...target, workspaceDir: "/tmp/fr\n/vm-home" }).join(" ")}\n`
         + "docker: Error response from daemon: invalid mount config.\n",
       "bot:masked": "Command failed: docker run -e VNC_PW=ab-cd_EF12 -p 1\ndocker: invalid env VNC_PW=ab-cd_EF12 here.\n",
     };
@@ -170,7 +170,7 @@ describe("createLocalVmUpdater", () => {
     expect(fits.card.split("\n")).toHaveLength(3);
     expect(fits.card).toContain(`\n${cause}\n`);
     const run = await failed("bot:run");
-    expect(run.card).toMatch(/^This desktop could not be updated automatically: Command failed: podman run -d --name openmausbot-computer-abc /);
+    expect(run.card).toMatch(/^This desktop could not be updated automatically: Command failed: podman run -d --name freeraven-computer-abc /);
     expect(run.note).not.toContain("PASSWORDXYZ");
     const split = await failed("bot:newline");
     for (const shown of [split.card, split.note, logs.join("\n")]) expect(shown).not.toMatch(/QZJ|ZJX|JXQ|XQZ/);

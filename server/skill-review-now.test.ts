@@ -21,7 +21,7 @@ describe("a /refine message", () => {
 
 describe("Review this now", () => {
   let dir: string;
-  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "omb-review-now-")); });
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fr-review-now-")); });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
   function harness(overrides: Partial<SkillReviewDeps> = {}) {

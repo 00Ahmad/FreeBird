@@ -2,7 +2,7 @@
 // the only truth while unflipped), and after each successful write the threads whose text changed written to registry.db
 // as rows (registry-rows.ts), compared in the background with memory (registry-verify.ts). Nothing reads the rows yet.
 // At start the folder's state (folderState) is inspected BEFORE any switch is consulted: a flipped folder ignores
-// OMB_THREAD_ROWS=off, ignores remote rowsOff, and is never retired by a refreshed remote flag.
+// FR_THREAD_ROWS=off, ignores remote rowsOff, and is never retired by a refreshed remote flag.
 import { readFileSync } from "node:fs";
 
 import { fileText, foldIdentity, foldIdentitySliced, scanFileTexts, type OwnerText, type Sliced } from "./bots-text.ts";
@@ -146,7 +146,7 @@ export class DualRegistry extends JsonRegistry {
         } catch (error) {
           // In a later turn there is no save to fail: the test setup fails the test from this list, and a fixture server
           // logs it.
-          ((globalThis as { ombThreadRowsCheckFailures?: string[] }).ombThreadRowsCheckFailures ??= []).push((error as Error).message);
+          ((globalThis as { frThreadRowsCheckFailures?: string[] }).frThreadRowsCheckFailures ??= []).push((error as Error).message);
           console.error((error as Error).message);
         }
       }
@@ -306,7 +306,7 @@ export function startThreadRows(): void {
   const registry = active?.registry;
   // The remote switch is refreshed on its own timer too, so a server nobody opens still gets it; one that turns rows off
   // for this version stops them at once on an unflipped folder. Only while rows are on (the flag can only turn them off),
-  // and never with OMB_DISABLE_ANNOUNCEMENTS, which stops every download of these files.
+  // and never with FR_DISABLE_ANNOUNCEMENTS, which stops every download of these files.
   if (registry && !threadRowsFlagStore().disabled) startThreadRowsFlagRefresh(threadRowsFlagStore, Math.random, applyThreadRowsSwitch);
   // A few seconds after listening, so the start misses the health probes of a fresh boot; its work is sliced anyway.
   if (registry) setTimeout(() => { if (active?.registry === registry) registry.start(); }, THREAD_ROWS_START_DELAY_MS).unref?.();
@@ -359,7 +359,7 @@ export function threadRowsHealth(): ThreadRowsHealth | null {
 export const readRegistryFile = (file: RowFile): string => readFileSync(FILE_PATH[file], "utf8");
 
 // The test setup lets go of registry.db after each test (Windows will not remove a folder holding an open database).
-if (process.env.VITEST !== undefined) (globalThis as { ombCloseThreadRows?: () => void }).ombCloseThreadRows = closeThreadRows;
+if (process.env.VITEST !== undefined) (globalThis as { frCloseThreadRows?: () => void }).frCloseThreadRows = closeThreadRows;
 
 /** The newest Store's shadow rows registry, or null when rows are off or flipped (tests, the doctor). */
 export const activeThreadRows = (): DualRegistry | null => active?.registry ?? null;

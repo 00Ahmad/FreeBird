@@ -1,4 +1,4 @@
-// Talk to an MCP server over stdio the way MausBot will, before it is added:
+// Talk to an MCP server over stdio the way FreeRaven will, before it is added:
 //   node try.mjs <server.mjs>                     lists its tools
 //   node try.mjs <server.mjs> <tool> '<json args>'  calls one and prints the answer (exit 1 if the tool failed)
 import { spawn } from "node:child_process";

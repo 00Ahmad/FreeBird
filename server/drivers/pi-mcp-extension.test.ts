@@ -21,7 +21,7 @@ import { mcpContentToPiContent } from "../mcp-tool-content.ts";
 
 const tempDirs: string[] = [];
 const clients: StdioMcp[] = [];
-const originalMcpConfig = process.env.OMB_MCP_CONFIG;
+const originalMcpConfig = process.env.FR_MCP_CONFIG;
 
 type ExtensionApi = Parameters<typeof extension>[0];
 type RegisteredTool = Parameters<ExtensionApi["registerTool"]>[0];
@@ -38,7 +38,7 @@ interface SchemaNode {
 }
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "omb-pi-mcp-ext-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-pi-mcp-ext-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -61,8 +61,8 @@ afterEach(async () => {
   vi.restoreAllMocks();
   for (const client of clients.splice(0)) client.dispose();
   for (const dir of tempDirs.splice(0)) await removeTempDir(dir);
-  if (originalMcpConfig === undefined) delete process.env.OMB_MCP_CONFIG;
-  else process.env.OMB_MCP_CONFIG = originalMcpConfig;
+  if (originalMcpConfig === undefined) delete process.env.FR_MCP_CONFIG;
+  else process.env.FR_MCP_CONFIG = originalMcpConfig;
 });
 
 describe("MCP content conversion", () => {
@@ -398,8 +398,8 @@ describe("Pi MCP extension registration", () => {
   };
   const scopeConfig = (toolScope: unknown, other = {}) => {
     const dir = tempDir();
-    process.env.OMB_MCP_CONFIG = join(dir, "scope.json");
-    writeFileSync(process.env.OMB_MCP_CONFIG, JSON.stringify({ toolScope, ...other }));
+    process.env.FR_MCP_CONFIG = join(dir, "scope.json");
+    writeFileSync(process.env.FR_MCP_CONFIG, JSON.stringify({ toolScope, ...other }));
     return dir;
   };
 
@@ -492,7 +492,7 @@ describe("Pi MCP extension registration", () => {
     expect(f.current()).toEqual([]);
     expect(await f.handlers.get("tool_call")?.({ toolName: "read" })).toMatchObject({ block: true });
     await expect(extension({ registerTool() {}, on() {} })).rejects.toThrow(/enforcement/i);
-    writeFileSync(process.env.OMB_MCP_CONFIG!, "not json");
+    writeFileSync(process.env.FR_MCP_CONFIG!, "not json");
     await expect(extension(f.api)).rejects.toThrow(/configuration/i);
   });
 
@@ -522,7 +522,7 @@ describe("Pi MCP extension registration", () => {
           if (!line.trim()) continue;
           const msg = JSON.parse(line);
           if (msg.id === undefined) continue;
-          if (msg.method === "initialize") send({ jsonrpc: "2.0", id: msg.id, result: { capabilities: { tools: {} }, serverInfo: { name: "voicenote", title: "MausBot Voice" } } });
+          if (msg.method === "initialize") send({ jsonrpc: "2.0", id: msg.id, result: { capabilities: { tools: {} }, serverInfo: { name: "voicenote", title: "FreeRaven Voice" } } });
           else if (msg.method === "tools/list") send({ jsonrpc: "2.0", id: msg.id, result: { tools: [
             { name: "show_voice_note", description: "play", inputSchema: { type: "object" }, _meta: { ui: { resourceUri: "ui://voicenote/player.html" } } },
             { name: "app_only", inputSchema: { type: "object" }, _meta: { ui: { resourceUri: "ui://voicenote/other", visibility: ["app"] } } }
@@ -726,7 +726,7 @@ describe("Pi MCP extension registration", () => {
     const dir = tempDir();
     const config = join(dir, "mcp.json");
     writeFileSync(config, JSON.stringify({ mcpServers: { test: { command: process.execPath, args: [script] } } }));
-    process.env.OMB_MCP_CONFIG = config;
+    process.env.FR_MCP_CONFIG = config;
 
     const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const tools: RegisteredTool[] = [];
@@ -770,7 +770,7 @@ describe("Pi MCP extension registration", () => {
     const dir = tempDir();
     const config = join(dir, "mcp.json");
     writeFileSync(config, JSON.stringify({ mcpServers: { test: { command: process.execPath, args: [script] } } }));
-    process.env.OMB_MCP_CONFIG = config;
+    process.env.FR_MCP_CONFIG = config;
 
     const tools: RegisteredTool[] = [];
     const handlers = new Map<string, ShutdownHandler>();
@@ -794,8 +794,8 @@ describe("Pi MCP extension registration", () => {
 describe("Pi ask_user tool", () => {
   const load = async (config: Record<string, unknown>, active = ["read", "ask_user"]) => {
     const dir = tempDir();
-    process.env.OMB_MCP_CONFIG = join(dir, "mcp.json");
-    writeFileSync(process.env.OMB_MCP_CONFIG, JSON.stringify(config));
+    process.env.FR_MCP_CONFIG = join(dir, "mcp.json");
+    writeFileSync(process.env.FR_MCP_CONFIG, JSON.stringify(config));
     const tools: RegisteredTool[] = [];
     let current = active;
     await extension({

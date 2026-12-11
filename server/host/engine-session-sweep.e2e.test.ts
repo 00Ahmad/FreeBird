@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSyn
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../../scripts/control-fr.ts";
 import { readRegistry } from "../testing/registry.ts";
 import { rebuiltSessionNotice } from "../resume-recovery.ts";
 import { engineSessionFolders } from "./delete-leftovers.ts";
@@ -20,7 +20,7 @@ it.skipIf(process.platform === "win32")("a conversation whose ended engine sessi
     const claude = join(dataDir, ".claude");
     mkdirSync(claude, { recursive: true });
     writeFileSync(join(claude, ".credentials.json"), JSON.stringify({ claudeAiOauth: { accessToken: "fixture-token-not-a-credential" } }));
-    const control = (args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+    const control = (args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
     const api = async (method: string, path: string, body?: unknown) => {
       const response = await fetch(`${fixture.info.url}${path}`, { method, headers: { "content-type": "application/json" }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       expect(response.ok).toBe(true);
@@ -79,7 +79,7 @@ it.skipIf(process.platform === "win32")("a conversation whose session Claude Cod
     const claude = join(dataDir, ".claude");
     mkdirSync(claude, { recursive: true });
     writeFileSync(join(claude, ".credentials.json"), JSON.stringify({ claudeAiOauth: { accessToken: "fixture-token-not-a-credential" } }));
-    const control = (args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+    const control = (args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
     const bots = async () => (await (await fetch(`${fixture.info.url}/api/bots`)).json() as any).bots as any[];
     const created = await (await fetch(`${fixture.info.url}/api/bots`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Old friend" }) })).json() as any;
     const bot = created.bot;

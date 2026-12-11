@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import test from "node:test";
 
 import { createCleanWorkspace, DEFAULT_PROFILE, profileDir, profilesDir } from "./clean-workspace.mjs";
@@ -10,11 +10,11 @@ import { createLocalProfiles, createProfileRegistry, MAX_PROFILES, PROFILES_FILE
 /** This computer's data folder on disk, with the one server the app runs at a time (`running`), the real profile swap
  * (clean-workspace.mjs) over it, the registry beside it and the home window's side of a profile on screen. */
 function computer(t, { home = "cloud", frozen = home === "cloud" } = {}) {
-  const parent = mkdtempSync(join(tmpdir(), "omb-profiles-"));
+  const parent = mkdtempSync(join(tmpdir(), "fr-profiles-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
-  const dataDir = join(parent, ".openmausbot");
+  const dataDir = join(parent, ".freeraven");
   mkdirSync(dataDir, { recursive: true });
-  if (frozen) writeFileSync(join(dataDir, "moved.json"), JSON.stringify({ v: 1, at: 1, cloud: "https://omb-t-1.fly.dev" }));
+  if (frozen) writeFileSync(join(dataDir, "moved.json"), JSON.stringify({ v: 1, at: 1, cloud: "https://fr-t-1.fly.dev" }));
   let clock = 1_000;
   const w = { dataDir, running: dataDir, swaps: [], home, shown: null, onScreen: "cloud", showLocalCount: 0, busy: [], trashed: [], trashFails: false, changes: 0, logs: [], waits: 0, remembered: [] };
   w.now = () => clock;
@@ -23,7 +23,7 @@ function computer(t, { home = "cloud", frozen = home === "cloud" } = {}) {
     sleep: () => new Promise((resolve) => { w.holdLimit = resolve; }),
     swap: async (dir, how) => { w.swaps.push(dir); await new Promise((resolve) => setImmediate(resolve)); if (w.onSwap) await w.onSwap(dir); w.running = dir; if (!how?.background) w.onScreen = "local"; return { ok: true }; } });
   w.registry = createProfileRegistry({ dataDir: () => dataDir, now: w.now, random: () => "abc123" });
-  w.profiles = createLocalProfiles({ registry: w.registry, clean: w.clean, dataDir: () => dataDir, home: () => w.home,
+  w.profiles = createLocalProfiles({ registry: w.registry, clean: w.clean, dataDir: () => dataDir, home: () => w.home, background: () => w.background ?? [], waiting: (id) => (w.waits_for ?? []).includes(id),
     window: {
       openProfile: async (id) => { if (w.beforeOpen) return w.beforeOpen(); const opened = await w.clean.open(id); if (opened) { w.shown = id; w.onScreen = "local"; } return opened; },
       profile: () => w.shown,
@@ -90,7 +90,7 @@ test("create, rename, colour and remove: names stay unique (This Mac's own name 
 test("a registry someone edited by hand: anything not a folder name is dropped, nothing reaches outside the profiles' folder", (t) => {
   const w = computer(t);
   mkdirSync(profilesDir(w.dataDir), { recursive: true });
-  writeFileSync(w.file(), JSON.stringify({ v: 1, profiles: [{ id: "../.openmausbot", name: "Evil" }, { id: "work", name: "Work" }, { id: "work", name: "Again" }, { id: "Work2" }, null] }));
+  writeFileSync(w.file(), JSON.stringify({ v: 1, profiles: [{ id: "../.freeraven", name: "Evil" }, { id: "work", name: "Work" }, { id: "work", name: "Again" }, { id: "Work2" }, null] }));
   assert.deepEqual(w.registry.list().map((entry) => entry.id), ["work"]);
   writeFileSync(w.file(), "not json");
   assert.deepEqual(w.registry.list().map((entry) => entry.id), ["default"]);
@@ -130,10 +130,10 @@ test("once a server of the person's own is home, a new workspace opens here and 
   assert.equal(w.onScreen, "local");
   assert.equal(w.swaps.includes(w.dataDir), false);
   assert.equal(w.profiles.places({ activeLocal: true }).find((row) => row.id === "lab")?.active, true);
-  assert.equal(JSON.parse(readFileSync(join(w.dataDir, "moved.json"), "utf8")).cloud, "https://omb-t-1.fly.dev");
+  assert.equal(JSON.parse(readFileSync(join(w.dataDir, "moved.json"), "utf8")).cloud, "https://fr-t-1.fly.dev");
   assert.deepEqual(await w.profiles.remove("lab"), { outcome: "removed" });
   assert.equal(w.onScreen, "server", "the window goes back to the server, not onto the frozen copy");
-  assert.equal(JSON.parse(readFileSync(join(w.dataDir, "moved.json"), "utf8")).cloud, "https://omb-t-1.fly.dev");
+  assert.equal(JSON.parse(readFileSync(join(w.dataDir, "moved.json"), "utf8")).cloud, "https://fr-t-1.fly.dev");
 });
 
 test("a newer click while that workspace starts does not bring its window forward", async (t) => {
@@ -159,7 +159,7 @@ test("switching once My Cloud is home: one runs at a time, the next one starts o
   assert.equal(existsSync(join(profileDir(w.dataDir, "work"), "bots.json")), false, "Work starts fresh");
   assert.equal(await w.profiles.open(DEFAULT_PROFILE), true);
   assert.equal(readFileSync(join(profileDir(w.dataDir, DEFAULT_PROFILE), "bots.json"), "utf8"), "[\"Scout\"]");
-  assert.equal(JSON.parse(readFileSync(join(w.dataDir, "moved.json"), "utf8")).cloud, "https://omb-t-1.fly.dev", "the frozen copy stays frozen and never runs");
+  assert.equal(JSON.parse(readFileSync(join(w.dataDir, "moved.json"), "utf8")).cloud, "https://fr-t-1.fly.dev", "the frozen copy stays frozen and never runs");
   assert.equal(w.swaps.includes(w.dataDir), false);
   assert.equal(await w.profiles.open("nope"), false, "only a workspace the registry has");
 });
@@ -422,4 +422,25 @@ test("a click the person left for another place while it waited for the hold nei
   assert.equal(await w.profiles.open(DEFAULT_PROFILE, () => left), null, "left while it opened: not a failure either");
   assert.equal(await w.profiles.open("../../x\n" + "y".repeat(200)), false);
   assert.ok(w.logs.at(-1).length < 160 && !w.logs.at(-1).includes("\n"), "a name that is no workspace's is logged short and quoted");
+});
+
+test("an office whose server keeps running while another is on screen is marked background; the one on screen is not", (t) => {
+  const w = computer(t);
+  w.registry.create({ name: "Work", color: "green" });
+  w.home = "local";
+  w.background = ["work", "default"];
+  assert.equal(w.profiles.places({ activeLocal: true }).find((row) => row.id === "work").background, true);
+  w.shown = "work"; w.running = join(dirname(w.dataDir), ".freeraven-profiles", "work");
+  const rows = w.profiles.places({ activeLocal: true });
+  assert.equal(rows.find((row) => row.id === "work").background, undefined);
+});
+
+test("a background office with something waiting for the person says so; one that is on screen never does", (t) => {
+  const w = computer(t);
+  w.registry.create({ name: "Work", color: "green" });
+  w.home = "local";
+  w.background = ["work"]; w.waits_for = ["work"];
+  assert.equal(w.profiles.places({ activeLocal: true }).find((row) => row.id === "work").attention, true);
+  w.waits_for = [];
+  assert.equal(w.profiles.places({ activeLocal: true }).find((row) => row.id === "work").attention, undefined);
 });

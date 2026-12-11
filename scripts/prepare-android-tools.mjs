@@ -14,14 +14,14 @@ if (!pin) throw new Error(`Android Platform Tools are unsupported on ${process.p
 const platform = process.platform;
 
 const finalDir = join(root, "dist-native", "android-platform-tools", platform);
-const override = process.env.OMB_ANDROID_PLATFORM_TOOLS_SOURCE;
-const temporary = mkdtempSync(join(tmpdir(), "openmaus-android-tools-"));
+const override = process.env.FR_ANDROID_PLATFORM_TOOLS_SOURCE;
+const temporary = mkdtempSync(join(tmpdir(), "freeraven-android-tools-"));
 const staged = join(temporary, platform);
 
 try {
   if (override) {
     if (!existsSync(join(override, process.platform === "win32" ? "adb.exe" : "adb"))) {
-      throw new Error(`OMB_ANDROID_PLATFORM_TOOLS_SOURCE has no adb: ${override}`);
+      throw new Error(`FR_ANDROID_PLATFORM_TOOLS_SOURCE has no adb: ${override}`);
     }
     cpSync(override, staged, { recursive: true });
   } else {

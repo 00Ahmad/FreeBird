@@ -18,5 +18,5 @@ export function spokenTurn(via: string | undefined, messageVia: string | undefin
 
 export function turnStartLogLine(turn: TurnStartLog): string {
   const text = turn.spoken ? "(spoken)" : JSON.stringify(turn.text.slice(0, LOGGED_CHARS));
-  return `[omb-turn] bot=${turn.botId} text=${text} images=${turn.images} depth=${turn.depth} card=${turn.card}`;
+  return `[fr-turn] bot=${turn.botId} text=${text} images=${turn.images} depth=${turn.depth} card=${turn.card}`;
 }

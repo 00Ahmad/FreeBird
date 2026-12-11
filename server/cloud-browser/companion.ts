@@ -88,7 +88,7 @@ export class SandboxCompanion {
 
   constructor(deps: CompanionDeps) { this.#deps = deps; }
 
-  get downloadDir(): string { return `${this.#deps.home}/.omb-browser/.downloads/${this.#deps.key}`; }
+  get downloadDir(): string { return `${this.#deps.home}/.fr-browser/.downloads/${this.#deps.key}`; }
 
   /** Opens its connection, carries the home's sign-ins in when they changed since the last carry, and takes the session's
    * downloads. Throws SignInsUnreadable, or any failure, before the session is used: it then opens in the home. */
@@ -188,7 +188,7 @@ export class SandboxCompanion {
   async upload(file: string, name: string | null, size: number): Promise<{ path: string } | { error: string }> {
     const shown = basename(file);
     if (size > UPLOAD_MAX_BYTES) return { error: `${shown} is over ${UPLOAD_MAX_BYTES / 1024 / 1024} MiB, which this browser can't take from the Cloud yet. Tell the person in one sentence and ask them to upload it themselves.` };
-    const target = `${this.#deps.home}/.omb-browser/.uploads/${this.#deps.key}/${safeFileName(name ?? shown) || "upload"}`;
+    const target = `${this.#deps.home}/.fr-browser/.uploads/${this.#deps.key}/${safeFileName(name ?? shown) || "upload"}`;
     const sent = await this.#deps.ops.sendFile(this.#deps.boxId, dirname(file), shown, target);
     if (!("error" in sent)) return { path: target };
     return { error: `${shown} could not be given to the browser: ${sent.error}${sent.final ? " Tell the person in one sentence and ask them to upload it themselves." : ""}` };

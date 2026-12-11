@@ -31,7 +31,7 @@ export function antigravityInUse(
 
 /** Google's Antigravity CLI, updated from its channel; a computer with the retired Classic runtime gets the CLI in its
  * place. On a computer with no Antigravity runtime at all, the CLI is installed when the server is opted in
- * (OMB_ANTIGRAVITY_NATIVE_CLI=1) or Antigravity is in use here, unless the person installed the CLI here themselves;
+ * (FR_ANTIGRAVITY_NATIVE_CLI=1) or Antigravity is in use here, unless the person installed the CLI here themselves;
  * otherwise nothing is downloaded until the card's install. */
 export function antigravityManagedRuntime(
   options: Pick<AntigravityInstallOptions, "baseDir" | "fetchImpl" | "cliRelease" | "validate"> & {

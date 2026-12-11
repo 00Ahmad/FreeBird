@@ -17,7 +17,7 @@ export function closeOrphanSession(deps: Pick<LiveCallDeps, "openSocket" | "atta
   const timer = setTimeout(done, timeoutMs);
   timer.unref?.();
   socket.onopen = () => {
-    try { socket.send(JSON.stringify({ type: "session.close", event_id: "omb_cancelled" })); } catch {}
+    try { socket.send(JSON.stringify({ type: "session.close", event_id: "fr_cancelled" })); } catch {}
     done();
   };
   socket.onerror = done;

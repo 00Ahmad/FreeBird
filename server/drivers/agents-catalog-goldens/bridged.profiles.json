@@ -553,7 +553,7 @@
       "use_tool"
     ]
   },
-  "default+mausbot": {
+  "default+freeraven": {
     "bytes": 18472,
     "sha256": "d3bd79707e2a04f6b928fb699c9fe8d94d7b32b5ebe9774be9daf9c876ab5adf",
     "tools": [
@@ -577,7 +577,7 @@
       "use_tool"
     ]
   },
-  "skills+shared+voice+mausbot": {
+  "skills+shared+voice+freeraven": {
     "bytes": 23327,
     "sha256": "0e35176556ac76f1b40001e63b908050f2a98c21599d8fff9ae1574d3a3cd07d",
     "tools": [

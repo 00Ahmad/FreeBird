@@ -21,7 +21,7 @@ const done = (index: number): Frame => ({ t: "done", id: `work-${index}` });
 const hello = (): Frame => ({ t: "hello", place: { id: "computer", name: "Updated computer" }, bots: [] });
 
 function fixture(count: number, options: Partial<BotLinkDeps> = {}, change?: (state: LinkState) => void) {
-  const directory = mkdtempSync(join(tmpdir(), "omb-link-acks-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-link-acks-"));
   const file = join(directory, "bot-link.json");
   const state: LinkState = {
     v: 2, role: "acceptor", self: { id: "cloud", name: "Cloud" },

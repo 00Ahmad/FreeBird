@@ -38,13 +38,13 @@ posixOnly("mid-turn steering e2e", () => {
     return { status: res.status, body: await res.json() };
   };
   const getBot = async (id: string) => (await api("GET", "/api/bots")).body.bots.find((b: any) => b.id === id);
-  const askedAt = (botId: string, threadId: string) => (readRegistry(join(home, ".openmausbot")).bots as any[])
+  const askedAt = (botId: string, threadId: string) => (readRegistry(join(home, ".freeraven")).bots as any[])
     .find((bot) => bot.id === botId).tasks.find((task: any) => task.threadId === threadId).askedAt;
   const PAIRED = { name: "Safari on Mac", id: expect.stringMatching(/^p_[\w-]{22}$/) };
   /** A codex turn's command started, so the turn is live with no card waiting. */
   const codexCommandRunning = (threadId: string) => {
     try {
-      return readFileSync(join(home, ".openmausbot", "native", `${threadId}.ndjson`), "utf8").trim().split("\n")
+      return readFileSync(join(home, ".freeraven", "native", `${threadId}.ndjson`), "utf8").trim().split("\n")
         .some((line) => { const row = JSON.parse(line); return row.dir === "in" && row.msg?.method === "item/started"; });
     } catch {
       return false;
@@ -82,8 +82,8 @@ posixOnly("mid-turn steering e2e", () => {
     chmodSync(FAKE_CLAUDE, 0o755);
     chmodSync(FAKE_ACP, 0o755);
     chmodSync(FAKE_CODEX, 0o755);
-    home = mkdtempSync(join(tmpdir(), "omb-steer-"));
-    mkdirSync(join(home, ".openmausbot"), { recursive: true });
+    home = mkdtempSync(join(tmpdir(), "fr-steer-"));
+    mkdirSync(join(home, ".freeraven"), { recursive: true });
     steerFinishGate = join(home, "finish-steered-turn.gate");
     lateSteerFinishGate = join(home, "finish-late-steered-turn.gate");
     lateSteerContinuationGate = join(home, "finish-late-steer-continuation.gate");
@@ -92,7 +92,7 @@ posixOnly("mid-turn steering e2e", () => {
     hermesGate = join(home, "finish-hermes-turn.gate");
     writeFileSync(codexSteerGate, "refuse live steers until the queue test clears this gate");
     writeFileSync(
-      join(home, ".openmausbot", "config.json"),
+      join(home, ".freeraven", "config.json"),
       JSON.stringify({
         instances: {
           claude: { driver: "claudeAgent", environment: { FAKE_CLAUDE_MODE: "slow" }, config: { cli: FAKE_CLAUDE, permissionMode: "bypassPermissions" } },
@@ -116,7 +116,7 @@ posixOnly("mid-turn steering e2e", () => {
           acp: { driver: "customAcp", environment: { FAKE_ACP_MODELS: "fake-model", FAKE_ACP_MODE: "hang" }, config: { cli: FAKE_ACP, fullAuto: true } },
           hermes: {
             driver: "hermesAgent",
-            environment: { FAKE_ACP_MODE: "hermes-steer", FAKE_ACP_GATE_FILE: hermesGate, OPENMAUSBOT_PROBE_LOCAL_INJECT: "0" },
+            environment: { FAKE_ACP_MODE: "hermes-steer", FAKE_ACP_GATE_FILE: hermesGate, FREERAVEN_PROBE_LOCAL_INJECT: "0" },
             config: { cli: FAKE_ACP, fullAuto: true },
           },
           // codex parks its turn on an unanswered question; turn/steer folds new input into that live turn without ending it.
@@ -133,7 +133,7 @@ posixOnly("mid-turn steering e2e", () => {
     );
     child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
       cwd: join(SERVER_DIR, ".."),
-      env: { ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}), ...(process.env.PATH ? { PATH: process.env.PATH } : {}), HOME: home, USERPROFILE: home, OMB_PORT: String(PORT) },
+      env: { ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}), ...(process.env.PATH ? { PATH: process.env.PATH } : {}), HOME: home, USERPROFILE: home, FR_PORT: String(PORT) },
       stdio: ["ignore", "pipe", "pipe"],
     });
     child.stderr!.on("data", (c) => (stderr += c));
@@ -336,7 +336,7 @@ posixOnly("mid-turn steering e2e", () => {
         return false;
       }
     }, "the fake's spawn dump");
-    const token = dump.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN as string;
+    const token = dump.mcpConfig.mcpServers.agents.env.FR_COMMS_TOKEN as string;
     expect(token).toMatch(/^[a-f0-9]{48}$/);
     const internalTools = async () =>
       (await fetch(`${BASE}/api/internal/agents`, { headers: { authorization: `Bearer ${token}` } })).status;
@@ -366,7 +366,7 @@ posixOnly("mid-turn steering e2e", () => {
       "bot:hello from fake claude",
       "bot:reply to: and also this",
     ]);
-    const events = readFileSync(join(home, ".openmausbot", "events", `${created.threadId}.ndjson`), "utf8")
+    const events = readFileSync(join(home, ".freeraven", "events", `${created.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     const completed = events.filter((e) => e.type === "turn.completed");
     expect(completed).toHaveLength(1);
@@ -397,7 +397,7 @@ posixOnly("mid-turn steering e2e", () => {
         "the image queue tool chip",
       );
 
-      const attachments = join(home, ".openmausbot", "attachments");
+      const attachments = join(home, ".freeraven", "attachments");
       mkdirSync(attachments, { recursive: true });
       const firstImagePath = join(attachments, "123e4567-e89b-42d3-a456-426614174000.png");
       const secondImagePath = join(attachments, "123e4567-e89b-42d3-a456-426614174001.png");
@@ -439,7 +439,7 @@ posixOnly("mid-turn steering e2e", () => {
       );
 
       const nativeRows = readFileSync(
-        join(home, ".openmausbot", "native", `${waiting}.ndjson`),
+        join(home, ".freeraven", "native", `${waiting}.ndjson`),
         "utf8",
       )
         .trim()
@@ -475,7 +475,7 @@ posixOnly("mid-turn steering e2e", () => {
     await waitFor(async () => (await getBot(created.id)).busy === true, "the turn to start");
     await waitFor(async () => (await getBot(created.id)).messages.some((m: any) => m.kind === "activity"), "the tool chip");
 
-    const attachments = join(home, ".openmausbot", "attachments");
+    const attachments = join(home, ".freeraven", "attachments");
     mkdirSync(attachments, { recursive: true });
     const imagePath = join(attachments, "123e4567-e89b-42d3-a456-426614174006.png");
     writeFileSync(imagePath, "steered png");
@@ -497,7 +497,7 @@ posixOnly("mid-turn steering e2e", () => {
     expect(replies).toHaveLength(1);
     expect(withoutTurnClock(replies[0].text)).toBe(`reply to: first + steered: [image] and look at this\n\n<attached-file path="${imagePath}" name="shot.png" />`);
 
-    const nativeRows = readFileSync(join(home, ".openmausbot", "native", `${created.threadId}.ndjson`), "utf8")
+    const nativeRows = readFileSync(join(home, ".freeraven", "native", `${created.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     const steerRow = nativeRows.filter((row) =>
       row.dir === "out" && row.source === "claude.sdk.message" && Array.isArray(row.msg?.message?.content),
@@ -528,7 +528,7 @@ posixOnly("mid-turn steering e2e", () => {
 
     // Loopback API sends never merge (each is its own identity), so the burst comes from one paired person; the gated opener cannot settle early.
     const person = await asPairedPerson();
-    const attachments = join(home, ".openmausbot", "attachments");
+    const attachments = join(home, ".freeraven", "attachments");
     mkdirSync(attachments, { recursive: true });
     const imagePath = join(attachments, "123e4567-e89b-42d3-a456-426614174004.png");
     writeFileSync(imagePath, "room png");
@@ -552,7 +552,7 @@ posixOnly("mid-turn steering e2e", () => {
     ).toHaveLength(2);
 
     const nativeRows = readFileSync(
-      join(home, ".openmausbot", "native", `${room.threadId}.ndjson`),
+      join(home, ".freeraven", "native", `${room.threadId}.ndjson`),
       "utf8",
     )
       .trim()
@@ -638,7 +638,7 @@ posixOnly("mid-turn steering e2e", () => {
     expect((await api("POST", `/api/bots/${created.id}/messages`, { text: "first" })).status).toBe(202);
     const nativeRows = () => {
       try {
-        return readFileSync(join(home, ".openmausbot", "native", `${created.threadId}.ndjson`), "utf8")
+        return readFileSync(join(home, ".freeraven", "native", `${created.threadId}.ndjson`), "utf8")
           .trim().split("\n").map((line) => JSON.parse(line));
       } catch {
         return [];
@@ -685,7 +685,7 @@ posixOnly("mid-turn steering e2e", () => {
     const steered = (await getBot(created.id)).messages.find((m: any) => m.text === "and also this");
     expect(steered.steered).toBe(true);
 
-    const nativeRows = readFileSync(join(home, ".openmausbot", "native", `${created.threadId}.ndjson`), "utf8")
+    const nativeRows = readFileSync(join(home, ".freeraven", "native", `${created.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     const steerRow = nativeRows.find((row) => row.dir === "out" && row.msg?.method === "turn/steer")?.msg;
     expect(steerRow?.params).toMatchObject({
@@ -793,7 +793,7 @@ posixOnly("mid-turn steering e2e", () => {
     expect(folded?.steered).toBe(true);
     expect(folded?.sender).toEqual(PAIRED);
 
-    const nativeRows = readFileSync(join(home, ".openmausbot", "native", `${room.threadId}.ndjson`), "utf8")
+    const nativeRows = readFileSync(join(home, ".freeraven", "native", `${room.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     const steerRow = nativeRows.find((row) => row.dir === "out" && row.msg?.method === "turn/steer")?.msg;
     expect(steerRow?.params).toMatchObject({ input: [{ type: "text", text: "steer these room words" }] });
@@ -877,7 +877,7 @@ posixOnly("mid-turn steering e2e", () => {
     expect(steered.body.steered).toBe(true);
     expect(steered.body.queueIds).toEqual([replying.body.queueId, plain.body.queueId]);
 
-    const nativeRows = readFileSync(join(home, ".openmausbot", "native", `${room.threadId}.ndjson`), "utf8")
+    const nativeRows = readFileSync(join(home, ".freeraven", "native", `${room.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     const foldRow = nativeRows.find((row) => row.dir === "out" && row.msg?.method === "turn/steer")?.msg;
     const foldedText = foldRow?.params.input.map((block: any) => block.text).join("\n") ?? "";
@@ -907,7 +907,7 @@ posixOnly("mid-turn steering e2e", () => {
     await waitFor(async () => (await getGroup())?.busyBotId === created.id, "the room turn to start");
     await waitFor(async () => (await getGroup())?.messages.some((m: any) => m.card), "the room question card");
 
-    const attachments = join(home, ".openmausbot", "attachments");
+    const attachments = join(home, ".freeraven", "attachments");
     mkdirSync(attachments, { recursive: true });
     const imagePath = join(attachments, "123e4567-e89b-42d3-a456-426614174005.png");
     writeFileSync(imagePath, "clip png");
@@ -934,7 +934,7 @@ posixOnly("mid-turn steering e2e", () => {
     await api("POST", `/api/groups/${room.id}/interrupt`, {});
     await waitFor(async () => (await getGroup())?.working === false, "the drained attachment turn to settle");
 
-    const nativeRows = readFileSync(join(home, ".openmausbot", "native", `${room.threadId}.ndjson`), "utf8")
+    const nativeRows = readFileSync(join(home, ".freeraven", "native", `${room.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     expect(nativeRows.filter((row) => row.dir === "out" && row.msg?.method === "turn/steer")).toHaveLength(0);
   }, 40_000);
@@ -956,7 +956,7 @@ posixOnly("mid-turn steering e2e", () => {
       await waitFor(async () => (await getGroup())?.busyBotId === created.id, "the room turn to start");
       await waitFor(async () => (await getGroup())?.messages.some((m: any) => m.kind === "activity" && m.tool?.name === "Bash"), "the room tool chip");
 
-      const attachments = join(home, ".openmausbot", "attachments");
+      const attachments = join(home, ".freeraven", "attachments");
       mkdirSync(attachments, { recursive: true });
       const imagePath = join(attachments, "123e4567-e89b-42d3-a456-426614174007.png");
       writeFileSync(imagePath, "room steer png");
@@ -983,7 +983,7 @@ posixOnly("mid-turn steering e2e", () => {
     expect(replies).toHaveLength(1);
     expect(replies[0].text).toContain("+ steered: [image] what about this one");
 
-    const nativeRows = readFileSync(join(home, ".openmausbot", "native", `${room.threadId}.ndjson`), "utf8")
+    const nativeRows = readFileSync(join(home, ".freeraven", "native", `${room.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     const steerRow = nativeRows.filter((row) =>
       row.dir === "out" && row.source === "claude.sdk.message" && Array.isArray(row.msg?.message?.content),
@@ -991,7 +991,7 @@ posixOnly("mid-turn steering e2e", () => {
     expect(steerRow.uuid).toEqual(expect.any(String));
     expect(steerRow.message.content).toEqual([
       { type: "image", source: { type: "base64", media_type: "image/png", data: "[image data: 20 base64 chars]" } },
-      { type: "text", text: `what about this one\n\n<attached-file path="${join(home, ".openmausbot", "attachments", "123e4567-e89b-42d3-a456-426614174007.png")}" name="room.png" />` },
+      { type: "text", text: `what about this one\n\n<attached-file path="${join(home, ".freeraven", "attachments", "123e4567-e89b-42d3-a456-426614174007.png")}" name="room.png" />` },
     ]);
   }, 40_000);
 
@@ -1006,7 +1006,7 @@ posixOnly("mid-turn steering e2e", () => {
     await waitFor(async () => (await getBot(created.id)).busy === true, "the codex turn to start");
     await waitFor(async () => (await getBot(created.id)).messages.some((m: any) => m.card), "the codex question card");
 
-    const attachments = join(home, ".openmausbot", "attachments");
+    const attachments = join(home, ".freeraven", "attachments");
     mkdirSync(attachments, { recursive: true });
     const imagePath = join(attachments, "123e4567-e89b-42d3-a456-426614174008.png");
     writeFileSync(imagePath, "codex png");
@@ -1029,7 +1029,7 @@ posixOnly("mid-turn steering e2e", () => {
     expect(still.body.steered).toBeUndefined();
     expect((await getBot(created.id)).busy).toBe(true);
     expect((await getBot(created.id)).messages.some((m: any) => m.text === imageText)).toBe(false);
-    const nativeRows = readFileSync(join(home, ".openmausbot", "native", `${created.threadId}.ndjson`), "utf8")
+    const nativeRows = readFileSync(join(home, ".freeraven", "native", `${created.threadId}.ndjson`), "utf8")
       .trim().split("\n").map((line) => JSON.parse(line));
     expect(nativeRows.filter((row) => row.dir === "out" && row.msg?.method === "turn/steer")).toHaveLength(0);
 

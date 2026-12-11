@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BotAvatar, MausAvatar } from "@/components/Avatar";
+import { BotAvatar, RavenAvatar } from "@/components/Avatar";
 import { engineReady } from "@/components/EngineLibrary";
 import { brand, productName } from "@/lib/brand";
 import { ConnectAiPlaceContext, useConnectAiSteps } from "@/lib/connect-ai-events";
@@ -27,7 +27,7 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
   onConnected: () => void; onLater: () => void; usageData: boolean | null; onUsageData: (on: boolean) => void;
 }) {
   const state = useStoreSelector((s) => ({ bots: s.bots, instances: s.instances }), sameFields);
-  const maus = myDefaultBot(state.bots, useViewerEmail());
+  const raven = myDefaultBot(state.bots, useViewerEmail());
   // OpenCode's free model counts only once picked here.
   const [chosen, setChosen] = useState<string | null>(null);
   const tested = useWelcomeAi(state.instances, true, chosen, "meet");
@@ -66,10 +66,10 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
         <span className="flex shrink-0" style={{ width: MASCOT_SIZE, height: MASCOT_SIZE }}>
           {logo ? (
             <img src={logo} alt="" width={MASCOT_SIZE} height={MASCOT_SIZE} className="size-full object-contain" />
-          ) : maus ? (
-            <BotAvatar bot={maus} size={MASCOT_SIZE} />
+          ) : raven ? (
+            <BotAvatar bot={raven} size={MASCOT_SIZE} />
           ) : (
-            <MausAvatar color="chrome" size={MASCOT_SIZE} label={DEFAULT_BOT_NAME} />
+            <RavenAvatar color="chrome" size={MASCOT_SIZE} label={DEFAULT_BOT_NAME} />
           )}
         </span>
         <h1 id="welcome-title" className="mt-6 max-w-[560px] text-[28px] font-normal leading-[34px] tracking-[-0.02em] text-ink">

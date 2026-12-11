@@ -374,7 +374,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "omb-relay"
+name = "fr-relay"
 version = "0.1.0"
 dependencies = [
  "base64",

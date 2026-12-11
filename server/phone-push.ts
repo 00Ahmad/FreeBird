@@ -2,7 +2,7 @@
 // sign-in request or a finished reply would reach a phone that holds no live event stream, this asks the push relay in
 // the hosted control plane to wake it, with the installation credential this server already has; a Cloud home, which has
 // none, asks its Admin to relay instead (phone-push-admin.ts). The push is content-free: kind, a title from names alone,
-// opaque ids. On unless `features.phonePush: false` (or OMB_PHONE_PUSH=0). Nothing leaves this server until a paired phone
+// opaque ids. On unless `features.phonePush: false` (or FR_PHONE_PUSH=0). Nothing leaves this server until a paired phone
 // registers: with no registered phone there is no relay call, no timer and no connection.
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -38,12 +38,12 @@ import { cloudHomePushAccess, cloudHomePushRequest, type CloudHomePushAccess } f
 import { conversationLanguage, serverLine, type ServerLineKey } from "./server-lines.ts";
 
 export const PHONE_PUSH_FILE = "push-devices.json";
-export const PHONE_PUSH_ENV = "OMB_PHONE_PUSH";
+export const PHONE_PUSH_ENV = "FR_PHONE_PUSH";
 /** A push-only installation credential, for a server that holds no other (a Cloud home). */
-export const PHONE_PUSH_CREDENTIAL_ENV = "OMB_PUSH_CREDENTIAL";
-export const PHONE_PUSH_DESKTOP_MESSAGE = "openmausbot:phone-push-access";
+export const PHONE_PUSH_CREDENTIAL_ENV = "FR_PUSH_CREDENTIAL";
+export const PHONE_PUSH_DESKTOP_MESSAGE = "freeraven:phone-push-access";
 
-const INSTALLATION_CREDENTIAL = /^omb_install_[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/;
+const INSTALLATION_CREDENTIAL = /^fr_install_[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/;
 /** As routes/phones.ts `phoneKey` mints them. */
 export const PUSH_DEVICE_KEY = /^(companion|session):[\w-]{1,128}$/;
 export const MAX_PUSH_DEVICES = 50;
@@ -73,7 +73,7 @@ const TITLES: Record<PushKind, ServerLineKey> = {
   done: "server.notify.done",
 };
 
-/** On for every desktop, Cloud home (My Cloud and Team Cloud) and server unless switched off: OMB_PHONE_PUSH=0 or 1 wins
+/** On for every desktop, Cloud home (My Cloud and Team Cloud) and server unless switched off: FR_PHONE_PUSH=0 or 1 wins
  * over `features.phonePush` in config.json, and `features.phonePush: false` turns it off. Both are an operator's kill
  * switch; there is no setting for it. */
 export function phonePushEnabled(cfg: { features?: { phonePush?: boolean } }, env: NodeJS.ProcessEnv = process.env): boolean {
@@ -179,7 +179,7 @@ function silenced(device: StoredDevice, job: { push: { botId: string }; routine?
  * relay takes. Reads the kind, the ids and the names; the title is the server's own line for that kind, from names. */
 export function phonePushNotification(notification: PushableNotification, room?: { id: string; name: string }): PhonePushNotification | null {
   if (!isPushKind(notification.kind) || !PUSH_ID.test(notification.botId) || !PUSH_ID.test(notification.threadId)) return null;
-  const botName = clip(notification.botName, PUSH_NAME_MAX) || "MausBot";
+  const botName = clip(notification.botName, PUSH_NAME_MAX) || "FreeRaven";
   const roomName = room && PUSH_ID.test(room.id) ? clip(room.name, PUSH_NAME_MAX) : "";
   const language = conversationLanguage(notification.threadId);
   // The lock screen shows the title: the bot's name only, never the room's, which the app shows once it is open.
@@ -549,8 +549,8 @@ export function phonePushAccess(controlPlane: unknown, credential: unknown): Ins
 }
 
 /** Where this server's control-plane access comes from, first match wins: the desktop app's private message (its
- * credential lives in the OS store this process cannot read), OMB_PUSH_CREDENTIAL, a fleet's
- * OMB_INSTALLATION_CREDENTIAL, `openmausbot login`'s tunnel-account.json. OMB_CONTROL_PLANE_URL overrides the origin.
+ * credential lives in the OS store this process cannot read), FR_PUSH_CREDENTIAL, a fleet's
+ * FR_INSTALLATION_CREDENTIAL, `freeraven login`'s tunnel-account.json. FR_CONTROL_PLANE_URL overrides the origin.
  * Last, a Cloud home (server/cloud-home.ts) with none of those: its Admin relays, signed with its bootstrap secret. */
 export class PhonePushAccessSource {
   private desktop: InstallationPushAccess | null | undefined;
@@ -575,13 +575,13 @@ export class PhonePushAccessSource {
   }
 
   private controlPlane(): string {
-    if (Object.hasOwn(this.env, "OMB_CONTROL_PLANE_URL")) return normalizeControlPlaneURL(this.env.OMB_CONTROL_PLANE_URL ?? "");
+    if (Object.hasOwn(this.env, "FR_CONTROL_PLANE_URL")) return normalizeControlPlaneURL(this.env.FR_CONTROL_PLANE_URL ?? "");
     return this.options.defaultControlPlane;
   }
 
   current(): PhonePushAccess | null {
     if (this.desktop !== undefined) return this.desktop;
-    const fromEnv = this.env[PHONE_PUSH_CREDENTIAL_ENV]?.trim() || this.env.OMB_INSTALLATION_CREDENTIAL?.trim();
+    const fromEnv = this.env[PHONE_PUSH_CREDENTIAL_ENV]?.trim() || this.env.FR_INSTALLATION_CREDENTIAL?.trim();
     if (fromEnv) return phonePushAccess(this.controlPlane(), fromEnv);
     let document: unknown;
     try {

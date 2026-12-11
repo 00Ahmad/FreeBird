@@ -12,7 +12,7 @@ function setup(over = {}) {
     places: () => [{ id: "local", local: true }, { id: "a", origin: "https://a.test" }, { id: "b", origin: "https://b.test" }],
     activeId: () => "local",
     local: async (route) => { asked.push(["local", route]); return answer(200, { count: counts.local }); },
-    cloudFetch: async (url, init) => { asked.push([url, init.headers["x-omb-background"]]); const origin = new URL(url).origin; return counts[origin] === null ? answer(404, {}) : answer(200, { count: counts[origin] }); },
+    cloudFetch: async (url, init) => { asked.push([url, init.headers["x-fr-background"]]); const origin = new URL(url).origin; return counts[origin] === null ? answer(404, {}) : answer(200, { count: counts[origin] }); },
     asleep: () => false, shown: () => true, changed: () => { changes += 1; },
     setTimer: (run, ms) => { tick = { run, ms }; return {}; },
     ...over,
@@ -86,4 +86,17 @@ test("asks nothing while the window can't be seen, and starts its clock once on 
   await f.watch.look();
   assert.deepEqual(f.asked, []);
   assert.equal(f.tick().ms, INBOX_WATCH_MS);
+});
+
+test("an office running in the background is asked on its own port, and lookOffices asks only those", async () => {
+  const asked = [];
+  const watch = createPlaceInboxWatch({
+    places: () => [{ id: "local", local: true }, { id: "work", port: 19000 }],
+    activeId: () => "local", local: async (route) => { asked.push(`local ${route}`); return Response.json({ count: 0 }); },
+    cloudFetch: async () => Response.json({ count: 0 }), asleep: () => false, shown: () => true, changed: () => {}, setTimer: () => 0,
+    parked: async (port, route) => { asked.push(`${port} ${route}`); return Response.json({ count: 2 }); },
+  });
+  await watch.lookOffices();
+  assert.deepEqual(asked, ["19000 /api/inbox/count"]);
+  assert.equal(watch.waiting("work"), true);
 });

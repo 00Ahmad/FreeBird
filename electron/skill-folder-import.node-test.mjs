@@ -8,7 +8,7 @@ import { readChosenSkillFolder } from "./skill-folder-import.mjs";
 import { SKILL_FOLDER_LIMITS } from "./skill-folder-plan.mjs";
 
 test("reads the chosen skill's files within the folder limits and skips links", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "omb-skill-folder-"));
+  const root = await mkdtemp(join(tmpdir(), "fr-skill-folder-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const skill = join(root, "pdf-forms");
   const outside = join(root, "private.txt");

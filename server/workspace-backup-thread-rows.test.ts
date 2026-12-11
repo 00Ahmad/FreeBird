@@ -9,7 +9,7 @@ import { threadRowsFile } from "./workspace-backup-policy.ts";
 const PASSWORD = "correct horse battery staple";
 const ROWS = ["registry.db", "registry.db-wal", "registry.db-shm"];
 const scratch: string[] = [];
-const directory = () => { const path = mkdtempSync(join(tmpdir(), "omb-backup-thread-rows-")); scratch.push(path); return path; };
+const directory = () => { const path = mkdtempSync(join(tmpdir(), "fr-backup-thread-rows-")); scratch.push(path); return path; };
 afterEach(() => {
   for (const path of scratch.splice(0)) rmSync(path, { recursive: true, force: true });
   for (const name of ROWS) EXCLUDED.add(name);

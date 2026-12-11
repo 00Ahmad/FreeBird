@@ -7,7 +7,7 @@ import { RunBurger } from "./RunBurger";
 import { layerLine, SkillBurger } from "./SkillBurger";
 
 /** How many times the person has closed the Skill Burger offer in a row, and when the last close was. */
-const CLOSE_KEY = "omb-skill-burger-closes";
+const CLOSE_KEY = "fr-skill-burger-closes";
 const CLOSE_COOLDOWN_MS = 7 * 24 * 60 * 60_000;
 const CLOSE_LIMIT = 3;
 

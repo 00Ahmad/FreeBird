@@ -16,14 +16,14 @@ import { signInMasks } from "./sign-in-masks.ts";
 // Under the checkout, like a Cloud's /data: the box keeps an engine folder under /tmp its own private one, so a fixture
 // data folder there would never have its Codex homes put back.
 const checkoutUnderTmp = ["/tmp", "/var/tmp", realpathSync(tmpdir())].some((base) => realpathSync(process.cwd()).startsWith(`${base}/`));
-const root = realpathSync(mkdtempSync(join(process.cwd(), ".omb-test-sign-in-masks-")));
+const root = realpathSync(mkdtempSync(join(process.cwd(), ".fr-test-sign-in-masks-")));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const put = (path: string, text = "x") => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); };
 
 /** A My Cloud volume as engines leave it: every engine signed in once, the edge's certificate, and what bots made in HOME. */
 function volume(name: string) {
-  const home = join(root, name), dataDir = join(home, ".openmausbot");
+  const home = join(root, name), dataDir = join(home, ".freeraven");
   const signIns = {
     claude: join(home, ".claude", ".credentials.json"),
     codex: join(home, ".codex", "auth.json"),
@@ -61,7 +61,7 @@ describe.skipIf(checkoutUnderTmp)("a bot box on a My Cloud keeps only its own en
     expect(visibleInBox(plan, cloud.edge)).toBe("none");
   });
 
-  it("a Codex bot on the default account keeps that login through MausBot's own Codex home, and no other engine's", () => {
+  it("a Codex bot on the default account keeps that login through FreeRaven's own Codex home, and no other engine's", () => {
     const own = join(dataDir, "providers", "codex-own", "h1", "codex");
     expect(linkSharedCodexHome(join(home, ".codex"), own, "person")).toBe(true);
     const env = { HOME: home, CODEX_HOME: own };
@@ -78,7 +78,7 @@ describe.skipIf(checkoutUnderTmp)("a bot box on a My Cloud keeps only its own en
       linkSharedCodexHome(join(home, ".codex"), account, "own");
       put(join(account, "auth.json"), `{"account":"${account}"}`);
     }
-    const env = boxEnvironment({ HOME: home, CODEX_HOME: work, OMB_DATA_DIR: dataDir });
+    const env = boxEnvironment({ HOME: home, CODEX_HOME: work, FR_DATA_DIR: dataDir });
     expect(env).toEqual({ HOME: home, CODEX_HOME: work });
     const plan = cloud.plan({ env, engine: "codex" });
     expect(visibleInBox(plan, join(work, "auth.json"))).toBe("rw");
@@ -119,12 +119,12 @@ describe.skipIf(checkoutUnderTmp)("a bot box on a My Cloud keeps only its own en
 
     const alias = join(root, "home-link");
     symlinkSync(cloud.home, alias);
-    const masks = signInMasks({ home: alias, dataDir: join(alias, ".openmausbot"), env: { HOME: alias }, engine: "claudeAgent" });
+    const masks = signInMasks({ home: alias, dataDir: join(alias, ".freeraven"), env: { HOME: alias }, engine: "claudeAgent" });
     expect(masks.masked).toContain(join(alias, ".codex", "auth.json"));
-    expect(masks.hidden).toEqual([join(alias, ".omb-edge")]);
-    const plan = planBox({ ...cloud.setup, home: alias, dataDir: join(alias, ".openmausbot") }, { command: "claude", args: [], env: { HOME: alias }, engine: "claudeAgent" }, masks);
+    expect(masks.hidden).toEqual([join(alias, ".fr-edge")]);
+    const plan = planBox({ ...cloud.setup, home: alias, dataDir: join(alias, ".freeraven") }, { command: "claude", args: [], env: { HOME: alias }, engine: "claudeAgent" }, masks);
     expect(visibleInBox(plan, join(alias, ".codex", "auth.json"))).toBe("none");
-    expect(visibleInBox(plan, join(alias, ".omb-edge", "caddy", "certificates", "site.key"))).toBe("none");
+    expect(visibleInBox(plan, join(alias, ".fr-edge", "caddy", "certificates", "site.key"))).toBe("none");
     expect(visibleInBox(plan, join(alias, ".claude", ".credentials.json"))).toBe("rw");
   });
 
@@ -161,10 +161,10 @@ describe.skipIf(checkoutUnderTmp)("a bot box on a My Cloud keeps only its own en
   it("masks only files that are there, so the box never makes an empty sign-in on the server's disk", () => {
     const bare = volume("bare-cloud");
     rmSync(join(bare.home, ".grok"), { recursive: true });
-    rmSync(join(bare.home, ".omb-edge"), { recursive: true });
+    rmSync(join(bare.home, ".fr-edge"), { recursive: true });
     const args = bwrapArgs(bare.plan({ env: { HOME: bare.home }, engine: "claudeAgent" }));
     expect(args.join(" ")).not.toContain(join(bare.home, ".grok"));
-    expect(args.join(" ")).not.toContain(join(bare.home, ".omb-edge"));
+    expect(args.join(" ")).not.toContain(join(bare.home, ".fr-edge"));
     expect(args.join(" ")).toContain(`--ro-bind /dev/null ${bare.signIns.codex}`);
     expect(existsSync(join(bare.home, ".grok"))).toBe(false);
   });
@@ -186,8 +186,8 @@ describe.skipIf(checkoutUnderTmp)("a bot box on a My Cloud keeps only its own en
   it("names every engine by a driver that exists, and the edge's certificate folder as the server's alone", () => {
     const kinds = new Set(BUILT_IN_DRIVERS.map((driver) => driver.driverKind));
     for (const folder of ENGINE_FOLDERS) for (const kind of folder.drivers) expect(kinds.has(kind), kind).toBe(true);
-    expect(signInMasks({ home, dataDir, env: { HOME: home } }).hidden).toEqual([join(home, ".omb-edge")]);
-    expect(readdirSync(home)).toContain(".omb-edge");
+    expect(signInMasks({ home, dataDir, env: { HOME: home } }).hidden).toEqual([join(home, ".fr-edge")]);
+    expect(readdirSync(home)).toContain(".fr-edge");
   });
 
   it("every boxed spawn of an engine that signs in in HOME names its engine, or its bots would lose their login", () => {

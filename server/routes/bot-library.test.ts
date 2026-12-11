@@ -22,12 +22,12 @@ afterEach(async () => {
 
 const ADA = { kind: "session", scopes: ["client"], session: { id: "s1", email: "ada@acme.test" } } as unknown as RequestAuth;
 const BOT = { id: "scout", threadId: "open", tasks: [{ threadId: "open" }, { threadId: "archived", archivedAt: 5 }, { threadId: "rui-private" }] };
-const PAGE: PublishedPageRecord = { pageId: "aaaaaaaaaaaaaaaaaaaa", url: "https://aaaaaaaaaaaaaaaaaaaa.mausbot.page/", title: "Menu", botId: "scout", source: "/w/menu",
+const PAGE: PublishedPageRecord = { pageId: "aaaaaaaaaaaaaaaaaaaa", url: "https://aaaaaaaaaaaaaaaaaaaa.freeraven.page/", title: "Menu", botId: "scout", source: "/w/menu",
   cards: [{ threadId: "rui-private", messageId: "p1" }], createdAt: 1, updatedAt: 1 };
 
 async function fixture(seen: { bot: boolean; hidden: readonly string[] }) {
   const asked: string[][] = [];
-  const root = mkdtempSync(join(tmpdir(), "omb-bot-library-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-bot-library-"));
   folders.push(root);
   for (const threadId of BOT.tasks.map((task) => task.threadId)) {
     mkdirSync(join(root, threadId));

@@ -33,9 +33,9 @@ let browsers: ReturnType<typeof createCloudBrowser>[];
 
 beforeEach(async () => {
   fake = await startFakeComputer();
-  vi.stubEnv("OMB_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
-  vi.stubEnv("OMB_CLOUD_BOAT_TOKEN", RELAY_KEY);
-  vi.stubEnv("OMB_CLOUD_BROWSER", undefined);
+  vi.stubEnv("FR_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
+  vi.stubEnv("FR_CLOUD_BOAT_TOKEN", RELAY_KEY);
+  vi.stubEnv("FR_CLOUD_BROWSER", undefined);
   dir = mkdtempSync(join(tmpdir(), "cloud-browser-hardening-"));
   clock = Date.UTC(2026, 10, 27, 10, 0, 0);
   used = [];
@@ -177,7 +177,7 @@ describe("what the sandbox writes back into the home's sign-ins", () => {
   });
 
   it("keeps a week of backups, five at most, restores one, and removes them all at a sign-out", async () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-sign-ins-backup-"));
+    const root = mkdtempSync(join(tmpdir(), "fr-sign-ins-backup-"));
     try {
       const directory = join(root, ".agent-browser", "sessions");
       const key = "a".repeat(64);
@@ -613,7 +613,7 @@ describe("files of a sandbox that takes no direct connections", () => {
   beforeEach(() => { folder = mkdtempSync(join(tmpdir(), "bot-folder-")); fake.inbound = "boat-only"; });
   afterEach(() => { rmSync(folder, { recursive: true, force: true }); });
 
-  const downloadPath = (guid: string) => `/home/user/.omb-browser/.downloads/${profileKey("scout")}/${guid}`;
+  const downloadPath = (guid: string) => `/home/user/.fr-browser/.downloads/${profileKey("scout")}/${guid}`;
   const finish = (guid: string, name: string, bytes: Buffer) => {
     fake.files.set(downloadPath(guid), bytes);
     fake.emit(profileKey("scout"), "Browser.downloadWillBegin", { guid, suggestedFilename: name, url: "https://files.example/x" });
@@ -665,7 +665,7 @@ describe("files of a sandbox that takes no direct connections", () => {
     mkdirSync(join(folder, "in"), { recursive: true });
     const cv = Buffer.from("my cv \u0000\u00ff bytes");
     writeFileSync(join(folder, "in", "cv.pdf"), cv);
-    const path = `/home/user/.omb-browser/.uploads/${profileKey("scout")}/cv.pdf`;
+    const path = `/home/user/.fr-browser/.uploads/${profileKey("scout")}/cv.pdf`;
     expect(await cloud.upload("bot-scout", join(folder, "in", "cv.pdf"), null, cv.length)).toEqual({ path });
     expect(fake.files.get(path)).toEqual(cv);
     expect(fileCalls()).toEqual(["PUT"]);

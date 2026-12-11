@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { CAPTURE_MARKER } from "./memory-capture.ts";
 import { TIDY_MARKER } from "./memory-tidy.ts";
 
 type Step = { tool: string; arguments: Record<string, unknown> };
 
 it("keeps each conversation's matter in its own notes, and the person's facts everywhere", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-thread-memory-"));
+  const scratch = mkdtempSync(join(tmpdir(), "fr-thread-memory-"));
   const routes = join(scratch, "routes.json");
   const learnerLog = join(scratch, "learner.jsonl");
   writeFileSync(routes, JSON.stringify({
@@ -33,7 +33,7 @@ it("keeps each conversation's matter in its own notes, and the person's facts ev
     expect(response.status, `${method} ${path}`).toBe(status);
     return response.json() as Promise<T>;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
   const turn = async (botId: string, threadId: string, text: string, steps: Step[] = [], reply = "Noted.") => {
     const before = evidence().length;
     writeFileSync(planPath, JSON.stringify({ [botId]: { steps, reply } }));

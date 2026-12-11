@@ -2,7 +2,7 @@ import { HEADLESS_VERBS } from "./headless/args.ts";
 
 export { HEADLESS_VERBS as HEADLESS_VERB_NAMES };
 
-/** Where a command line goes: the OpenMausBot account (`account login|logout|status`, and `login --email` or `--relay`
+/** Where a command line goes: the FreeRaven account (`account login|logout|status`, and `login --email` or `--relay`
  * as before) and the other classic commands to cli.ts, the headless verbs to headless/main.ts. */
 export function routeCli(argv: readonly string[]): { headless: boolean; argv: string[] } {
   if (argv[0] === "account") return { headless: false, argv: ["login", "logout", "status"].includes(argv[1] ?? "") ? argv.slice(1) : ["--help"] };
@@ -11,64 +11,64 @@ export function routeCli(argv: readonly string[]): { headless: boolean; argv: st
 }
 
 export const HEADLESS_USAGE = `Drive a running workspace (scripts, CI, other agents):
-  openmausbot login [SERVER]            sign this terminal in once: MausBot shows a card to allow it (logout, whoami, use NAME, servers)
-  openmausbot status                    every bot at a glance: working, waiting on you, paused, failed or idle, and its computer
-  openmausbot bots delete|pause|resume|stop (BOT… | --team T | --all)   act on bots; delete asks first (--yes, --dry-run)
-  openmausbot stop (BOT… | --team T | --all)   stop their work now, without pausing
-  openmausbot threads list|clear|delete|archive|unarchive BOT   a bot's conversations
-  openmausbot computers list|start|sleep       the bots' cloud computers
-  openmausbot doctor                    check the server answers and an engine is ready
-  openmausbot doctor --host             check this Linux machine can run a server (exit 7 if not)
-  openmausbot doctor --data [--fix]     check (and safely repair) this computer's data folder (exit 8 if a problem is left)
-  openmausbot bots | channels | models  your bots, your rooms, the engines and their models
-  openmausbot run BOT "do this"         give a bot one job and wait until it and every teammate it asked are done
-  openmausbot send BOT "text"           send one message and return at once
-  openmausbot wait BOT                  wait on work already running
-  openmausbot messages BOT              the latest messages of a conversation
-  openmausbot interrupt BOT [--tree]    press Stop (--tree: and every teammate on its job)
-  openmausbot export BOT --out DIR      write a job's transcripts, files and screens to DIR
-  openmausbot events [--job THREAD]     the server's live events as JSON lines
-  openmausbot team apply FILE           make the workspace match a team file (team export writes one)
-  openmausbot engine set claude --key-env ANTHROPIC_API_KEY   give it an engine without a screen
-  openmausbot connect URL --code CODE --out FILE              get a token for a workspace elsewhere
-  openmausbot token create NAME --out FILE [--expires 90d]    a token for CI that ends on its date (token list, token revoke ID)
-  openmausbot new-bot | new-channel | set-model | edit | mcp
+  freeraven login [SERVER]            sign this terminal in once: FreeRaven shows a card to allow it (logout, whoami, use NAME, servers)
+  freeraven status                    every bot at a glance: working, waiting on you, paused, failed or idle, and its computer
+  freeraven bots delete|pause|resume|stop (BOT… | --team T | --all)   act on bots; delete asks first (--yes, --dry-run)
+  freeraven stop (BOT… | --team T | --all)   stop their work now, without pausing
+  freeraven threads list|clear|delete|archive|unarchive BOT   a bot's conversations
+  freeraven computers list|start|sleep       the bots' cloud computers
+  freeraven doctor                    check the server answers and an engine is ready
+  freeraven doctor --host             check this Linux machine can run a server (exit 7 if not)
+  freeraven doctor --data [--fix]     check (and safely repair) this computer's data folder (exit 8 if a problem is left)
+  freeraven bots | channels | models  your bots, your rooms, the engines and their models
+  freeraven run BOT "do this"         give a bot one job and wait until it and every teammate it asked are done
+  freeraven send BOT "text"           send one message and return at once
+  freeraven wait BOT                  wait on work already running
+  freeraven messages BOT              the latest messages of a conversation
+  freeraven interrupt BOT [--tree]    press Stop (--tree: and every teammate on its job)
+  freeraven export BOT --out DIR      write a job's transcripts, files and screens to DIR
+  freeraven events [--job THREAD]     the server's live events as JSON lines
+  freeraven team apply FILE           make the workspace match a team file (team export writes one)
+  freeraven engine set claude --key-env ANTHROPIC_API_KEY   give it an engine without a screen
+  freeraven connect URL --code CODE --out FILE              get a token for a workspace elsewhere
+  freeraven token create NAME --out FILE [--expires 90d]    a token for CI that ends on its date (token list, token revoke ID)
+  freeraven new-bot | new-channel | set-model | edit | mcp
 
-  Server: --url URL (or OPENMAUSBOT_URL), --port N (or OMB_PORT), else the one you signed in to, else this computer's.
-  Token: your openmausbot login, or OPENMAUSBOT_TOKEN or --token-file FILE for scripts. --json prints one JSON document;
+  Server: --url URL (or FREERAVEN_URL), --port N (or FR_PORT), else the one you signed in to, else this computer's.
+  Token: your freeraven login, or FREERAVEN_TOKEN or --token-file FILE for scripts. --json prints one JSON document;
   progress goes to stderr (--quiet drops it). Exit: 0 done, 1 failed, 2 usage, 4 needs login, 5 not allowed,
-  6 busy, 7 not found. openmausbot help VERB for the details.`;
+  6 busy, 7 not found. freeraven help VERB for the details.`;
 
-/** The usage text, its commands written the way this CLI was started (`npx openmausbot …`). */
-export function usage(prefix = "openmausbot"): string {
-  return USAGE.split("\n").map((line) => line.replace(/^(\s+)openmausbot(?= )/, `$1${prefix}`)).join("\n");
+/** The usage text, its commands written the way this CLI was started (`npx freeraven …`). */
+export function usage(prefix = "freeraven"): string {
+  return USAGE.split("\n").map((line) => line.replace(/^(\s+)freeraven(?= )/, `$1${prefix}`)).join("\n");
 }
 
-export const USAGE = `openmausbot — your team of AI bots, ready in a few steps
+export const USAGE = `freeraven — your team of AI bots, ready in a few steps
 
-  openmausbot                         set up once, then open your workspace
-  openmausbot setup [--data-dir DIR]
-  openmausbot start [the same options as serve]
-  openmausbot serve [--port 8799] [--data-dir DIR] [--label NAME]
+  freeraven                         set up once, then open your workspace
+  freeraven setup [--data-dir DIR]
+  freeraven start [the same options as serve]
+  freeraven serve [--port 8799] [--data-dir DIR] [--label NAME]
                     [--public-url https://host | --domain HOST | --tunnel | --tailscale] [--lan] [--relay]
-  openmausbot pair  [--label NAME] [--phone [ios|android]] [--ttl 24h] [--public-url https://host]
-  openmausbot devices [revoke ID]
-  openmausbot --version
-  openmausbot account login [--email you@example.com] [--relay] | logout | status
-  openmausbot access list | add EMAIL [--chat-only] | remove EMAIL
-  openmausbot service install [the same way-in options as serve] [--port N] [--data-dir DIR] | uninstall
+  freeraven pair  [--label NAME] [--phone [ios|android]] [--ttl 24h] [--public-url https://host]
+  freeraven devices [revoke ID]
+  freeraven --version
+  freeraven account login [--email you@example.com] [--relay] | logout | status
+  freeraven access list | add EMAIL [--chat-only] | remove EMAIL
+  freeraven service install [the same way-in options as serve] [--port N] [--data-dir DIR] | uninstall
                     [--sentinel]   (the health scan below, every two minutes, instead of the server)
-  openmausbot sentinel [--data-dir DIR] [--out DIR] [--once] [--json]   (read-only health scan; see --help)
-  openmausbot config backups | restore NAME    (dated copies of the settings file; see --help)
-  openmausbot browser install [--with-deps] | status
-  openmausbot fleet init --domain HOST [--operator USER] | create NAME --admin EMAIL [--member EMAIL] [--brand FILE]
+  freeraven sentinel [--data-dir DIR] [--out DIR] [--once] [--json]   (read-only health scan; see --help)
+  freeraven config backups | restore NAME    (dated copies of the settings file; see --help)
+  freeraven browser install [--with-deps] | status
+  freeraven fleet init --domain HOST [--operator USER] | create NAME --admin EMAIL [--member EMAIL] [--brand FILE]
                     [--anthropic-key-file FILE] [--cap USD] [--license-key KEY] [--memory 1G]
                   | list | users NAME add|remove EMAIL [--chat-only] | suspend NAME | resume NAME
                   | delete NAME --yes [--keep-data] | upgrade   (all take --dry-run)
                   | agent [--socket PATH] [--group USER]   (root; installed by init --operator)
 
 setup   choose AI access and optional phone access; keep existing bots and chats
-start   same as openmausbot: use your saved settings and open the workspace
+start   same as freeraven: use your saved settings and open the workspace
 serve   starts the server without prompts; in a terminal it prints a pairing
         code, the link to paste into the desktop app (＋ → Connect to a
         server) and a QR for a phone
@@ -76,7 +76,7 @@ pair    a new pairing code for the running server, with its link and QR
         (--phone: chat and approvals only; --ttl keeps it open up to 24h,
         still single use)
 devices lists paired devices; "devices revoke ID" signs one out
-account login signs this machine in to an OpenMausBot account (an emailed
+account login signs this machine in to an FreeRaven account (an emailed
         code) and reserves its public address for --tunnel; with --relay it
         reserves none, for serve --relay. account logout releases that
         address and signs out. account status: the running server, the
@@ -114,16 +114,16 @@ Ways in (pick one; --lan can join any):
              when serve stops
 --tunnel     serve at a public https://c-… address through a
              Cloudflare tunnel: no domain, no proxy, no open port. Run
-             \`openmausbot account login\` once on this machine first.
+             \`freeraven account login\` once on this machine first.
 --domain     serve at https://HOST on your own domain: a pinned Caddy is
              downloaded once and run alongside the server, and gets the
              certificate itself. Point the domain's DNS at this machine and
              open ports 80 and 443.
 
 --relay      phones only, and it can join any of the above except --tunnel:
-             the MausBot phone app pairs by QR through MausBot Relay,
+             the FreeRaven phone app pairs by QR through FreeRaven Relay,
              end-to-end encrypted, with no address, open port or VPN. Run
-             \`openmausbot account login --relay\` once on this machine first. Not on a
+             \`freeraven account login --relay\` once on this machine first. Not on a
              machine with a tunnel address: the relay stays off there.
 
 --no-open   do not open a browser window
@@ -132,6 +132,6 @@ Ways in (pick one; --lan can join any):
 
 ${HEADLESS_USAGE}
 
-Install once with \`npm install -g openmausbot\`, then type \`openmausbot\`.
-Or run without a global install: \`npx openmausbot\`. Node 24+ is required.
+Install once with \`npm install -g freeraven\`, then type \`freeraven\`.
+Or run without a global install: \`npx freeraven\`. Node 24+ is required.
 `;

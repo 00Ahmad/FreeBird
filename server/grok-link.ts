@@ -91,7 +91,7 @@ const dialWs: LinkDial = (url, headers, events) => {
 
 /** The connected-apps service the desktop app named for this server, "" for none. */
 export function grokLinkBrokerUrl(env: NodeJS.ProcessEnv = process.env): string {
-  return managedComposioBrokerOff(env) ? "" : normalizeManagedComposioBrokerUrl(env.OMB_COMPOSIO_BROKER_URL);
+  return managedComposioBrokerOff(env) ? "" : normalizeManagedComposioBrokerUrl(env.FR_COMPOSIO_BROKER_URL);
 }
 
 function keptSecret(file: string): LinkSecret | null {

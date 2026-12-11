@@ -2,14 +2,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { readRegistry } from "./testing/registry.ts";
 
 it("replays received teammate requests as historical input after an instance switch without duplicate history", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-peer-replay-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-peer-replay-"));
   const planPath = join(dir, "plan.json");
   let session: Awaited<ReturnType<typeof launchVerificationServer>> | undefined;
   try {
@@ -17,7 +17,7 @@ it("replays received teammate requests as historical input after an instance swi
     session = await launchVerificationServer({ ...process.env, FAKE_CODEX_MODE: "resume", FAKE_CODEX_ROOM_PLAN: planPath,
     }, undefined, undefined, undefined, undefined, undefined, ["codex"]);
     const { info } = session;
-    const cli = (...args: string[]) => runControlOmb([...args, "--url", info.url]) as Promise<any>;
+    const cli = (...args: string[]) => runControlFr([...args, "--url", info.url]) as Promise<any>;
     const api = (path: string, body?: unknown, method = "POST") => request(path,
       body === undefined ? {} : { method, body: JSON.stringify(body) }, info.url) as Promise<any>;
     const sender = (await cli("new-bot", "--name", "Sender")).bot;

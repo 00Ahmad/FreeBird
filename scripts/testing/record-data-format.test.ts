@@ -32,8 +32,8 @@ describe("record-data-format", () => {
   });
 
   it("labels an image with them", () => {
-    expect(dataFormatLabels(source)).toEqual([`org.openmausbot.data-format.reads=${DATA_FORMAT.reads}`, `org.openmausbot.data-format.writes=${DATA_FORMAT.writes}`]);
-    expect(dataFormatLabels("export const DATA_FORMAT = { writes: 2, reads: 3 } as const;")).toEqual(["org.openmausbot.data-format.reads=3", "org.openmausbot.data-format.writes=2"]);
+    expect(dataFormatLabels(source)).toEqual([`org.freeraven.data-format.reads=${DATA_FORMAT.reads}`, `org.freeraven.data-format.writes=${DATA_FORMAT.writes}`]);
+    expect(dataFormatLabels("export const DATA_FORMAT = { writes: 2, reads: 3 } as const;")).toEqual(["org.freeraven.data-format.reads=3", "org.freeraven.data-format.writes=2"]);
   });
 
   it("records them under the version being released, with the confirmed published baseline when supplied", () => {
@@ -99,7 +99,7 @@ describe("record-data-format", () => {
     expect(selected.status).toBe(0);
     expect(selected.stdout.trim()).toBe("v0.1.198");
 
-    const dir = mkdtempSync(join(tmpdir(), "omb-record-format-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-record-format-"));
     dirs.push(dir);
     const sampleSource = join(dir, "data-format.ts");
     writeFileSync(sampleSource, "export const DATA_FORMAT = { writes: 2, reads: 3 } as const;\n");

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { launchVerificationServer, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, type VerificationServer } from "../scripts/control-fr.ts";
 
 describe("Reload Settings in the desktop app's menu", () => {
   let fixture: VerificationServer;
@@ -12,15 +12,15 @@ describe("Reload Settings in the desktop app's menu", () => {
   const file = () => join(fixture.info.dataDir, "config.json");
   const saved = () => { try { return JSON.parse(readFileSync(file(), "utf8")) as Record<string, unknown>; } catch { return {}; } };
   const call = async (method: string, path: string, headers: Record<string, string> = {}) => {
-    const response = await fetch(`${fixture.info.url}${path}`, { method, headers: { "x-openmausbot-desktop-owner": owner, ...headers } });
+    const response = await fetch(`${fixture.info.url}${path}`, { method, headers: { "x-freeraven-desktop-owner": owner, ...headers } });
     return { status: response.status, body: await response.json().catch(() => ({})) as Record<string, any> };
   };
 
   beforeAll(async () => {
     const realFetch = globalThis.fetch;
-    globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-openmausbot-desktop-owner": owner } });
+    globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-freeraven-desktop-owner": owner } });
     try {
-      fixture = await launchVerificationServer({ ...process.env, OMB_TEST_DESKTOP_OWNER_TOKEN: owner });
+      fixture = await launchVerificationServer({ ...process.env, FR_TEST_DESKTOP_OWNER_TOKEN: owner });
     } finally {
       globalThis.fetch = realFetch;
     }
@@ -49,7 +49,7 @@ describe("Reload Settings in the desktop app's menu", () => {
     writeFileSync(file(), good);
     // The app's own page sends the owner capability too, but as a browser: a page may not reload.
     expect((await call("POST", "/api/config/reload", { origin: fixture.info.url, "sec-fetch-site": "same-origin" })).status).toBe(403);
-    expect((await call("POST", "/api/config/reload", { "x-openmausbot-desktop-owner": "" })).status).toBe(403);
+    expect((await call("POST", "/api/config/reload", { "x-freeraven-desktop-owner": "" })).status).toBe(403);
   });
 
   it.skipIf(process.platform === "win32")("reloads safe config.json edits on SIGHUP without restarting the server process", async () => {

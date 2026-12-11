@@ -1,9 +1,9 @@
-// MausBot's sign-in through this desktop app, as main wires it: the card's Connect with the code the person typed,
-// renewals this computer's server asks for, and the account's remote sign-out reaching This computer's MausBot sessions.
+// FreeRaven's sign-in through this desktop app, as main wires it: the card's Connect with the code the person typed,
+// renewals this computer's server asks for, and the account's remote sign-out reaching This computer's FreeRaven sessions.
 import { createExtensionLoginMain, createGrantIssuers, createGrantRecord, grantPlaces, lendingIdFor } from "./extension-grants.mjs";
 
 /**
- * `local`: this computer's server with main's owner capability. `account()`: the MausBot account client, if any.
+ * `local`: this computer's server with main's owner capability. `account()`: the FreeRaven account client, if any.
  * `environments()`: the saved places; `myCloud()`: My Cloud's address. `lending()`: `{ environment, sharing }` for the
  * Chrome link's computer. `guard`: main's own-page check for IPC (localWorkspaceOnly).
  */
@@ -21,10 +21,10 @@ export function installExtensionLogin({ ipcMain, guard, local, log, recordStore,
   let ended = null;
   return {
     receive: (message) => extension.receive(message),
-    /** The account client's state: the Admin ending this computer's sign-in (sign out everywhere) signs MausBot out too. */
+    /** The account client's state: the Admin ending this computer's sign-in (sign out everywhere) signs FreeRaven out too. */
     accountChanged(state) {
       const id = state?.status === "reauth-required" && state.message === "access-ended" ? state.account?.id ?? null : null;
-      if (id && id !== ended) void extension.accountEnded(id).catch((error) => log(`MausBot sign-out after the account's failed: ${error?.message ?? error}`));
+      if (id && id !== ended) void extension.accountEnded(id).catch((error) => log(`FreeRaven sign-out after the account's failed: ${error?.message ?? error}`));
       ended = id;
     },
   };

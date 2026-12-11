@@ -1,10 +1,10 @@
 //! Regression tests from the review of the Rust connector: a leading-zero (octal to glibc) or
 //! otherwise non-canonical IPv4 host never passes the allow list, and never reaches the address
 //! the system resolver would read it as.
-use omb_connector::sites::{Target, allowed, parse_network_site};
+use fr_connector::sites::{Target, allowed, parse_network_site};
 
 #[cfg(target_os = "linux")]
-async fn next_json(rx: &mut omb_connector::outgoing::OutgoingRx) -> serde_json::Value {
+async fn next_json(rx: &mut fr_connector::outgoing::OutgoingRx) -> serde_json::Value {
     use tokio_tungstenite::tungstenite::Message;
     loop {
         let message = tokio::time::timeout(std::time::Duration::from_secs(15), rx.recv())
@@ -57,8 +57,8 @@ async fn a_leading_zero_host_never_passes_a_range() {
 async fn a_leading_zero_host_never_reaches_the_octal_address() {
     use std::time::Duration;
 
-    use omb_connector::mux::{LinkMux, MuxConfig};
-    use omb_connector::outgoing::Outgoing;
+    use fr_connector::mux::{LinkMux, MuxConfig};
+    use fr_connector::outgoing::Outgoing;
     use tokio::net::TcpListener;
     use tokio::sync::mpsc;
 

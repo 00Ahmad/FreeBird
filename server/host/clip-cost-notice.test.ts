@@ -16,7 +16,7 @@ const setup = (dataDir: string, person: (threadId: string) => string | undefined
 };
 
 it("tells each person once per provider, with the day's cap, and remembers it across a restart", () => {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-clip-notice-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-clip-notice-"));
   const first = setup(dataDir);
   first.notice.tell("t1", "OpenRouter", 20);
   first.notice.tell("t2", "OpenRouter", 20);

@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { expect, it } from "vitest";
 
-import { runControlOmb } from "../scripts/control-omb.ts";
+import { runControlFr } from "../scripts/control-fr.ts";
 import { launchRestartableServer } from "./testing/restartable-server.ts";
 
 it("keeps a persisted unfinished reply separate from its follow-up in HTTP and CLI Markdown exports", async () => {
@@ -13,7 +13,7 @@ it("keeps a persisted unfinished reply separate from its follow-up in HTTP and C
   const partial = "Here is the example:\n\n```js\nconst answer = 42;";
   const followUp = "Please use Python instead.";
   try {
-    const { bot } = await runControlOmb(["new-bot", "--name", "Coder", "--url", url]) as { bot: { activeTaskId: string } };
+    const { bot } = await runControlFr(["new-bot", "--name", "Coder", "--url", url]) as { bot: { activeTaskId: string } };
     await fixture.stop();
     const db = new DatabaseSync(join(dataDir, "messages.db"));
     try {
@@ -30,13 +30,13 @@ it("keeps a persisted unfinished reply separate from its follow-up in HTTP and C
       db.close();
     }
     await fixture.start();
-    expect(await runControlOmb(["doctor", "--url", url])).toMatchObject({ ok: true });
+    expect(await runControlFr(["doctor", "--url", url])).toMatchObject({ ok: true });
 
     const response = await fetch(`${url}/api/threads/${bot.activeTaskId}/export`);
     expect(response.status).toBe(200);
     const markdown = await response.text();
     const out = join(dataDir, "exported-conversation");
-    const exported = await runControlOmb(["export", "--thread", bot.activeTaskId, "--out", out, "--url", url]) as { transcripts: Array<{ file: string }> };
+    const exported = await runControlFr(["export", "--thread", bot.activeTaskId, "--out", out, "--url", url]) as { transcripts: Array<{ file: string }> };
     const file = exported.transcripts[0]!.file;
     const saved = JSON.parse(readFileSync(join(out, file), "utf8")) as { messages: Array<{ text: string }> };
     expect(saved.messages.slice(-2).map((message) => message.text)).toEqual([partial, followUp]);

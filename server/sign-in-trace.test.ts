@@ -32,7 +32,7 @@ describe("the sign-in trace", () => {
   const file = () => readFileSync(join(dir, SIGN_IN_TRACE_FILE), "utf8");
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "omb-sign-in-trace-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-sign-in-trace-"));
     clock = START;
     lines = [];
   });
@@ -137,7 +137,7 @@ describe("the sign-in trace", () => {
     writeFileSync(join(dir, SIGN_IN_TRACE_FILE), JSON.stringify({ v: 1, open: [{ id: "a", kind: "codex", method: "device-code", at: START - 30_000 }], recent: [], engines: {} }));
     trace(false).recover();
     expect(lines).toEqual(["sign-in: codex device-code interrupted after 30s (the server restarted)"]);
-    const empty = mkdtempSync(join(tmpdir(), "omb-sign-in-trace-empty-"));
+    const empty = mkdtempSync(join(tmpdir(), "fr-sign-in-trace-empty-"));
     try {
       createSignInTrace({ dataDir: empty, log: (line) => lines.push(line) }).recover();
       expect(readdirSync(empty)).toEqual([]);
@@ -189,7 +189,7 @@ describe("the sign-in trace", () => {
 
 describe("a desktop's sign-in sessions (no trace)", () => {
   let dir: string;
-  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "omb-sign-in-desktop-")); });
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fr-sign-in-desktop-")); });
   afterEach(async () => { await removeTempDir(dir); });
 
   it("write nothing, log nothing, and count a sign-in as under way exactly as before", async () => {

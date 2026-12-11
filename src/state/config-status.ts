@@ -37,7 +37,7 @@ export interface ConfigStatus {
   modelgo?: SavedKey;
   deepseek?: SavedKey;
   meta?: SavedKey;
-  /** X research comes with MausBot Cloud plans: `included` while this server holds the plan's relay credential;
+  /** X research comes with FreeRaven Cloud plans: `included` while this server holds the plan's relay credential;
    * `unavailable` when the Admin said no to this desktop's paid sign-in. */
   xResearch?: { included: boolean; unavailable?: boolean };
   /** The built-in tool groups this workspace has, the ones a bot's Settings offer to turn off. */
@@ -63,7 +63,7 @@ export interface ConfigStatus {
     license?: { expiresAt: string; expiresInDays: number; graceEndsAt?: string };
   };
   /** The bots' sandbox on a self-hosted server (Settings, Updates): sent only by the published server image or with
-   * OMB_BOT_BOX=required; absent from the desktop app, a Cloud and older servers. */
+   * FR_BOT_BOX=required; absent from the desktop app, a Cloud and older servers. */
   botSandbox?: BotSandboxStatus;
   /** a fleet agent exists on this server (Settings → Workspaces) */
   fleet?: { available: boolean };
@@ -86,7 +86,7 @@ export interface ConfigStatus {
   newBots?: { effort?: EffortLevel };
   /** This Cloud is on the Starter plan, as the Admin last said; absent or false otherwise. */
   cloudStarter?: boolean;
-  /** The most bots this Cloud's plan makes, its MausBot aside. Sent only by servers that capped Starter's bots; absent otherwise. */
+  /** The most bots this Cloud's plan makes, its FreeRaven aside. Sent only by servers that capped Starter's bots; absent otherwise. */
   botLimit?: number;
   /** A task on this Cloud is waiting for memory right now. */
   waitingForRoom?: boolean;
@@ -216,13 +216,13 @@ export interface ConfigStatus {
   /** The enrolled organisation's read-only desktop policy; null when this
    * desktop is not enrolled or its Admin sends no policy. */
   managedPolicy?: ManagedPolicySummary | null;
-  /** This server is an OMB Cloud home: it offers no "this computer" and no
+  /** This server is an FR Cloud home: it offers no "this computer" and no
    * Local VM (server/cloud-home.ts). Absent everywhere else. */
   cloudHome?: boolean;
   /** A server of one person's own that can lend a routine their computer, when they tick it on the routine. Absent
    * everywhere else. */
   routineLending?: boolean;
-  /** A Team Cloud: the team this server is the home of, and the Plan page (MausBot Cloud) where its people and plan
+  /** A Team Cloud: the team this server is the home of, and the Plan page (FreeRaven Cloud) where its people and plan
    * are managed. Absent everywhere else. */
   team?: { id: string; name: string; cloudPage?: string };
 }
@@ -260,7 +260,7 @@ export interface BrowserEngineSummary {
   myChromeOn?: { name: string; device: "PC" | "Mac" | "computer"; online: boolean };
   /** On My Cloud with no computer lending Chrome: it can be lent from the desktop app. */
   myChromeLendable?: true;
-  /** browserEngine.engine: "chrome" when the bots' browsers run on OpenMausBot's own Chrome driver. */
+  /** browserEngine.engine: "chrome" when the bots' browsers run on FreeRaven's own Chrome driver. */
   engine?: "agent-browser" | "chrome";
   /** The desktop app shows the Chrome engine's browsers as panes the person uses directly (browserEngine.surface "pane"). */
   pane?: true;
@@ -270,7 +270,7 @@ export interface BrowserEngineSummary {
   /** The person can import a site's sign-in from their own browsers into a bot's (the desktop app, Chrome engine). */
   cookieImport?: true;
   /** Self-hosted servers only: whether bots' browsers may open this server's own sites and its local network
-   * (browserEngine.egress.localNetwork, off by default). Absent on the desktop and on MausBot Cloud. */
+   * (browserEngine.egress.localNetwork, off by default). Absent on the desktop and on FreeRaven Cloud. */
   serverSites?: boolean;
   /** Whether an owner-configured SOCKS5 upstream is active; the endpoint is never exposed in config status. */
   proxyConfigured?: boolean;

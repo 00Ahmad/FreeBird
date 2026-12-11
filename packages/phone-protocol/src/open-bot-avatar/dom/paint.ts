@@ -158,7 +158,7 @@ const isMark = (shape: FrameShape) => shape.key.startsWith('mark-');
 
 /**
  * Paint one frame `size` CSS pixels wide. `fill` and `ink` override the frame's colors with any
- * canvas color. A `fluffy` body falls back to flat where fluffy can't be drawn. MausBot: returns
+ * canvas color. A `fluffy` body falls back to flat where fluffy can't be drawn. FreeRaven: returns
  * whether the frame shows the material asked for, false when it painted nothing or fell back to flat.
  */
 export function paintCanvas(surface: CanvasSurface, frame: AvatarFrame, size: number, fill = frame.color, ink = frame.ink, material: AvatarMaterial = 'flat'): boolean {
@@ -172,7 +172,7 @@ export function paintCanvas(surface: CanvasSurface, frame: AvatarFrame, size: nu
     if (!sections.has(id)) sections.set(id, { box, path: new Path2D(d), rule: evenOdd ? 'evenodd' : 'nonzero' });
   }
   const { matrices, bounds } = framePlacement(frame);
-  // MausBot: matte and metallic take the fluffy path with their own lighting and no pile.
+  // FreeRaven: matte and metallic take the fluffy path with their own lighting and no pile.
   const finish = material === 'flat' ? null : material;
   const volume = finish ? surface.volume : null;
   const fluffy = volume !== null;
@@ -225,7 +225,7 @@ export function paintCanvas(surface: CanvasSurface, frame: AvatarFrame, size: nu
         ctx.drawImage(coat.canvas, coat.x, coat.y, coat.size, coat.size, coat.cx - radius, coat.cy - radius, 2 * radius, 2 * radius);
       }
     } else if (shape.kind === 'eye') {
-      // MausBot: the coat seats only the two eyes; our mouth stays a flat mark on top of it.
+      // FreeRaven: the coat seats only the two eyes; our mouth stays a flat mark on top of it.
       if (coat && shape.key !== 'mouth') continue;
       ctx.fillStyle = ink;
       paintEye(ctx, shape.mark);

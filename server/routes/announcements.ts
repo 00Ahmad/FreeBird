@@ -18,7 +18,7 @@ export const announcementRoutes: RouteHandler = async ({ res, path, method, json
   if (method !== "GET") return json(res, 405, { error: "Use GET." });
   const store = announcementStore();
   const notes = releaseNotesStore();
-  // The thread-rows flag rides on the same ask (besides its own hourly one); never with OMB_THREAD_ROWS=off, which it
+  // The thread-rows flag rides on the same ask (besides its own hourly one); never with FR_THREAD_ROWS=off, which it
   // cannot change.
   const prompts = promptsFlagStore();
   const [cards] = await Promise.all([store.cardsForPage(), notes.ready(), prompts.ready(), threadRowsEnvOff() ? undefined : threadRowsFlagStore().ready()]);

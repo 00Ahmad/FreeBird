@@ -2,7 +2,7 @@
 // boxes reach through unix sockets (egress-gate.ts, harness-gate.ts), and wraps each bot spawn (server/procs.ts spawnCli
 // with owner "bot") in bubblewrap by the plan (plan.ts). Nothing here changes a spawn when the box is off: the command,
 // its arguments and its environment go through untouched, so every host that is not a Cloud home behaves as before.
-// Security: with OMB_BOT_BOX=required a box that could not start refuses each spawn it would have wrapped (wrap throws
+// Security: with FR_BOT_BOX=required a box that could not start refuses each spawn it would have wrapped (wrap throws
 // BoxRequiredError), so a bot never runs unconfined on a server that asked for the box.
 import { randomBytes } from "node:crypto";
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -231,10 +231,10 @@ const REFUSAL_WHY: Record<BotSandboxReason, string> = {
   "no-bwrap": "bubblewrap is not installed in this server's image",
   "userns-refused": "this host does not let the server's container make the sandbox's namespaces (prepare it by running the install command again)",
   "not-cloud": "it is not on here",
-  podman: "under Podman it is only tried when OMB_BOT_BOX says so",
+  podman: "under Podman it is only tried when FR_BOT_BOX says so",
 };
 
-/** A bot spawn refused because the box is required (OMB_BOT_BOX=required) and could not start. `code` lets callers tell
+/** A bot spawn refused because the box is required (FR_BOT_BOX=required) and could not start. `code` lets callers tell
  * it from a failed spawn. */
 export class BoxRequiredError extends Error {
   override name = "BoxRequiredError";
@@ -340,7 +340,7 @@ export class BotBox {
   private unbrokered = new Set<string>();
   private started: StartOptions | null = null;
   private audiences: BoxAudienceScope | null = null;
-  /** OMB_BOT_BOX=required, and the server image (OMB_SERVER_IMAGE=1): what start() was told. */
+  /** FR_BOT_BOX=required, and the server image (FR_SERVER_IMAGE=1): what start() was told. */
   private required = false;
   private shown = false;
   /** With `required`: the self-check failed these must-pass checks (or gave no answer), so every spawn is refused until
@@ -383,7 +383,7 @@ export class BotBox {
   private logOff(log: (line: string) => void): void {
     const reason = this.detection.reason;
     if (this.required || this.startFailed) log(`bot box: ${this.required ? "REQUIRED" : "found"} but it could not start (${reason}): every bot's command is refused until it can, because ${REFUSAL_WHY[reason ?? "not-cloud"]}.`);
-    else if (this.shown && reason === "podman") log("bot box: off (podman): bots run beside the server, able to read its settings and keys. Under Podman the sandbox is tried only with OMB_BOT_BOX=1 in server.env.");
+    else if (this.shown && reason === "podman") log("bot box: off (podman): bots run beside the server, able to read its settings and keys. Under Podman the sandbox is tried only with FR_BOT_BOX=1 in server.env.");
     else if (this.shown && reason !== "switched-off") log(`bot box: off (${reason}): bots run beside the server, able to read its settings and keys. On a server installed with deploy/install.sh, run the install command again to turn the sandbox on.`);
     else log(`bot box: off (${reason})`);
   }
@@ -446,12 +446,12 @@ export class BotBox {
 
   enabled(): boolean { return this.runner !== null; }
 
-  /** A self-hosted server (OMB_BOT_BOX=required or the server image) whose box is on or refusing: there a boxed bot shares
+  /** A self-hosted server (FR_BOT_BOX=required or the server image) whose box is on or refusing: there a boxed bot shares
    * the server's HOME, so the server's own engine reads leave what a bot may have planted there out. A Cloud home is not
    * one: its engines' own config stays as it was. */
   hardensServerReads(): boolean { return this.shown && (this.runner !== null || this.refusing()); }
 
-  /** The box is required (OMB_BOT_BOX=required) and not running, or its self-check failed a must-pass check: every spawn
+  /** The box is required (FR_BOT_BOX=required) and not running, or its self-check failed a must-pass check: every spawn
    * it would wrap is refused. */
   refusing(): boolean { return this.startFailed || (this.required && this.started !== null && (this.runner === null || this.checkRefusal !== null)); }
 

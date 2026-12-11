@@ -9,18 +9,18 @@ import { cloudHomeConfiguration } from "./cloud-home.ts";
 import { CLOUD_HOME_PUSH_ACTIONS, cloudHomePushAccess, cloudHomePushRequest, cloudHomePushSignature } from "./phone-push-admin.ts";
 import { PhonePush, PhonePushAccessSource, RELAY_UNAVAILABLE_PAUSE_MS, phonePushEnabled, type PhonePushOptions } from "./phone-push.ts";
 
-/** The bodies and the signature vector the Admin's tests read from their own copy of this file (openmaus-cloud
+/** The bodies and the signature vector the Admin's tests read from their own copy of this file (freeraven-cloud
  * tests/fixtures/cloud-home-push.json): both copies must hash to this. */
 const FIXTURE_FILE = new URL("../cloudflare/control-plane/test/fixtures/cloud-home-push.json", import.meta.url);
 const FIXTURE_SHA256 = "1cac2c96498e57fb2527813f84be74d453f77d058a4499674afab69f5c3da47d";
 
-const ADMIN = "https://cloud.mausbot.test";
+const ADMIN = "https://cloud.freeraven.test";
 const SECRET = "home-bootstrap-secret-0123456789abcdefghijklmnopq";
 const MACHINE = "cm_home_one";
 const HOME = { adminOrigin: ADMIN, machineId: MACHINE, bootstrapSecret: SECRET };
 const APNS = "ab".repeat(32);
 const PHONE = "session:phone-1";
-const CREDENTIAL = `omb_install_${"a".repeat(22)}.${"b".repeat(43)}`;
+const CREDENTIAL = `fr_install_${"a".repeat(22)}.${"b".repeat(43)}`;
 
 interface AdminCall { url: string; body: string; headers: Headers }
 
@@ -41,7 +41,7 @@ let dataDir: string;
 let clock: number;
 let timers: Array<{ run: () => void; at: number }>;
 beforeEach(() => {
-  dataDir = mkdtempSync(join(tmpdir(), "omb-phone-push-admin-"));
+  dataDir = mkdtempSync(join(tmpdir(), "fr-phone-push-admin-"));
   clock = 1_700_000_000_000;
   timers = [];
 });
@@ -82,9 +82,9 @@ const everyone = () => true;
 
 /** Checks a request as the Admin does: the signature over machine, action, time, nonce and body, in constant time. */
 function signedByHome(call: AdminCall, action: string): boolean {
-  const presented = /^v1=([A-Za-z0-9_-]{43})$/.exec(call.headers.get("x-omb-cloud-signature") ?? "")?.[1];
+  const presented = /^v1=([A-Za-z0-9_-]{43})$/.exec(call.headers.get("x-fr-cloud-signature") ?? "")?.[1];
   if (!presented) return false;
-  const expected = cloudHomePushSignature(SECRET, call.headers.get("x-omb-cloud-machine") ?? "", action, call.headers.get("x-omb-cloud-timestamp") ?? "", call.headers.get("x-omb-cloud-nonce") ?? "", call.body);
+  const expected = cloudHomePushSignature(SECRET, call.headers.get("x-fr-cloud-machine") ?? "", action, call.headers.get("x-fr-cloud-timestamp") ?? "", call.headers.get("x-fr-cloud-nonce") ?? "", call.body);
   return timingSafeEqual(Buffer.from(presented, "base64url"), Buffer.from(expected, "base64url"));
 }
 
@@ -121,21 +121,21 @@ describe("a Cloud home's pushes through its Admin", () => {
     expect(admin.calls.map((call) => call.url)).toEqual([`${ADMIN}/api/cloud/machines/push/register`, `${ADMIN}/api/cloud/machines/push/send`]);
     const [register, send] = admin.calls;
     expect(JSON.parse(register!.body)).toEqual({ v: 1, platform: "apns", token: APNS, environment: "production" });
-    expect(JSON.parse(send!.body)).toEqual({ v: 1, token: APNS, pairing: "pair-tag-0001", collapseId: "openmaus.th_1.7",
+    expect(JSON.parse(send!.body)).toEqual({ v: 1, token: APNS, pairing: "pair-tag-0001", collapseId: "freeraven.th_1.7",
       notification: { kind: "approval", title: "Scout needs approval", botId: "bot_1", botName: "Scout", threadId: "th_1" } });
     expect(signedByHome(register!, "register")).toBe(true);
     expect(signedByHome(send!, "send")).toBe(true);
     // Signed for one route, it is not valid for another; the machine id rides in a header the signature covers.
     expect(signedByHome(send!, "activity")).toBe(false);
     for (const call of admin.calls) {
-      expect(call.headers.get("x-omb-cloud-machine")).toBe(MACHINE);
-      expect(call.headers.get("x-omb-cloud-timestamp")).toBe(String(Math.floor(clock / 1000)));
+      expect(call.headers.get("x-fr-cloud-machine")).toBe(MACHINE);
+      expect(call.headers.get("x-fr-cloud-timestamp")).toBe(String(Math.floor(clock / 1000)));
       expect(call.headers.get("authorization")).toBeNull();
       expect(`${call.body}${JSON.stringify([...call.headers])}`).not.toContain(SECRET);
       expect(call.body).not.toContain("PRIVATE");
       expect(call.body).not.toContain(MACHINE);
     }
-    expect(admin.calls[0]!.headers.get("x-omb-cloud-nonce")).not.toBe(admin.calls[1]!.headers.get("x-omb-cloud-nonce"));
+    expect(admin.calls[0]!.headers.get("x-fr-cloud-nonce")).not.toBe(admin.calls[1]!.headers.get("x-fr-cloud-nonce"));
   });
 
   it("backs off an hour when the Admin or the control plane says push is unavailable, as an installation does", async () => {
@@ -201,7 +201,7 @@ describe("a Cloud home's pushes through its Admin", () => {
   });
 
   it("an installation's refusal leaves the answer `on`: its relay's switch is the control plane's, as before", async () => {
-    const credential = { controlPlane: "https://accounts.openmausbot.com", credential: CREDENTIAL };
+    const credential = { controlPlane: "https://accounts.freeraven.com", credential: CREDENTIAL };
     const { push, admin } = harness({ access: () => credential });
     admin.answers.push({ status: 503, error: "push_unavailable" });
     await push.register(PHONE, { platform: "apns", token: APNS });
@@ -239,25 +239,25 @@ describe("a Cloud home's pushes through its Admin", () => {
 describe("which transport a server uses", () => {
   const tunnelFile = () => join(dataDir, "tunnel-account.json");
   const source = (env: NodeJS.ProcessEnv, cloudHome: typeof HOME | null) =>
-    new PhonePushAccessSource({ env, tunnelFile: tunnelFile(), defaultControlPlane: "https://accounts.openmausbot.com", cloudHome }).current();
+    new PhonePushAccessSource({ env, tunnelFile: tunnelFile(), defaultControlPlane: "https://accounts.freeraven.com", cloudHome }).current();
 
   it("is the Admin only for a Cloud home with no installation credential", () => {
     expect(source({}, null)).toBeNull();
     expect(source({}, HOME)).toEqual({ admin: ADMIN, machineId: MACHINE, secret: SECRET });
     expect(source({}, { ...HOME, adminOrigin: `${ADMIN}/` })).toEqual({ admin: ADMIN, machineId: MACHINE, secret: SECRET });
-    // An installation credential wins, from the environment or `openmausbot login`'s file.
-    expect(source({ OMB_PUSH_CREDENTIAL: CREDENTIAL }, HOME)).toEqual({ controlPlane: "https://accounts.openmausbot.com", credential: CREDENTIAL });
+    // An installation credential wins, from the environment or `freeraven login`'s file.
+    expect(source({ FR_PUSH_CREDENTIAL: CREDENTIAL }, HOME)).toEqual({ controlPlane: "https://accounts.freeraven.com", credential: CREDENTIAL });
     writeFileSync(tunnelFile(), JSON.stringify({ companionInstallationCredential: CREDENTIAL }));
-    expect(source({}, HOME)).toEqual({ controlPlane: "https://accounts.openmausbot.com", credential: CREDENTIAL });
+    expect(source({}, HOME)).toEqual({ controlPlane: "https://accounts.freeraven.com", credential: CREDENTIAL });
     writeFileSync(tunnelFile(), JSON.stringify({}));
     expect(source({}, HOME)).toEqual({ admin: ADMIN, machineId: MACHINE, secret: SECRET });
   });
 
   it("is the Admin for a Team Cloud as for a My Cloud, with the home's own machine id", () => {
     const secret = "s".repeat(43);
-    const env = { OMB_CLOUD_MACHINE_ID: MACHINE, OMB_CLOUD_ADMIN_URL: ADMIN, OMB_PUBLIC_URL: "https://omb-t-1.fly.dev", OMB_CLOUD_BOOTSTRAP_SECRET: secret };
-    const mine = cloudHomeConfiguration({ ...env, OMB_CLOUD_ROLE: "home" });
-    const team = cloudHomeConfiguration({ ...env, OMB_CLOUD_ROLE: "team", OMB_CLOUD_TEAM_ID: "team-1", OMB_CLOUD_TEAM_NAME: "Acme" });
+    const env = { FR_CLOUD_MACHINE_ID: MACHINE, FR_CLOUD_ADMIN_URL: ADMIN, FR_PUBLIC_URL: "https://fr-t-1.fly.dev", FR_CLOUD_BOOTSTRAP_SECRET: secret };
+    const mine = cloudHomeConfiguration({ ...env, FR_CLOUD_ROLE: "home" });
+    const team = cloudHomeConfiguration({ ...env, FR_CLOUD_ROLE: "team", FR_CLOUD_TEAM_ID: "team-1", FR_CLOUD_TEAM_NAME: "Acme" });
     expect(team?.team).toEqual({ id: "team-1", name: "Acme" });
     for (const home of [mine, team]) expect(source({}, home)).toEqual({ admin: ADMIN, machineId: MACHINE, secret });
     // A self-run server with no Admin and no credential has nothing to push as: it answers no-account and calls nobody.

@@ -1,7 +1,7 @@
-# OpenMausBot MCP server
+# FreeRaven MCP server
 
-The OpenMausBot desktop app includes a local stdio MCP server. It lets another MCP client coordinate your
-OpenMausBot team while the desktop app and its harness are running.
+The FreeRaven desktop app includes a local stdio MCP server. It lets another MCP client coordinate your
+FreeRaven team while the desktop app and its harness are running.
 
 ## What it can do
 
@@ -14,15 +14,15 @@ OpenMausBot team while the desktop app and its harness are running.
 The v1 server intentionally cannot approve requests, remember permission grants, delete data, import teams,
 change credentials, or control computer/VM lifecycle. Those actions stay in the human-facing app.
 
-## From the openmausbot command
+## From the freeraven command
 
-With the `openmausbot` npm package installed, the MCP client can run it
+With the `freeraven` npm package installed, the MCP client can run it
 directly; it serves the same tools:
 
 ```json
 {
   "mcpServers": {
-    "openmausbot": { "command": "openmausbot", "args": ["mcp"], "env": { "OMB_PORT": "8799" } }
+    "freeraven": { "command": "freeraven", "args": ["mcp"], "env": { "FR_PORT": "8799" } }
   }
 }
 ```
@@ -32,14 +32,14 @@ The same operations are also commands of their own, for scripts and CI:
 
 ## From a source checkout
 
-Start OpenMausBot, then configure the MCP client to run:
+Start FreeRaven, then configure the MCP client to run:
 
 ```json
 {
   "mcpServers": {
-    "openmausbot": {
+    "freeraven": {
       "command": "pnpm",
-      "args": ["--dir", "/absolute/path/to/OpenMausBot", "mcp"]
+      "args": ["--dir", "/absolute/path/to/FreeRaven", "mcp"]
     }
   }
 }
@@ -52,7 +52,7 @@ loopback without one. A hosted or shared server with service loopback trust
 session for almost every tool, reads included. To authorize an external MCP
 client:
 
-1. In OpenMausBot, open **Settings → Devices**, choose **Add a phone** and
+1. In FreeRaven, open **Settings → Devices**, choose **Add a phone** and
    reveal the one-time pairing code (keep the access at everything for tools
    that change settings).
 2. Exchange it locally (remove spaces from the displayed code):
@@ -66,21 +66,21 @@ client:
    If the desktop selected a fallback port, replace `8799` with the port shown
    in Settings. Copy the returned `token`; the pairing code is single-use.
 3. Put the token in the MCP configuration. While the app runs it records the
-   port it bound in `listen-url.json` in its data folder, so `openmausbot mcp`
+   port it bound in `listen-url.json` in its data folder, so `freeraven mcp`
    follows a port that moves without probing. For a named local environment,
-   also set `OMB_DATA_DIR` to that environment's folder, or pin the port with
-   `OMB_PORT` / `OPENMAUSBOT_URL`:
+   also set `FR_DATA_DIR` to that environment's folder, or pin the port with
+   `FR_PORT` / `FREERAVEN_URL`:
 
    ```json
    "env": {
      "ELECTRON_RUN_AS_NODE": "1",
-     "OPENMAUSBOT_TOKEN": "omb_sess_..."
+     "FREERAVEN_TOKEN": "fr_sess_..."
    }
    ```
 
 The paired client appears under **Settings → Devices** and can be
-revoked there (or with `openmausbot devices revoke ID` once you signed the
-terminal in with `openmausbot login`). Do not share the token or commit it to a repository.
+revoked there (or with `freeraven devices revoke ID` once you signed the
+terminal in with `freeraven login`). Do not share the token or commit it to a repository.
 
 ## From the installed desktop app
 
@@ -92,34 +92,34 @@ macOS example:
 ```json
 {
   "mcpServers": {
-    "openmausbot": {
-      "command": "/Applications/OpenMausBot.app/Contents/MacOS/OpenMausBot",
-      "args": ["/Applications/OpenMausBot.app/Contents/Resources/server/mcp-server.js"],
+    "freeraven": {
+      "command": "/Applications/FreeRaven.app/Contents/MacOS/FreeRaven",
+      "args": ["/Applications/FreeRaven.app/Contents/Resources/server/mcp-server.js"],
       "env": { "ELECTRON_RUN_AS_NODE": "1" }
     }
   }
 }
 ```
 
-On Windows, use the installed `OpenMausBot.exe` as `command`, the adjacent
+On Windows, use the installed `FreeRaven.exe` as `command`, the adjacent
 `resources\\server\\mcp-server.js` as the argument, and the same `ELECTRON_RUN_AS_NODE=1` environment value.
-The usual per-user install is under `%LOCALAPPDATA%\\Programs\\OpenMausBot`.
+The usual per-user install is under `%LOCALAPPDATA%\\Programs\\FreeRaven`.
 
-On Ubuntu `.deb` installs, the executable is normally `/opt/OpenMausBot/openmausbot` and the script is
-`/opt/OpenMausBot/resources/server/mcp-server.js`. Use the same environment value.
+On Ubuntu `.deb` installs, the executable is normally `/opt/FreeRaven/freeraven` and the script is
+`/opt/FreeRaven/resources/server/mcp-server.js`. Use the same environment value.
 
 ## Connection discovery
 
-With no configuration, the MCP process probes OpenMausBot's three desktop ports (`8799`, `18799`, and `28799`)
-and accepts only a health response that identifies itself as OpenMausBot. This handles the desktop's normal
+With no configuration, the MCP process probes FreeRaven's three desktop ports (`8799`, `18799`, and `28799`)
+and accepts only a health response that identifies itself as FreeRaven. This handles the desktop's normal
 fallback when another local process already owns port 8799.
 
-Set `OMB_PORT` to force one local port, or `OPENMAUSBOT_URL` to use an explicit HTTP(S) origin. Plain HTTP is
+Set `FR_PORT` to force one local port, or `FREERAVEN_URL` to use an explicit HTTP(S) origin. Plain HTTP is
 accepted only for loopback and private networks (LAN addresses, Tailscale, `*.local`); anything else needs HTTPS. An optional
-`OPENMAUSBOT_TOKEN` is sent as a bearer token for authenticated reverse proxies. With a token, the client never probes
-ports: it uses `OPENMAUSBOT_URL` or `OMB_PORT`, or else the loopback port the running app recorded in `listen-url.json`
+`FREERAVEN_TOKEN` is sent as a bearer token for authenticated reverse proxies. With a token, the client never probes
+ports: it uses `FREERAVEN_URL` or `FR_PORT`, or else the loopback port the running app recorded in `listen-url.json`
 in its data folder (a file only the person can write), after a health check that carries no token.
-`OPENMAUSBOT_MCP_TIMEOUT_MS` can set an HTTP timeout between 1,000 and 120,000 milliseconds. In packaged builds, `OPENMAUSBOT_TOKEN` is required for
+`FREERAVEN_MCP_TIMEOUT_MS` can set an HTTP timeout between 1,000 and 120,000 milliseconds. In packaged builds, `FREERAVEN_TOKEN` is required for
 mutating tools as described above; it is not a generic reverse-proxy secret.
 
 ## Tools

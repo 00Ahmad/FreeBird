@@ -1,6 +1,6 @@
 // Security: only Electron main confirms, allows and removes (`desktopMain`); the window or main lists and denies
 // (`desktopViewer`); no session of any scope does any of it. Any program here can ask, so the boundary is the person typing
-// the code MausBot shows: the desktop never shows it, and a request is allowed only after main confirmed the typed code
+// the code FreeRaven shows: the desktop never shows it, and a request is allowed only after main confirmed the typed code
 // (MAX_CODE_TRIES wrong ones deny it). Grants and the local session leave only in the collect answer, once, to the holder of
 // the verifier. The pinned extension origin filters out web pages; it proves nothing about the caller.
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
@@ -8,7 +8,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 
 import {
-  EXTENSION_LOGIN_PATH, EXTENSION_LOGIN_RENEW_PATH, MAUSBOT_LABEL,
+  EXTENSION_LOGIN_PATH, EXTENSION_LOGIN_RENEW_PATH, FREERAVEN_LABEL,
   type ExtensionGrant, type ExtensionGrantFailure, type ExtensionLoginErrorCode, type ExtensionLoginWire, type ExtensionRenewMessage,
 } from "../../shared/extension-login.ts";
 import { INSTALLATION_PATTERN } from "../../shared/session-end.ts";
@@ -54,7 +54,7 @@ interface ExtensionLoginRequest extends ExtensionLoginWire {
 
 export interface ExtensionLoginDeps {
   sessions: Pick<SessionRegistry, "openPairing" | "exchange" | "revoke" | "revokeInstallation">;
-  /** `chrome-extension://<id>` origins MausBot calls from. */
+  /** `chrome-extension://<id>` origins FreeRaven calls from. */
   extensionOrigins(): ReadonlySet<string>;
   hosted: boolean;
   desktopManaged: boolean;
@@ -112,7 +112,7 @@ function matchingCode(): string {
   return `${symbols.slice(0, 4).join("")}-${symbols.slice(4).join("")}`;
 }
 
-/** Never the matching code: the person types the one MausBot shows. */
+/** Never the matching code: the person types the one FreeRaven shows. */
 const wire = (request: ExtensionLoginRequest): ExtensionLoginWire => ({
   id: request.id, deviceName: request.deviceName, extensionVersion: request.extensionVersion,
   installation: request.installation, renew: request.renew, ...(request.places ? { places: [...request.places] } : {}),
@@ -146,11 +146,11 @@ export function createExtensionLogin(deps: ExtensionLoginDeps) {
   function startRefusal(req: IncomingMessage): [number, ExtensionLoginErrorCode, string] | null {
     if (!isJson(req)) return [415, "extension_login_bad_request", "send the sign-in request as JSON (content-type: application/json)"];
     const origin = header(req.headers.origin)?.toLowerCase();
-    if (!origin || !deps.extensionOrigins().has(origin)) return [403, "extension_login_not_extension", "only MausBot, the Chrome extension, signs in here"];
+    if (!origin || !deps.extensionOrigins().has(origin)) return [403, "extension_login_not_extension", "only FreeRaven, the Chrome extension, signs in here"];
     if (deps.hosted) return [403, "extension_login_hosted", "Sign in through the workspace portal."];
-    if (!deps.desktopManaged) return [403, "extension_login_not_desktop", "MausBot signs in through the OpenMausBot desktop app; this server is not run by it"];
+    if (!deps.desktopManaged) return [403, "extension_login_not_desktop", "FreeRaven signs in through the FreeRaven desktop app; this server is not run by it"];
     if (deps.serviceLoopback()) return [403, "extension_login_service_loopback", "on this shared server a program here may not ask to sign in"];
-    if (isProxied(req) || !isLoopbackHost(header(req.headers.host))) return [403, "extension_login_remote", "MausBot signs in only from the Chrome on this computer"];
+    if (isProxied(req) || !isLoopbackHost(header(req.headers.host))) return [403, "extension_login_remote", "FreeRaven signs in only from the Chrome on this computer"];
     return null;
   }
 
@@ -168,7 +168,7 @@ export function createExtensionLogin(deps: ExtensionLoginDeps) {
     const pending = waiting();
     if (pending.length >= MAX_WAITING || pending.filter((request) => request.source === source).length >= MAX_WAITING_PER_SOURCE) {
       if (cancelled) deps.changed();
-      return refuse(res, 429, "extension_login_too_many", "too many sign-ins are waiting: allow or deny them in OpenMausBot, or wait ten minutes");
+      return refuse(res, 429, "extension_login_too_many", "too many sign-ins are waiting: allow or deny them in FreeRaven, or wait ten minutes");
     }
     const request = open(body, source, false);
     json(res, 201, { id: request.id, code: request.code, expiresAt: request.expiresAt, intervalMs: 1_000 });
@@ -206,7 +206,7 @@ export function createExtensionLogin(deps: ExtensionLoginDeps) {
         computerId: request.computerId ?? null, grants: request.grants ?? [], failed: request.failed ?? [],
       });
     }
-    if (request.state === "denied") return void json(res, 403, { state: "denied", code: "extension_login_denied", error: "the sign-in was denied in OpenMausBot" });
+    if (request.state === "denied") return void json(res, 403, { state: "denied", code: "extension_login_denied", error: "the sign-in was denied in FreeRaven" });
     json(res, 403, { state: "failed", code: "extension_login_failed", error: request.error ?? "the sign-in could not be completed" });
   }
 
@@ -228,13 +228,13 @@ export function createExtensionLogin(deps: ExtensionLoginDeps) {
     if (request.renew) return void Object.assign(request, { state: "allowed", answeredAt: now() });
     let opened: ReturnType<typeof deps.sessions.openPairing>;
     try {
-      // The role recorded is This computer's owner's (who MausBot acts for); the gate lets it reach only a chat device's
-      // routes and its own (request-auth.ts mausbotMayReach). The typed code is a fresh sign-in, so it lifts a removal.
-      opened = deps.sessions.openPairing({ scopes: ["admin", "client"], label: MAUSBOT_LABEL, installation: request.installation, restore: true });
+      // The role recorded is This computer's owner's (who FreeRaven acts for); the gate lets it reach only a chat device's
+      // routes and its own (request-auth.ts freeravenMayReach). The typed code is a fresh sign-in, so it lifts a removal.
+      opened = deps.sessions.openPairing({ scopes: ["admin", "client"], label: FREERAVEN_LABEL, installation: request.installation, restore: true });
     } catch (error) {
       return void Object.assign(request, { state: "failed", error: error instanceof Error ? error.message : String(error) });
     }
-    const exchanged = deps.sessions.exchange({ code: opened.credential, label: MAUSBOT_LABEL, source: request.source, installation: request.installation });
+    const exchanged = deps.sessions.exchange({ code: opened.credential, label: FREERAVEN_LABEL, source: request.source, installation: request.installation });
     if (!exchanged.ok) return void Object.assign(request, { state: "failed", error: exchanged.error });
     Object.assign(request, { state: "allowed", token: exchanged.token, session: exchanged.session, answeredAt: now() });
   }
@@ -243,26 +243,26 @@ export function createExtensionLogin(deps: ExtensionLoginDeps) {
     const parsed = renewBody.safeParse(body);
     if (!parsed.success) return refuse(res, 400, "extension_login_bad_request", "send installation, places (1 to 32 place keys), pkceChallenge, pkceMethod S256 and grantChallenge");
     if (!session.installation || session.installation !== parsed.data.installation) {
-      return refuse(res, 403, "extension_login_wrong_installation", "this session belongs to another copy of MausBot");
+      return refuse(res, 403, "extension_login_wrong_installation", "this session belongs to another copy of FreeRaven");
     }
-    if (!deps.desktopManaged) return refuse(res, 403, "extension_login_not_desktop", "MausBot renews through the OpenMausBot desktop app; this server is not run by it");
+    if (!deps.desktopManaged) return refuse(res, 403, "extension_login_not_desktop", "FreeRaven renews through the FreeRaven desktop app; this server is not run by it");
     const main = deps.main();
-    if (!main) return refuse(res, 503, "extension_login_desktop_away", "the OpenMausBot desktop app is not running");
+    if (!main) return refuse(res, 503, "extension_login_desktop_away", "the FreeRaven desktop app is not running");
     if (waiting().some((request) => request.renew && request.installation === parsed.data.installation)) {
-      return refuse(res, 409, "extension_login_renew_waiting", "a renewal for this copy of MausBot is already waiting");
+      return refuse(res, 409, "extension_login_renew_waiting", "a renewal for this copy of FreeRaven is already waiting");
     }
     const recent = (renewals.get(parsed.data.installation) ?? []).filter((at) => now() - at < HOUR_MS);
     if (recent.length >= RENEWS_PER_HOUR) return refuse(res, 429, "extension_login_too_many", "too many renewals in the last hour: try again later");
     renewals.set(parsed.data.installation, [...recent, now()]);
     const request = open(parsed.data, source, true);
-    main.postMessage({ type: "openmausbot:extension-renew", id: request.id, installation: request.installation, places: [...parsed.data.places], grantChallenge: request.grantChallenge });
+    main.postMessage({ type: "freeraven:extension-renew", id: request.id, installation: request.installation, places: [...parsed.data.places], grantChallenge: request.grantChallenge });
     json(res, 201, { id: request.id, code: request.code, expiresAt: request.expiresAt, intervalMs: 1_000 });
   }
 
   /** Main checks the code the person typed on the card before it gathers anything; wrong too often denies the request. */
   function confirm(res: ServerResponse, request: ExtensionLoginRequest, body: unknown): void {
     const parsed = confirmBody.safeParse(body);
-    if (request.renew || !parsed.success) return refuse(res, 400, "extension_login_bad_request", "send the code MausBot shows");
+    if (request.renew || !parsed.success) return refuse(res, 400, "extension_login_bad_request", "send the code FreeRaven shows");
     const typed = Buffer.from(normalizePairingCode(parsed.data.code)), expected = Buffer.from(normalizePairingCode(request.code));
     if (typed.length === expected.length && timingSafeEqual(typed, expected)) {
       request.confirmed = true;
@@ -274,20 +274,20 @@ export function createExtensionLogin(deps: ExtensionLoginDeps) {
       Object.assign(request, { state: "denied", answeredAt: now() });
       deps.changed();
     }
-    json(res, 403, { code: "extension_login_wrong_code", error: "that isn't the code MausBot shows", left: Math.max(0, left) });
+    json(res, 403, { code: "extension_login_wrong_code", error: "that isn't the code FreeRaven shows", left: Math.max(0, left) });
   }
 
   const routes: RouteHandler = async ({ req, res, path, method, auth }) => {
     if (path === EXTENSION_LOGIN_RENEW_PATH) {
       if (method !== "POST") return PASS;
-      if (auth.kind !== "session" || auth.via !== "bearer") return refuse(res, 403, "extension_login_wrong_installation", "renew with this copy of MausBot's own session");
+      if (auth.kind !== "session" || auth.via !== "bearer") return refuse(res, 403, "extension_login_wrong_installation", "renew with this copy of FreeRaven's own session");
       if (!isJson(req)) return refuse(res, 415, "extension_login_bad_request", "send the renewal as JSON (content-type: application/json)");
       return renew(res, auth.session, await readBody(req, 4_096).catch(() => null), requestSource(req));
     }
     const mainAsks = auth.kind === "loopback" && auth.desktopMain === true;
     if (path === REMOVE_PATH) {
       if (method !== "POST") return PASS;
-      if (!mainAsks) return refuse(res, 403, "extension_login_desktop_only", "only the OpenMausBot desktop app removes MausBot here");
+      if (!mainAsks) return refuse(res, 403, "extension_login_desktop_only", "only the FreeRaven desktop app removes FreeRaven here");
       const parsed = removeBody.safeParse(await readBody(req, 1_024).catch(() => null));
       if (!parsed.success) return refuse(res, 400, "extension_login_bad_request", "send the installation to remove");
       return void json(res, 200, { ok: true, ended: deps.sessions.revokeInstallation(parsed.data.installation) });
@@ -297,18 +297,18 @@ export function createExtensionLogin(deps: ExtensionLoginDeps) {
     const viewer = auth.kind === "loopback" && auth.desktopViewer === true;
     if (!answer) {
       if (method !== "GET") return PASS;
-      if (!viewer) return refuse(res, 403, "extension_login_desktop_only", "only the OpenMausBot desktop app sees MausBot sign-ins");
+      if (!viewer) return refuse(res, 403, "extension_login_desktop_only", "only the FreeRaven desktop app sees FreeRaven sign-ins");
       return void json(res, 200, { requests: waiting().map(wire) });
     }
     if (method !== "POST") return PASS;
     const allowing = answer[2] === "allow";
     if (answer[2] === "deny" ? !viewer : !mainAsks) {
-      return refuse(res, 403, "extension_login_desktop_only", "only the OpenMausBot desktop app allows or denies MausBot");
+      return refuse(res, 403, "extension_login_desktop_only", "only the FreeRaven desktop app allows or denies FreeRaven");
     }
     const request = waiting().find((candidate) => candidate.id === answer[1]);
     if (!request) return refuse(res, 404, "extension_login_gone", "that sign-in request ended");
     if (answer[2] === "confirm") return confirm(res, request, await readBody(req, 1_024).catch(() => null));
-    if (allowing && !request.renew && !request.confirmed) return refuse(res, 403, "extension_login_unconfirmed", "type the code MausBot shows first");
+    if (allowing && !request.renew && !request.confirmed) return refuse(res, 403, "extension_login_unconfirmed", "type the code FreeRaven shows first");
     if (allowing) {
       if (!isJson(req)) return refuse(res, 415, "extension_login_bad_request", "send the grants as JSON (content-type: application/json)");
       const parsed = allowBody.safeParse(await readBody(req, 65_536).catch(() => null));

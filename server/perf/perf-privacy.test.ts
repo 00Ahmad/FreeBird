@@ -19,7 +19,7 @@ const START = 1_800_000_000_000;
 const SECRETS = [
   "sk-ant-api03-PRIVATEPRIVATEPRIVATE1234567890", "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", "hunter2-password", "ada@example.test",
   "/Users/ada/Projects/acme-merger/plan.md", "acme-merger", "https://intranet.acme.test/q?token=abc", "intranet.acme.test",
-  "Summarize the merger plan", "acme-internal", "Tallyspoon", "OMB_SECRET_VALUE_42", "lookup_customer", "Ada's Claude",
+  "Summarize the merger plan", "acme-internal", "Tallyspoon", "FR_SECRET_VALUE_42", "lookup_customer", "Ada's Claude",
 ];
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -80,7 +80,7 @@ async function seeded() {
     emit(threadId, { type: "runtime.error", message: SECRETS.join(" "), limit: "engine", limitResetsAt: START + 7_200_000 });
     perf.noteFailover(threadId, "limit");
     advance(10_000);
-    emit(threadId, { type: "turn.completed", ok: false, stopReason: "OMB_SECRET_VALUE_42 at /Users/ada/Projects/acme-merger/plan.md" });
+    emit(threadId, { type: "turn.completed", ok: false, stopReason: "FR_SECRET_VALUE_42 at /Users/ada/Projects/acme-merger/plan.md" });
   }
   const poisoned = { provider: "claudeAgent --token sk-ant-api03-PRIVATEPRIVATEPRIVATE1234567890", turnId: "turn_poisoned" };
   emit("thread_ok", { type: "turn.started", ...poisoned });
@@ -137,7 +137,7 @@ describe("the storage report carries no names from the disk", () => {
   it("rides the signed health report as `storage` and the owner's route with no seeded secret, though every file and folder is named after one", async () => {
     const home = mkdtempSync(join(tmpdir(), "perf-storage-"));
     dirs.push(home);
-    const data = join(home, ".openmausbot");
+    const data = join(home, ".freeraven");
     const named = (secret: string) => secret.replace(/[/\\:?]/g, "_");
     for (const secret of SECRETS) {
       for (const parent of [home, data, join(data, "workspaces", "bot_ok"), join(data, "workspaces", named(secret)), join(data, "browser", "profiles", named(secret))]) {

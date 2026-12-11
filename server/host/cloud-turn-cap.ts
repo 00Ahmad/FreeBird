@@ -2,8 +2,8 @@
 // stopped answering, so each home gets a number sized from its memory and CPUs, held through the gate turns already wait
 // at (engine-memory.ts). Three modes: "off"; "report", the default, which changes nothing about when a turn runs and
 // counts what the limit would have held; "on", which holds turns to it. The Admin's signed plan message may say the mode
-// and the number for one home, and that wins over OMB_CLOUD_TURN_CAP, except over "off" there. Never a desktop app or a
-// self-hosted server: those keep their own rules (OMB_TURNS_MAX_RUNNING). The contract is in docs/cloud-turn-cap.md.
+// and the number for one home, and that wins over FR_CLOUD_TURN_CAP, except over "off" there. Never a desktop app or a
+// self-hosted server: those keep their own rules (FR_TURNS_MAX_RUNNING). The contract is in docs/cloud-turn-cap.md.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -12,7 +12,7 @@ import { boxCpus } from "../box-cpus.ts";
 import { ENGINE_DEFAULT_BYTES, readHostMemory, type EngineCap, type EngineMemory } from "../engine-memory.ts";
 import type { TurnWatch } from "../turn-watch.ts";
 
-export const CLOUD_TURN_CAP_ENV = "OMB_CLOUD_TURN_CAP";
+export const CLOUD_TURN_CAP_ENV = "FR_CLOUD_TURN_CAP";
 export const CLOUD_LIMITS_FILE = "cloud-limits.json";
 /** The least a home runs at once: with one place, work that is not a person's own would have none. */
 export const TURN_CAP_LEAST = 2;
@@ -28,7 +28,7 @@ export type TurnCapSource = "default" | "env" | "admin";
 const isMode = (value: unknown): value is TurnCapMode => MODES.includes(value as TurnCapMode);
 const held = (max: number) => Math.min(TURN_CAP_MOST, Math.max(TURN_CAP_LEAST, max));
 
-/** OMB_CLOUD_TURN_CAP: `off`, `report`, `on`, or `report:<N>` and `on:<N>` to give the number instead of sizing it.
+/** FR_CLOUD_TURN_CAP: `off`, `report`, `on`, or `report:<N>` and `on:<N>` to give the number instead of sizing it.
  * Undefined for unset or anything else: the default then stands. */
 export function turnCapSetting(value: string | undefined): TurnCapSetting | undefined {
   const found = /^(off|report|on)(?::(\d{1,3}))?$/.exec(value?.trim().toLowerCase() ?? "");

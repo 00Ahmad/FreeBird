@@ -5,7 +5,7 @@ description: "Turn an HTTP API into tools you can call: a small MCP server in yo
 
 # Wrap an API
 
-You turn an HTTP API into an MCP server that runs on the computer MausBot runs on, connect it with `mcp_server`, prove a
+You turn an HTTP API into an MCP server that runs on the computer FreeRaven runs on, connect it with `mcp_server`, prove a
 real call works, and write a skill that says when to use it. The person gets tools that last across chats. Keys stay in the
 app: never in a file, a command or the chat.
 
@@ -79,7 +79,7 @@ have its tools. A tool that answers "ACME_API_KEY is not set" says the same.
 
 ## 6. Tell the person
 
-One short message: the tools you made, one line each; that they run on this computer while MausBot is open; that the
+One short message: the tools you made, one line each; that they run on this computer while FreeRaven is open; that the
 key, if any, stays in the app; and one thing to ask you to try it.
 
 ## Later

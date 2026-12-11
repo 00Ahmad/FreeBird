@@ -19,7 +19,7 @@ function setup(over = {}) {
   f.together = createPlacesTogether({
     pref: { read: () => f.switch, write: (value) => { f.switch = value; } },
     cloud: () => ({ origin: f.cloudOrigin, account: "acct-a", asleep: false }), computer: () => "computer:/data", powerChecked: async () => true,
-    local: async (route) => (route === "/api/config" ? response(200, { features: { allPlaces: f.flag } }) : route === "/.well-known/openmausbot/environment" ? response(200, { environmentId: SELF }) : response(200, { bots: [] })),
+    local: async (route) => (route === "/api/config" ? response(200, { features: { allPlaces: f.flag } }) : route === "/.well-known/freeraven/environment" ? response(200, { environmentId: SELF }) : response(200, { bots: [] })),
     cloudFetch: async () => response(200, { bots: [{ id: "nova", threadId: "t-nova", name: "Nova" }], together: { newBot: true } }),
     shown: () => f.shown, focused: () => true, openPlace: () => new Promise(() => {}), send: () => {}, changed: () => {},
     ...(over.inPlace ? { inPlace: over.inPlace } : {}),
@@ -28,7 +28,7 @@ function setup(over = {}) {
       environments: () => [{ id: "a", kind: "remote", name: "Server a", origin: A }], mine: () => CLOUD, seen: { read: () => null, write: () => {} },
       fetch: async (url) => {
         const { pathname } = new URL(url);
-        if (pathname === "/.well-known/openmausbot/environment") return response(200, { environmentId: ID_A, capabilities: {} });
+        if (pathname === "/.well-known/freeraven/environment") return response(200, { environmentId: ID_A, capabilities: {} });
         if (pathname === "/api/auth/session") return response(200, { kind: "session", own: true, environmentId: ID_A });
         f.read += 1;
         return response(200, { bots: f.bots, together: { newBot: true } });

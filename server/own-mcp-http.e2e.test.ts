@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 
-it("gives an engine that takes MCP servers by URL OpenMausBot's own tools as endpoints, no proxy process each, every one listed and callable", async () => {
+it("gives an engine that takes MCP servers by URL FreeRaven's own tools as endpoints, no proxy process each, every one listed and callable", async () => {
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, undefined, ["customAcp", "omp"]);
   const { url, dataDir, logPath } = fixture.info;
   const evidence: unknown[] = [{ fixture: fixture.info }];
@@ -16,13 +16,13 @@ it("gives an engine that takes MCP servers by URL OpenMausBot's own tools as end
   };
   let bot!: { id: string; threadId: string; activeTaskId?: string };
   const cli = async (...args: string[]) => {
-    const result = await runControlOmb([...args, "--url", url]) as any;
+    const result = await runControlFr([...args, "--url", url]) as any;
     evidence.push({ command: args, result });
     return result;
   };
   const dump = join(dataDir, "engine-launch.json");
   const calls = join(dataDir, "engine-calls.json");
-  // customAcp keeps OpenMausBot's own servers as stdio proxies; OMP reaches MCP servers by URL.
+  // customAcp keeps FreeRaven's own servers as stdio proxies; OMP reaches MCP servers by URL.
   const engines = { stdio: { instanceId: "myAgent", model: "fixture-fast" }, http: { instanceId: "omp", model: "fake-model" } };
   const engine = async (mode: string, http = true) => {
     const selection = http ? engines.http : engines.stdio;
@@ -64,7 +64,7 @@ it("gives an engine that takes MCP servers by URL OpenMausBot's own tools as end
     const overUrl = lists(await turn("List your tools."));
     const sent = JSON.parse(readFileSync(`${dump}.mcp.json`, "utf8")) as Sent;
     evidence.push({ stdioSent: stdioSent.map(({ name, type, command }) => ({ name, type, command })), sent: sent.map(({ name, type, url, command }) => ({ name, type, url, command })) });
-    // None of OpenMausBot's own servers is a process any more: each is this server's endpoint, with every tool it listed before.
+    // None of FreeRaven's own servers is a process any more: each is this server's endpoint, with every tool it listed before.
     expect(sent.filter(ownProxy)).toEqual([]);
     const own = sent.filter((server) => server.type === "http");
     expect(own.map((server) => server.name).sort()).toEqual(stdioSent.filter(ownProxy).map((server) => server.name).sort());

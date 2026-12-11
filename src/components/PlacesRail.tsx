@@ -39,6 +39,8 @@ export const RAIL_SHOWN = 8;
  * reachable on its own network. */
 export function placeLabel(place: RailPlace, now = Date.now()): string {
   if (place.settling !== undefined) return place.settling ? t("rail.settling", { name: computerName(place), bot: place.settling }) : t("rail.settlingAny", { name: computerName(place) });
+  if (place.profile && place.background && place.attention) return t("rail.runningNeeds", { name: computerName(place) });
+  if (place.profile && place.background) return t("rail.running", { name: computerName(place) });
   if (place.profile) return place.named ? t("rail.localPlace", { name: computerName(place) }) : t("rail.profile", { name: computerName(place) });
   const own = place.kind === "account" ? null : place.email ?? null;
   return [placeStatus(place, now), own, place.signIn && t("accounts.needsSignIn")].filter(Boolean).join(" · ");
@@ -150,6 +152,7 @@ function PlaceTile({ place, canPair, pending, onOpen, onMenu }: { place: RailPla
         place.active ? "h-4" : acts ? "h-2 opacity-0 group-hover/tile:opacity-100" : "hidden")} />
     <PlaceMark place={place} />
     {(place.progress !== undefined || place.settling !== undefined || pending) && <ProgressRing value={place.progress} waiting={place.waiting === true || place.settling !== undefined || pending} />}
+    {place.background && <span aria-hidden="true" data-rail-running className="absolute -bottom-1 -right-1 size-2.5 rounded-full border-2 border-(--rail-surface) bg-success" />}
     {place.attention && <span aria-hidden="true" data-rail-dot className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-(--rail-surface) bg-danger" />}
     {place.update && !place.attention && <span aria-hidden="true" data-rail-update className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-(--rail-surface) bg-accent" />}
     <KindBadge place={place} />
@@ -328,8 +331,33 @@ function RemoveLocalRow({ place, onRemoved }: { place: RailPlace; onRemoved: () 
   </div>;
 }
 
+/** Which AI plan an office signs in with: its own, This computer's, or another office's. Takes effect when the office next opens. */
+function PlanRow({ place, others }: { place: RailPlace; others: RailPlace[] }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const value = place.shareFrom ?? "own";
+  const lends = others.some((other) => other.shareFrom === place.profile);
+  const sources = others.filter((other) => other.profile && other.profile !== place.profile && !other.shareFrom);
+  const change = (next: string) => {
+    if (busy || next === value) return;
+    setBusy(true); setFailed(false);
+    void editLocal(place.id, { shareFrom: next === "own" ? null : next }).then((outcome) => { setBusy(false); if (outcome !== "saved") setFailed(true); });
+  };
+  return <div data-rail-plan className="px-2 pb-1.5 pt-1">
+    <label className="block text-[12px] text-ink-secondary" htmlFor={`plan-${place.id}`}>{t("rail.planTitle")}</label>
+    <select id={`plan-${place.id}`} value={value} disabled={busy} onChange={(event) => change(event.target.value)} className="ui-input mt-0.5 h-8 w-full text-[13px]">
+      <option value="own">{t("rail.planOwn")}</option>
+      {!lends && <option value="main">{t("rail.planMain")}</option>}
+      {!lends && sources.map((other) => <option key={other.id} value={other.profile}>{t("rail.planFrom", { name: computerName(other) })}</option>)}
+    </select>
+    <p className="pt-0.5 text-[12px] text-ink-tertiary">{t(lends ? "rail.planLends" : "rail.planNote")}</p>
+    {failed && <p role="alert" className="text-[12px] text-danger">{t("rail.planFailed")}</p>}
+  </div>;
+}
+
 /** A workspace of this computer's own: its name (Rename), its colour in the six swatches, and Remove. */
 function LocalMenu({ place, top, onClose }: { place: RailPlace; top: number; onClose: () => void }) {
+  const others = usePlaces().places;
   const [pending, setPending] = useState<CloudSwatch | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -347,12 +375,13 @@ function LocalMenu({ place, top, onClose }: { place: RailPlace; top: number; onC
       <PlaceMark place={place} size={22} />
       <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{name}</span>
     </div>
-    <div className="px-0.5 pt-1"><RenameRow current={computerName(place)} save={(next) => editLocal(place.id, { name: next })} onSaved={onClose} /></div>
+    <div className="px-0.5 pt-1"><RenameRow current={computerName(place)} save={async (next) => { const outcome = await editLocal(place.id, { name: next }); return outcome === "chain" ? "failed" : outcome; }} onSaved={onClose} /></div>
     <p className="px-2 pt-1 text-[12px] text-ink-secondary">{t("placeLook.title")}</p>
     <div className="px-2 pb-1.5 pt-0.5" data-rail-local-color>
       <SwatchRadios value={(pending === undefined ? swatch : pending) ?? "slate"} onChange={choose} label={t("placeLook.aria", { name })} offset="menu" none />
     </div>
     {failed && <p role="alert" className="px-2 pb-1 text-[12px] text-danger">{t("placeLook.failed")}</p>}
+    <PlanRow place={place} others={others} />
     {place.together !== undefined && <TogetherRow on={place.together} />}
     <RemoveLocalRow place={place} onRemoved={onClose} />
   </div>;

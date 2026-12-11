@@ -30,7 +30,7 @@ function fromPlan(plan: CloudPlanSnapshot | null): AccountSummary {
   return { signedIn: plan.status !== "none" && plan.status !== "signin", email: null, plan: paid ? cloudPlanLabel(plan.tier) : null, paid };
 }
 
-/** Who is signed in to MausBot on this device, as far as this page may know. */
+/** Who is signed in to FreeRaven on this device, as far as this page may know. */
 export function useAccountSummary(): AccountSummary {
   const account = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudAccount;
   const planBridge = account ? undefined : typeof window === "undefined" ? undefined : window.ogb?.cloudPlan;
@@ -73,6 +73,6 @@ export function accountLine(summary: AccountSummary, { browser, place, openSourc
   if (browser) return t("settings.account.signedInTo", { place });
   if (openSource) return t("settings.account.onThisDevice");
   if (summary.signedIn === false) return t("settings.account.notSignedIn");
-  if (summary.signedIn === null && !summary.plan && !summary.email) return t("settings.account.mausbot");
+  if (summary.signedIn === null && !summary.plan && !summary.email) return t("settings.account.freeraven");
   return [summary.plan, summary.email].filter(Boolean).join(" · ") || t("settings.account.signedIn");
 }

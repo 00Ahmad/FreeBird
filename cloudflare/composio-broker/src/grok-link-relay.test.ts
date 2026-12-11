@@ -6,10 +6,10 @@ import { LinkRelay, type RelaySocket, type RelayStore } from "./grok-link-relay"
 const told = (text: string) => ({ content: [{ type: "text" as const, text }], isError: true as const });
 const MANIFEST: LinkManifest = {
   versions: ["2025-06-18", "2024-11-05"],
-  initialize: { capabilities: { tools: {} }, serverInfo: { name: "MausBot" } },
+  initialize: { capabilities: { tools: {} }, serverInfo: { name: "FreeRaven" } },
   tools: { tools: [{ name: "move_status" }] },
-  offline: told("MausBot isn't open."),
-  late: told("MausBot didn't answer in time."),
+  offline: told("FreeRaven isn't open."),
+  late: told("FreeRaven didn't answer in time."),
 };
 const rpc = (method: string, params?: unknown, id: number | null = 1) => JSON.stringify({ jsonrpc: "2.0", ...(id === null ? {} : { id }), method, ...(params ? { params } : {}) });
 const toolCall = (id = 1) => rpc("tools/call", { name: "move_status", arguments: {} }, id);

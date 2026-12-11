@@ -3,12 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// scripts/mcp-server.ts snapshots process.env at import time: scrub ambient OMB_* / OPENMAUSBOT_* values first.
-import "./testing/scrub-ambient-omb-env.ts";
+// scripts/mcp-server.ts snapshots process.env at import time: scrub ambient FR_* / FREERAVEN_* values first.
+import "./testing/scrub-ambient-fr-env.ts";
 
 import {
   handleToolCall,
-  OpenMausBotApiError,
+  FreeRavenApiError,
   probeBaseUrls,
   processMcpMessage,
   request,
@@ -34,7 +34,7 @@ function jsonResponse(body: unknown, options: { ok?: boolean; status?: number; s
 afterEach(() => {
   vi.restoreAllMocks();
   globalThis.fetch = ORIGINAL_FETCH;
-  delete process.env.OPENMAUSBOT_TOKEN;
+  delete process.env.FREERAVEN_TOKEN;
 });
 
 describe("MCP JSON-RPC protocol", () => {
@@ -47,7 +47,7 @@ describe("MCP JSON-RPC protocol", () => {
     })))!);
     expect(supported.result).toMatchObject({
       protocolVersion: "2024-11-05",
-      serverInfo: { name: "openmausbot-mcp", version: "1.1.0" },
+      serverInfo: { name: "freeraven-mcp", version: "1.1.0" },
       capabilities: { tools: {} },
     });
 
@@ -318,16 +318,16 @@ describe("MCP tool execution", () => {
 
     await expect(handleToolCall("update_bot_profile", {
       bot_id: "bot-1", name: "Mira",
-    }, fetcher)).rejects.toThrow("OpenMausBot did not return the updated bot");
+    }, fetcher)).rejects.toThrow("FreeRaven did not return the updated bot");
     await expect(handleToolCall("update_channel", {
       channel_id: "channel-1", name: "Launch",
-    }, fetcher)).rejects.toThrow("OpenMausBot did not return the updated channel");
+    }, fetcher)).rejects.toThrow("FreeRaven did not return the updated channel");
     await expect(handleToolCall("create_task", {
       target_type: "bot", target_id: "bot-1", title: "Fresh",
-    }, fetcher)).rejects.toThrow("OpenMausBot did not return the created task");
+    }, fetcher)).rejects.toThrow("FreeRaven did not return the created task");
     await expect(handleToolCall("rename_task", {
       target_type: "bot", target_id: "bot-1", task_id: "task-1", title: "Renamed",
-    }, fetcher)).rejects.toThrow("OpenMausBot did not return the renamed task");
+    }, fetcher)).rejects.toThrow("FreeRaven did not return the renamed task");
   });
 
   it("returns the created task and a retry warning when the server ignores send_id", async () => {
@@ -672,12 +672,12 @@ describe("waiting on a conversation's job", () => {
   it("names an older server that cannot report a job, and a conversation that is gone as gone", async () => {
     const answering = (body: string) => vi.fn(async (path: string) => {
       if (path === "/api/bots?messages=0") return bot();
-      throw new OpenMausBotApiError(404, `OpenMausBot API error (404): ${body}`);
+      throw new FreeRavenApiError(404, `FreeRaven API error (404): ${body}`);
     });
     await expect(handleToolCall("wait_for_conversation", { target_type: "bot", target_id: "bot-1" }, answering("not found")))
       .rejects.toThrow("cannot report a conversation's job");
     await expect(handleToolCall("wait_for_conversation", { target_type: "bot", target_id: "bot-1" }, answering('{"error":"no such conversation"}')))
-      .rejects.toThrow('OpenMausBot API error (404): {"error":"no such conversation"}');
+      .rejects.toThrow('FreeRaven API error (404): {"error":"no such conversation"}');
   });
 
   it("sends with the caller's send id, returns the receipt, and refuses a malformed id before sending", async () => {
@@ -717,10 +717,10 @@ describe("connection security and discovery", () => {
   it("accepts loopback HTTP and HTTPS origins, but rejects unsafe URL shapes", () => {
     expect(validateBaseUrl("http://127.0.0.1:8799/")).toBe("http://127.0.0.1:8799");
     expect(validateBaseUrl("http://[::1]:8799")).toBe("http://[::1]:8799");
-    expect(validateBaseUrl("https://maus.example.com")).toBe("https://maus.example.com");
-    expect(() => validateBaseUrl("ftp://maus.example.com")).toThrow("http:// or https://");
-    expect(() => validateBaseUrl("https://maus.example.com/api")).toThrow("origin without a path");
-    expect(() => validateBaseUrl("https://user:pass@maus.example.com")).toThrow("must not contain credentials");
+    expect(validateBaseUrl("https://raven.example.com")).toBe("https://raven.example.com");
+    expect(() => validateBaseUrl("ftp://raven.example.com")).toThrow("http:// or https://");
+    expect(() => validateBaseUrl("https://raven.example.com/api")).toThrow("origin without a path");
+    expect(() => validateBaseUrl("https://user:pass@raven.example.com")).toThrow("must not contain credentials");
     expect(() => validateBaseUrl("http://0.0.0.0:8799")).toThrow("open internet");
     expect(() => validateBaseUrl("http://203.0.113.9:8799")).toThrow("put HTTPS in front");
     expect(validateBaseUrl("http://192.168.1.20:8799")).toBe("http://192.168.1.20:8799");
@@ -730,20 +730,20 @@ describe("connection security and discovery", () => {
 
   it("skips a foreign process and discovers the real fallback port", async () => {
     globalThis.fetch = vi.fn(async (url: any) => {
-      if (String(url).includes(":8799")) return jsonResponse({ app: "not-openmausbot" });
-      if (String(url).includes(":18799")) return jsonResponse({ app: "openmausbot" });
+      if (String(url).includes(":8799")) return jsonResponse({ app: "not-freeraven" });
+      if (String(url).includes(":18799")) return jsonResponse({ app: "freeraven" });
       throw new Error("unexpected port");
     }) as any;
     await expect(probeBaseUrls(["http://127.0.0.1:8799", "http://127.0.0.1:18799"])).resolves.toBe("http://127.0.0.1:18799");
   });
 
   it("rejects successful non-JSON responses and sends an optional bearer token", async () => {
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
+    process.env.FREERAVEN_TOKEN = "proxy-token";
     globalThis.fetch = vi.fn(async (_url: any, options: any) => {
       expect(new Headers(options.headers).get("Authorization")).toBe("Bearer proxy-token");
       return { ...jsonResponse({}), json: vi.fn(async () => { throw new Error("not json"); }) };
     }) as any;
-    await expect(request("/api/health", {}, "https://maus.example.com")).rejects.toThrow("non-JSON response");
+    await expect(request("/api/health", {}, "https://raven.example.com")).rejects.toThrow("non-JSON response");
   });
 
   it("explains how to authorize packaged write refusals", async () => {
@@ -768,61 +768,61 @@ describe("connection security and discovery", () => {
   });
 
   it("requires an explicit destination before sending a bearer token", async () => {
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
-    await expect(resolveBaseUrl(join(tmpdir(), "omb-mcp-no-listen-"))).rejects.toThrow("OPENMAUSBOT_URL or OMB_PORT");
+    process.env.FREERAVEN_TOKEN = "proxy-token";
+    await expect(resolveBaseUrl(join(tmpdir(), "fr-mcp-no-listen-"))).rejects.toThrow("FREERAVEN_URL or FR_PORT");
   });
 
   /** A data folder whose listen-url.json names `url`, as a running app writes it. */
   const listenDir = (url: string) => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-mcp-listen-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-mcp-listen-"));
     writeFileSync(listenUrlPath(dir), JSON.stringify({ url, pid: process.pid }));
     return dir;
   };
 
-  it("with a token and no OPENMAUSBOT_URL, sends it only to the port the app recorded, after a bare health check", async () => {
+  it("with a token and no FREERAVEN_URL, sends it only to the port the app recorded, after a bare health check", async () => {
     const dir = listenDir("http://127.0.0.1:18799");
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
+    process.env.FREERAVEN_TOKEN = "proxy-token";
     const seen: Array<[string, string | null]> = [];
     globalThis.fetch = vi.fn(async (url: any, options: any) => {
       seen.push([String(url), new Headers(options?.headers).get("Authorization")]);
-      return String(url).endsWith("/api/health") ? jsonResponse({ app: "openmausbot" }) : jsonResponse({ instances: [] });
+      return String(url).endsWith("/api/health") ? jsonResponse({ app: "freeraven" }) : jsonResponse({ instances: [] });
     }) as any;
     await expect(resolveBaseUrl(dir)).resolves.toBe("http://127.0.0.1:18799");
     expect(seen).toEqual([["http://127.0.0.1:18799/api/health", null]]);
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it("refuses a recorded port that is not OpenMausBot before sending the bearer", async () => {
+  it("refuses a recorded port that is not FreeRaven before sending the bearer", async () => {
     const dir = listenDir("http://127.0.0.1:18799");
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
+    process.env.FREERAVEN_TOKEN = "proxy-token";
     globalThis.fetch = vi.fn(async (_url: any, options: any) => {
       expect(new Headers(options?.headers).get("Authorization")).toBeNull();
       return new Response("nope", { status: 200, headers: { "content-type": "text/plain" } });
     }) as any;
-    await expect(resolveBaseUrl(dir)).rejects.toThrow("not OpenMausBot");
+    await expect(resolveBaseUrl(dir)).rejects.toThrow("not FreeRaven");
     expect(globalThis.fetch).toHaveBeenCalledOnce();
     rmSync(dir, { recursive: true, force: true });
   });
 
   it("ignores a record that names anything but a loopback port", async () => {
     const dir = listenDir("http://203.0.113.7:18799");
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
+    process.env.FREERAVEN_TOKEN = "proxy-token";
     globalThis.fetch = vi.fn() as any;
-    await expect(resolveBaseUrl(dir)).rejects.toThrow("OPENMAUSBOT_URL or OMB_PORT");
+    await expect(resolveBaseUrl(dir)).rejects.toThrow("FREERAVEN_URL or FR_PORT");
     expect(globalThis.fetch).not.toHaveBeenCalled();
     rmSync(dir, { recursive: true, force: true });
   });
 
   it("keeps caller cancellation as AbortError during the recorded port's health check", async () => {
     const dir = listenDir("http://127.0.0.1:18799");
-    process.env.OPENMAUSBOT_TOKEN = "proxy-token";
+    process.env.FREERAVEN_TOKEN = "proxy-token";
     const controller = new AbortController();
     globalThis.fetch = vi.fn(async (_url: any, options: any) => {
       controller.abort(new DOMException("Request cancelled", "AbortError"));
       await Promise.resolve();
       const signal = options?.signal as AbortSignal | undefined;
       if (signal?.aborted) throw signal.reason ?? new DOMException("Request cancelled", "AbortError");
-      return jsonResponse({ app: "openmausbot" });
+      return jsonResponse({ app: "freeraven" });
     }) as any;
     await expect(resolveBaseUrl(dir, { signal: controller.signal })).rejects.toMatchObject({ name: "AbortError" });
     rmSync(dir, { recursive: true, force: true });

@@ -34,7 +34,7 @@ function render(recovery: boolean | "restart" | "cloud" = false) {
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 const submit = (form: Node) => form.props.onSubmit!({ preventDefault: vi.fn() });
 const change = (input: Node, value: string) => input.props.onChange!({ target: { value } });
-const summary: WorkspaceBackupSummary = { format: "openmaus.workspace-backup", version: 1, id: "archive-id", createdAt: "2026-09-11T00:00:00Z", appVersion: "0.1.71", files: 9, directories: 3, bytes: 1234, bots: 2, groups: 1, threads: 4, messages: 8, warnings: ["Fixture warning"], exclusions: ["Saved account credentials and connections", "External CLI sign-ins"] };
+const summary: WorkspaceBackupSummary = { format: "freeraven.workspace-backup", version: 1, id: "archive-id", createdAt: "2026-09-11T00:00:00Z", appVersion: "0.1.71", files: 9, directories: 3, bytes: 1234, bots: 2, groups: 1, threads: 4, messages: 8, warnings: ["Fixture warning"], exclusions: ["Saved account credentials and connections", "External CLI sign-ins"] };
 let storage: Map<string, string>;
 let session: Map<string, string>;
 beforeEach(() => {
@@ -74,7 +74,7 @@ describe("Settings full backups", () => {
 
   it("exports encrypted state by POST and downloads without putting the password in a URL or storage", async () => {
     await ready();
-    storage.set("omb-drafts", "private draft"); storage.set("auth-token", "not exported"); storage.set("omb-webhook-credentials", "not exported either");
+    storage.set("fr-drafts", "private draft"); storage.set("auth-token", "not exported"); storage.set("fr-webhook-credentials", "not exported either");
     open("export");
     let view = render();
     const passwords = view.nodes.filter((node) => node.type === "input" && node.props.type === "password");
@@ -87,10 +87,10 @@ describe("Settings full backups", () => {
     submit(form); submit(form); await flush();
     expect(fixture.api).toHaveBeenCalledTimes(2); // one status, one export
     const [path, init] = fixture.api.mock.calls[1];
-    const requestId = session.get("omb-backup-export-request");
+    const requestId = session.get("fr-backup-export-request");
     expect(requestId).toMatch(/^[a-f0-9-]{36}$/);
     expect(path).toBe(`/api/workspace-backup/export-jobs/${requestId}`);
-    expect(JSON.parse(init.body)).toEqual({ password: "correct horse battery", clientState: { "omb-drafts": "private draft" } });
+    expect(JSON.parse(init.body)).toEqual({ password: "correct horse battery", clientState: { "fr-drafts": "private draft" } });
     expect([...storage.values()]).not.toContain("correct horse battery");
     expect([...session.values()]).toEqual([requestId]);
     expect(render().html).not.toContain('value="correct horse battery"');
@@ -107,7 +107,7 @@ describe("Settings full backups", () => {
   });
 
   it("recovers a saved export after reopening settings and offers a manual download", async () => {
-    session.set("omb-backup-export-request", "e4238912-594a-44bf-a952-929eb79ac4cb");
+    session.set("fr-backup-export-request", "e4238912-594a-44bf-a952-929eb79ac4cb");
     const link = { click: vi.fn() };
     vi.stubGlobal("document", { createElement: () => link });
     await ready();
@@ -129,7 +129,7 @@ describe("Settings full backups", () => {
   });
 
   it("asks for a fresh export when the saved job is gone", async () => {
-    session.set("omb-backup-export-request", "e4238912-594a-44bf-a952-929eb79ac4cb");
+    session.set("fr-backup-export-request", "e4238912-594a-44bf-a952-929eb79ac4cb");
     await ready();
     const missing = Object.assign(new Error("Not found"), { status: 404 });
     fixture.api.mockRejectedValueOnce(missing).mockRejectedValueOnce(missing).mockResolvedValueOnce({ busy: false });
@@ -178,8 +178,8 @@ describe("Settings full backups", () => {
     fixture.api.mockResolvedValueOnce({ restartRequired: true, restoreId: "stage-id" });
     replace().props.onClick!(); await flush();
     expect(JSON.parse(fixture.api.mock.calls[3][1].body)).toEqual({ id: "stage-id", confirmation: "REPLACE" });
-    expect(storage.get("omb-pending-workspace-restore")).toBe("stage-id");
-    expect(render().html).toContain("Fully quit MausBot");
+    expect(storage.get("fr-pending-workspace-restore")).toBe("stage-id");
+    expect(render().html).toContain("Fully quit FreeRaven");
   });
 
   it("does not offer a replacement after failed password validation", async () => {
@@ -215,22 +215,22 @@ describe("Settings full backups", () => {
   });
 
   it("does not restore client state before restart, then replaces only the initiating browser's allowlist", async () => {
-    storage.set("omb-pending-workspace-restore", "stage-id"); storage.set("omb-drafts", "old"); storage.set("auth-token", "keep");
+    storage.set("fr-pending-workspace-restore", "stage-id"); storage.set("fr-drafts", "old"); storage.set("auth-token", "keep");
     fixture.api.mockResolvedValueOnce({ busy: true, pendingRestore: true });
     expect(render(true).html).not.toContain("Continue without restoring drafts");
     fixture.effects[0](); await flush();
-    expect(render(true).html).toContain("Fully quit MausBot");
+    expect(render(true).html).toContain("Fully quit FreeRaven");
     expect(render(true).html).not.toContain("Continue without restoring drafts");
-    expect(fixture.api).toHaveBeenCalledOnce(); expect(storage.get("omb-drafts")).toBe("old");
+    expect(fixture.api).toHaveBeenCalledOnce(); expect(storage.get("fr-drafts")).toBe("old");
     fixture.values = [];
-    fixture.api.mockResolvedValueOnce({ busy: false, lastRestoreId: "stage-id" }).mockResolvedValueOnce({ clientState: { "omb-drafts": "restored" } });
+    fixture.api.mockResolvedValueOnce({ busy: false, lastRestoreId: "stage-id" }).mockResolvedValueOnce({ clientState: { "fr-drafts": "restored" } });
     render(true); fixture.effects[0](); await flush();
-    expect(storage.get("omb-drafts")).toBe("restored"); expect(storage.get("auth-token")).toBe("keep");
-    expect(storage.has("omb-pending-workspace-restore")).toBe(false); expect(window.location.reload).toHaveBeenCalledOnce();
+    expect(storage.get("fr-drafts")).toBe("restored"); expect(storage.get("auth-token")).toBe("keep");
+    expect(storage.has("fr-pending-workspace-restore")).toBe(false); expect(window.location.reload).toHaveBeenCalledOnce();
   });
 
   it("on a server that restarts itself, waits instead of asking to quit, then carries on once the restore is installed", async () => {
-    storage.set("omb-pending-workspace-restore", "stage-id");
+    storage.set("fr-pending-workspace-restore", "stage-id");
     fixture.api.mockResolvedValueOnce({ busy: true, pendingRestore: true, restarts: true });
     render(true); fixture.effects[0](); await flush();
     expect(render(true).html).toContain("is restarting to finish it");
@@ -259,11 +259,11 @@ describe("Settings full backups", () => {
       expect(window.location.reload).toHaveBeenCalledOnce();
       stop();
     } finally { vi.useRealTimers(); }
-    expect(storage.get("omb-pending-workspace-restore")).toBe("stage-id");
+    expect(storage.get("fr-pending-workspace-restore")).toBe("stage-id");
   });
 
   it("on a server that restarts itself, says so when the restart takes much longer, and keeps waiting", async () => {
-    storage.set("omb-pending-workspace-restore", "stage-id");
+    storage.set("fr-pending-workspace-restore", "stage-id");
     vi.useFakeTimers();
     try {
       expect(render("cloud").html).not.toContain("longer than usual");
@@ -274,7 +274,7 @@ describe("Settings full backups", () => {
       expect(window.location.reload).not.toHaveBeenCalled();
       stop();
     } finally { vi.useRealTimers(); }
-    expect(storage.get("omb-pending-workspace-restore")).toBe("stage-id");
+    expect(storage.get("fr-pending-workspace-restore")).toBe("stage-id");
   });
 
   it("on a server that restarts itself, reloads to sign-in when the restored workspace does not know this browser", async () => {
@@ -292,7 +292,7 @@ describe("Settings full backups", () => {
   it("offers a real desktop restart without clearing the restore marker or drafts, once only", async () => {
     const relaunch = vi.fn().mockResolvedValue(true);
     vi.stubGlobal("window", { ...window, ogb: { relaunch } });
-    storage.set("omb-pending-workspace-restore", "stage-id"); storage.set("omb-drafts", "keep");
+    storage.set("fr-pending-workspace-restore", "stage-id"); storage.set("fr-drafts", "keep");
     fixture.api.mockResolvedValueOnce({ busy: true, pendingRestore: true });
     render(true); fixture.effects[0](); await flush();
     expect(render(true).html).toContain("Restart and restore");
@@ -302,20 +302,20 @@ describe("Settings full backups", () => {
     restart.props.onClick!(); restart.props.onClick!(); await flush();
     expect(relaunch).toHaveBeenCalledOnce();
     expect(render("restart").nodes.find(node => node.type === "button")!.props.disabled).toBe(true);
-    expect(storage.get("omb-pending-workspace-restore")).toBe("stage-id");
-    expect(storage.get("omb-drafts")).toBe("keep");
+    expect(storage.get("fr-pending-workspace-restore")).toBe("stage-id");
+    expect(storage.get("fr-drafts")).toBe("keep");
     expect(window.location.reload).not.toHaveBeenCalled();
   });
 
   it.each([false, new Error("Fixture restart unavailable")])("keeps recovery intact and offers a retry when native restart fails (%s)", async result => {
     const relaunch = result === false ? vi.fn().mockResolvedValue(false) : vi.fn().mockRejectedValue(result);
     vi.stubGlobal("window", { ...window, ogb: { relaunch } });
-    storage.set("omb-pending-workspace-restore", "stage-id");
+    storage.set("fr-pending-workspace-restore", "stage-id");
     render("restart").nodes.find(node => node.type === "button")!.props.onClick!(); await flush();
     const view = render("restart");
-    expect(view.html).toContain("Could not restart MausBot");
+    expect(view.html).toContain("Could not restart FreeRaven");
     expect(view.nodes.find(node => node.type === "button")!.props.disabled).toBe(false);
-    expect(storage.get("omb-pending-workspace-restore")).toBe("stage-id");
+    expect(storage.get("fr-pending-workspace-restore")).toBe("stage-id");
     expect(window.location.reload).not.toHaveBeenCalled();
   });
 
@@ -328,7 +328,7 @@ describe("Settings full backups", () => {
   });
 
   it("retains the server-status retry for browser recovery", async () => {
-    storage.set("omb-pending-workspace-restore", "stage-id");
+    storage.set("fr-pending-workspace-restore", "stage-id");
     fixture.api.mockResolvedValueOnce({ busy: true, pendingRestore: true });
     render(true); fixture.effects[0](); await flush();
     expect(render(true).html).toContain(">Retry<");
@@ -336,30 +336,30 @@ describe("Settings full backups", () => {
   });
 
   it("never imports a different restore's browser state", async () => {
-    storage.set("omb-pending-workspace-restore", "my-stage"); storage.set("omb-drafts", "keep");
+    storage.set("fr-pending-workspace-restore", "my-stage"); storage.set("fr-drafts", "keep");
     fixture.api.mockResolvedValueOnce({ busy: false, lastRestoreId: "another-stage" });
     render(true); fixture.effects[0](); await flush();
     expect(fixture.api).toHaveBeenCalledOnce();
     expect(render(true).html).toContain("Normal app");
-    expect(storage.get("omb-drafts")).toBe("keep");
-    expect(storage.has("omb-pending-workspace-restore")).toBe(false);
+    expect(storage.get("fr-drafts")).toBe("keep");
+    expect(storage.has("fr-pending-workspace-restore")).toBe(false);
     expect(window.location.reload).not.toHaveBeenCalled();
   });
 
   it("keeps the normal app gated and its old drafts intact on recovery failure", async () => {
-    storage.set("omb-pending-workspace-restore", "stage-id"); storage.set("omb-drafts", "keep");
+    storage.set("fr-pending-workspace-restore", "stage-id"); storage.set("fr-drafts", "keep");
     fixture.api.mockResolvedValueOnce({ busy: false, lastRestoreId: "stage-id" }).mockRejectedValueOnce(new Error("Fixture unavailable"));
     render(true); fixture.effects[0](); await flush();
     const html = render(true).html;
     expect(html).toContain("Fixture unavailable"); expect(html).toContain("Retry"); expect(html).not.toContain("Normal app");
-    expect(storage.get("omb-drafts")).toBe("keep"); expect(storage.get("omb-pending-workspace-restore")).toBe("stage-id");
+    expect(storage.get("fr-drafts")).toBe("keep"); expect(storage.get("fr-pending-workspace-restore")).toBe("stage-id");
     expect(window.location.reload).not.toHaveBeenCalled();
   });
 
   it.each([401, 403])("explicitly returns to normal bootstrap after a %s without changing browser state", async (status) => {
-    storage.set("omb-pending-workspace-restore", "stage-id");
-    storage.set("omb-drafts", "keep drafts"); storage.set("omb-draft-attachments", "keep attachments");
-    storage.set("omb-skin", "keep preferences"); storage.set("auth-token", "keep session");
+    storage.set("fr-pending-workspace-restore", "stage-id");
+    storage.set("fr-drafts", "keep drafts"); storage.set("fr-draft-attachments", "keep attachments");
+    storage.set("fr-skin", "keep preferences"); storage.set("auth-token", "keep session");
     const before = new Map(storage);
     if (status === 403) fixture.api.mockResolvedValueOnce({ busy: false, lastRestoreId: "stage-id" });
     fixture.api.mockRejectedValueOnce(Object.assign(new Error("Sign-in required"), { status }));
@@ -369,7 +369,7 @@ describe("Settings full backups", () => {
     expect(view.html).not.toContain("Normal app");
     expect(storage).toEqual(before); expect(window.location.reload).not.toHaveBeenCalled();
     view.nodes.find((node) => node.type === "button" && node.props.children === "Continue without restoring drafts")!.props.onClick!();
-    before.delete("omb-pending-workspace-restore");
+    before.delete("fr-pending-workspace-restore");
     expect(storage).toEqual(before);
     expect(window.location.reload).toHaveBeenCalledOnce();
     expect(render(true).html).not.toContain("Normal app"); // bootstrap, not a direct authentication bypass
@@ -377,13 +377,13 @@ describe("Settings full backups", () => {
   });
 
   it("keeps recovery gated if its marker cannot be cleared", async () => {
-    storage.set("omb-pending-workspace-restore", "stage-id"); storage.set("omb-drafts", "keep");
+    storage.set("fr-pending-workspace-restore", "stage-id"); storage.set("fr-drafts", "keep");
     fixture.api.mockRejectedValueOnce(new Error("Sign-in required"));
     render(true); fixture.effects[0](); await flush();
     vi.spyOn(localStorage, "removeItem").mockImplementation(() => { throw new Error("Storage unavailable"); });
     render(true).nodes.find((node) => node.type === "button" && node.props.children === "Continue without restoring drafts")!.props.onClick!();
     expect(render(true).html).toContain("Storage unavailable"); expect(render(true).html).not.toContain("Normal app");
-    expect(storage.get("omb-drafts")).toBe("keep"); expect(storage.get("omb-pending-workspace-restore")).toBe("stage-id");
+    expect(storage.get("fr-drafts")).toBe("keep"); expect(storage.get("fr-pending-workspace-restore")).toBe("stage-id");
     expect(window.location.reload).not.toHaveBeenCalled();
   });
 });

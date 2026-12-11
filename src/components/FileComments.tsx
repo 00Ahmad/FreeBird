@@ -10,7 +10,7 @@ import { useStoreSelector } from "@/state/store-select";
 import type { MessageAttachmentContext } from "./AttachmentPreview";
 import { anchorIn, FILE_COMMENT_LIMITS, isStoredFileComment, quoteSpans, type FileComment, type FileCommentAnchor } from "../../shared/file-comment";
 
-const HIGHLIGHT = "omb-file-comment";
+const HIGHLIGHT = "fr-file-comment";
 const BUTTON_HEIGHT = 32;
 const KINDS: ReadonlyArray<FileCommentAnchor["kind"]> = ["lines", "page", "cells", "passage"];
 
@@ -35,7 +35,7 @@ function surfaceIn(holder: HTMLElement | null): Surface | null {
   return body ? { root: body, kind, frame: marked as HTMLIFrameElement } : null;
 }
 
-const DRAFTS_KEY = "omb-file-comment-drafts";
+const DRAFTS_KEY = "fr-file-comment-drafts";
 function keptDraft(key: string): { draft: Draft; note: string } | undefined {
   const kept = storedDraftPart(DRAFTS_KEY, key) as { draft?: unknown; note?: unknown } | null | undefined;
   return kept && isStoredFileComment(kept.draft) && typeof kept.note === "string" ? { draft: kept.draft, note: kept.note } : undefined;

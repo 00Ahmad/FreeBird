@@ -8,8 +8,8 @@ import { windowPrefChanged } from "./window-pref-changes";
 export type UsageIndicator = (typeof USAGE_INDICATORS)[number];
 export type ComposerButton = (typeof COMPOSER_BUTTONS)[number];
 
-const USAGE_KEY = "omb-usage-indicator";
-const ORDER_KEY = "omb-composer-order";
+const USAGE_KEY = "fr-usage-indicator";
+const ORDER_KEY = "fr-composer-order";
 const listeners = new Set<() => void>();
 
 function storage(): Storage | undefined {

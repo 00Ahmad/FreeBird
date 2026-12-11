@@ -28,5 +28,5 @@ export function containerComputerMcp(
   const boxed = localVmInBoxMessage(botBox.enabled());
   if (boxed) throw Object.assign(new Error(boxed), { status: 409, code: "bot_box" });
   const mounted = mountContainerComputerMcp(runtime, control, target);
-  return deskJournal && control ? { ...mounted, env: { ...mounted.env, OMB_COMPUTER_JOURNAL: "desk" } } : mounted;
+  return deskJournal && control ? { ...mounted, env: { ...mounted.env, FR_COMPUTER_JOURNAL: "desk" } } : mounted;
 }

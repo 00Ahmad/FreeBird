@@ -22,7 +22,7 @@
 import { BACKGROUND_HEADERS } from "./cloud-power.mjs";
 
 const PAIR = "/api/bot-link/pair";
-const IDENTITY = "/.well-known/openmausbot/environment";
+const IDENTITY = "/.well-known/freeraven/environment";
 /** The flag is read from this computer's server this often. */
 const FLAG_EVERY_MS = 60_000;
 /** A server that refused the pairing is asked again after this long (or when the switch or the flag is turned on again). */

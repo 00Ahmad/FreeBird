@@ -7,15 +7,15 @@ import test from "node:test";
 import { MAIN_COMPILE_CACHE, mainCompileCacheDir, settleCompileCache } from "./main-compile-cache.mjs";
 
 test("the packaged main process keeps its compile cache in the app's own folder, never where the path changes each launch", () => {
-  const userData = path.join(tmpdir(), "omb-user-data");
-  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/Applications/OpenMausBot.app/Contents/Resources", env: {} }), path.join(userData, MAIN_COMPILE_CACHE));
+  const userData = path.join(tmpdir(), "fr-user-data");
+  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/Applications/FreeRaven.app/Contents/Resources", env: {} }), path.join(userData, MAIN_COMPILE_CACHE));
   assert.equal(mainCompileCacheDir({ packaged: false, userData, resourcesPath: "/x", env: {} }), null);
-  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/tmp/.mount_x/resources", env: { APPIMAGE: "/home/a/OpenMausBot.AppImage" } }), null);
-  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/private/var/folders/x/AppTranslocation/y/d/OpenMausBot.app/Contents/Resources", env: {} }), null);
+  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/tmp/.mount_x/resources", env: { APPIMAGE: "/home/a/FreeRaven.AppImage" } }), null);
+  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/private/var/folders/x/AppTranslocation/y/d/FreeRaven.app/Contents/Resources", env: {} }), null);
 });
 
 test("settling writes this launch's entries and removes only other Node versions' directories a day unused", (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), "omb-main-cc-"));
+  const root = mkdtempSync(path.join(tmpdir(), "fr-main-cc-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const now = Date.now();
   const current = path.join(root, "v24.21.0-arm64-aaaa-501");
@@ -34,7 +34,7 @@ test("settling writes this launch's entries and removes only other Node versions
 });
 
 test("a cache directory Node placed elsewhere (NODE_COMPILE_CACHE from the shell) is flushed but nothing is removed", (t) => {
-  const root = mkdtempSync(path.join(tmpdir(), "omb-main-cc-"));
+  const root = mkdtempSync(path.join(tmpdir(), "fr-main-cc-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const old = path.join(root, "v24.11.0-arm64-bbbb-501");
   mkdirSync(old);

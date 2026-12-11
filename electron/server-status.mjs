@@ -32,16 +32,16 @@ const PROXY_DOWN = new Set([502, 503, 504]);
 /**
  * One look at a saved server: `{ kind: "ok", version, install }`; `{ kind: "transient", cause }` for the network, a
  * timeout or a server restarting (`cause`: failureKind's word, `proxy` for a gateway answering while the server is
- * stopped, `notMausBot` for something else at the address); `{ kind: "blocked", reason }` for a session it no longer
+ * stopped, `notFreeRaven` for something else at the address); `{ kind: "blocked", reason }` for a session it no longer
  * takes (signedOut) or an address on the open internet over plain http (insecure), where nothing is sent at all.
  */
 export async function checkServer(origin, fetchImpl, timeoutMs = RECONNECT.timeoutMs) {
   if (!allowedServerOrigin(origin)) return { kind: "blocked", reason: "insecure" };
   const get = (path, init = {}) => fetchImpl(`${origin}${path}`, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(timeoutMs), ...init });
   try {
-    const described = await get("/.well-known/openmausbot/environment", { credentials: "omit" });
+    const described = await get("/.well-known/freeraven/environment", { credentials: "omit" });
     const body = described.ok ? await described.json().catch(() => null) : null;
-    if (typeof body?.environmentId !== "string") return { kind: "transient", cause: PROXY_DOWN.has(described.status) ? "proxy" : "notMausBot" };
+    if (typeof body?.environmentId !== "string") return { kind: "transient", cause: PROXY_DOWN.has(described.status) ? "proxy" : "notFreeRaven" };
     const session = await get("/api/auth/session", { credentials: "include", headers: { origin } });
     await session.body?.cancel?.().catch(() => {});
     if (session.status === 401 || session.status === 403) return { kind: "blocked", reason: "signedOut" };

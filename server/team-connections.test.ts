@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { ConnectionScopes } from "./team-connections.ts";
 
-const scopesFile = () => join(mkdtempSync(join(tmpdir(), "omb-connection-scopes-")), "team-connection-scopes.json");
+const scopesFile = () => join(mkdtempSync(join(tmpdir(), "fr-connection-scopes-")), "team-connection-scopes.json");
 const saved = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 
 describe("ConnectionScopes", () => {

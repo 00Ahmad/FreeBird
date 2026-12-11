@@ -1,16 +1,16 @@
-// Assert the first-run workflow against a handle from `control-omb ui launch`.
+// Assert the first-run workflow against a handle from `control-fr ui launch`.
 // The handle gate refuses live-app URLs and stopped fixtures. All profile,
 // bot and onboarding writes below stay inside that launch's disposable home.
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { runControlOmb } from "./control-omb.ts";
+import { runControlFr } from "./control-fr.ts";
 import { TOUR_STEPS } from "../src/lib/guided-tour.ts";
 
 const handle = process.argv[2];
 if (!handle) throw new Error("Usage: node --experimental-strip-types scripts/verify-onboarding-ui.ts /path/to/fixture/ui.json");
-const ui = (verb: string, ...args: string[]) => runControlOmb(["ui", verb, "--ui", handle, ...args]) as Promise<Record<string, any>>;
+const ui = (verb: string, ...args: string[]) => runControlFr(["ui", verb, "--ui", handle, ...args]) as Promise<Record<string, any>>;
 const evaluate = async (js: string) => (await ui("eval", "--js", js)).result;
 const click = async (name: string) => {
   // Let the 320ms spotlight transition land before sending a real pointer
@@ -32,7 +32,7 @@ const poll = async (read: () => Promise<unknown>, expected: unknown, label: stri
   assert.deepEqual(result, expected, label);
 };
 const textVisible = (text: string) => poll(async () => (await snapshot()).includes(text), true, text);
-const evidence = resolve(".omb-scratch/verify-evidence/onboarding");
+const evidence = resolve(".fr-scratch/verify-evidence/onboarding");
 mkdirSync(evidence, { recursive: true });
 const screenshot = (name: string) => ui("screenshot", "--out", resolve(evidence, `${name}.png`));
 const openSettings = async () => {
@@ -61,11 +61,11 @@ const holdConfigWrite = () => evaluate(`(() => {
 // suppression; only this fixture browser's localStorage is cleared. The name
 // is the one the person already gave (the welcome no longer asks for it).
 await evaluate("fetch('/api/config', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({profile:{name:'Onboarding fixture'}})}).then(r => r.ok)");
-// The standard fixture has MausBot met already (no first-launch card); a new install's has met nobody yet.
+// The standard fixture has FreeRaven met already (no first-launch card); a new install's has met nobody yet.
 await evaluate("fetch('/api/bots').then(r => r.json()).then(data => Promise.all(data.bots.filter(bot => bot.defaultBot).map(bot => fetch('/api/bots/' + bot.id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({welcomed:false})}).then(r => r.ok)))).then(oks => oks.length > 0 && oks.every(Boolean))");
 // A new install opens in Simple mode; this page's own writes after the clear would otherwise read as an earlier run.
-await evaluate("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('omb-advanced-mode', '0'); setTimeout(() => { location.search = '?onboarding=1'; }, 0); true");
-// With an AI working (the fixture's fake engine), the first run shows no screen: it lands in MausBot's chat.
+await evaluate("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('fr-advanced-mode', '0'); setTimeout(() => { location.search = '?onboarding=1'; }, 0); true");
+// With an AI working (the fixture's fake engine), the first run shows no screen: it lands in FreeRaven's chat.
 const first = await evaluate("fetch('/api/bots').then(r => r.json()).then(data => data.bots.find(bot => bot.chiefOfStaff && !bot.hidden))");
 assert.ok(first?.name, "the Chief");
 const composer = `Message ${first.name}`;
@@ -74,10 +74,10 @@ await textVisible(`Hey! I'm ${first.name}. I'm new here.`);
 await textVisible("I looked around");
 await screenshot("chat");
 const snap = await snapshot();
-for (const gone of ["Meet OpenMausBot", "Introducing your Chief of Staff", "Create Chief of Staff"]) assert.equal(snap.includes(gone), false, gone);
+for (const gone of ["Meet FreeRaven", "Introducing your Chief of Staff", "Create Chief of Staff"]) assert.equal(snap.includes(gone), false, gone);
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "no welcome screen");
 const met = await evaluate("fetch('/api/bots').then(r => r.json()).then(data => data.bots.find(bot => bot.defaultBot && !bot.hidden))");
-assert.equal(met?.welcomed, true, "MausBot is introduced, so its old first-launch card never comes");
+assert.equal(met?.welcomed, true, "FreeRaven is introduced, so its old first-launch card never comes");
 const followups = await evaluate(`fetch('/api/threads/${first.threadId}/messages?limit=20').then(r => r.json()).then(data => data.messages.filter(message => message.helperFollowup).length)`);
 assert.equal(followups, 1, "its follow-up is written once, as a message the model reads");
 assert.equal((await config()).profile.email, "", "the welcome saves no email");

@@ -80,8 +80,8 @@ async function replay(where: "computer" | "browser" | "localComputer", options: 
     mint: (_turn, kind) => { minted.push(kind); return `${kind}-fixture`; },
     browser: async () => options.browserAvailable === false ? null : { env: { [harnessMcpTokenEnv("browser")]: "browser-fixture" } },
   }, { botId: "lead", threadId: "page", generation: "fixture-turn" }, "Bearer agents-fixture");
-  vi.stubEnv("OMB_BOAT_API", base);
-  vi.stubEnv("OMB_CLOUD_BOAT_TOKEN", undefined);
+  vi.stubEnv("FR_BOAT_API", base);
+  vi.stubEnv("FR_CLOUD_BOAT_TOKEN", undefined);
   const api = async <T>(path: string, body?: unknown) => {
     const response = await fetch(`${base}${path}`, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     expect(response.ok).toBe(true);

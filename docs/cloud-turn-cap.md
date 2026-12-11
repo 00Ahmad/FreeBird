@@ -12,7 +12,7 @@ It starts in `report`: nothing about when a turn runs changes, and the home
 counts what the limit would have held. There is no setting for it in the app.
 
 It is never in force on the desktop app or on a self-hosted server. A
-self-hosted server keeps `OMB_TURNS_MAX_RUNNING` (see
+self-hosted server keeps `FR_TURNS_MAX_RUNNING` (see
 [self-hosting.md](self-hosting.md)), which a Cloud home still ignores.
 
 ## The number
@@ -127,12 +127,12 @@ It logs the mode at start and at every change.
 ## How a home is told
 
 There are two ways. The Admin's word wins over the environment's, with one
-exception: `OMB_CLOUD_TURN_CAP=off` wins over everything. It is the switch on
+exception: `FR_CLOUD_TURN_CAP=off` wins over everything. It is the switch on
 the machine itself, for when no Admin can be reached.
 
 ### 1. The environment
 
-`OMB_CLOUD_TURN_CAP` is one of `off`, `report`, `on`, `report:<N>`, `on:<N>`.
+`FR_CLOUD_TURN_CAP` is one of `off`, `report`, `on`, `report:<N>`, `on:<N>`.
 Unset, or anything else, is the default (`report`, N sized as above). It is
 read once at start. It is in the names a Cloud home's server may be given
 (`server/cloud-home-start.ts`) and is not passed to a bot's box.
@@ -197,7 +197,7 @@ the same way: the rest of the message counts and the answer has no `limits`.
 
 - From the Admin, once it sends limits: `"limits": {"turnCap": {"mode": "on"}}`
   for that Cloud. To go back: `{"mode": "report"}`, or `{"mode": "off"}`.
-- Without the Admin: set `OMB_CLOUD_TURN_CAP=on` (or `on:<N>`) in that home's
+- Without the Admin: set `FR_CLOUD_TURN_CAP=on` (or `on:<N>`) in that home's
   environment and restart it.
 
 Read a week of `turnCap` numbers in `report` first, and check N against them.
@@ -207,7 +207,7 @@ Read a week of `turnCap` numbers in `report` first, and check N against them.
 When the Admin said `on` and cannot be reached, there are two ways back, both
 on the home itself:
 
-1. Set `OMB_CLOUD_TURN_CAP=off` and restart. This wins over the saved word.
+1. Set `FR_CLOUD_TURN_CAP=off` and restart. This wins over the saved word.
 2. Delete `cloud-limits.json` from the data folder and restart. The home is
    back on the environment's word, or the default (`report`).
 

@@ -17,7 +17,7 @@ function file(path: string, at: number): void {
 
 describe("listFolderFiles", () => {
   it("lists each conversation folder's files, newest first, without hidden names, links, node_modules or deep folders", async () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-folder-files-"));
+    const root = mkdtempSync(join(tmpdir(), "fr-folder-files-"));
     roots.push(root);
     const one = join(root, "t1"), two = join(root, "t2");
     file(join(one, "report.pdf"), 100);
@@ -37,7 +37,7 @@ describe("listFolderFiles", () => {
   });
 
   it("sends at most the library's limit", async () => {
-    const root = mkdtempSync(join(tmpdir(), "omb-folder-files-"));
+    const root = mkdtempSync(join(tmpdir(), "fr-folder-files-"));
     roots.push(root);
     for (let index = 0; index < BOT_LIBRARY_MAX + 5; index += 1) file(join(root, `f${index}.txt`), index + 1);
     const files = await listFolderFiles([{ threadId: "t1", dir: root }]);

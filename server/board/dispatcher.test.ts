@@ -14,7 +14,7 @@ afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: tru
 
 /** A board in a temp folder, two rooms, and fake bots whose turns run until `end` is called. */
 function harness(options: { bots?: string[]; on?: boolean } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-board-dispatch-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-board-dispatch-"));
   dirs.push(dir);
   const h = {
     clock: T0,

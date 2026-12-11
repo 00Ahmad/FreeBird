@@ -141,11 +141,11 @@ export async function createLocal(name: string, color: CloudSwatch | null): Prom
 }
 
 /** A workspace's new name or colour, from its circle's menu. */
-export async function editLocal(id: string, changes: { name: string } | { color: CloudSwatch | null }): Promise<"saved" | "name" | "taken" | "failed"> {
+export async function editLocal(id: string, changes: { name: string } | { color: CloudSwatch | null } | { shareFrom: string | null }): Promise<"saved" | "name" | "taken" | "chain" | "failed"> {
   const answer = await bridge()?.local?.edit(id, changes).catch(() => null);
   if (!answer) return "failed";
   if (answer.outcome === "saved") void refreshPlaces();
-  return answer.outcome === "saved" || answer.outcome === "name" || answer.outcome === "taken" ? answer.outcome : "failed";
+  return answer.outcome === "saved" || answer.outcome === "name" || answer.outcome === "taken" || answer.outcome === "chain" ? answer.outcome : "failed";
 }
 
 /** Removes a workspace from this computer, once the person said yes in its circle's menu. */

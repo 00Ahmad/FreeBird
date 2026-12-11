@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 
@@ -20,7 +20,7 @@ it("forks bot and room conversations through the public API and keeps a fork aft
   const messages = async (threadId: string) => (await api("GET", `/api/threads/${threadId}/messages?limit=200`)).body.messages as Array<{ id: string; role: string; kind: string; text?: string }>;
 
   try {
-    const bot = (await runControlOmb(["new-bot", "--name", "Fork Tester", "--url", url]) as any).bot;
+    const bot = (await runControlFr(["new-bot", "--name", "Fork Tester", "--url", url]) as any).bot;
     const sourceThreadId = bot.activeTaskId as string;
     const botForkPath = `/api/bots/${bot.id}/tasks/${sourceThreadId}/forks`;
     const blankThread = await api("POST", `/api/bots/${bot.id}/tasks`, { select: false });
@@ -90,7 +90,7 @@ it("forks bot and room conversations through the public API and keeps a fork aft
     expect(prompt).toContain("Plan the release");
     expect(prompt).toContain("Continue the fork");
 
-    const room = (await runControlOmb(["new-channel", "--name", "Fork Room", "--members", bot.id, "--url", url]) as any).channel;
+    const room = (await runControlFr(["new-channel", "--name", "Fork Room", "--members", bot.id, "--url", url]) as any).channel;
     const roomThreadId = room.activeTaskId as string;
     const roomForkPath = `/api/groups/${room.id}/tasks/${roomThreadId}/forks`;
     expect((await api("POST", `/api/groups/${room.id}/messages`, { text: "Room question", threadId: roomThreadId })).status).toBe(202);

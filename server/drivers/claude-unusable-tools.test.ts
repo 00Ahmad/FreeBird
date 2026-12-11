@@ -9,7 +9,7 @@ let root = "";
 let home = "";
 let project = "";
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "omb-ask-rules-"));
+  root = mkdtempSync(join(tmpdir(), "fr-ask-rules-"));
   home = join(root, "home");
   project = join(root, "work", "project");
   mkdirSync(join(home, ".claude"), { recursive: true });

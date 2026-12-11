@@ -8,7 +8,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const config = JSON.parse(process.env.OMB_SSH_E2E ?? "null");
+const config = JSON.parse(process.env.FR_SSH_E2E ?? "null");
 if (!config) { console.error("ssh-install-electron-entry runs only under deploy/e2e/ssh-install-electron.mjs"); app.exit(64); await new Promise(() => {}); }
 createRequire(import.meta.url)(config.blocker);
 
@@ -21,7 +21,7 @@ const real = (target) => {
 const inside = (target) => { const full = real(target); return full === config.root || full.startsWith(config.root + path.sep); };
 const derived = {
   home: app.getPath("home"), appData: app.getPath("appData"), userData: app.getPath("userData"), logs: app.getPath("logs"),
-  downloads: app.getPath("downloads"), dataDir: process.env.OMB_DATA_DIR ?? "", envHome: process.env.HOME ?? "", tmp: process.env.TMPDIR ?? "",
+  downloads: app.getPath("downloads"), dataDir: process.env.FR_DATA_DIR ?? "", envHome: process.env.HOME ?? "", tmp: process.env.TMPDIR ?? "",
 };
 const outside = Object.entries(derived).filter(([, value]) => !value || !inside(value));
 if (outside.length || !app.commandLine.hasSwitch("use-mock-keychain") || !app.commandLine.hasSwitch("host-resolver-rules")) {

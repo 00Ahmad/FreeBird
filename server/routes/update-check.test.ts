@@ -175,7 +175,7 @@ describe("update check route", () => {
 
   it("offers no AI app updates on a Cloud or hosted workspace", () => {
     const clis: CliUpdates = { rows: async () => [], start: async () => null, settled: async () => {} };
-    const where = { desktopManaged: false, dataDir: "/tmp/omb-none", activeTurns: () => 0, actor: () => ({ kind: "loopback" as const }), clis };
+    const where = { desktopManaged: false, dataDir: "/tmp/fr-none", activeTurns: () => 0, actor: () => ({ kind: "loopback" as const }), clis };
     expect(updateRouteDeps({ ...where, managed: true }).clis).toBeUndefined();
     expect(updateRouteDeps({ ...where, managed: false }).clis).toBe(clis);
   });

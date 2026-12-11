@@ -23,7 +23,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
         composio: {
           command: process.execPath,
           args: ["/tmp/connector-proxy.js"],
-          env: { OMB_CONNECTOR_UPSTREAM_URL: "https://example.test/mcp" },
+          env: { FR_CONNECTOR_UPSTREAM_URL: "https://example.test/mcp" },
         },
       },
     });
@@ -33,7 +33,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(seen.mcpConfig.mcpServers.composio).toMatchObject({
       command: process.execPath,
       args: ["/tmp/connector-proxy.js"],
-      env: { OMB_CONNECTOR_UPSTREAM_URL: "https://example.test/mcp" },
+      env: { FR_CONNECTOR_UPSTREAM_URL: "https://example.test/mcp" },
     });
     expect(JSON.stringify(seen.argv)).not.toContain("ak_test");
     expect(seen.argv[seen.argv.indexOf("--allowedTools") + 1]).toContain("mcp__composio");
@@ -54,7 +54,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
         composio: {
           command: process.execPath,
           args: ["/tmp/connector-proxy.js"],
-          env: { OMB_CONNECTOR_UPSTREAM_URL: "https://example.test/mcp-secret-upstream" },
+          env: { FR_CONNECTOR_UPSTREAM_URL: "https://example.test/mcp-secret-upstream" },
         },
       },
     });
@@ -63,7 +63,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     const seen = JSON.parse(readFileSync(dump, "utf8"));
     // The servers reach the CLI in a private file named on argv, never on argv itself (readable through `ps`).
     const configPath = seen.argv[seen.argv.indexOf("--mcp-config") + 1] as string;
-    expect(configPath).toMatch(/omb-claude-/);
+    expect(configPath).toMatch(/fr-claude-/);
     expect(JSON.stringify(seen.argv)).not.toContain("mcp-secret-upstream");
     expect(seen.mcpConfig.mcpServers.composio).toBeTruthy();
     expect(seen.argv[seen.argv.indexOf("--settings") + 1]).toBe(join(dirname(configPath), "settings.json"));
@@ -114,7 +114,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
         localComputer: {
           command: process.execPath,
           args: ["/fake/harness-mcp", "computer"],
-          env: { OMB_HARNESS_URL: "http://127.0.0.1:1" },
+          env: { FR_HARNESS_URL: "http://127.0.0.1:1" },
           platform: "linux",
         },
       },
@@ -278,7 +278,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(fx.recorder.events).toContainEqual(expect.objectContaining({
       type: "request.resolved", requestId: opened.requestId, behavior: "deny", source: "system",
     }));
-    await expect.poll(() => askAnswers(log)[0]?.answer).toMatchObject({ behavior: "deny", message: "OpenMausBot: the turn ended" });
+    await expect.poll(() => askAnswers(log)[0]?.answer).toMatchObject({ behavior: "deny", message: "FreeRaven: the turn ended" });
     await expect(fx.instance.adapter.respondToRequest(threadId, opened.requestId, { behavior: "allow" })).resolves.toBe("unavailable");
     expect(await fx.recorder.until((e) => e.type === "turn.completed" && e.turnId === running.turnId)).toMatchObject({ ok: false, stopReason: "interrupted" });
     expect(fx.recorder.events.filter((e) => e.type === "request.opened")).toHaveLength(openedBefore);
@@ -817,7 +817,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(dumpedPid(dump)).not.toBe(failedLaunch);
   });
 
-  it("reports which of the turn's own MCP servers did not connect, and none of OpenMausBot's", async () => {
+  it("reports which of the turn's own MCP servers did not connect, and none of FreeRaven's", async () => {
     await fx.create(undefined, { FAKE_CLAUDE_MCP_FAILED: "agents,blender,stranger" });
     const custom = { blender: { command: "/usr/bin/python3", args: ["/srv/blender.py"], env: {} }, notes: { command: "npx", args: ["notes-mcp"], env: {} } };
     const turn = await fx.instance.adapter.sendTurn({ threadId: "t-custom-failed", text: "one", integrations: { custom } });

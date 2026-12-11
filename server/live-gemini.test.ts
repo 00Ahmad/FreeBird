@@ -17,18 +17,18 @@ describe("Gemini Live endpoint", () => {
     expect(ENDPOINT).toEqual({ provider: "gemini", apiBase: "https://generativelanguage.googleapis.com/v1beta", model: GEMINI_LIVE_MODEL });
   });
 
-  it("takes a model id from OMB_GEMINI_LIVE_MODEL, else the configured model, and ignores anything else", () => {
-    expect(geminiLiveEndpoint({ OMB_GEMINI_LIVE_MODEL: "models/gemini-3.8-live-extended-thinking" }, "gemini-3.1-flash-live-preview").model)
+  it("takes a model id from FR_GEMINI_LIVE_MODEL, else the configured model, and ignores anything else", () => {
+    expect(geminiLiveEndpoint({ FR_GEMINI_LIVE_MODEL: "models/gemini-3.8-live-extended-thinking" }, "gemini-3.1-flash-live-preview").model)
       .toBe("gemini-3.8-live-extended-thinking");
     expect(geminiLiveEndpoint({}, "models/gemini-3.1-flash-live-preview").model).toBe("gemini-3.1-flash-live-preview");
     expect(geminiLiveEndpoint({}, "../evil?x=1").model).toBe(GEMINI_LIVE_MODEL);
-    expect(geminiLiveEndpoint({ OMB_GEMINI_LIVE_MODEL: "../evil?x=1" }, "gemini-3.1-flash-live-preview").model)
+    expect(geminiLiveEndpoint({ FR_GEMINI_LIVE_MODEL: "../evil?x=1" }, "gemini-3.1-flash-live-preview").model)
       .toBe("gemini-3.1-flash-live-preview");
   });
 
   it("accepts only a loopback override of the API's address", () => {
-    expect(geminiLiveBaseUrl({ OMB_GEMINI_LIVE_URL: "http://127.0.0.1:9123" })).toBe("http://127.0.0.1:9123");
-    expect(geminiLiveBaseUrl({ OMB_GEMINI_LIVE_URL: "https://evil.example" })).toBe("https://generativelanguage.googleapis.com");
+    expect(geminiLiveBaseUrl({ FR_GEMINI_LIVE_URL: "http://127.0.0.1:9123" })).toBe("http://127.0.0.1:9123");
+    expect(geminiLiveBaseUrl({ FR_GEMINI_LIVE_URL: "https://evil.example" })).toBe("https://generativelanguage.googleapis.com");
   });
 });
 
@@ -89,7 +89,7 @@ describe("a Gemini Live call's token", () => {
   });
 
   it("connects a loopback override over ws", async () => {
-    const endpoint = geminiLiveEndpoint({ OMB_GEMINI_LIVE_URL: "http://127.0.0.1:9123" });
+    const endpoint = geminiLiveEndpoint({ FR_GEMINI_LIVE_URL: "http://127.0.0.1:9123" });
     const session = await createGeminiLiveSession({ key: "k", endpoint, voice: "Puck", bot: { name: "R" }, history: [], cloudHome: false, fetchImpl: fakeGemini(), now: () => NOW });
     expect(session.ws_url).toBe("ws://127.0.0.1:9123/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained");
   });

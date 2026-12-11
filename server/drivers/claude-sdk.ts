@@ -1,6 +1,6 @@
 // The official Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`), driving the person's own installed `claude`.
 // Its bundled Claude Code binaries are never installed (pnpm-workspace.yaml): every query names the installed CLI as
-// `pathToClaudeCodeExecutable` and is started through `spawnClaudeCodeProcess`, so OpenMausBot's own spawn (bot box,
+// `pathToClaudeCodeExecutable` and is started through `spawnClaudeCodeProcess`, so FreeRaven's own spawn (bot box,
 // engine home, process group) applies. The packaged app loads the SDK from the native module tree outside ASAR,
 // unmodified with its LICENSE.md (scripts/prepare-duckdb.mjs).
 import { createRequire } from "node:module";
@@ -19,8 +19,8 @@ export type ClaudeSdkModule = typeof ClaudeSdk;
 
 export const CLAUDE_SDK_PACKAGE = "@anthropic-ai/claude-agent-sdk";
 /** A new session's title (the SDK's `title`). Without one the CLI names the session itself from each turn's message, a model
- * call of its own (`generate_session_title`, Claude Code 2.1.337), while OpenMausBot names its conversations already. */
-export const CLAUDE_SESSION_TITLE = "OpenMausBot";
+ * call of its own (`generate_session_title`, Claude Code 2.1.337), while FreeRaven names its conversations already. */
+export const CLAUDE_SESSION_TITLE = "FreeRaven";
 
 let loading: Promise<ClaudeSdkModule> | null = null;
 
@@ -42,7 +42,7 @@ export function loadClaudeSdk(): Promise<ClaudeSdkModule> {
 const SCRIPT_EXTENSIONS = [".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".mts"];
 
 /** The SDK runs a script path through `node`/`bun` and passes it as the first argument; the CLI's own flags follow it.
- * Each `--flag=value` becomes `--flag value`, as OpenMausBot has always started the CLI (Claude Code's commander reads both
+ * Each `--flag=value` becomes `--flag value`, as FreeRaven has always started the CLI (Claude Code's commander reads both
  * alike); a value that starts with "-" keeps the `=` form, the one it cannot misread as a flag. */
 export function cliArgsFromSdk(spawn: Pick<SpawnOptions, "args">, executable: string): string[] {
   const at = SCRIPT_EXTENSIONS.some((extension) => executable.endsWith(extension)) ? spawn.args.indexOf(executable) : -1;
@@ -56,7 +56,7 @@ export function cliArgsFromSdk(spawn: Pick<SpawnOptions, "args">, executable: st
 
 export type ClaudeChild = ChildProcessByStdio<Writable, Readable, Readable>;
 
-/** `spawnClaudeCodeProcess` for one query: OpenMausBot's spawnCli with the SDK's argv and environment. */
+/** `spawnClaudeCodeProcess` for one query: FreeRaven's spawnCli with the SDK's argv and environment. */
 export function claudeSpawner(input: {
   cli: string;
   executable: string;

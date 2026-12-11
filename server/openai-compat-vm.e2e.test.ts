@@ -91,7 +91,7 @@ const nativeToolNames = (threadId: string): string[] => {
 const idle = (botId: string) => until(() => api("GET", "/api/bots?messages=0"), s => !s.bots.find((b: any) => b.id === botId)?.busy);
 
 beforeAll(async () => {
-  fixtureHome = mkdtempSync(join(tmpdir(), "omb-openai-vm-"));
+  fixtureHome = mkdtempSync(join(tmpdir(), "fr-openai-vm-"));
   stateFile = join(fixtureHome, "vm.json");
   dumpFile = join(fixtureHome, "dump.json");
   vmState({ containers: [] });
@@ -157,13 +157,13 @@ beforeAll(async () => {
     env: {
       ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
       PATH: [fakebin, dirname(process.execPath), "/usr/bin", "/bin"].join(delimiter),
-      HOME: fixtureHome, USERPROFILE: fixtureHome, OMB_DATA_DIR: data,
-      OMB_AGENTS_TOOL_BRIDGE: "0",
+      HOME: fixtureHome, USERPROFILE: fixtureHome, FR_DATA_DIR: data,
+      FR_AGENTS_TOOL_BRIDGE: "0",
       APPDATA: join(fixtureHome, "appdata"), LOCALAPPDATA: join(fixtureHome, "localappdata"),
       TEMP: fixtureHome, TMP: fixtureHome, TMPDIR: fixtureHome,
-      OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_STATIC_DIR: ui,
-      OMB_TEST_VM_STATE: stateFile, OMB_EXTRA_PATH: fakebin,
-      OMB_USER_DATA: join(fixtureHome, "user-data"),
+      FR_PORT: String(port), FR_WEBHOOK_PORT: String(port + 1), FR_STATIC_DIR: ui,
+      FR_TEST_VM_STATE: stateFile, FR_EXTRA_PATH: fakebin,
+      FR_USER_DATA: join(fixtureHome, "user-data"),
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -330,6 +330,6 @@ describe("openai-compat Local VM tools", () => {
     }, Boolean);
     await idle(bot.id);
     expect(dump!.mcpConfig?.mcpServers?.computer).toBeTruthy();
-    expect(String(dump!.mcpConfig!.mcpServers!.computer.env?.OMB_CONTROL_URL ?? "")).toContain("127.0.0.1");
+    expect(String(dump!.mcpConfig!.mcpServers!.computer.env?.FR_CONTROL_URL ?? "")).toContain("127.0.0.1");
   }, 60_000);
 });

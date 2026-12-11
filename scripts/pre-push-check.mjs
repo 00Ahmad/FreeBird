@@ -47,7 +47,7 @@ export function guardsPassed(verdict) {
  * whole tree, so a failure that names none of the push's files is main's own, or this checkout's dependencies, and that
  * is CI's to report. */
 function runGuards(guards, files, timeout) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-pre-push-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-pre-push-"));
   const report = join(dir, "report.json");
   try {
     const run = spawnSync("node_modules/.bin/vitest", ["run", ...guards, "--reporter=default", "--reporter=json", `--outputFile.json=${report}`], { encoding: "utf8", timeout, maxBuffer: 16 * 1024 * 1024 });
@@ -102,7 +102,7 @@ function main() {
       if (bad) console.error(`${run.stdout}${run.stderr}`);
     }
     if (bad) {
-      console.error(`pre-push: ${name} failed. Fix it, or push with OMB_SKIP_HOOKS=1 to let CI report it.`);
+      console.error(`pre-push: ${name} failed. Fix it, or push with FR_SKIP_HOOKS=1 to let CI report it.`);
       process.exitCode = 1;
       return;
     }

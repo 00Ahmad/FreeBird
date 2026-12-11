@@ -38,9 +38,9 @@ export const brandSchema = z
 
 export type Brand = z.infer<typeof brandSchema>;
 
-export const DEFAULT_BRAND: Brand = { name: "OpenMausBot" };
-/** The product's name wherever a person reads it. OpenMausBot names only the open-source project and its repository. */
-export const PRODUCT_NAME = "MausBot";
+export const DEFAULT_BRAND: Brand = { name: "FreeRaven" };
+/** The product's name wherever a person reads it. FreeRaven names only the open-source project and its repository. */
+export const PRODUCT_NAME = "FreeRaven";
 
 export interface BrandStatus {
   brand: Brand;
@@ -53,7 +53,7 @@ export interface BrandStatus {
 }
 
 export function brandFile(): string {
-  return process.env.OMB_BRAND_FILE || join(DATA_DIR, "brand.json");
+  return process.env.FR_BRAND_FILE || join(DATA_DIR, "brand.json");
 }
 
 /** Never throws. */
@@ -86,7 +86,7 @@ export function describeBrand(status: BrandStatus): string {
   return `brand: default${status.notice ? ` (${status.notice})` : ""}`;
 }
 
-/** The name a person reads: an applied brand file's own name, else MausBot. `DEFAULT_BRAND.name` stays the project's name. */
+/** The name a person reads: an applied brand file's own name, else FreeRaven. `DEFAULT_BRAND.name` stays the project's name. */
 export function productName(status: BrandStatus = loadBrand()): string {
   return status.source === "file" ? status.brand.name : PRODUCT_NAME;
 }

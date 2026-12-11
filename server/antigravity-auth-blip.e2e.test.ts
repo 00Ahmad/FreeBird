@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { antigravityTokenPath } from "./drivers/antigravity-acp.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
@@ -30,7 +30,7 @@ it("a sign-in Google cannot confirm for a moment is not a sign-out", async () =>
     return value;
   };
   const control = async (...args: string[]) => {
-    const result = await runControlOmb([...args, "--url", url]) as any;
+    const result = await runControlFr([...args, "--url", url]) as any;
     evidence.push({ command: args, result });
     return result;
   };

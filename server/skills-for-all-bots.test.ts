@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // config.ts resolves DATA_DIR at import time; isolate before importing.
-process.env.OMB_DATA_DIR = mkdtempSync(join(tmpdir(), "omb-all-bots-"));
+process.env.FR_DATA_DIR = mkdtempSync(join(tmpdir(), "fr-all-bots-"));
 
 const skills = await import("./skills.ts");
 const { skillsSystemPrompt } = await import("./skills-index.ts");
@@ -194,7 +194,7 @@ afterEach(async () => {
   for (const dir of dataDirs.splice(0)) await flushDecisionLog(dir);
 });
 function host(direct: boolean, room = false) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-all-bots-host-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-all-bots-host-"));
   dataDirs.push(dataDir);
   const messages: Array<{ id: string; threadId: string; card: any }> = [];
   const made = createSkillsForAllBotsHost({

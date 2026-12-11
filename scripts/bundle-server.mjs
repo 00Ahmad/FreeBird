@@ -31,7 +31,7 @@ const yamlEsmPlugin = {
 // only through a require of its own (esbuild otherwise throws "Dynamic require
 // of "events" is not supported" when it loads).
 const NODE_REQUIRE = {
-  js: 'import { createRequire as __ombCreateRequire } from "node:module";\nconst require = __ombCreateRequire(import.meta.url);',
+  js: 'import { createRequire as __frCreateRequire } from "node:module";\nconst require = __frCreateRequire(import.meta.url);',
 };
 
 // Function names stay in stack traces. Node prints a whole source line with an uncaught error, so no line may be long.
@@ -48,8 +48,8 @@ const ENTRY_POINTS = [
   "message-search.worker.ts",
   "text-changes.worker.ts",
   "lending-memory.worker.ts",
-  // the `openmausbot` command
-  "openmausbot.ts",
+  // the `freeraven` command
+  "freeraven.ts",
   "pair-cli.ts",
   "workspace-backup.worker.ts",
   // the stall watch's thread (perf/stall-watch.ts)
@@ -67,7 +67,7 @@ const ENTRY_POINTS = [
   "local-computer.ts",
   "local-computer-proxy.ts",
   // the hook helper Claude Code runs at PostToolUse/PreCompact/SessionStart/Stop
-  "hooks/omb-hook.ts",
+  "hooks/fr-hook.ts",
   "container-mcp.ts",
   "vps-container-mcp.ts",
   "connector-proxy.ts",
@@ -88,7 +88,7 @@ const ENTRY_POINTS = [
 // executed inside isolated sandboxes (box-bridge/box-probe), or run as root
 // with file-level trust checks (cloud-home-start).
 const STANDALONE_ENTRIES = [
-  // the OMB Cloud Pro home image's entry point
+  // the FR Cloud Pro home image's entry point
   "cloud-home-start.ts",
   // the bot box (server/bot-box): the in-box bridge and the probe run inside a box
   "bot-box/box-bridge.ts",
@@ -146,7 +146,7 @@ await build({
   plugins: [serverLocalePlugin],
 });
 
-// `openmausbot serve --tunnel` spawns the connector guardian as its own
+// `freeraven serve --tunnel` spawns the connector guardian as its own
 // process, so it must exist as a file beside the server.
 await build({
   entryPoints: [join(root, "electron", "managed-companion-guardian-main.mjs")],
@@ -221,7 +221,7 @@ copyFileSync(join(server, "model-catalog", "models-dev.snapshot.json"), catalogS
 cpSync(join(server, "local-apps", "starters"), join(outdir, "local-apps", "starters"), { recursive: true });
 
 // The docs pages app_settings about answers from (server/self-help.ts), read from docs/ beside the bundle.
-shipAboutDocs(readFileSync(join(root, "skills", "openmausbot-docs", "SKILL.md"), "utf8"), join(root, "docs"), join(outdir, "docs"));
+shipAboutDocs(readFileSync(join(root, "skills", "freeraven-docs", "SKILL.md"), "utf8"), join(root, "docs"), join(outdir, "docs"));
 
 // Pi loads this through its own jiti and supplies TypeBox. Inline our local
 // policy module so the extension also works without the source checkout;

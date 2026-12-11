@@ -5,7 +5,7 @@
 // adds the one fact `initialize` leaves out: when a stored claude.ai login ends.
 //
 // Signing in, by viewer (server/claude-sign-in-viewer.ts): a person at this computer signs in in its own terminal
-// (`claude auth login`, opened for them here or run themselves), so the sign-in never passes through OpenMausBot. Anyone
+// (`claude auth login`, opened for them here or run themselves), so the sign-in never passes through FreeRaven. Anyone
 // else (a Cloud home, a Team Cloud, a phone or a remote browser) uses the relay that runs the unmodified
 // `claude auth login` on this server and writes the code the person pastes to its standard input (claude-login-auth.ts).
 import { spawn, spawnSync } from "node:child_process";
@@ -73,7 +73,7 @@ export async function readClaudeInitializeAccount(input: { cli: string; executab
   } catch {
     return {};
   }
-  const cwd = mkdtempSync(join(tmpdir(), "omb-claude-account-"));
+  const cwd = mkdtempSync(join(tmpdir(), "fr-claude-account-"));
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), input.timeoutMs ?? ACCOUNT_READ_TIMEOUT_MS);
   timer.unref?.();

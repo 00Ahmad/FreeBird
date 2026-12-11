@@ -9,7 +9,7 @@ import { licenseStateProof } from "./license-proof.ts";
 const { privateKey } = generateKeyPairSync("ed25519");
 const issue = (claims: Record<string, unknown>) => {
   const part = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
-  return `omb1.${part}.${sign(null, Buffer.from(part, "utf8"), privateKey).toString("base64url")}`;
+  return `fr1.${part}.${sign(null, Buffer.from(part, "utf8"), privateKey).toString("base64url")}`;
 };
 
 describe("the licence a connected server is sent, as the connector and the server each see it", () => {

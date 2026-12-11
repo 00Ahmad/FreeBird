@@ -7,7 +7,7 @@ import { visibleCoordinatorText } from "../group-goal-run.ts";
 
 /** A finished reply as its saved message holds it. */
 export function savedReplyText(text: string, botId?: string): string {
-  return redactSecretsInText(text.includes("openmaus-goal>") ? visibleCoordinatorText(text) : text, botId);
+  return redactSecretsInText(text.includes("freeraven-goal>") ? visibleCoordinatorText(text) : text, botId);
 }
 
 export function publicReplyEvent(event: RuntimeEvent, speakerId?: string, botId?: string): RuntimeEvent {

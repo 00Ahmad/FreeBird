@@ -15,8 +15,8 @@ archives and stages `dist-native/browser/PLATFORM-ARCH`, copied as
 Each package includes only its target architecture: macOS ARM64/x64,
 Windows x64, or Linux x64.
 
-The server receives `OMB_RESOURCES_PATH` from Electron. It resolves an explicit
-`OMB_AGENT_BROWSER_PATH` override first, then the complete bundled engine and
+The server receives `FR_RESOURCES_PATH` from Electron. It resolves an explicit
+`FR_AGENT_BROWSER_PATH` override first, then the complete bundled engine and
 browser, then a separately installed engine or PATH. An incomplete bundle
 fails closed with a reinstall/update message. An explicit
 `AGENT_BROWSER_EXECUTABLE_PATH` still overrides the browser executable.
@@ -52,8 +52,8 @@ Servers and the Docker image name their browser with
 Chrome for Testing `agent-browser install` put in place. A Linux server where
 agent-browser already finds a browser (Chrome, Chromium or Brave on `PATH`, or a
 complete Puppeteer or Playwright Chromium in their caches) keeps it; with none,
-it downloads its own as in step 2. `OMB_CHROME_PATH`
-names one explicitly. An `OMB_AGENT_BROWSER_PATH` engine keeps its own choice
+it downloads its own as in step 2. `FR_CHROME_PATH`
+names one explicitly. An `FR_AGENT_BROWSER_PATH` engine keeps its own choice
 unless a Chrome is named too.
 
 **Identity.** The chosen Chrome reports exactly what it reports headed, read
@@ -64,20 +64,20 @@ platform version, architecture). agent-browser runs a generated launcher
 with the system's C# compiler, so no console opens, or `.cmd` where that
 cannot be built) that adds
 `--disable-blink-features=AutomationControlled`, that user agent, the primary
-display's size and, when OMB knows it, the language; on a server it also
+display's size and, when FR knows it, the language; on a server it also
 passes the server's `TZ`. A bot's Chrome never touches the person's keychain
 or keyring (`--use-mock-keychain` on macOS, `--password-store=basic` on
 Linux), and on macOS it always runs with the person's own home, so no
 "keychain cannot be found" dialog can appear. A second DevTools connection gives every page,
 cross-site frame and worker the matching client hints before it runs.
 Nothing is invented: Chrome for Testing reports Chromium brands, Google Chrome
-its own. `OMB_BROWSER_SCREEN`, `OMB_BROWSER_LANG` and `OMB_BROWSER_TIMEZONE`
+its own. `FR_BROWSER_SCREEN`, `FR_BROWSER_LANG` and `FR_BROWSER_TIMEZONE`
 override the display, language and zone.
 
-`openmausbot browser status`, the server's startup log and the
+`freeraven browser status`, the server's startup log and the
 `browserEngine.chrome` field of its configuration status name the choice, for
 example `Google Chrome 155 (installed)`. **Rollback:** start the server with
-`OMB_BROWSER_LEGACY_SHELL=1` to run exactly the previous engine.
+`FR_BROWSER_LEGACY_SHELL=1` to run exactly the previous engine.
 
 `node --experimental-strip-types scripts/verify-browser-identity.ts --public`
 checks what sites see, in a throwaway home: the identity on a loopback probe
@@ -97,11 +97,11 @@ default and dropped when lending is turned off; Chrome then travels over the
 device link, to the DevTools port the computer finds itself, and only the
 person's own conversations and routines use it. My Chrome works only on a
 personal Cloud home when connecting over the device link. Details: [the browser
-engine plan, step 5](plans/browser-engine.md) and [MausBot Cloud](cloud-pro.md#your-chrome).
+engine plan, step 5](plans/browser-engine.md) and [FreeRaven Cloud](cloud-pro.md#your-chrome).
 
 On a self-hosted server, add a `cdpUrl` to each My Chrome profile that needs
 its own running browser. Set it in the server’s `config.json` and restart
-OpenMausBot. Assign each bot the corresponding profile in its Browser panel.
+FreeRaven. Assign each bot the corresponding profile in its Browser panel.
 
 ```json
 {
@@ -119,9 +119,9 @@ want separate tabs and sign-ins. Keep DevTools endpoints on a network you contro
 
 ## What a bot's browser can reach
 
-Every Chrome OpenMausBot launches for a bot sends all of its connections
+Every Chrome FreeRaven launches for a bot sends all of its connections
 through an egress gate: a SOCKS5 server on `127.0.0.1`, one per browser
-session, run by the OpenMausBot server (`server/browser/egress/`). The gate
+session, run by the FreeRaven server (`server/browser/egress/`). The gate
 resolves names itself and checks every address a name resolves to before it
 connects, so redirects and DNS rebinding reach nothing it would refuse. It
 carries bytes only, so TLS, HTTP/2 and WebSockets are unchanged. Chrome sends
@@ -136,28 +136,28 @@ private, own-service, link-local and metadata destinations are never sent
 through it. New connections use the saved proxy immediately. My Chrome keeps
 using the person's own Chrome settings. The built-in browser also follows the
 app's language setting for its Chrome locale and `Accept-Language`; an explicit
-`OMB_BROWSER_LANG` environment value takes precedence. With no app language
+`FR_BROWSER_LANG` environment value takes precedence. With no app language
 set it uses the server's `LANG`, and in the desktop app on a Mac or Windows,
 which starts without `LANG`, the computer's system language.
 
-| Destination | Desktop | Self-hosted server | MausBot Cloud |
+| Destination | Desktop | Self-hosted server | FreeRaven Cloud |
 |---|---|---|---|
 | Public internet | yes | yes | yes |
-| OpenMausBot's own ports (loopback and this machine's addresses) | no | no | no |
+| FreeRaven's own ports (loopback and this machine's addresses) | no | no | no |
 | Other ports on this computer | yes, by `localhost` or an address, not by a public name | only servers a bot's own processes opened (Linux), or allowed below; with "Open sites on this server" on, yes, by `localhost`, an address or a name that points at this server's own addresses, not a public name that points at loopback | only servers a bot's own processes opened |
 | Local network: 10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7 | yes, unless `browserEngine.egress.localNetwork` is `false` | only what `browserEngine.egress.allow` lists, or all of it with "Open sites on this server" on | no |
 | Link-local and cloud metadata (169.254/16, fe80::/10, `fd00:ec2::254`, 100.100.100.200) | no | no | no |
 | 0/8 | no | no | no |
-| 198.18.0.0/15 (benchmarking range also used by Fake-IP DNS) | treated as local network, or as this computer if it holds the address. OpenMausBot's own ports stay closed | no | no |
+| 198.18.0.0/15 (benchmarking range also used by Fake-IP DNS) | treated as local network, or as this computer if it holds the address. FreeRaven's own ports stay closed | no | no |
 | Multicast | no | no | no |
 
 Self-hosted and Cloud browsers refuse addresses in `198.18.0.0/15` before the gate
 consults the SOCKS5 upstream setting. If Fake-IP DNS is returning these addresses
-for a public site, configure the resolver used by the OpenMausBot process to
+for a public site, configure the resolver used by the FreeRaven process to
 return the site's public IP addresses. For Docker installs, check DNS from
 inside the container.
 
-OpenMausBot's own ports are the server's and its webhook receiver's, the
+FreeRaven's own ports are the server's and its webhook receiver's, the
 desktop client relay, the companion and its control page and gateway, the Vite
 dev server, the Local VM viewer, every port the server process has listened
 on, the ports the desktop app reports, each gate, and agent-browser's stream
@@ -178,21 +178,21 @@ A self-hosted server opens more with `config.json`:
 Each entry is an address or CIDR range with an optional `:port` (IPv6 in
 brackets for a port: `[fd12::1]:443`). `localhost` resolves to both loopback
 addresses, so `127.0.0.1:9000` also allows `[::1]:9000` and the other way
-round, on that port only. OpenMausBot's own ports, metadata and
-link-local addresses stay closed whatever it lists, and MausBot Cloud and shared
+round, on that port only. FreeRaven's own ports, metadata and
+link-local addresses stay closed whatever it lists, and FreeRaven Cloud and shared
 company workspaces ignore it.
 
 Settings > Computer > "Open sites on this server" (`browserEngine.egress.localNetwork: true`, off by default and
 shown only to the server's owner or an admin; not on a shared company workspace, whose network is the operator's) opens this server's own sites and its local network without listing
-them. OpenMausBot's own ports, metadata and link-local addresses stay closed, also through a private address such as
+them. FreeRaven's own ports, metadata and link-local addresses stay closed, also through a private address such as
 a Docker host's gateway, and a public name that resolves to loopback is still refused. It applies to new connections;
 a page already open keeps the ones it has until it closes them. Refused connections show up in the bot's next browser result:
 the first three by name and the rest as a count (up to 20 per result, each destination and reason once):
-`The page tried to reach "127.0.0.1:8799" (blocked: OpenMausBot's own service)`.
+`The page tried to reach "127.0.0.1:8799" (blocked: FreeRaven's own service)`.
 
 `agent_browser_read` reads the page open in the browser. Given an address,
 agent-browser 0.37 would fetch it with its own HTTP client, around the browser
-and the gate, so OpenMausBot does not offer that parameter and refuses a call
+and the gate, so FreeRaven does not offer that parameter and refuses a call
 that passes one; the bot opens the address first.
 
 My Chrome is the person's own browser and does not go through the gate; the
@@ -204,7 +204,7 @@ control page needs its per-launch token.
 
 Each built-in browser is an agent-browser daemon and the Chrome it starts.
 agent-browser starts the daemon in a session of its own and Chrome in a
-process group of its own, so neither stops with OpenMausBot, and a daemon
+process group of its own, so neither stops with FreeRaven, and a daemon
 nothing closes keeps its Chrome for the engine's one-hour idle timeout. The
 same rules hold on the desktop, a server and Cloud:
 
@@ -227,7 +227,7 @@ same rules hold on the desktop, a server and Cloud:
   read from `/proc`, so an image without `ps` works the same.
 - **Unused browsers close.** A browser nothing has used for
   `browserEngine.idleTimeoutMinutes` in `config.json` (1 to 60; 10 when
-  unset, 3 on a MausBot Cloud home, whose 4 GB fits few browsers) is closed: no bot call (a tool listing counts, and so do a call
+  unset, 3 on a FreeRaven Cloud home, whose 4 GB fits few browsers) is closed: no bot call (a tool listing counts, and so do a call
   waiting behind another, its page-health reads and recorded step, and
   fill_login's typing; a preview frame only holds off a close while it is
   taken), no turn that has used it and is still running, and no person
@@ -244,11 +244,11 @@ same rules hold on the desktop, a server and Cloud:
 - **Leftovers are swept.** A crash or a kill closes nothing, so the server
   sweeps when it starts, every minute, and at shutdown. It closes only this
   data dir's browsers: each bot's own, each built-in profile's, and its
-  temporary browsers, whose names carry a tag of the data dir. On a MausBot
+  temporary browsers, whose names carry a tag of the data dir. On a FreeRaven
   Cloud home, whose HOME is the server's alone, it also closes the browser
   of any bot that no longer exists (a `bot-` session), within a minute.
   Deleting a bot or profile closes its browser and erases its saved
-  sign-ins with the agent-browser OpenMausBot installed, or on a Cloud home
+  sign-ins with the agent-browser FreeRaven installed, or on a Cloud home
   the image's own; an agent-browser found only on PATH elsewhere just has
   the running browser closed, since a wrapper there could fail the erase
   for good. A Chrome whose
@@ -270,7 +270,7 @@ host that passes no `--init` (a container platform), and a Chrome started
 where `/dev/shm` is under 512 MB, or missing, gets
 `--disable-dev-shm-usage`, which keeps its shared memory in `/tmp`. Both
 Docker compose files and the Podman one still set `init: true` and
-`shm_size: 512m`, as OpenMausBot's desktop containers do
+`shm_size: 512m`, as FreeRaven's desktop containers do
 (`--shm-size 512m`); an init on top of the image's own is harmless. A
 server whose entrypoint was replaced, so that it is process 1 itself, says
 so in one line at start and starts itself again under the image's tini,
@@ -295,12 +295,12 @@ Recording requires `ffmpeg` on the server's PATH, with `libvpx` for WebM or
 `libx264` for MP4. `agent-browser doctor` reports these optional dependencies.
 They are not bundled or required for normal browsing. Higher frame rates use
 more CPU and disk space; the actual distinct frames depend on page repaints.
-There is no recording control in OMB's browser panel.
+There is no recording control in FR's browser panel.
 
 ## Linux sandbox
 
 Use the `.deb` on Ubuntu 24.04. Its package hooks install a narrowly scoped
-AppArmor policy for the root-owned browser executable under `/opt/OpenMausBot`.
+AppArmor policy for the root-owned browser executable under `/opt/FreeRaven`.
 They do not disable the browser sandbox or change the global user-namespace
 restriction. See [Linux desktop](linux-desktop.md).
 
@@ -324,9 +324,9 @@ Run the real browser check against an unpacked app:
 node scripts/smoke-browser-bundle.mjs --resources /absolute/app/resources
 ```
 
-On macOS, use `/absolute/OpenMausBot.app/Contents/Resources`. On Linux, run as
+On macOS, use `/absolute/FreeRaven.app/Contents/Resources`. On Linux, run as
 an unprivileged user against the installed `.deb` at
-`/opt/OpenMausBot/resources`. This check creates its own empty home and local
+`/opt/FreeRaven/resources`. This check creates its own empty home and local
 web page, checks automatic discovery, navigation, typing/clicking, the
 loopback command relay the server reads, pictures and types through
 (`server/browser-relay.ts`), screenshot delivery and two-bot cookie/storage
@@ -344,11 +344,11 @@ browser updater in the desktop bundle.
 
 ### Temporary Windows engine backport
 
-Windows uses an explicitly identified OpenMausBot build of agent-browser
+Windows uses an explicitly identified FreeRaven build of agent-browser
 0.36.0, with the handle-inheritance fix from
 [upstream PR #1781](https://github.com/vercel-labs/agent-browser/pull/1781).
 The official 0.39.0 release does not contain this fix, so Windows stays on the
-native-verified `0.36.0-omb.1` revision and does not yet get the new recording
+native-verified `0.36.0-fr.1` revision and does not yet get the new recording
 options. Do not replace it with the unpatched 0.39.0 Windows binary.
 The original binary can hang when a newly started background browser holds
 the tool call's output connection open. The backport changes that Windows

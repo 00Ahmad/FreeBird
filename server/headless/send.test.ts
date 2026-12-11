@@ -25,7 +25,7 @@ function harness(channelReceipt: Rec = { messageId: "m1" }) {
   const io: HeadlessIo = { out: (text) => out.push(text), err: () => undefined, readStdin: async () => "" };
   const run = async (argv: string[]) => {
     out.length = 0;
-    const code = await runHeadless(argv, { env: { OPENMAUSBOT_URL: "http://127.0.0.1:19999" }, io, callTool: callTool as any, request: request as any });
+    const code = await runHeadless(argv, { env: { FREERAVEN_URL: "http://127.0.0.1:19999" }, io, callTool: callTool as any, request: request as any });
     return { code, out: [...out] };
   };
   return { calls, run };
@@ -35,7 +35,7 @@ describe("send", () => {
   it.each(["send", "run"])("%s stops before sending and identifies the conversation on an older server", async (verb) => {
     const request = vi.fn(async () => ({ task: { threadId: "legacy-thread" } }));
     await expect(runHeadlessCommand([verb, "--bot", "lead", "Hello", "--task", "new", "--send-id", "retry-new-task-01"], {
-      env: { OPENMAUSBOT_URL: "http://127.0.0.1:19999" }, request,
+      env: { FREERAVEN_URL: "http://127.0.0.1:19999" }, request,
     })).rejects.toThrow(/--task legacy-thread/);
     expect(request).toHaveBeenCalledTimes(1);
   });
@@ -70,12 +70,12 @@ describe("send", () => {
   it("says where to wait from, so a turn that ends before the wait still reports how it ended", async () => {
     const h = harness();
     const human = await h.run(["send", "--bot", "lead", "hello"]);
-    expect(human.out[1]).toBe("Follow it with: openmausbot wait --thread b-active --since 1700000000000");
+    expect(human.out[1]).toBe("Follow it with: freeraven wait --thread b-active --since 1700000000000");
     const json = await h.run(["send", "--bot", "lead", "hello", "--json"]);
     expect(JSON.parse(json.out[0]!)).toMatchObject({ taskId: "b-active", since: 1_700_000_000_000 });
     const queued = harness({ queued: true, queueId: "q1", at: 1_700_000_000_001 });
     const queuedHuman = await queued.run(["send", "Launch Room", "hello"]);
-    expect(queuedHuman.out[1]).toBe("Follow it with: openmausbot wait --thread r-active --since 1700000000001");
+    expect(queuedHuman.out[1]).toBe("Follow it with: freeraven wait --thread r-active --since 1700000000001");
   });
 
   it("starts nothing on --dry-run, and refuses --title without --task new", async () => {

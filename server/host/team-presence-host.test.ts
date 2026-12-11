@@ -30,18 +30,18 @@ function manualClock() {
 const session = (email: string, extra: Partial<SessionRecord> = {}): SessionRecord => ({ id: `s-${email}`, tokenHash: "x".repeat(64), label: "", scopes: ["client"], createdAt: 0, lastSeenAt: 0, expiresAt: Infinity,
   email, membershipAuthority: "team", teamRole: "member", ...extra });
 
-/** A team with a bot's shared chat, Ada's private chat with it, Ada's own MausBot, a group chat with it and one Ben may
+/** A team with a bot's shared chat, Ada's private chat with it, Ada's own FreeRaven, a group chat with it and one Ben may
  * not read. */
 function setup(team = true) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-presence-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-presence-"));
   dirs.push(dir);
   const people = team ? createTeamPeople(dir) : null;
   people?.seen(ADA, "member");
   people?.seen(BEN, "admin");
   const audiences: Record<string, Audience> = { shared: "team", "ada-private": "member:p_ada", "ada-own": "team", room: "room:g1", "room-own": "room:g2", hidden: "team" };
-  const bots: Record<string, { defaultBot?: { person?: string } }> = { scout: {}, mausbot: { defaultBot: { person: ADA } } };
-  const threadBots: Record<string, string> = { shared: "scout", "ada-private": "scout", "ada-own": "mausbot", hidden: "scout" };
-  const groups: Record<string, { memberIds: string[] }> = { room: { memberIds: ["scout"] }, "room-own": { memberIds: ["scout", "mausbot"] } };
+  const bots: Record<string, { defaultBot?: { person?: string } }> = { scout: {}, freeraven: { defaultBot: { person: ADA } } };
+  const threadBots: Record<string, string> = { shared: "scout", "ada-private": "scout", "ada-own": "freeraven", hidden: "scout" };
+  const groups: Record<string, { memberIds: string[] }> = { room: { memberIds: ["scout"] }, "room-own": { memberIds: ["scout", "freeraven"] } };
   const sent: Array<{ to: string; frame: Record<string, unknown> }> = [];
   const stream = (name: string, person?: SessionRecord): PresenceStream & { name: string } => ({
     name, person, send: (_kind, json) => { sent.push({ to: name, frame: JSON.parse(json) }); return true; },

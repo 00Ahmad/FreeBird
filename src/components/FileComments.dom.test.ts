@@ -90,7 +90,7 @@ describe("a comment being written", () => {
     await show();
     await startComment("Leave Friday");
     await write("Make it 8");
-    expect(JSON.parse(localStorage.getItem("omb-file-comment-drafts")!)).toEqual({ "t1\u0000/w/plan.md": expect.objectContaining({ note: "Make it 8", draft: expect.objectContaining({ quote: "Leave Friday" }) }) });
+    expect(JSON.parse(localStorage.getItem("fr-file-comment-drafts")!)).toEqual({ "t1\u0000/w/plan.md": expect.objectContaining({ note: "Make it 8", draft: expect.objectContaining({ quote: "Leave Friday" }) }) });
     await act(async () => root.unmount());
     root = createRoot(host);
     await show("/w/other.md");

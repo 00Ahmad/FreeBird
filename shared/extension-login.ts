@@ -1,10 +1,10 @@
 import type { EnvironmentDescriptor } from "../packages/phone-protocol/src/environment.ts";
 
-/** MausBot signs in through the desktop app here: start and collect need no session; the rest is under it. */
+/** FreeRaven signs in through the desktop app here: start and collect need no session; the rest is under it. */
 export const EXTENSION_LOGIN_PATH = "/api/auth/extension-login";
 export const EXTENSION_LOGIN_RENEW_PATH = `${EXTENSION_LOGIN_PATH}/renew`;
-/** The label of every session and code MausBot holds. */
-export const MAUSBOT_LABEL = "MausBot (Chrome)";
+/** The label of every session and code FreeRaven holds. */
+export const FREERAVEN_LABEL = "FreeRaven (Chrome)";
 
 export interface ExtensionLoginStart {
   /** base64url SHA-256 of the collect verifier, 43 characters (RFC 7636 S256). */
@@ -13,7 +13,7 @@ export interface ExtensionLoginStart {
   /** S256 challenge for grants the extension redeems with its own verifier (hosted workspace app grants). That verifier
    * never reaches this server. */
   grantChallenge: string;
-  /** The copy of MausBot asking: `mbx_` and 22 base64url characters. */
+  /** The copy of FreeRaven asking: `mbx_` and 22 base64url characters. */
   installation: string;
   /** 1-80 characters; control and bidi characters are removed. */
   deviceName: string;
@@ -22,7 +22,7 @@ export interface ExtensionLoginStart {
 
 export interface ExtensionLoginStarted {
   id: string;
-  /** `ABCD-EFGH`: shown in MausBot only. The person types it on the desktop card, so they allow the copy they are looking at. */
+  /** `ABCD-EFGH`: shown in FreeRaven only. The person types it on the desktop card, so they allow the copy they are looking at. */
   code: string;
   expiresAt: number;
   intervalMs: 1000;
@@ -57,7 +57,7 @@ export interface ExtensionLoginAllowed {
   failed: ExtensionGrantFailure[];
 }
 
-/** The part of a place's session record MausBot reads. */
+/** The part of a place's session record FreeRaven reads. */
 export interface ExtensionSession {
   id: string;
   label: string;
@@ -134,7 +134,7 @@ export interface ExtensionLoginRenew {
 
 /** Posted to Electron main over the desktop's private parent port when a copy asks to renew. */
 export interface ExtensionRenewMessage {
-  type: "openmausbot:extension-renew";
+  type: "freeraven:extension-renew";
   id: string;
   installation: string;
   places: string[];

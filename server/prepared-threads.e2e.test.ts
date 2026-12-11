@@ -34,7 +34,7 @@ posixOnly("a blank chat's conversation made ahead of its first message", () => {
     stderr = "";
     child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
       cwd: join(SERVER_DIR, ".."),
-      env: { ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}), ...(process.env.PATH ? { PATH: process.env.PATH } : {}), HOME: home, USERPROFILE: home, OMB_PORT: String(PORT), OMB_TEST_INTERNAL_CAPABILITY_KEY: CAPABILITY_KEY },
+      env: { ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}), ...(process.env.PATH ? { PATH: process.env.PATH } : {}), HOME: home, USERPROFILE: home, FR_PORT: String(PORT), FR_TEST_INTERNAL_CAPABILITY_KEY: CAPABILITY_KEY },
       stdio: ["ignore", "pipe", "pipe"],
     });
     child.stderr!.on("data", (c) => (stderr += c));
@@ -50,9 +50,9 @@ posixOnly("a blank chat's conversation made ahead of its first message", () => {
 
   beforeAll(async () => {
     chmodSync(FAKE_CLAUDE, 0o755);
-    home = mkdtempSync(join(tmpdir(), "omb-prepared-"));
-    mkdirSync(join(home, ".openmausbot"), { recursive: true });
-    writeFileSync(join(home, ".openmausbot", "config.json"), JSON.stringify({
+    home = mkdtempSync(join(tmpdir(), "fr-prepared-"));
+    mkdirSync(join(home, ".freeraven"), { recursive: true });
+    writeFileSync(join(home, ".freeraven", "config.json"), JSON.stringify({
       instances: { claude: { driver: "claudeAgent", config: { cli: FAKE_CLAUDE, permissionMode: "bypassPermissions" } } },
     }));
     await start();
@@ -109,7 +109,7 @@ posixOnly("a blank chat's conversation made ahead of its first message", () => {
     const bot = (await api("POST", "/api/bots")).body.bot;
     const ahead = (await api("POST", `/api/bots/${bot.id}/tasks`, { sendId: randomUUID(), select: false, prepare: true })).body.prepared;
     const minted = await fetch(`${BASE}/api/testing/internal-capability`, {
-      method: "POST", headers: { "content-type": "application/json", "x-openmausbot-test-capability": CAPABILITY_KEY },
+      method: "POST", headers: { "content-type": "application/json", "x-freeraven-test-capability": CAPABILITY_KEY },
       body: JSON.stringify({ botId: bot.id, threadId: bot.threadId, kind: "agents" }),
     });
     expect(minted.status).toBe(201);

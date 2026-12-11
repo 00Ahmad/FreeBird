@@ -16,7 +16,7 @@ function world({ here = ["Scout"], cloud = null, garage = ["Ledger"], settled = 
   const place = (key, name, kind, bots) => ({ key, name, kind, read: async () => { w.reads++; return w[bots] ? summary(...w[bots]) : null; }, bring: async () => { w.brought.push(key); } });
   w.two = createTwoPlaces({
     local: async () => summary(...w.here),
-    places: () => [...(w.cloud ? [place("cloud:https://omb-u-1.fly.dev", "My Cloud", "cloud", "cloud")] : []), place("server:https://garage.example.test", "Garage server", "server", "garage")],
+    places: () => [...(w.cloud ? [place("cloud:https://fr-u-1.fly.dev", "My Cloud", "cloud", "cloud")] : []), place("server:https://garage.example.test", "Garage server", "server", "garage")],
     settled: () => w.settled, dismissed: w.dismissed, onChange: () => { w.changes++; }, now: () => w.at,
   });
   return w;
@@ -61,8 +61,8 @@ test("no suggestion when only one place has bots, while a move is under way, or 
 test("Not now is remembered for that place, after the app opens again too; another place may still be suggested", async () => {
   const w = world({ cloud: ["Chief"] });
   await w.two.refresh();
-  assert.equal(w.two.state().suggest?.key, "cloud:https://omb-u-1.fly.dev");
-  assert.deepEqual(w.two.dismiss("cloud:https://omb-u-1.fly.dev"), { suggest: { key: "server:https://garage.example.test", name: "Garage server", kind: "server" } });
+  assert.equal(w.two.state().suggest?.key, "cloud:https://fr-u-1.fly.dev");
+  assert.deepEqual(w.two.dismiss("cloud:https://fr-u-1.fly.dev"), { suggest: { key: "server:https://garage.example.test", name: "Garage server", kind: "server" } });
   w.two.dismiss("server:https://garage.example.test");
   assert.deepEqual(w.two.state(), { suggest: null });
   const reopened = createTwoPlaces({ local: async () => summary("Scout"), settled: () => true, dismissed: w.dismissed, now: () => w.at,
@@ -79,7 +79,7 @@ test("the one tap starts the move to the place suggested, and only to it", async
   assert.deepEqual(both.brought, []);
   const w = world();
   await w.two.refresh();
-  await assert.rejects(w.two.accept("cloud:https://omb-u-1.fly.dev"), /can't be brought together there/u);
+  await assert.rejects(w.two.accept("cloud:https://fr-u-1.fly.dev"), /can't be brought together there/u);
   assert.deepEqual(await w.two.accept("server:https://garage.example.test"), { suggest: null });
   assert.deepEqual(w.brought, ["server:https://garage.example.test"]);
 });
@@ -103,7 +103,7 @@ test("My Cloud is read for the card only right after the Admin said just now tha
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, guard: (_channel, handler) => handler,
     localRequest: async () => Response.json(summary("Scout")),
     fetch: async (url) => { asked.push(new URL(url).origin); return Response.json(summary("Chief")); },
-    environments: () => [], cloud: () => ({ origin: "https://omb-u-1.fly.dev", asleep: false }),
+    environments: () => [], cloud: () => ({ origin: "https://fr-u-1.fly.dev", asleep: false }),
     oneHome: { journal: () => null, keep: { state: () => ({ shown: true, on: true, moved: false }), set: async () => {} } },
     ownHome: { owns: () => false, offers: () => false, start: async () => {}, active: () => false, away: () => false, refresh: () => {} },
     dismissed: memory(), awakeNow: async () => fresh, tell: () => {},
@@ -113,7 +113,7 @@ test("My Cloud is read for the card only right after the Admin said just now tha
     assert.deepEqual(asked, [], "the cached awake is not enough: nothing is asked");
     fresh = true;
     await main.refresh({ force: true });
-    assert.deepEqual([...new Set(asked)], ["https://omb-u-1.fly.dev"]);
+    assert.deepEqual([...new Set(asked)], ["https://fr-u-1.fly.dev"]);
   } finally { main.close(); }
 });
 
@@ -123,13 +123,13 @@ test("main's places: My Cloud only while the person keeps this computer's bots h
   const environments = [
     { id: "garage", kind: "remote", name: "Garage server", origin: "https://garage.example.test" },
     { id: "family", kind: "remote", name: "Family server", origin: "https://family.example.test" },
-    { id: "acme", kind: "remote", name: "Acme", origin: "https://omb-t-acme.fly.dev", team: { id: "t-acme", role: "owner" } },
+    { id: "acme", kind: "remote", name: "Acme", origin: "https://fr-t-acme.fly.dev", team: { id: "t-acme", role: "owner" } },
   ];
   const main = installTwoPlacesMain({
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, guard: (_channel, handler) => handler,
     localRequest: async () => Response.json(summary("Scout")),
     fetch: async (url) => { asked.push(new URL(url).origin); return Response.json(summary("Chief")); },
-    environments: () => environments, cloud: () => ({ origin: "https://omb-u-1.fly.dev", asleep: false }),
+    environments: () => environments, cloud: () => ({ origin: "https://fr-u-1.fly.dev", asleep: false }),
     oneHome: { journal: () => journal, keep: { state: () => keep, set: async (on) => { keep = { ...keep, on }; } } },
     ownHome: { owns: (place) => offered.has(place.id), offers: (place) => offered.has(place.id), start: async (id) => { active = true; asked.push(`start:${id}`); }, active: () => active,
       away: () => false, refresh: () => {} },
@@ -141,13 +141,13 @@ test("main's places: My Cloud only while the person keeps this computer's bots h
     assert.equal(main.state().suggest?.key, "server:https://garage.example.test", "with this computer and My Cloud together, their bots already work together: My Cloud is not suggested");
     together = false;
     await main.refresh({ force: true });
-    assert.deepEqual(await handlers.get("two-places:state")({}), { suggest: { key: "cloud:https://omb-u-1.fly.dev", name: "My Cloud", kind: "cloud" } });
-    assert.deepEqual([...new Set(asked)].sort(), ["https://garage.example.test", "https://omb-u-1.fly.dev"], "never the team's Cloud or a server others use");
-    await handlers.get("two-places:accept")({}, "cloud:https://omb-u-1.fly.dev");
+    assert.deepEqual(await handlers.get("two-places:state")({}), { suggest: { key: "cloud:https://fr-u-1.fly.dev", name: "My Cloud", kind: "cloud" } });
+    assert.deepEqual([...new Set(asked)].sort(), ["https://garage.example.test", "https://fr-u-1.fly.dev"], "never the team's Cloud or a server others use");
+    await handlers.get("two-places:accept")({}, "cloud:https://fr-u-1.fly.dev");
     assert.equal(keep.on, false, "the one tap lets this computer's bots move to My Cloud, as anyone's first move");
     await main.refresh({ force: true });
     assert.equal(main.state().suggest?.key, "server:https://garage.example.test");
-    journal = { v: 1, phase: "copy", cloud: { origin: "https://omb-u-1.fly.dev", account: "acct" } };
+    journal = { v: 1, phase: "copy", cloud: { origin: "https://fr-u-1.fly.dev", account: "acct" } };
     assert.deepEqual(main.state(), { suggest: null }, "nothing while a move is under way");
     journal = null;
     offered = new Set();
@@ -163,7 +163,7 @@ test("each place of the person's own hears which bots their other places have, n
   const two = createTwoPlaces({
     local: async () => (mine === null ? null : summary(...mine)),
     here: { name: async () => "Work laptop", tell: async (payload) => { told.here.push(payload); } },
-    places: () => [place("cloud:https://omb-u-1.fly.dev", "My Cloud", "cloud", () => ["Chief"], "cloud"), place("server:https://garage.example.test", "Garage server", "server", () => ledger, "garage")],
+    places: () => [place("cloud:https://fr-u-1.fly.dev", "My Cloud", "cloud", () => ["Chief"], "cloud"), place("server:https://garage.example.test", "Garage server", "server", () => ledger, "garage")],
     settled: () => true, quiet: () => moving, dismissed: memory(), now: () => 7_000,
   });
   await two.refresh();
@@ -207,7 +207,7 @@ function laptop({ lastRead = memory(), cloud, local = async () => summary("Scout
   const two = createTwoPlaces({
     local, lastRead, now: () => clock.at, settled: () => true, dismissed: memory(),
     here: { name: async () => "Work laptop", tell: async (payload) => { told.here.push(payload); } },
-    places: () => [{ key: "cloud:https://omb-u-1.fly.dev", name: "My Cloud", kind: "cloud", read: cloud,
+    places: () => [{ key: "cloud:https://fr-u-1.fly.dev", name: "My Cloud", kind: "cloud", read: cloud,
       ...(cloudTell ? { tell: async (payload) => { told.cloud.push(payload); } } : {}) }],
   });
   return { two, told, clock, lastRead };
@@ -271,7 +271,7 @@ test("a place on an older version that takes a team but not when keeps hearing t
     local: async () => summary("Scout"), settled: () => true, dismissed: memory(), now: () => clock.at,
     here: { name: async () => "Work laptop", tell: async () => {} },
     places: () => [
-      { key: "cloud:https://omb-u-1.fly.dev", name: "My Cloud", kind: "cloud", read: async () => summary("Ziggy"), tell: async (payload) => {
+      { key: "cloud:https://fr-u-1.fly.dev", name: "My Cloud", kind: "cloud", read: async () => summary("Ziggy"), tell: async (payload) => {
         told.push(payload);
         if (payload.places.some((place) => "seen" in place || !place.bots.length)) throw Object.assign(new Error("refused"), { status: 400 });
       } },
@@ -298,7 +298,7 @@ test("main: a sleeping Cloud is never asked or told anything, and this computer 
     ipcMain: { handle: () => {} }, guard: (_channel, handler) => handler,
     localRequest: async (route, init) => { if (init?.method === "PUT") { told.push(JSON.parse(init.body)); return Response.json({ ok: true }); } return route.startsWith("/.well-known") ? Response.json({ label: "Work laptop" }) : Response.json(summary("Scout")); },
     fetch: async (url, init) => { asked.push(`${init?.method ?? "GET"} ${new URL(url).pathname}`); return init?.method === "PUT" ? Response.json({ ok: true }) : Response.json(summary("Ziggy")); },
-    environments: () => [], cloud: () => ({ origin: "https://omb-u-1.fly.dev", asleep }),
+    environments: () => [], cloud: () => ({ origin: "https://fr-u-1.fly.dev", asleep }),
     oneHome: { journal: () => null, keep: { state: () => ({ shown: true, on: true, moved: false }), set: async () => {} } },
     ownHome: { owns: () => false, offers: () => false, start: async () => {}, active: () => false, away: () => false, refresh: () => {} },
     dismissed: memory(), lastRead, tell: () => {},
@@ -318,7 +318,7 @@ test("main: a sleeping Cloud is never asked or told anything, and this computer 
   const notAnswering = installTwoPlacesMain({
     ipcMain: { handle: () => {} }, guard: (_channel, handler) => handler,
     localRequest: async () => new Response("down", { status: 503 }), fetch: async () => Response.json(summary("Ziggy")),
-    environments: () => [], cloud: () => ({ origin: "https://omb-u-1.fly.dev", asleep: false }),
+    environments: () => [], cloud: () => ({ origin: "https://fr-u-1.fly.dev", asleep: false }),
     oneHome: { journal: () => null, keep: { state: () => ({ shown: true, on: true, moved: false }), set: async () => {} } },
     ownHome: { owns: () => false, offers: () => false, start: async () => {}, active: () => false, away: () => false, refresh: () => {} },
     dismissed: memory(), lastRead, tell: () => {},
@@ -360,12 +360,12 @@ test("a place no longer listed (signed out, its owner check lapsed) is told as l
 
 test("what was last read is read back strictly", () => {
   assert.deepEqual(parseLastRead({ v: 2, accounts: { "acct-a": {
-    "cloud:https://omb-u-1.fly.dev": { name: "My Cloud", kind: "cloud", bots: ["Ziggy", 3, ""], at: 5 },
+    "cloud:https://fr-u-1.fly.dev": { name: "My Cloud", kind: "cloud", bots: ["Ziggy", 3, ""], at: 5 },
     "team:acme": { name: "Acme", kind: "team", bots: ["Sales"], at: 5 },
     "server:https://garage.example.test": { name: "Garage", kind: "server", bots: ["Ledger"], at: -1 },
     "nonsense": { name: "x", kind: "cloud", bots: [], at: 1 },
     "server:https://family.example.test": { name: "", kind: "server", bots: [], at: 1 },
-  }, "bad id": {} } }), { "acct-a": { "cloud:https://omb-u-1.fly.dev": { name: "My Cloud", kind: "cloud", bots: ["Ziggy"], at: 5 } } });
+  }, "bad id": {} } }), { "acct-a": { "cloud:https://fr-u-1.fly.dev": { name: "My Cloud", kind: "cloud", bots: ["Ziggy"], at: 5 } } });
   for (const junk of [null, "x", { v: 1, places: {} }, { v: 2, accounts: [] }]) assert.deepEqual(parseLastRead(junk), {});
 });
 
@@ -427,7 +427,7 @@ test("main: a Cloud that fell asleep after it was listed is not told", async () 
     ipcMain: { handle: () => {} }, guard: (_channel, handler) => handler,
     localRequest: async (route, init) => (init?.method === "PUT" ? Response.json({ ok: true }) : route.startsWith("/.well-known") ? Response.json({ label: "Work laptop" }) : Response.json(summary("Scout"))),
     fetch: async (url, init) => { asked.push(`${init?.method ?? "GET"} ${new URL(url).pathname}`); asleep = true; return Response.json(summary("Ziggy")); },
-    environments: () => [], cloud: () => ({ origin: "https://omb-u-1.fly.dev", asleep }),
+    environments: () => [], cloud: () => ({ origin: "https://fr-u-1.fly.dev", asleep }),
     oneHome: { journal: () => null, keep: { state: () => ({ shown: true, on: false, moved: false }), set: async () => {} } },
     ownHome: { owns: () => false, offers: () => false, start: async () => {}, active: () => false, away: () => false, refresh: () => {} },
     dismissed: memory(), tell: () => {},

@@ -17,7 +17,7 @@ const OLD = now - 30 * 86_400_000;
 
 beforeEach(() => {
   rmSync(DATA_DIR, { recursive: true, force: true });
-  root = mkdtempSync(join(tmpdir(), "omb-retention-wake-"));
+  root = mkdtempSync(join(tmpdir(), "fr-retention-wake-"));
   // The daily background interval is irrelevant to one startup pass; immediate callbacks and filesystem IO stay real.
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
 });

@@ -41,7 +41,7 @@ export function placeReach({ origin = null, status = null, onTailnet, otherTailn
       return tailnet && onTailnet === false ? "tailscale-off" : "not-answering";
     case "certificate":
       return "certificate";
-    case "notMausBot":
+    case "notFreeRaven":
       return "something-else";
     default:
       return "unreachable";

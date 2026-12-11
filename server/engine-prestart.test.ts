@@ -43,8 +43,8 @@ const firstTurn = (extra: Partial<SendTurnInput> = {}): SendTurnInput => ({
   threadId: FIRST, botId: "bot", text: "the first message", model: "claude-sonnet-5", approvalMode: "full", cwd: `/work/bot/${FIRST}`,
   resumeCursor: "session-1", systemStable: "You are Testy.", systemVolatile: "Busy: no", system: "You are Testy.\n\nBusy: no",
   integrations: {
-    agents: { command: "node", args: ["agents.js"], env: { OMB_THREAD_ID: FIRST, OMB_COMMS_TOKEN: "a".repeat(48) } },
-    data: { command: "node", args: ["proxy.js", "data"], env: { OMB_MCP_TOKEN_DATA: "d".repeat(48) } },
+    agents: { command: "node", args: ["agents.js"], env: { FR_THREAD_ID: FIRST, FR_COMMS_TOKEN: "a".repeat(48) } },
+    data: { command: "node", args: ["proxy.js", "data"], env: { FR_MCP_TOKEN_DATA: "d".repeat(48) } },
   },
   ...extra,
 });
@@ -64,8 +64,8 @@ describe("starting a new conversation's engine from the bot's last launch", () =
     expect(launch.resumeCursor).toBeUndefined();
     const bearers = credentials.get(NEXT)!;
     expect(bearers.get("bot agents")!.grants).toBe(grantsOf(NEXT, "agents", "full"));
-    expect(launch.integrations!.agents!.env).toEqual({ OMB_THREAD_ID: NEXT, OMB_COMMS_TOKEN: bearers.get("bot agents")!.token });
-    expect(launch.integrations!.data!.env).toEqual({ OMB_MCP_TOKEN_DATA: bearers.get("bot data")!.token });
+    expect(launch.integrations!.agents!.env).toEqual({ FR_THREAD_ID: NEXT, FR_COMMS_TOKEN: bearers.get("bot agents")!.token });
+    expect(launch.integrations!.data!.env).toEqual({ FR_MCP_TOKEN_DATA: bearers.get("bot data")!.token });
     expect(new Set([bearers.get("bot agents")!.token, bearers.get("bot data")!.token, "a".repeat(48), "d".repeat(48)]).size).toBe(4);
     expect(JSON.stringify(launch)).not.toContain(FIRST);
     expect(credentials.get(FIRST)!.get("bot agents")!.token).toBe("a".repeat(48));
@@ -76,7 +76,7 @@ describe("starting a new conversation's engine from the bot's last launch", () =
     credentials.set(NEXT, new Map([["bot agents", { grants: grantsOf(NEXT, "agents", "full"), token: "n".repeat(48) }]]));
     prestart.note("claude", firstTurn(), true);
     prestart.threadMade("bot", NEXT);
-    expect(started[0]!.integrations!.agents!.env.OMB_COMMS_TOKEN).toBe("n".repeat(48));
+    expect(started[0]!.integrations!.agents!.env.FR_COMMS_TOKEN).toBe("n".repeat(48));
   });
 
   it.each([
@@ -282,7 +282,7 @@ describe("starting the engine of a conversation a person opens or types in", () 
     const launch = setup.started[0]!;
     expect(launch).toMatchObject({ threadId: NEXT, resumeCursor: "session-2", cwd: `/work/bot/${NEXT}` });
     expect(JSON.stringify(launch)).not.toContain(FIRST);
-    expect(launch.integrations!.agents!.env.OMB_COMMS_TOKEN).toBe(setup.credentials.get(NEXT)!.get("bot agents")!.token);
+    expect(launch.integrations!.agents!.env.FR_COMMS_TOKEN).toBe(setup.credentials.get(NEXT)!.get("bot agents")!.token);
   });
 
   it("resumes nothing when the conversation has no session on that engine", () => {
@@ -471,7 +471,7 @@ describe("what is never started ahead", () => {
 
 describe("a bot's last launch, kept across a restart", () => {
   let dir = "";
-  beforeEach(() => { vi.useFakeTimers(); dir = mkdtempSync(join(tmpdir(), "omb-launches-")); });
+  beforeEach(() => { vi.useFakeTimers(); dir = mkdtempSync(join(tmpdir(), "fr-launches-")); });
   afterEach(() => { vi.useRealTimers(); rmSync(dir, { recursive: true, force: true }); });
 
   it("starts the first conversation after a restart from the launch kept before it, with new bearers and none written", () => {
@@ -488,7 +488,7 @@ describe("a bot's last launch, kept across a restart", () => {
     after.prestart.threadMade("bot", NEXT);
     expect(after.started).toHaveLength(1);
     const bearers = after.credentials.get(NEXT)!;
-    expect(after.started[0]!.integrations!.agents!.env).toEqual({ OMB_THREAD_ID: NEXT, OMB_COMMS_TOKEN: bearers.get("bot agents")!.token });
+    expect(after.started[0]!.integrations!.agents!.env).toEqual({ FR_THREAD_ID: NEXT, FR_COMMS_TOKEN: bearers.get("bot agents")!.token });
     expect(bearers.get("bot agents")!.token).toMatch(/^[a-f0-9]{48}$/);
     expect(bearers.get("bot agents")!.grants).toBe(grantsOf(NEXT, "agents", "full"));
   });
@@ -508,8 +508,8 @@ describe("a bot's last launch, kept across a restart", () => {
   it("keeps a launch with connected apps and this computer, whose bearers are placeholders, but not one whose own server holds a key", () => {
     const connectors = "c".repeat(48), control = "e".repeat(48);
     const input = { integrations: {
-      composio: { command: "node", args: ["connector-proxy.js"], env: { OMB_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: `Bearer ${connectors}` }), OMB_CONNECTOR_TOKEN: connectors, OMB_THREAD_ID: FIRST } },
-      localComputer: { command: "node", args: ["local-computer-proxy.js"], env: { OMB_CONTROL_TOKEN: control, OMB_CONTROL_URL: "http://127.0.0.1:1/api/internal/computer-control?botId=bot" }, scope: "local-computer" },
+      composio: { command: "node", args: ["connector-proxy.js"], env: { FR_CONNECTOR_UPSTREAM_HEADERS: JSON.stringify({ authorization: `Bearer ${connectors}` }), FR_CONNECTOR_TOKEN: connectors, FR_THREAD_ID: FIRST } },
+      localComputer: { command: "node", args: ["local-computer-proxy.js"], env: { FR_CONTROL_TOKEN: control, FR_CONTROL_URL: "http://127.0.0.1:1/api/internal/computer-control?botId=bot" }, scope: "local-computer" },
     } };
     const launch = { instanceId: "claude", threadId: FIRST, shape: "s", input: JSON.stringify(input),
       bearers: [{ slot: "bot connectors", grants: "{}", token: connectors }, { slot: "bot computer", grants: "{}", token: control }] };
@@ -517,17 +517,17 @@ describe("a bot's last launch, kept across a restart", () => {
     expect(kept).not.toBeNull();
     expect(kept!.input).not.toContain(connectors);
     expect(kept!.input).not.toContain(control);
-    expect(kept!.input).toMatch(/Bearer omb-bearer-[a-f0-9]{16}-0/);
+    expect(kept!.input).toMatch(/Bearer fr-bearer-[a-f0-9]{16}-0/);
     const custom = { ...launch, input: JSON.stringify({ integrations: { ...input.integrations, custom: { mine: { command: "x", args: [], env: { MINE_API_KEY: "live-123456789" } } } } }) };
     expect(redactLaunch(custom)).toBeNull();
   });
 
   it("drops a kept launch of the bot's own MCP servers that an earlier build wrote, and writes the file again without it", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-launches-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-launches-"));
     try {
       const file = join(dir, "engine-launches.json");
-      const placeholder = "omb-bearer-0123456789abcdef-0";
-      const plain = { instanceId: "claude", threadId: FIRST, shape: "s", input: JSON.stringify({ integrations: { agents: { env: { OMB_COMMS_TOKEN: placeholder } } } }), bearers: [{ slot: "bot agents", grants: "{}", token: placeholder }] };
+      const placeholder = "fr-bearer-0123456789abcdef-0";
+      const plain = { instanceId: "claude", threadId: FIRST, shape: "s", input: JSON.stringify({ integrations: { agents: { env: { FR_COMMS_TOKEN: placeholder } } } }), bearers: [{ slot: "bot agents", grants: "{}", token: placeholder }] };
       const keyed = { ...plain, threadId: NEXT, input: JSON.stringify({ integrations: { custom: { mine: { command: "npx", args: [], env: { NOTION_KEY: "ntn_secret_value_123" } } } } }) };
       writeFileSync(file, JSON.stringify({ plain, keyed }));
       const loaded = savedLaunches(file).load();
@@ -542,17 +542,17 @@ describe("a bot's last launch, kept across a restart", () => {
     ["a database URL with its password", { DATABASE_URL: "postgresql://admin:pass-word-1.example.com:5432/app" }],
     ["nothing secret at all", { LOG_LEVEL: "info" }],
   ])("keeps no launch that mounts the bot's own MCP server holding %s", (_what, env) => {
-    const launch = { instanceId: "claude", threadId: FIRST, shape: "s", input: JSON.stringify({ integrations: { agents: { env: { OMB_COMMS_TOKEN: "a".repeat(48) } }, custom: { mine: { command: "npx", args: ["-y", "mine"], env } } } }), bearers: [{ slot: "bot agents", grants: "{}", token: "a".repeat(48) }] };
+    const launch = { instanceId: "claude", threadId: FIRST, shape: "s", input: JSON.stringify({ integrations: { agents: { env: { FR_COMMS_TOKEN: "a".repeat(48) } }, custom: { mine: { command: "npx", args: ["-y", "mine"], env } } } }), bearers: [{ slot: "bot agents", grants: "{}", token: "a".repeat(48) }] };
     expect(redactLaunch(launch)).toBeNull();
   });
 
   it.each([
-    ["a bearer it does not know as one", { OMB_OTHER: "f".repeat(48) }],
+    ["a bearer it does not know as one", { FR_OTHER: "f".repeat(48) }],
     ["a credential by its name", { GITHUB_TOKEN: "ghp_abc" }],
     ["a provider key", { OPENAI: "sk-abcdefghijklmnopqrstu" }],
   ])("keeps no launch that would still hold %s", (_what, env) => {
-    const launch = { instanceId: "claude", threadId: FIRST, shape: "s", input: JSON.stringify({ integrations: { agents: { env: { OMB_COMMS_TOKEN: "a".repeat(48), ...env } } } }), bearers: [{ slot: "bot agents", grants: "{}", token: "a".repeat(48) }] };
+    const launch = { instanceId: "claude", threadId: FIRST, shape: "s", input: JSON.stringify({ integrations: { agents: { env: { FR_COMMS_TOKEN: "a".repeat(48), ...env } } } }), bearers: [{ slot: "bot agents", grants: "{}", token: "a".repeat(48) }] };
     expect(redactLaunch(launch)).toBeNull();
-    expect(redactLaunch({ ...launch, input: JSON.stringify({ integrations: { agents: { env: { OMB_COMMS_TOKEN: "a".repeat(48), OMB_SKILL_AUTHORING_ENABLED: "1", OMB_HOOK_TOKEN_FILE: "/tmp/x" } } } }) })).not.toBeNull();
+    expect(redactLaunch({ ...launch, input: JSON.stringify({ integrations: { agents: { env: { FR_COMMS_TOKEN: "a".repeat(48), FR_SKILL_AUTHORING_ENABLED: "1", FR_HOOK_TOKEN_FILE: "/tmp/x" } } } }) })).not.toBeNull();
   });
 });

@@ -3,7 +3,7 @@ import { setEmailGateDone, track } from "@/lib/analytics";
 import { offTheGrid, settleAnalyticsChoice, usageDataForcedBy, usageDataOn } from "@/lib/usage-data";
 import { saveUsageData } from "@/lib/privacy-switches";
 import { firstReplyPending } from "@/lib/corner-popup";
-import { chiefFor, createChiefPatch, meetsMausBot, myDefaultBot, stageIntro, useViewerEmail } from "@/lib/default-bot";
+import { chiefFor, createChiefPatch, meetsFreeRaven, myDefaultBot, stageIntro, useViewerEmail } from "@/lib/default-bot";
 import { skipWhatsNew } from "@/lib/notices";
 import { firstRunPatch, markWelcomeFinished, showWelcome } from "@/lib/onboarding";
 import type { ConfigStatus } from "@/state/config-status";
@@ -44,7 +44,7 @@ function trapTab(event: ReactKeyboardEvent<HTMLElement>, root: HTMLElement | nul
   }
 }
 
-/** The first run lands in the chat with MausBot, the person's Chief of Staff, whose greeting arrives there. Only a
+/** The first run lands in the chat with FreeRaven, the person's Chief of Staff, whose greeting arrives there. Only a
  * computer with no AI working yet first shows one screen to connect one (FirstAiScreen). A hosted place's admin goes
  * straight to the chat: their organization provides the AI. `onDone` gets the bot to open. */
 export function WelcomeFlow({ onDone, embedded = false, hosted = false }: {
@@ -84,13 +84,13 @@ export function WelcomeFlow({ onDone, embedded = false, hosted = false }: {
     track("onboarding_completed", { reason, at: screen === "connect" ? "meet" : "chat", replay: false });
     setEmailGateDone("submitted");
     if (!embedded) markWelcomeFinished();
-    const maus = myDefaultBot(state.bots, viewer);
-    const meets = !hosted && meetsMausBot(state.bots, maus);
-    if (maus && meets) {
-      dispatch({ type: "updateBot", botId: maus.id, patch: createChiefPatch(maus, chiefFor(state.bots, maus)) });
-      stageIntro(maus.id);
+    const raven = myDefaultBot(state.bots, viewer);
+    const meets = !hosted && meetsFreeRaven(state.bots, raven);
+    if (raven && meets) {
+      dispatch({ type: "updateBot", botId: raven.id, patch: createChiefPatch(raven, chiefFor(state.bots, raven)) });
+      stageIntro(raven.id);
     }
-    onDone(maus && meets ? maus.id : null);
+    onDone(raven && meets ? raven.id : null);
     // Someone new (no welcome finished before, no reply yet) has no What's new to catch up on.
     const newcomer = !state.config?.onboarding?.completedAt && state.firstReply !== false;
     const patch = firstRunPatch(state.config?.onboarding, new Date(), newcomer ? skipWhatsNew() : []);

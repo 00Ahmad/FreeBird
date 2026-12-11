@@ -61,9 +61,9 @@ const signedInAs = (email: string) => {
 const ready = () => new Promise((resolve) => setTimeout(resolve, 5));
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "omb-own-sign-ins-"));
+  root = mkdtempSync(join(tmpdir(), "fr-own-sign-ins-"));
   home = join(root, "home");
-  dataDir = join(home, ".openmausbot");
+  dataDir = join(home, ".freeraven");
   mkdirSync(home, { recursive: true });
   lines.length = 0;
 });

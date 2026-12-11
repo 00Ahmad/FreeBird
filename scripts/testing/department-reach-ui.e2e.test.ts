@@ -1,7 +1,7 @@
 // How departments reach each other, in the real app in headless Chrome on a fresh Team Cloud: it starts with Only through
 // Chiefs, the Team map links the departments through their Chiefs, the Coordination dialog is one choice saved at once,
 // a specialist's overview names the Chief it goes through, and a floor from the team's admin portal shows in the dialog.
-// Run with OMB_UI_E2E=1; OMB_DEPARTMENT_REACH_SHOTS=DIR keeps the screenshots.
+// Run with FR_UI_E2E=1; FR_DEPARTMENT_REACH_SHOTS=DIR keeps the screenshots.
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -16,13 +16,13 @@ import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { TOUR_STEPS } from "../../src/lib/guided-tour.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "./cloud-send-fixture.ts";
-import { agentBrowser, ENABLE_ADVANCED_UI, ensureUiBrowser, sessionEnv } from "./control-omb-ui.ts";
+import { agentBrowser, ENABLE_ADVANCED_UI, ensureUiBrowser, sessionEnv } from "./control-fr-ui.ts";
 import { mountPreview, REPO_ROOT } from "./preview-fixture.ts";
 
-const enabled = process.env.OMB_UI_E2E === "1";
-if (!enabled) console.info("skipping the department reach UI e2e: set OMB_UI_E2E=1");
+const enabled = process.env.FR_UI_E2E === "1";
+if (!enabled) console.info("skipping the department reach UI e2e: set FR_UI_E2E=1");
 
-const SHOTS = process.env.OMB_DEPARTMENT_REACH_SHOTS || join(REPO_ROOT, ".omb-scratch", "department-reach");
+const SHOTS = process.env.FR_DEPARTMENT_REACH_SHOTS || join(REPO_ROOT, ".fr-scratch", "department-reach");
 const OLIVE = { email: "olive.hartmann@acme.test", role: "owner" as const };
 const DISMISS = `(() => { [...document.querySelectorAll('[role="dialog"] button, dialog button')].find((button) => button.textContent.trim() === "Not now")?.click(); return true; })()`;
 const DIALOG = `document.querySelector('[role="dialog"][aria-labelledby="inter-dept-title"]')`;
@@ -45,7 +45,7 @@ async function openApp(token: string, session = "r0") {
   // agent-browser 0.37 refuses a socket path over 103 bytes, and it lives under this home.
   const home = join(fx.root, `b-${session}`);
   mkdirSync(join(home, "tmp"), { recursive: true });
-  const socketDir = process.env.AGENT_BROWSER_SOCKET_DIR || (process.platform === "win32" ? undefined : `/tmp/omb-reach-${process.pid}-${session}`);
+  const socketDir = process.env.AGENT_BROWSER_SOCKET_DIR || (process.platform === "win32" ? undefined : `/tmp/fr-reach-${process.pid}-${session}`);
   if (socketDir) mkdirSync(socketDir, { recursive: true });
   const env = { ...sessionEnv({ home, session, chrome: tools.chrome }), ...(socketDir ? { AGENT_BROWSER_SOCKET_DIR: socketDir } : {}) };
   const browser = (...args: string[]) => agentBrowser(tools.binary, env, args, 120_000);

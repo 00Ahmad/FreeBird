@@ -1,7 +1,7 @@
 // agent_browser_script on the pinned agent-browser and its Chrome: a form filled, submitted and read in one call
 // through the router, against the same steps as single calls; the page view a script answers with; and a person
-// taking the browser mid-script. Runs when agent-browser resolves (tools directory, OMB_AGENT_BROWSER_PATH or PATH) or
-// OMB_UI_E2E=1 asks for the download; otherwise skipped.
+// taking the browser mid-script. Runs when agent-browser resolves (tools directory, FR_AGENT_BROWSER_PATH or PATH) or
+// FR_UI_E2E=1 asks for the download; otherwise skipped.
 import { randomBytes } from "node:crypto";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,12 +18,12 @@ import { RuntimeRouter, type ChromeEngine } from "../../server/browser/engines.t
 import { SCRIPT_TOOL } from "../../server/browser/script-tool.ts";
 import { formScript, pagingScript, scriptFixtures, SINGLE_CALLS } from "../../server/browser/testing/script-pages.ts";
 import { removeTempDir } from "../../server/testing/cleanup.ts";
-import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-omb-ui.ts";
+import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-fr-ui.ts";
 
-const forced = process.env.OMB_UI_E2E === "1";
+const forced = process.env.FR_UI_E2E === "1";
 const enabled = forced || Boolean(resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env }));
 if (!enabled) {
-  console.log(`skipping browser script e2e: no agent-browser binary resolves (looked in ${UI_TOOLS_DIR}, OMB_AGENT_BROWSER_PATH and PATH); set OMB_UI_E2E=1 to install the pinned release`);
+  console.log(`skipping browser script e2e: no agent-browser binary resolves (looked in ${UI_TOOLS_DIR}, FR_AGENT_BROWSER_PATH and PATH); set FR_UI_E2E=1 to install the pinned release`);
 }
 const run = enabled ? it : it.skip;
 const posix = process.platform !== "win32";
@@ -38,16 +38,16 @@ describe("a browser script on agent-browser and its Chrome", () => {
   let runtime: BrowserRuntime;
   let router: RuntimeRouter;
   let gate: EgressGate | undefined;
-  const session = `omb-script-${randomBytes(3).toString("hex")}`;
+  const session = `fr-script-${randomBytes(3).toString("hex")}`;
 
   beforeAll(async () => {
     if (!enabled) return;
     const browser = await ensureUiBrowser(process.env, () => {}, UI_TOOLS_DIR);
     fx = await FixtureServer.start();
     scriptFixtures(fx);
-    home = mkdtempSync(join(tmpdir(), "omb-script-e2e-"));
+    home = mkdtempSync(join(tmpdir(), "fr-script-e2e-"));
     // Unix socket paths must stay short (macOS temp paths are long).
-    sockets = mkdtempSync(join(posix ? "/tmp" : tmpdir(), "omb-sc-"));
+    sockets = mkdtempSync(join(posix ? "/tmp" : tmpdir(), "fr-sc-"));
     mkdirSync(join(home, "tmp"), { recursive: true });
     // Desktop rules: the fixture pages are a local dev server.
     gate = await openGate({ decide: (destination, addresses) => refusalFor(destination, addresses, {
@@ -177,7 +177,7 @@ describe("a browser script on agent-browser and its Chrome", () => {
   run("answers a script that returned what it was for on a large page with only the top of that page, without the runtime's banner", async () => {
     const opened = textOf(await call("agent_browser_open", { url: fx.url("/big") }));
     // The page is larger than one answer, so the runtime cut its tree.
-    expect(opened).toContain("TRUNCATED by OpenMausBot");
+    expect(opened).toContain("TRUNCATED by FreeRaven");
     const answer = textOf(await call(SCRIPT_TOOL, { script: `await page.scroll({ dy: 100 });\nreturn { title: await page.title() };` }));
     console.log(`[script e2e] agent-browser: big page, script answer ${Buffer.byteLength(answer)} bytes`);
     expect(answer.split("\n")[0]).toBe(`Returned: {"title":"Big"}`);

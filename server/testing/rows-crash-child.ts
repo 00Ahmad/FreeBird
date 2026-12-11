@@ -1,4 +1,4 @@
-// A child process for server/registry-rows-faults.test.ts: opens the Store on OMB_DATA_DIR, starts the thread rows, and
+// A child process for server/registry-rows-faults.test.ts: opens the Store on FR_DATA_DIR, starts the thread rows, and
 // kills itself (SIGKILL) just before a row COMMIT: after a JSON rename ("save"), after three renames of one turn whose rows
 // are one coalesced commit ("saves"), or inside the first backfill ("backfill").
 const { Store } = await import("../store.ts");

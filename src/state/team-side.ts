@@ -16,7 +16,7 @@ type SideGroup = { id: string; unread?: boolean };
 
 /**
  * Security invariant: a conversation is "Just me" only when the server marked it private, or this page made it through
- * the server's private new-conversation route, or it is a chat with the person's own MausBot, which the server sends to
+ * the server's private new-conversation route, or it is a chat with the person's own FreeRaven, which the server sends to
  * nobody else. Anything else, a conversation this page knows nothing of included, is the team's. So nothing ever says
  * "only you" over a composer whose words others can read.
  */
@@ -44,14 +44,14 @@ export function sharedWithOthers(bot: SharedBot): boolean {
 export const teamsBot = (bot: SharedBot): boolean => sharedWithOthers(bot) || (!bot.defaultBot?.person && Boolean(bot.section?.trim()));
 
 /** Whether the bot is on the Team map: anywhere but a Team Cloud every bot is; on one the map is the team's, so a bot
- * that is one person's (their own MausBot, one not shared or filed yet) stays under "Just me". */
+ * that is one person's (their own FreeRaven, one not shared or filed yet) stays under "Just me". */
 export const onTeamMap = (bot: SharedBot, teamCloud: boolean): boolean => !teamCloud || teamsBot(bot);
 
 /** The side a conversation is listed on. A bot that is one person's is under "Just me" whole, its main chat included:
  * "Team" lists only the team's bots. What the conversation says of its readers stays `sideOfThread`'s. */
 export const listedSide = (bot: SharedBot & Pick<SideBot, "tasks">, threadId: string): TeamSide => (teamsBot(bot) ? sideOfThread(bot, threadId) : "me");
 
-/** The bot's shared chat, as the server names it; null for a bot that has none (a person's own MausBot). */
+/** The bot's shared chat, as the server names it; null for a bot that has none (a person's own FreeRaven). */
 export const teamThreadOf = (bot: Pick<SideBot, "tasks" | "defaultBot">): string | null =>
   bot.defaultBot?.person ? null : bot.tasks?.find((task) => task.sharedChat === true && task.private !== true)?.threadId ?? null;
 
@@ -101,7 +101,7 @@ export function teamSideView<B extends SideBot, G extends SideGroup>(bots: B[], 
 
 type SideStorage = Pick<Storage, "getItem" | "setItem">;
 const deviceStorage = (): SideStorage | null => (typeof localStorage === "undefined" ? null : localStorage);
-const keyOf = (team: TeamChats) => (team.person ? `omb.team-side.${team.teamId}.${team.person}` : null);
+const keyOf = (team: TeamChats) => (team.person ? `fr.team-side.${team.teamId}.${team.person}` : null);
 
 let shown: { page: string; side: TeamSide } | null = null;
 let version = 0;

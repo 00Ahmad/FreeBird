@@ -1,18 +1,18 @@
-//! MausBot Office Network Connector (`omb-connector`).
+//! FreeRaven Office Network Connector (`fr-connector`).
 //!
 //! Drop-in standalone Rust replacement for `scripts/network-connector.mjs`:
-//!   First run:  omb-connector --cloud https://<your cloud> --code <one-time code>
-//!   After that: omb-connector  (reads network-connector.json beside it, or --config <path>)
+//!   First run:  fr-connector --cloud https://<your cloud> --code <one-time code>
+//!   After that: fr-connector  (reads network-connector.json beside it, or --config <path>)
 
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process;
 
-use omb_connector::link::{
+use fr_connector::link::{
     ConnectorConfig, enrol, log_line, normalize_allow_list, run_forever, validate_cloud_url,
 };
-use omb_connector::sites::format_network_site;
+use fr_connector::sites::format_network_site;
 
 #[derive(Default)]
 struct Args {
@@ -106,12 +106,12 @@ async fn main() {
         Err(e) => stop(&e),
     };
     if args.show_version {
-        println!("omb-connector {}", env!("CARGO_PKG_VERSION"));
+        println!("fr-connector {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     if args.show_help {
         println!(
-            "Usage: omb-connector [--cloud https://<cloud>] [--code <one-time-code>] [--config <path>]"
+            "Usage: fr-connector [--cloud https://<cloud>] [--code <one-time-code>] [--config <path>]"
         );
         return;
     }
@@ -197,7 +197,7 @@ mod tests {
 
     #[test]
     fn narrows_an_existing_config_file_to_its_owner() {
-        let dir = env::temp_dir().join(format!("omb-connector-0600-{}", process::id()));
+        let dir = env::temp_dir().join(format!("fr-connector-0600-{}", process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("network-connector.json");
         fs::write(&path, "{}\n").unwrap();

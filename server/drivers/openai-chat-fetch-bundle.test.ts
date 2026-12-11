@@ -8,7 +8,7 @@ import { build } from "esbuild";
 import { it } from "vitest";
 
 it("fetches through Undici in a split server bundle", async () => {
-  const outdir = await mkdtemp(join(tmpdir(), "omb-chat-fetch-bundle-"));
+  const outdir = await mkdtemp(join(tmpdir(), "fr-chat-fetch-bundle-"));
   try {
     await build({
       entryPoints: [fileURLToPath(new URL("./openai-chat-fetch.ts", import.meta.url))],
@@ -21,7 +21,7 @@ it("fetches through Undici in a split server bundle", async () => {
       outExtension: { ".js": ".mjs" },
       sourcemap: "inline",
       banner: {
-        js: 'import { createRequire as __ombCreateRequire } from "node:module";\nconst require = __ombCreateRequire(import.meta.url);',
+        js: 'import { createRequire as __frCreateRequire } from "node:module";\nconst require = __frCreateRequire(import.meta.url);',
       },
     });
 

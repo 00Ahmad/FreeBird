@@ -80,7 +80,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     await fx.instance.adapter.sendTurn({ threadId: "t-generic-elicitation", text: "go" });
     await fx.recorder.until((event) => event.type === "turn.completed");
     expect(fx.recorder.events.find((event) => event.type === "runtime.notice")).toMatchObject({
-      message: "An MCP server asked for input OpenMausBot can't show yet, so the request was declined.",
+      message: "An MCP server asked for input FreeRaven can't show yet, so the request was declined.",
       text: { key: "chat.notice.codexElicitationDeclinedGeneric" },
     });
   });
@@ -122,10 +122,10 @@ describe("CodexDriver turns (fake app-server)", () => {
       summary: "example: Which project should it use?",
     });
     expect((opened as { questions: unknown }).questions).toEqual([expect.objectContaining({ question: "project", options: [] })]);
-    await fx.instance.adapter.respondToRequest("t-mcp-form", opened.requestId!, { behavior: "answer", message: "omb-preview" });
+    await fx.instance.adapter.respondToRequest("t-mcp-form", opened.requestId!, { behavior: "answer", message: "fr-preview" });
     await fx.recorder.until((event) => event.type === "turn.completed");
 
-    expect(JSON.parse(readFileSync(dump, "utf8")).decision).toEqual({ action: "accept", content: { project: "omb-preview" } });
+    expect(JSON.parse(readFileSync(dump, "utf8")).decision).toEqual({ action: "accept", content: { project: "fr-preview" } });
     expect(fx.recorder.events.some((event) => event.type === "runtime.notice")).toBe(false);
   });
 
@@ -293,13 +293,13 @@ describe("CodexDriver turns (fake app-server)", () => {
       ["model", { model: "gpt-other" }, "thread"],
       ["approval mode", { approvalMode: "full" as const }, "thread"],
       ["folder", { cwd: "elsewhere" }, "cwd"],
-      ["team tools credential", { integrations: { agents: { command: process.execPath, args: ["agents-proxy.js"], env: { OMB_TEST_BEARER: "second-bearer-secret" } } } }, "env:OMB_TEST_BEARER"],
+      ["team tools credential", { integrations: { agents: { command: process.execPath, args: ["agents-proxy.js"], env: { FR_TEST_BEARER: "second-bearer-secret" } } } }, "env:FR_TEST_BEARER"],
     ])("starts again when the turn's %s changed, after the kept process has exited", async (name, change, changed) => {
       const threadId = `t-contract-${name.replaceAll(" ", "-")}`;
       await fx.create({ mode: "resume" });
       const cwd = "cwd" in change ? join(fx.scratch, change.cwd) : undefined;
       if (cwd) mkdirSync(cwd);
-      const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { OMB_TEST_BEARER: "first-bearer-secret" } };
+      const agents = { command: process.execPath, args: ["agents-proxy.js"], env: { FR_TEST_BEARER: "first-bearer-secret" } };
       await runTurn({ threadId, text: "one", integrations: { agents } });
       const { pid } = seen();
       const second = await runTurn({ threadId, text: "two", resumeCursor: "codex-thread-1", integrations: { agents }, ...change, ...(cwd ? { cwd } : {}) });
@@ -467,7 +467,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     });
 
     it("ends every process with its turn when keeping is switched off", async () => {
-      vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+      vi.stubEnv("FR_CODEX_SESSION_KEEP", "0");
       await fx.create();
       await runTurn({ threadId: "t-off", text: "one" });
       expect(processIsAlive(seen().pid)).toBe(false);
@@ -601,7 +601,7 @@ describe("CodexDriver turns (fake app-server)", () => {
 
   it.each([false, true])("keeps ownership after an uncertain stop even when root close arrives (before failure: %s)", async (closeFirst) => {
     await fx.create();
-    vi.stubEnv("OMB_CODEX_SESSION_KEEP", "0");
+    vi.stubEnv("FR_CODEX_SESSION_KEEP", "0");
     const stopping = vi.spyOn(procs, "killCliTree").mockImplementation(async (child) => {
       if (closeFirst && child.exitCode === null && child.signalCode === null) {
         const closed = once(child, "close");

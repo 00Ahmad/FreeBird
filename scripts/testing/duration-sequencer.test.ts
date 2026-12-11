@@ -116,21 +116,21 @@ describe("vitest shard balance", () => {
 
   it("logs its split, and annotates a CI run whose weights match no files", async () => {
     vi.stubEnv("GITHUB_ACTIONS", "true");
-    // The Windows and macOS CI shards run this file with OMB_VITEST_E2E=host, and a PR's renderer-tests shards with
-    // OMB_VITEST_SUBSET set.
-    vi.stubEnv("OMB_VITEST_E2E", "");
-    vi.stubEnv("OMB_VITEST_SUBSET", "");
+    // The Windows and macOS CI shards run this file with FR_VITEST_E2E=host, and a PR's renderer-tests shards with
+    // FR_VITEST_SUBSET set.
+    vi.stubEnv("FR_VITEST_E2E", "");
+    vi.stubEnv("FR_VITEST_SUBSET", "");
     const lines: string[] = [];
     await new DurationSequencer(context(2, 4, (line) => lines.push(line))).shard(specs(FILES));
     expect(lines).toEqual([expect.stringMatching(new RegExp(`^duration-sequencer: shard 2/4 runs \\d+ of ${FILES.length} files, ~\\d+s recorded; ${Object.keys(WEIGHTS).length} of ${Object.keys(WEIGHTS).length} weighted files found$`))]);
 
     lines.length = 0;
-    vi.stubEnv("OMB_VITEST_E2E", "host");
+    vi.stubEnv("FR_VITEST_E2E", "host");
     const hostFiles = FILES.filter((file) => !isPortableE2e(file));
     const hostWeighted = Object.keys(WEIGHTS).filter((file) => !isPortableE2e(file)).length;
     await new DurationSequencer(context(1, 4, (line) => lines.push(line))).shard(specs(hostFiles));
     expect(lines).toEqual([expect.stringMatching(new RegExp(`; ${hostWeighted} of ${hostWeighted} weighted files found$`))]);
-    vi.stubEnv("OMB_VITEST_E2E", "");
+    vi.stubEnv("FR_VITEST_E2E", "");
 
     lines.length = 0;
     const elsewhere = FILES.map((file) => ({ moduleId: path.join(ROOT, "..", "elsewhere", file) }) as TestSpecification);
@@ -138,7 +138,7 @@ describe("vitest shard balance", () => {
     expect(lines[1]).toMatch(/^::warning title=duration-sequencer::Only 0 of \d+ weighted test files were found/);
 
     lines.length = 0;
-    vi.stubEnv("OMB_VITEST_SUBSET", "src/ scripts/generate-locale.test.mjs");
+    vi.stubEnv("FR_VITEST_SUBSET", "src/ scripts/generate-locale.test.mjs");
     await new DurationSequencer(context(1, 2, (line) => lines.push(line))).shard(specs(FILES.filter((file) => file.startsWith("src/"))));
     expect(lines).toEqual([expect.stringMatching(/^duration-sequencer: shard 1\/2 runs \d+ of \d+ files/)]);
   });

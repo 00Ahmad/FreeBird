@@ -1,6 +1,6 @@
-// OpenMausBot's own servers in one session's MCP tool budget: the least cut that brings every sized list under the
+// FreeRaven's own servers in one session's MCP tool budget: the least cut that brings every sized list under the
 // budget together is found when the session's servers are sent, and each own server gets what its list comes to at that
-// cut plus its part of what is left, as its OMB_TOOL_SCHEMA_PROFILE. Each server then fits the list it really serves into
+// cut plus its part of what is left, as its FR_TOOL_SCHEMA_PROFILE. Each server then fits the list it really serves into
 // that share: a browser engine listing more than the estimate here only cuts its own. The agents list is sized exactly;
 // the others by the catalogs their endpoints serve (email and phone show fewer when the bot may use fewer, and
 // agent-browser's own list replaces the browser catalog).
@@ -72,21 +72,21 @@ function ownKind(server: AcpMcpServer): { kind: OwnKind; env: Record<string, str
   return kind === "agents" || (kind !== undefined && kind in CATALOGS) ? { kind: kind as OwnKind, env } : null;
 }
 
-/** The tools one of OpenMausBot's own servers lists before any share; null for any other server. */
+/** The tools one of FreeRaven's own servers lists before any share; null for any other server. */
 export function ownServerToolList(server: AcpMcpServer): readonly ListedTool[] | null {
   const own = ownKind(server);
   if (!own) return null;
   return own.kind === "agents" ? agentsToolList({ ...own.env, [TOOL_SCHEMA_PROFILE_ENV]: undefined }).listed as ListedTool[] : CATALOGS[own.kind];
 }
 
-/** One of OpenMausBot's own stdio servers with `share` as its OMB_TOOL_SCHEMA_PROFILE, any earlier profile replaced. */
+/** One of FreeRaven's own stdio servers with `share` as its FR_TOOL_SCHEMA_PROFILE, any earlier profile replaced. */
 export function withOwnShare(server: AcpMcpServer, share: number): AcpMcpServer {
   if (!("command" in server)) return server;
   const env = server.env.filter(({ name }) => name !== TOOL_SCHEMA_PROFILE_ENV);
   return { ...server, env: [...env, { name: TOOL_SCHEMA_PROFILE_ENV, value: toolListShareProfile(share) }] };
 }
 
-/** `servers` with each of OpenMausBot's own servers given its share of `budget`; every other server as it was. */
+/** `servers` with each of FreeRaven's own servers given its share of `budget`; every other server as it was. */
 export function withSessionToolShares(servers: AcpMcpServer[], budget: number, log: (line: string) => void = (line) => console.warn(line)): AcpMcpServer[] {
   const own = servers.map((server) => ({ server, tools: ownServerToolList(server) })).filter((entry) => entry.tools !== null);
   if (!own.length) return servers;

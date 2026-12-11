@@ -83,9 +83,9 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise<void>((resolve) => tokens.server.close(() => resolve())));
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "omb-rotating-"));
+  root = mkdtempSync(join(tmpdir(), "fr-rotating-"));
   home = join(root, "home");
-  dataDir = join(home, ".openmausbot");
+  dataDir = join(home, ".freeraven");
   engine = join(root, "engine.cjs");
   writeFileSync(engine, ENGINE);
   mkdirSync(join(home, ".kimi-code", "credentials"), { recursive: true });

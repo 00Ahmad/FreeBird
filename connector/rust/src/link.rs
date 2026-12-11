@@ -174,7 +174,7 @@ pub async fn refused_by_cloud(config: &ConnectorConfig) -> bool {
     );
     match client
         .get(&url)
-        .header("x-omb-connector-secret", &config.secret)
+        .header("x-fr-connector-secret", &config.secret)
         .send()
         .await
     {
@@ -204,7 +204,7 @@ pub async fn run_once(config: &ConnectorConfig, allow_sites: Vec<NetworkSite>) -
         };
     };
     req.headers_mut()
-        .insert("x-omb-connector-secret", secret_hdr);
+        .insert("x-fr-connector-secret", secret_hdr);
 
     let handshake = connect_async_with_config(req, Some(ws_config()), false);
     let ws_stream = match tokio::time::timeout(HANDSHAKE_TIMEOUT, handshake).await {
@@ -351,8 +351,8 @@ mod tests {
     #[test]
     fn validates_cloud_urls() {
         assert_eq!(
-            validate_cloud_url("https://acme.mausbot.cloud/"),
-            Ok("https://acme.mausbot.cloud".to_owned())
+            validate_cloud_url("https://acme.freeraven.cloud/"),
+            Ok("https://acme.freeraven.cloud".to_owned())
         );
         assert_eq!(
             validate_cloud_url("http://127.0.0.1:4100/"),
@@ -367,14 +367,14 @@ mod tests {
             Ok("http://[::1]:3000".to_owned())
         );
         assert!(validate_cloud_url("http://evil.example.com").is_err());
-        assert!(validate_cloud_url("ftp://acme.mausbot.cloud").is_err());
+        assert!(validate_cloud_url("ftp://acme.freeraven.cloud").is_err());
     }
 
     #[test]
     fn builds_ws_link_urls() {
         assert_eq!(
-            ws_link_url("https://acme.mausbot.cloud/", "c-1"),
-            Ok("wss://acme.mausbot.cloud/api/network-connectors/c-1/link".to_owned())
+            ws_link_url("https://acme.freeraven.cloud/", "c-1"),
+            Ok("wss://acme.freeraven.cloud/api/network-connectors/c-1/link".to_owned())
         );
         assert_eq!(
             ws_link_url("http://127.0.0.1:9000", "c-2"),

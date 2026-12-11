@@ -22,7 +22,7 @@ const index = (text: string) => [{ path: "index.html", data: Buffer.from(text) }
 
 describe("an owner-only page's files", () => {
   let dir: string;
-  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "omb-owner-files-")); });
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fr-owner-files-")); });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
   it("swaps in a new version whole, and restores the old one when installing the replacement fails", () => {

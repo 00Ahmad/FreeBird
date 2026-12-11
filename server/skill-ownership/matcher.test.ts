@@ -22,7 +22,7 @@ describe("which shared skill a request is about", () => {
 describe("one skill, whole words, short names", () => {
   const skills = [
     { name: "seo", description: "Search titles and meta descriptions for app and web pages." },
-    { name: "omb-coding", description: "Build and ship code: branches, tests, pull requests and deploys." },
+    { name: "fr-coding", description: "Build and ship code: branches, tests, pull requests and deploys." },
     { name: "ui-ux", description: "Screens, layout and components.", triggers: ["quote"] },
     { name: "proposal-quotation", description: "Client proposals with a price table.", triggers: ["quote", "quotation"] },
   ];
@@ -34,7 +34,7 @@ describe("one skill, whole words, short names", () => {
   });
 
   it("attaches nothing to ordinary turns, near-miss words or one part of a two-part name", () => {
-    const ordinary = ["Who quoted that?", "quote of the day please", "when is the OMB standup?", "what time is lunch", "thanks, that helps", "can you summarise today's news",
+    const ordinary = ["Who quoted that?", "quote of the day please", "when is the FR standup?", "what time is lunch", "thanks, that helps", "can you summarise today's news",
       "remind me to call mum", "is it going to rain", "what did we decide yesterday", "book a table for two", "how are you"];
     for (const text of ordinary) expect([text, matchSkills(text, skills)]).toEqual([text, []]);
   });

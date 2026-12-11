@@ -203,15 +203,15 @@ test("a switch file that can't be read is off and shows no notice, and leaves a 
 });
 
 test("which of this computer's workspaces joins My Cloud: its own server with this computer home; the workspace that runs with My Cloud home; none for the frozen copy or a server of their own as home", () => {
-  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, profile: null, running: "/data/omb" }), "computer:/data/omb");
-  assert.equal(togetherComputer({ cloudHome: true, ownHome: false, profile: "default", running: "/data/omb-profiles/default" }), "profile:default");
-  assert.equal(togetherComputer({ cloudHome: true, ownHome: false, profile: null, running: "/data/omb" }), null, "the frozen copy a move left admits no turns");
-  assert.equal(togetherComputer({ cloudHome: true, ownHome: false, profile: null, running: "/data/omb-clean" }), null, "the clean workspace");
-  assert.equal(togetherComputer({ cloudHome: false, ownHome: true, profile: null, running: "/data/omb" }), null);
-  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, frozen: true, profile: null, running: "/data/omb" }), null,
+  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, profile: null, running: "/data/fr" }), "computer:/data/fr");
+  assert.equal(togetherComputer({ cloudHome: true, ownHome: false, profile: "default", running: "/data/fr-profiles/default" }), "profile:default");
+  assert.equal(togetherComputer({ cloudHome: true, ownHome: false, profile: null, running: "/data/fr" }), null, "the frozen copy a move left admits no turns");
+  assert.equal(togetherComputer({ cloudHome: true, ownHome: false, profile: null, running: "/data/fr-clean" }), null, "the clean workspace");
+  assert.equal(togetherComputer({ cloudHome: false, ownHome: true, profile: null, running: "/data/fr" }), null);
+  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, frozen: true, profile: null, running: "/data/fr" }), null,
     "the freeze marker is there before the home window knows My Cloud is home: the frozen copy still never joins");
-  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, frozen: true, profile: null, running: "/data/omb-clean" }), null, "nor the clean workspace (signed in with no way to the moved Cloud)");
-  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, frozen: true, profile: "default", running: "/data/omb-profiles/default" }), "profile:default");
+  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, frozen: true, profile: null, running: "/data/fr-clean" }), null, "nor the clean workspace (signed in with no way to the moved Cloud)");
+  assert.equal(togetherComputer({ cloudHome: false, ownHome: false, frozen: true, profile: "default", running: "/data/fr-profiles/default" }), "profile:default");
 });
 
 test("My Cloud as home: offered (and on by default) while a workspace of this computer's own runs; another one has lists of its own; the frozen copy has none", async () => {

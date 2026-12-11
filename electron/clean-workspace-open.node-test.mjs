@@ -8,13 +8,13 @@ import { BUSY_WAITS_MS, cleanWorkspaceDir, createCleanWorkspace, HOLD_WAIT_MS, p
 
 // Why a workspace of this computer's own didn't open (clean-workspace.mjs `open`, `enter`): every answer of false leaves
 // one line in the log, and what ends by itself within seconds (another switch under way, the own copy held) is waited for.
-const CLOUD = "https://omb-t-1.fly.dev";
+const CLOUD = "https://fr-t-1.fly.dev";
 
 /** A frozen computer with the real swap's answers scripted: `answers` are given in turn, then `{ ok: true }`. */
 function computer(t) {
-  const parent = mkdtempSync(join(tmpdir(), "omb-clean-open-"));
+  const parent = mkdtempSync(join(tmpdir(), "fr-clean-open-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
-  const dataDir = join(parent, ".openmausbot");
+  const dataDir = join(parent, ".freeraven");
   mkdirSync(dataDir, { recursive: true });
   writeFileSync(join(dataDir, "moved.json"), JSON.stringify({ v: 1, at: 1, cloud: CLOUD }));
   const w = { dataDir, running: dataDir, swaps: [], answers: [], logs: [], slept: [], allowed: true, limit: null, turn: 1, onSleep: null };

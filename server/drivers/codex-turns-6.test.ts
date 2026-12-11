@@ -149,7 +149,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     });
 
     it.each([["this computer", undefined], ["My Cloud", "home"]])("ends the turn at once, without starting Codex, when Codex has no login on %s", async (_where, role) => {
-      if (role) vi.stubEnv("OMB_CLOUD_ROLE", role);
+      if (role) vi.stubEnv("FR_CLOUD_ROLE", role);
       const codexHome = join(fx.scratch, ".codex");
       mkdirSync(codexHome, { recursive: true });
       await fx.create({ mode: "logged-out", environment: { HOME: fx.scratch, USERPROFILE: fx.scratch, CODEX_HOME: codexHome } });
@@ -220,7 +220,7 @@ describe("CodexDriver turns (fake app-server)", () => {
       await expect(fx.instance.snapshot()).resolves.toMatchObject({ authenticated: true });
     });
 
-    it("says a ChatGPT account's Codex usage limit is OpenAI's, not MausBot's, and leaves a custom provider's words alone", async () => {
+    it("says a ChatGPT account's Codex usage limit is OpenAI's, not FreeRaven's, and leaves a custom provider's words alone", async () => {
       await fx.create({ mode: "usage-limit" });
       const { done, errors } = await runTurn("t-limit");
       expect(errors).toHaveLength(1);
@@ -238,7 +238,7 @@ describe("CodexDriver turns (fake app-server)", () => {
     const plus = "You've hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/codex/settings/usage to purchase more credits or try again at 5:23 PM.";
     const said = codexUserError(plus, "own");
     expect(said).toContain("ChatGPT");
-    expect(said).toContain("not your MausBot plan");
+    expect(said).toContain("not your FreeRaven plan");
     expect(said).toMatch(/It resets at 5:23 PM \([^)]+\)\./);
     expect(said).not.toContain("Pro");
     expect(codexUserError("You've hit your usage limit for gpt-6.1-sol. Switch to another model now, or try again at Oct 17th, 2026 5:23 PM.", "own"))

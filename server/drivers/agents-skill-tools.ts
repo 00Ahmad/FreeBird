@@ -143,7 +143,7 @@ async function stageSkillBatch(args: Json, context: ToolCallContext): Promise<To
   return {
     text: `${completed ? `Skill batch partially applied.\n${completed}\n\n` : ""}A confirmation card is now visible for ${waitingCount} skill${waitingCount === 1 ? "" : "s"}. ` +
       `Each skill can be approved or rejected individually; ${completed ? "the applied items above are already installed" : "nothing is installed by submitting the proposal"}.\n${lines(r.items)}${settlement}\n\n` +
-      "End this turn and wait for the decision. OpenMausBot resumes you with every item's outcome; then verify applied skills without repeating rejected or failed items.",
+      "End this turn and wait for the decision. FreeRaven resumes you with every item's outcome; then verify applied skills without repeating rejected or failed items.",
   };
 }
 

@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 it("retains a custom API's selected reasoning level and sends it after restart", async () => {
@@ -45,7 +45,7 @@ it("retains a custom API's selected reasoning level and sends it after restart",
     expect(response.ok, method + " " + path + ": " + JSON.stringify(result)).toBe(true);
     return result;
   };
-  const control = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+  const control = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
   const restart = async () => {
     await waitForExit(restarted ?? fixture.child, { signal: "SIGTERM" });
     const log = openSync(logPath, "a", 0o600);

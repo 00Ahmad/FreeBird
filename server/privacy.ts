@@ -14,11 +14,11 @@ export function currentPrivacy(env: NodeJS.ProcessEnv = process.env): PrivacySta
 
 /**
  * The desktop app tells its own server that the person turned usage data off in a version that kept the choice only on
- * the desktop (OMB_USAGE_DATA_OPTED_OUT=1); a server that has no choice of its own yet keeps it, once. Returns the
+ * the desktop (FR_USAGE_DATA_OPTED_OUT=1); a server that has no choice of its own yet keeps it, once. Returns the
  * config.json patch to save, or null.
  */
 export function carriedOptOut(privacy: PrivacyConfig | undefined, env: NodeJS.ProcessEnv): { privacy: PrivacyConfig } | null {
-  return env.OMB_USAGE_DATA_OPTED_OUT === "1" && privacy?.usageData === undefined ? { privacy: { ...privacy, usageData: false } } : null;
+  return env.FR_USAGE_DATA_OPTED_OUT === "1" && privacy?.usageData === undefined ? { privacy: { ...privacy, usageData: false } } : null;
 }
 
 /** "Share usage data and fetch website icons": @devs feedback and some engines' own telemetry follow it. */

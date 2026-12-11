@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 function gate(clock: { at: number }) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routine-review-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-routine-review-"));
   dirs.push(dir);
   const statePath = join(dir, "skill-review-routines.json");
   return { statePath, gate: createRoutineReviewGate({ statePath, now: () => clock.at }) };
@@ -59,7 +59,7 @@ describe("routine review gate", () => {
 
   it("starts no review when the day's claim cannot be saved", () => {
     const clock = { at: new Date(2026, 11, 4, 9, 0).getTime() };
-    const dir = mkdtempSync(join(tmpdir(), "omb-routine-review-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-routine-review-"));
     dirs.push(dir);
     const blocker = join(dir, "not-a-folder");
     writeFileSync(blocker, "");

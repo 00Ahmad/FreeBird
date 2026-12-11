@@ -16,5 +16,5 @@ Desktop and encrypted phone relay clients keep their existing transports.
 The server authorization, heartbeat and revocation check:
 
 ```sh
-OMB_CDP_CHROME=/usr/bin/chromium node scripts/verify-websocket-feed.ts
+FR_CDP_CHROME=/usr/bin/chromium node scripts/verify-websocket-feed.ts
 ```

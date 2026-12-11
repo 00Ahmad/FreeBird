@@ -97,11 +97,11 @@ function measure(samples: number, run: (i: number) => void, flush?: () => void):
   };
 }
 
-/** One cell, in a child whose OMB_DATA_DIR is already a fresh folder: config reads it at import. */
+/** One cell, in a child whose FR_DATA_DIR is already a fresh folder: config reads it at import. */
 async function runCell(bots: number, threadsPerBot: number, askedSamples: number | undefined): Promise<Result> {
   countWrites();
-  const dataDir = process.env.OMB_DATA_DIR!;
-  const dual = process.env.OMB_THREAD_ROWS === "shadow";
+  const dataDir = process.env.FR_DATA_DIR!;
+  const dual = process.env.FR_THREAD_ROWS === "shadow";
   const { Store } = await import("../server/store.ts");
   const { activeThreadRows } = await import("../server/registry-dual.ts");
   const { SLICE_MS } = await import("../server/registry-rows.ts");
@@ -288,12 +288,12 @@ function parent(cells: string[], options: { samples?: number; save?: string; gat
   console.log(JSON.stringify(header));
   const results: Result[] = [];
   for (const cell of cells) {
-    const home = mkdtempSync(join(tmpdir(), "omb-registry-bench-home-"));
-    const data = mkdtempSync(join(tmpdir(), "omb-registry-bench-data-"));
+    const home = mkdtempSync(join(tmpdir(), "fr-registry-bench-home-"));
+    const data = mkdtempSync(join(tmpdir(), "fr-registry-bench-data-"));
     try {
       const args = ["--experimental-strip-types", "--no-warnings", "--expose-gc", fileURLToPath(import.meta.url), "--cell", cell, ...(options.samples ? ["--samples", String(options.samples)] : [])];
       const run = spawnSync(process.execPath, args, {
-        env: { ...process.env, HOME: home, USERPROFILE: home, OMB_DATA_DIR: data, OMB_BENCH: "1", OMB_DISABLE_ANNOUNCEMENTS: "1", OMB_DISABLE_MODEL_MANIFEST_FETCH: "1", OMB_THREAD_ROWS: options.layout === "dual" ? "shadow" : "off" },
+        env: { ...process.env, HOME: home, USERPROFILE: home, FR_DATA_DIR: data, FR_BENCH: "1", FR_DISABLE_ANNOUNCEMENTS: "1", FR_DISABLE_MODEL_MANIFEST_FETCH: "1", FR_THREAD_ROWS: options.layout === "dual" ? "shadow" : "off" },
         encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
       });
       const line = run.stdout.split("\n").find((text) => text.startsWith("{\"bots\""));
@@ -369,7 +369,7 @@ if (medianGate !== -1) {
 const cellFlag = flag("--cell");
 if (cellFlag !== undefined) {
   const [, bots, threads] = CELL.exec(cellFlag) ?? [];
-  if (!bots || !threads || !process.env.OMB_DATA_DIR) throw new Error("--cell needs BOTSxTHREADS and OMB_DATA_DIR");
+  if (!bots || !threads || !process.env.FR_DATA_DIR) throw new Error("--cell needs BOTSxTHREADS and FR_DATA_DIR");
   console.log(JSON.stringify(await runCell(Number(bots), Number(threads), samples)));
 } else {
   const valued = new Set(["--samples", "--save", "--gate", "--layout"]);

@@ -15,10 +15,10 @@ let cloud: ReturnType<typeof createCloudBrowser> | undefined;
 
 beforeEach(async () => {
   fake = await startFakeComputer();
-  vi.stubEnv("OMB_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
-  vi.stubEnv("OMB_CLOUD_BOAT_TOKEN", RELAY_KEY);
-  vi.stubEnv("OMB_CLOUD_BROWSER", undefined);
-  dir = mkdtempSync(join(tmpdir(), "omb-browser-disk-"));
+  vi.stubEnv("FR_CLOUD_BOAT_URL", `${fake.base}/api/v1`);
+  vi.stubEnv("FR_CLOUD_BOAT_TOKEN", RELAY_KEY);
+  vi.stubEnv("FR_CLOUD_BROWSER", undefined);
+  dir = mkdtempSync(join(tmpdir(), "fr-browser-disk-"));
 });
 afterEach(async () => {
   cloud?.closeAll();
@@ -31,7 +31,7 @@ it("keeps a download after a real disk-stat failure, delivers later files and re
   const folder = join(dir, "working");
   mkdirSync(folder);
   const key = profileKey("scout");
-  const downloadPath = (guid: string) => `/home/user/.omb-browser/.downloads/${key}/${guid}`;
+  const downloadPath = (guid: string) => `/home/user/.fr-browser/.downloads/${key}/${guid}`;
   const checked: string[] = [];
   cloud = createCloudBrowser({
     dataDir: dir,

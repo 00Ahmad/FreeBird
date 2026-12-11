@@ -69,7 +69,7 @@ it("the Grok Bot move is one the desktop keeps for its every page, as What's new
     CLOUD_OFFER_NOTICE, WHATS_NEW_NOTICE]);
 });
 
-it("the MausBot Cloud popup comes after the notices to act on, ahead of What's new and every offer, and holds the queue while it waits", () => {
+it("the FreeRaven Cloud popup comes after the notices to act on, ahead of What's new and every offer, and holds the queue while it waits", () => {
   const only = (more: Partial<NoticeFacts>): NoticeFacts => ({ ...facts(true, false, false, true, true, true, true, true), [MODELGO_CARD_NOTICE]: true, [CLOUD_OFFER_NOTICE]: true, ...more });
   expect(CLOUD_OFFER_NOTICE).toBe("cloud-offer-2026-12");
   expect(nextNotice(only({}), none)).toBe(CLOUD_OFFER_NOTICE);
@@ -111,8 +111,8 @@ it("a launch keeps the notice it showed first for the window's session; storage 
   expect(launchNotice()).toBeNull();
   markLaunchNotice(WHATS_NEW_NOTICE); markLaunchNotice(PRODUCT_HUNT_NOTICE);
   expect(launchNotice()).toBe(WHATS_NEW_NOTICE);
-  expect(session.get("omb.launch.notice")).toBe(WHATS_NEW_NOTICE);
-  session.set("omb.launch.notice", "something-else");
+  expect(session.get("fr.launch.notice")).toBe(WHATS_NEW_NOTICE);
+  session.set("fr.launch.notice", "something-else");
   expect(launchNotice(), "only a notice of the list").toBeNull();
   vi.stubGlobal("sessionStorage", { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } });
   markLaunchNotice(STAR_NOTICE);
@@ -219,7 +219,7 @@ it("a new install's first launch: What's new waits for the first reply, then is 
   expect(NOTICES as readonly string[]).not.toContain(MODELGO_OFFER_NOTICE);
 });
 
-it("Update MausBot on your phone goes right after the Grok Bot popup, ahead of every promotion, and holds an announcement card", () => {
+it("Update FreeRaven on your phone goes right after the Grok Bot popup, ahead of every promotion, and holds an announcement card", () => {
   const all = (phone: boolean | null, grok: boolean | null = false) => facts(true, true, true, true, true, true, true, true, true, grok, phone);
   expect(nextNotice(all(true), none)).toBe(PHONE_UPDATE_NOTICE);
   expect(nextNotice(all(true, true), none), "the Grok Bot popup still goes first").toBe(GROK_MOVE_NOTICE);
@@ -231,7 +231,7 @@ it("Update MausBot on your phone goes right after the Grok Bot popup, ahead of e
   expect(nextNotice(card, none, PHONE_UPDATE_NOTICE, true), "closed in its own launch: the card follows").toBe(ANNOUNCEMENT_NOTICE);
 });
 
-it("an Update MausBot on your phone dismissal is kept per phone, in short hints, all in one patch", () => {
+it("an Update FreeRaven on your phone dismissal is kept per phone, in short hints, all in one patch", () => {
   expect(phoneUpdateHint("0f8c2a41-1111-4222-8333-444455556666")).toBe("phone-app-update:0f8c2a41");
   expect(phoneUpdateHint("0f8c2a41-1111-4222-8333-444455556666").length).toBeLessThanOrEqual(60);
   const ids = [phoneUpdateHint("aaaaaaaa-1"), phoneUpdateHint("bbbbbbbb-2")];

@@ -1,5 +1,5 @@
 // The one write the connector makes on a customer-run server, run for real: customer-run.ts `licenceCommand` through sh,
-// with OMB_DATA_DIR in a temporary folder, as it runs inside the server's container. POSIX shells only.
+// with FR_DATA_DIR in a temporary folder, as it runs inside the server's container. POSIX shells only.
 import { spawnSync } from "node:child_process";
 import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,8 +8,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { LICENCE_EXIT, licenceCommand } from "../src/customer-run.ts";
 
-const LICENCE = `omb1.${Buffer.from(JSON.stringify({ v: 1, customer: "Acme", features: [] })).toString("base64url")}.${"s".repeat(86)}`;
-const OTHER = `omb1.${Buffer.from(JSON.stringify({ v: 1, customer: "Acme", features: ["budgets"] })).toString("base64url")}.${"t".repeat(86)}`;
+const LICENCE = `fr1.${Buffer.from(JSON.stringify({ v: 1, customer: "Acme", features: [] })).toString("base64url")}.${"s".repeat(86)}`;
+const OTHER = `fr1.${Buffer.from(JSON.stringify({ v: 1, customer: "Acme", features: ["budgets"] })).toString("base64url")}.${"t".repeat(86)}`;
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -21,7 +21,7 @@ afterEach(() => {
 
 /** A server's install folder with its data folder inside, and a file beside the data folder that must never change. */
 function install() {
-  const root = mkdtempSync(join(tmpdir(), "omb-licence-write-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-licence-write-"));
   dirs.push(root);
   const data = join(root, "data");
   mkdirSync(data, { mode: 0o700 });
@@ -32,7 +32,7 @@ function install() {
 
 function run(data: string, mode: "check" | "write", licence = LICENCE): number {
   const [shell, ...args] = licenceCommand(mode, licence);
-  const result = spawnSync(shell!, args, { env: { PATH: process.env.PATH, OMB_DATA_DIR: data }, encoding: "utf8" });
+  const result = spawnSync(shell!, args, { env: { PATH: process.env.PATH, FR_DATA_DIR: data }, encoding: "utf8" });
   return result.status ?? -1;
 }
 
@@ -116,6 +116,6 @@ describe.skipIf(process.platform === "win32")("the licence write, run through sh
   });
 
   it("refuses to build the command for anything that is not a licence", () => {
-    for (const bad of [`${LICENCE}"; touch /tmp/x; "`, "omb1.a.b", `${LICENCE}\n`]) expect(() => licenceCommand("write", bad)).toThrow();
+    for (const bad of [`${LICENCE}"; touch /tmp/x; "`, "fr1.a.b", `${LICENCE}\n`]) expect(() => licenceCommand("write", bad)).toThrow();
   });
 });

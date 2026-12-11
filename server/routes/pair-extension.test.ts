@@ -8,7 +8,7 @@ import { linkSessionUser } from "./bot-link.ts";
 import { PAIR_EXTENSION_PATH, pairExtensionRoute } from "./pair-extension.ts";
 
 const EXTENSION_ID = "a".repeat(32);
-const HOST = "omb.example.test";
+const HOST = "fr.example.test";
 const challenge = createHash("sha256").update(randomBytes(32).toString("base64url")).digest("base64url");
 const body = new URLSearchParams({ challenge, id: EXTENSION_ID, installation: `mbx_${"A".repeat(22)}`, answer: "connect" }).toString();
 
@@ -18,18 +18,18 @@ async function post(session: SessionRecord) {
   const openPairing = vi.fn(() => ({ id: "p1", code: "123456", credential: "cred", expiresAt: Date.now() + 60_000 }));
   const req = Object.assign(Readable.from([Buffer.from(body)]), {
     method: "POST",
-    headers: { host: HOST, "x-forwarded-proto": "https", origin: `https://${HOST}`, cookie: "omb=t", "content-type": "application/x-www-form-urlencoded" },
+    headers: { host: HOST, "x-forwarded-proto": "https", origin: `https://${HOST}`, cookie: "fr=t", "content-type": "application/x-www-form-urlencoded" },
   }) as unknown as IncomingMessage;
   const reply = { status: 0, body: "" };
   const res = { writeHead: (status: number) => { reply.status = status; }, end: (text: string) => { reply.body = text; } } as unknown as ServerResponse;
   await pairExtensionRoute({
-    sessions: { authenticate: () => session, openPairing } as never, cookieName: "omb", extensionOrigins: () => new Set([`chrome-extension://${EXTENSION_ID}`]),
+    sessions: { authenticate: () => session, openPairing } as never, cookieName: "fr", extensionOrigins: () => new Set([`chrome-extension://${EXTENSION_ID}`]),
     refusal: () => null, serverName: () => "Home",
   }, req, res, new URL(`https://${HOST}${PAIR_EXTENSION_PATH}`));
   return { ...reply, openPairing };
 }
 
-describe("the one-click page for MausBot", () => {
+describe("the one-click page for FreeRaven", () => {
   it("makes a code for a person signed in in this browser", async () => {
     const sent = await post(owner);
     expect(sent.status).toBe(200);
@@ -49,7 +49,7 @@ describe("the one-click page for MausBot", () => {
     expect(sent.openPairing).not.toHaveBeenCalled();
   });
 
-  it("makes no code for a copy of MausBot's own session, which would sign another copy in", async () => {
+  it("makes no code for a copy of FreeRaven's own session, which would sign another copy in", async () => {
     const sent = await post({ ...owner, installation: `mbx_${"B".repeat(22)}` });
     expect(sent.status).toBe(403);
     expect(sent.openPairing).not.toHaveBeenCalled();

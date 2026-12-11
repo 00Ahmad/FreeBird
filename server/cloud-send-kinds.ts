@@ -36,7 +36,7 @@ import type { WebhookManager } from "./webhooks.ts";
 import { restorePaths, validRelative } from "./workspace-backup-paths.ts";
 
 /** Where both servers name their own data folder when they compare a definition, so one moved keeps its hash. */
-const SHARED_ROOT = "/omb-data";
+const SHARED_ROOT = "/fr-data";
 const FINISHED = new Set(["completed", "failed", "cancelled", "missed"]);
 const KIND_BODY_MAX = 8 * 1024 * 1024;
 // A routine's `accounts` name connected accounts of this computer's own, so a move leaves them out: on My Cloud its checks
@@ -242,7 +242,7 @@ class Refused extends Error {
 const refuse = (status: number, message: string, final = false): never => { throw new Refused(status, message, final); };
 
 const routineSchema = z.object({ id: z.string().regex(/^[\w-]{1,128}$/u), name: z.string().max(200), prompt: z.string().max(100_000), target: z.enum(["bot", "room-goal"]),
-  botId: z.string().min(1).max(128), botIds: z.array(z.string().min(1).max(128)).max(10).optional(), groupId: z.string().max(128).optional(), runOn: z.enum(["maus", "cloud"]),
+  botId: z.string().min(1).max(128), botIds: z.array(z.string().min(1).max(128)).max(10).optional(), groupId: z.string().max(128).optional(), runOn: z.enum(["raven", "cloud"]),
   schedule: z.record(z.string(), z.unknown()), durationMinutes: z.number().finite(), createdAt: z.number().finite() }).passthrough();
 const runSchema = z.object({ id: z.string().min(1).max(200), routineId: z.string(), status: z.string(), botId: z.string(), scheduledFor: z.number().finite(),
   createdAt: z.number().finite() }).passthrough();
@@ -303,7 +303,7 @@ function applyBotFields(deps: MoveKindsDeps, id: string, raw: unknown, source: A
   if (Object.hasOwn(fields, "chiefOfStaff") && fields.chiefOfStaff !== true) patch.chiefOfStaff = fields.chiefOfStaff ?? undefined;
   if (fields.chiefOfStaff === true) delete patch.hidden;
   // A bot coming back here (bot-moves.ts) stays hidden until it arrived: its archived switch waits on its hold till then.
-  // It never takes this place's Chief's crown or MausBot mark: those stay where they are (a Chief does not move back).
+  // It never takes this place's Chief's crown or FreeRaven mark: those stay where they are (a Chief does not move back).
   const coming = (bot.movedTo as { back?: true } | undefined)?.back === true;
   if (coming) {
     if (Object.hasOwn(patch, "hidden")) (patch as Record<string, unknown>).movedTo = { ...bot.movedTo, archived: patch.hidden === true };
@@ -312,8 +312,8 @@ function applyBotFields(deps: MoveKindsDeps, id: string, raw: unknown, source: A
     return;
   }
   deps.store.patchBot(id, patch);
-  // A MausBot arriving where the person's own MausBot stays (takeArrivingDefaultBot) doesn't take the crown from this
-  // place's Chief, whichever bot that is, also when a later pass sends its Chief fields without its MausBot mark.
+  // A FreeRaven arriving where the person's own FreeRaven stays (takeArrivingDefaultBot) doesn't take the crown from this
+  // place's Chief, whichever bot that is, also when a later pass sends its Chief fields without its FreeRaven mark.
   const keepsCrown = (fields.defaultBot || source.defaultBot) && keptDefaultBot(deps.store, id)
     && deps.store.bots.some((other) => other.id !== id && other.chiefOfStaff);
   if (fields.chiefOfStaff === true && !keepsCrown) {
@@ -405,9 +405,9 @@ const putSchema = z.object({ v: z.literal(1), key: z.string().max(200), dataDir:
 
 type ArrivingSource = { computer?: string; defaultBot?: boolean };
 
-/** This computer's name as a person knows it, which a MausBot that moves away is named for when the place it goes keeps its own. */
+/** This computer's name as a person knows it, which a FreeRaven that moves away is named for when the place it goes keeps its own. */
 function thisComputerName(): string {
-  return (process.env.OMB_ENVIRONMENT_LABEL?.trim() || hostname()).replace(/\.local$/iu, "").slice(0, 120);
+  return (process.env.FR_ENVIRONMENT_LABEL?.trim() || hostname()).replace(/\.local$/iu, "").slice(0, 120);
 }
 
 /** False when the path is not this route. */

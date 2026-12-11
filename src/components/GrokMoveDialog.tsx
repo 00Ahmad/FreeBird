@@ -5,7 +5,7 @@ import { track } from "@/lib/analytics";
 import { openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
 import { useCopyFeedback } from "@/lib/copy-text";
-import { foundExports, grokConnector, grokErrorText, lookForGrokBot, MAUSBOT_GROK_TEMPLATE_URL, NOTHING_FOUND, previewGrokMove, runGrokMove, type GrokAsset, type GrokBrought, type GrokConnector, type GrokHistory, type GrokLook, type GrokPreview, type GrokReport, type GrokWaiting } from "@/lib/grok-move";
+import { foundExports, grokConnector, grokErrorText, lookForGrokBot, FREERAVEN_GROK_TEMPLATE_URL, NOTHING_FOUND, previewGrokMove, runGrokMove, type GrokAsset, type GrokBrought, type GrokConnector, type GrokHistory, type GrokLook, type GrokPreview, type GrokReport, type GrokWaiting } from "@/lib/grok-move";
 import { t } from "@/lib/i18n";
 import { localSetupImport } from "@/lib/setup-import";
 import { api } from "@/state/store";
@@ -74,7 +74,7 @@ export function GrokMoveLines({ paused, history = null, files = null, apps, move
 const NO_CONNECTOR: Pick<GrokConnector, "available" | "connectorUrl" | "reach"> = { available: false };
 const POLL_MS = 3_000;
 
-/** The other way over: a link Grok Bot is given once, which the MausBot bot there sends every Bot through. */
+/** The other way over: a link Grok Bot is given once, which the FreeRaven bot there sends every Bot through. */
 function ConnectGrokBot({ url, reach, names, error, busy, onConnect, onUse }: {
   url: string | undefined; reach: GrokConnector["reach"]; names: readonly string[]; error: boolean; busy: boolean; onConnect: () => void; onUse: () => void;
 }) {
@@ -93,7 +93,7 @@ function ConnectGrokBot({ url, reach, names, error, busy, onConnect, onUse }: {
           <GrokLink url={url} />
           {reach !== "connected" && <p role="status" data-grok-move-reach={reach} className={LINE}>{t(grokReachLine(reach))}</p>}
           <p className={LINE}>{t("grokMove.connect.privacy")}</p>
-          <button type="button" data-grok-move-template onClick={() => void openExternalLink(MAUSBOT_GROK_TEMPLATE_URL)} className={cn(SECONDARY, "mt-1 inline-flex items-center gap-2")}>
+          <button type="button" data-grok-move-template onClick={() => void openExternalLink(FREERAVEN_GROK_TEMPLATE_URL)} className={cn(SECONDARY, "mt-1 inline-flex items-center gap-2")}>
             <ExternalLink size={15} />{t("grokMove.connect.addBot")}
           </button>
           {arrived}

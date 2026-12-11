@@ -61,7 +61,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => adminServer.listen(0, "127.0.0.1", resolve));
   broker = await startBrokerFake();
   fx = await launchCloudSendFixture({ onePasswordToken: "ops_fake-tiers", broker, team: { id: "team-acme-tiers", name: "Acme", engine: ENGINE,
-    env: { OMB_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(adminServer.address() as AddressInfo).port}` } } });
+    env: { FR_BOT_BOX: "0", FIXTURE_ADMIN_STAND_IN: `http://127.0.0.1:${(adminServer.address() as AddressInfo).port}` } } });
   team = fx.team!;
   owner = (await team.pair(OWNER)).token!;
   ada = (await team.pair(ADA)).token!;
@@ -141,7 +141,7 @@ it("refuses rules whose tiers it can't read, and keeps the last good ones", asyn
   await new Promise((resolve) => setTimeout(resolve, 1_500));
   expect(portal.loaded, "the last good rules stay in force").toBe(teamPolicyFingerprint({ schema: 1, limits: { tiers: TIERS } }));
   expect(await turn(ada, [call("GMAIL_FETCH_EMAILS")])).toContain("Gmail isn't available to your role at Acme");
-  expect(JSON.parse(readFileSync(join(team.home, ".openmausbot", "team-policy.json"), "utf8")).document.limits.tiers.people).toEqual(TIERS.people);
+  expect(JSON.parse(readFileSync(join(team.home, ".freeraven", "team-policy.json"), "utf8")).document.limits.tiers.people).toEqual(TIERS.people);
 }, hostTimeout(120_000));
 
 it("holds a member's turns to their tier's engines and models, never an owner's or another member's", async () => {

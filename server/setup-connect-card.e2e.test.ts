@@ -53,7 +53,7 @@ describe("/setup connects an app through a Connect card, against the real server
   };
 
   beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), "omb-setup-connect-"));
+    home = mkdtempSync(join(tmpdir(), "fr-setup-connect-"));
     data = join(home, "data");
     dump = join(home, "fake-claude-dump.json");
     mkdirSync(data);
@@ -78,11 +78,11 @@ describe("/setup connects an app through a Connect card, against the real server
       cwd: ROOT, env: {
         ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
         PATH: dirname(process.execPath), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, USERPROFILE: home, OMB_DATA_DIR: data,
+        HOME: home, USERPROFILE: home, FR_DATA_DIR: data,
         APPDATA: join(home, "appdata"), LOCALAPPDATA: join(home, "localappdata"),
-        TEMP: home, TMP: home, TMPDIR: home, OMB_TEST_SEALED_PATH: "1",
-        OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1), OMB_USER_DATA: join(home, "user-data"),
-        OMB_COMPOSIO_BROKER_URL: brokerUrl, OMB_COMPOSIO_BROKER_TOKEN: "c".repeat(64),
+        TEMP: home, TMP: home, TMPDIR: home, FR_TEST_SEALED_PATH: "1",
+        FR_PORT: String(port), FR_WEBHOOK_PORT: String(port + 1), FR_USER_DATA: join(home, "user-data"),
+        FR_COMPOSIO_BROKER_URL: brokerUrl, FR_COMPOSIO_BROKER_TOKEN: "c".repeat(64),
       }, stdio: ["ignore", "pipe", "pipe"],
     });
     child = proc;

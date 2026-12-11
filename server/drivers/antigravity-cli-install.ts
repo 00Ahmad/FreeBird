@@ -20,9 +20,9 @@ import { writeFileAtomic } from "../atomic.ts";
 import type { AntigravityCliReleaseAsset } from "./antigravity-cli-release.ts";
 import type { AntigravityRuntime } from "./antigravity-runtime.ts";
 
-export const ANTIGRAVITY_NATIVE_CLI_ENV = "OMB_ANTIGRAVITY_NATIVE_CLI";
+export const ANTIGRAVITY_NATIVE_CLI_ENV = "FR_ANTIGRAVITY_NATIVE_CLI";
 
-/** `OMB_ANTIGRAVITY_NATIVE_CLI=1` in the server's environment, read at start: the engine updater installs the CLI on a
+/** `FR_ANTIGRAVITY_NATIVE_CLI=1` in the server's environment, read at start: the engine updater installs the CLI on a
  * computer with no Antigravity runtime even when no Antigravity account is in use there. */
 export const ANTIGRAVITY_CLI_FIRST = process.env[ANTIGRAVITY_NATIVE_CLI_ENV] === "1";
 

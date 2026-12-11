@@ -26,7 +26,7 @@ import {
 const temporaryDirectories = [];
 
 function temporaryDirectory() {
-  const directory = mkdtempSync(join(tmpdir(), "openmausbot-locale-test-"));
+  const directory = mkdtempSync(join(tmpdir(), "freeraven-locale-test-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -166,7 +166,7 @@ describe("locale draft validation", () => {
     expect(italian).toContain("Vault as “Cassaforte”");
 
     expect(translationPrompt({ first: "One" }, "German", "de")).toContain(
-      "Keep placeholders such as {name} exactly, including duplicates. Keep OpenMausBot, MausBot Cloud, CLI, and AI unchanged.",
+      "Keep placeholders such as {name} exactly, including duplicates. Keep FreeRaven, FreeRaven Cloud, CLI, and AI unchanged.",
     );
   });
 });

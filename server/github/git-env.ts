@@ -26,7 +26,7 @@ export const GITHUB_REMOTE_FORMS = ["https://github.com/", "git@github.com:", "s
  * reaches what git writes down (merge messages, FETCH_HEAD, `git remote -v`, error text). No credential helper is asked
  * for that address (the broker adds the credential), and git never prompts; credential helpers for other hosts stay. */
 export function boxGitEnv(input: { port: number; token: string }): Record<string, string> {
-  if (!/^omb_t0_[a-f0-9]{48}$/.test(input.token)) throw new Error("Not a broker token.");
+  if (!/^fr_t0_[a-f0-9]{48}$/.test(input.token)) throw new Error("Not a broker token.");
   const origin = `http://127.0.0.1:${input.port}`;
   const url = `url.${brokerHeaderUrl(input.port, "github")}/.insteadof`;
   return {
@@ -40,7 +40,7 @@ export function boxGitEnv(input: { port: number; token: string }): Record<string
 }
 
 /** The header the credential helper sends its secret in (server/github/git-credential.ts). */
-export const GIT_CREDENTIAL_HEADER = "x-omb-git-credential";
+export const GIT_CREDENTIAL_HEADER = "x-fr-git-credential";
 export const GIT_CREDENTIAL_PATH = "/api/github/git-credential";
 
 /** The credential helper of an unboxed bot (This computer): for github.com only, asked after the person's own helpers,

@@ -20,13 +20,13 @@ import { metaOf, rowsOf, seedFlipped, tombstonesOf } from "./testing/flipped-fol
 
 const CHILD = fileURLToPath(new URL("./testing/flipped-crash-child.ts", import.meta.url));
 const dirs: string[] = [], open: FlippedRegistry[] = [];
-const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-c2-crash-")); dirs.push(dir); return dir; };
+const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-c2-crash-")); dirs.push(dir); return dir; };
 const ROOM = [{ id: "room", name: "Room", threadId: "r1", memberIds: ["b1"], tasks: [{ threadId: "r1", title: "Room thread" }] }];
 
 /** Runs the child to its kill. POSIX reports the signal; Windows reports a failed exit, and the child's last line shows
  * it did not get that far. */
 function crash(dir: string, mode: string): void {
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CHILD, dir, mode], { encoding: "utf8", timeout: 60_000, env: { ...process.env, OMB_BOTS_SAVE_CHECK: "" } });
+  const result = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CHILD, dir, mode], { encoding: "utf8", timeout: 60_000, env: { ...process.env, FR_BOTS_SAVE_CHECK: "" } });
   expect(result.stdout, result.stderr).not.toContain("not killed");
   expect(result.signal === "SIGKILL" || (result.status !== 0 && result.status !== null), `${mode}: ${result.stderr}`).toBe(true);
 }

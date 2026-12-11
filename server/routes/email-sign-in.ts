@@ -21,7 +21,7 @@ export interface EmailSignInRouteDeps {
   environment(): unknown;
   /** The host a sign-in code from here is for: never one a request merely claims on the open internet. */
   target(req: IncomingMessage): string | null;
-  /** The `chrome-extension://` origins whose copy of MausBot may use the app sign-in. */
+  /** The `chrome-extension://` origins whose copy of FreeRaven may use the app sign-in. */
   extensionOrigins(): ReadonlySet<string>;
 }
 
@@ -44,7 +44,7 @@ export async function emailSignInRoute(deps: EmailSignInRouteDeps, req: Incoming
   }
   // Security: the token comes back in the body, so a web page may not spend a person's code here.
   if (app && !deps.extensionOrigins().has(String(req.headers.origin ?? ""))) {
-    json(res, 403, { error: "only MausBot may use the app sign-in", code: "email_app_not_extension" });
+    json(res, 403, { error: "only FreeRaven may use the app sign-in", code: "email_app_not_extension" });
     return true;
   }
   if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) {

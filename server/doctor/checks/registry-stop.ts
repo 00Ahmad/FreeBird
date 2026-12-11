@@ -1,7 +1,7 @@
 // A flipped folder whose start stopped (registry-stop.ts; docs/design/threads-in-sqlite.md, section 4 (c2)). The check
 // says why, and which recovery choices can work here. A choice is never one of the doctor's safe fixes: a start's own
 // run and a plain `--fix` change nothing. It runs only when a person names it
-// (`openmausbot doctor --data --recover registry-keep-rows`), under the folder's lease, so never on a running server.
+// (`freeraven doctor --data --recover registry-keep-rows`), under the folder's lease, so never on a running server.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -41,12 +41,12 @@ export function registryStopCheck(recover?: RegistryRecoveryChoiceId): DoctorChe
         return {
           status: "problem",
           fixable: ctx.mode === "command" && Boolean(recover) && mine,
-          summary: `The choice ${recoveryFixName(stop.applying.choice)} had started and was not finished${stop.detail ? ` (${stop.detail})` : ""}; the next start tries again.${undo ? ` To undo it instead: "openmausbot doctor --data --recover registry-put-back" puts back the database it moved aside.` : ""}`,
+          summary: `The choice ${recoveryFixName(stop.applying.choice)} had started and was not finished${stop.detail ? ` (${stop.detail})` : ""}; the next start tries again.${undo ? ` To undo it instead: "freeraven doctor --data --recover registry-put-back" puts back the database it moved aside.` : ""}`,
           detail: { choice: recover ?? stop.applying.choice },
         };
       }
       const possible = retryReason(stop.reason) ? [] : offeredChoices(ctx.dataDir, stop.reason).filter((choice) => stop.choices.includes(choice));
-      const line = registryStopLine({ ...stop, choices: possible.filter((choice) => choice !== "put-back" || stop.asideAt === undefined) }).replace(/^OpenMausBot startup failed: /, "The last start stopped: ");
+      const line = registryStopLine({ ...stop, choices: possible.filter((choice) => choice !== "put-back" || stop.asideAt === undefined) }).replace(/^FreeRaven startup failed: /, "The last start stopped: ");
       // An older set a finished choice moved aside can be put back by name here, and only here.
       if (stop.asideAt !== undefined) possible.push("put-back");
       if (recover && !possible.includes(recover)) {

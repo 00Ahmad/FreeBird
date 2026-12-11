@@ -48,7 +48,7 @@ export function meetingRecords(items: CheckItems["prep"], timeZone: string | und
 
 const ACCOUNT_APP: Record<keyof AppAccounts, string> = { gmail: "Gmail", googlecalendar: "Google Calendar", outlook: "Outlook" };
 
-/** The connected account each app's calls must name: the one the checks read, in an app that has another. OpenMausBot
+/** The connected account each app's calls must name: the one the checks read, in an app that has another. FreeRaven
  * refuses a call to such an app that names none or another. */
 export function accountsLine(accounts: AppAccounts | undefined): string[] {
   const named = Object.entries(accounts ?? {}).filter((entry): entry is [keyof AppAccounts, string] => typeof entry[1] === "string");

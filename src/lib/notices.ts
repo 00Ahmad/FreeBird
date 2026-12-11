@@ -1,6 +1,6 @@
 import { hintSeen, hintSeenPatch, type OnboardingStatus } from "@/lib/onboarding";
 
-/** "MausBot is better with your team": once per person whom What's new has nothing for (a Team Cloud's members), on every
+/** "FreeRaven is better with your team": once per person whom What's new has nothing for (a Team Cloud's members), on every
  * surface but a branded build or an organization's desktop. On a Team Cloud its record is each person's (TEAM_PERSONAL_HINTS). */
 export const TEAMS_NOTICE = "teams-2026-11b";
 /** What's new (src/lib/whats-new.ts whatsNewCarousel): each person sees it once, as the launch's notice. A new id shows it
@@ -28,7 +28,7 @@ export const TWO_PLACES_NOTICE = "two-places";
 /** "This computer and My Cloud together" is on by default now: once per person on this computer (main keeps that). */
 export const TOGETHER_NOTICE = "together-default";
 export const PRODUCT_HUNT_NOTICE = "product-hunt-launch-2026-10";
-export const PRODUCT_HUNT_URL = "https://www.producthunt.com/products/mausbot";
+export const PRODUCT_HUNT_URL = "https://www.producthunt.com/products/freeraven";
 export const PRODUCT_HUNT_UNTIL = Date.UTC(2026, 10, 1);
 /** The Move from Grok Bot popup: each person sees it once, first of all, after their welcome. */
 export const GROK_MOVE_NOTICE = "grok-move-2026-11";
@@ -41,11 +41,11 @@ export const WHATS_NEW_COVERS = [PREVIOUS_WHATS_NEW_NOTICE, OLDER_WHATS_NEW_NOTI
  * Only closing or using it counts it as seen. Counted on modelgo_offer with MODELGO_CARD_CAMPAIGN. */
 export const MODELGO_CARD_NOTICE = "modelgo-offer-2026-12";
 export const MODELGO_CARD_CAMPAIGN = "2026-12";
-/** The MausBot Cloud popup (src/lib/cloud-offer-popup.ts): once per desktop, to someone on this computer's page with no Cloud
- * plan, the first time the window is quiet after this update, ahead of What's new and every other offer. Get MausBot Cloud,
+/** The FreeRaven Cloud popup (src/lib/cloud-offer-popup.ts): once per desktop, to someone on this computer's page with no Cloud
+ * plan, the first time the window is quiet after this update, ahead of What's new and every other offer. Get FreeRaven Cloud,
  * Not now, the X and Escape count it seen; a new id shows it once more. */
 export const CLOUD_OFFER_NOTICE = "cloud-offer-2026-12";
-/** Update MausBot on your phone: once per phone with an older app after this computer's secure link ended. */
+/** Update FreeRaven on your phone: once per phone with an older app after this computer's secure link ended. */
 export const PHONE_UPDATE_NOTICE = "phone-app-update";
 /** A card from the project's announcements file (src/lib/announcements.ts keeps which ones each person saw, and allows one a
  * launch): after every notice someone must act on and every built-in offer, and it may follow the launch's notice once that
@@ -108,7 +108,7 @@ export function nextNotice(facts: NoticeFacts, seen: (id: NoticeId) => boolean, 
   return null;
 }
 
-const LAUNCH_KEY = "omb.launch.notice";
+const LAUNCH_KEY = "fr.launch.notice";
 // Where browser storage is blocked, this page's memory stands in for it, so a claim still holds for the page.
 let launchMemory: NoticeId | null = null;
 const isNotice = (id: unknown): id is NoticeId => (NOTICES as readonly unknown[]).includes(id);

@@ -4,7 +4,7 @@ import { useStoreSelector } from "@/state/store-select";
 import { SettingRow } from "./SettingsPrimitives";
 
 /** Settings, Updates, on a self-hosted server: whether bots' commands run in the sandbox, read-only. Admins only; the
- * server sends `botSandbox` only from its published image or with OMB_BOT_BOX=required. */
+ * server sends `botSandbox` only from its published image or with FR_BOT_BOX=required. */
 export function BotSandboxRow() {
   const status = useStoreSelector((state) => state.config?.botSandbox);
   if (!status) return null;

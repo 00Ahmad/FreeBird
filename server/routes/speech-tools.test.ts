@@ -12,7 +12,7 @@ import { NoVoiceConfigured } from "../tts/index.ts";
 import { createSpeechToolRoutes, generateSpeechForTurn, SPEECH_MAX_PER_TURN, SPEECH_MESSAGES, type SpeechToolDeps } from "./speech-tools.ts";
 import { PASS } from "./table.ts";
 
-const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "omb-speech-tools-")));
+const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "fr-speech-tools-")));
 
 function setup(options: { personTurn?: boolean; ready?: boolean; audio?: Audio } = {}) {
   const folder = scratch();
@@ -26,7 +26,7 @@ function setup(options: { personTurn?: boolean; ready?: boolean; audio?: Audio }
     folders: async () => ({ roots: [folder], vmWorkspace: null }),
     signal: new AbortController().signal,
     now: () => new Date(2026, 11, 1, 19, 30, 5),
-    ffprobe: "omb-no-such-ffprobe",
+    ffprobe: "fr-no-such-ffprobe",
   };
   const say = (args: Record<string, unknown> = {}) => generateSpeechForTurn({ text: "Meet the owl that keeps your keys.", ...args }, deps);
   return { folder, deps, speak, say };

@@ -20,7 +20,7 @@ const LOOPBACK: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 const PHONE: RequestAuth = { kind: "loopback", scopes: ["admin", "client"], companionDevice: "phone-1" };
 const sessionAuth = (via: "bearer" | "cookie", installation?: string): RequestAuth => ({
   kind: "session", via, scopes: ["admin", "client"],
-  session: { id: "s-own", label: "MausBot (Chrome)", scopes: ["admin", "client"], createdAt: 0, lastSeenAt: 0, expiresAt: 1e15, tokenHash: "x".repeat(64), ...(installation ? { installation } : {}) } as SessionRecord,
+  session: { id: "s-own", label: "FreeRaven (Chrome)", scopes: ["admin", "client"], createdAt: 0, lastSeenAt: 0, expiresAt: 1e15, tokenHash: "x".repeat(64), ...(installation ? { installation } : {}) } as SessionRecord,
 });
 const GRANT: ExtensionGrant = {
   placeKey: "acct_1:env-server", kind: "server", name: "Studio", origin: "https://studio.example.test", environmentId: "env-server",
@@ -38,7 +38,7 @@ afterEach(async () => {
 
 async function listen(overrides: Partial<ExtensionLoginDeps> = {}) {
   let now = 1_000_000;
-  dir = mkdtempSync(join(tmpdir(), "omb-extension-login-"));
+  dir = mkdtempSync(join(tmpdir(), "fr-extension-login-"));
   const sessions = new SessionRegistry({ file: join(dir, "sessions.json"), now: () => now });
   const posted: ExtensionRenewMessage[] = [];
   const deps: ExtensionLoginDeps = {
@@ -69,7 +69,7 @@ async function listen(overrides: Partial<ExtensionLoginDeps> = {}) {
     const started = await call("POST", "/api/auth/extension-login", { ...challenges, pkceMethod: "S256", installation: MBX, deviceName: "Chrome on Mac", extensionVersion: "0.1.195", ...over }, headers);
     return {
       ...started, verifier, collect: (presented = verifier) => call("POST", `/api/auth/extension-login/${started.body.id}/collect`, { verifier: presented }),
-      /** Main checks the code the person typed (main's own auth): MausBot's, unless `typed`. */
+      /** Main checks the code the person typed (main's own auth): FreeRaven's, unless `typed`. */
       confirm: (typed: string = started.body.code) => { const was = auth; auth = MAIN; return call("POST", `/api/auth/extension-login/${started.body.id}/confirm`, { code: typed }).finally(() => { auth = was; }); },
     };
   };
@@ -81,7 +81,7 @@ async function listen(overrides: Partial<ExtensionLoginDeps> = {}) {
   return { deps, sessions, posted, call, ask, renew, as: (next: RequestAuth) => { auth = next; }, later: (ms: number) => { now += ms; } };
 }
 
-describe("MausBot's sign-in through the desktop app: start", () => {
+describe("FreeRaven's sign-in through the desktop app: start", () => {
   it("refuses, in order: not JSON, not the extension, hosted, not desktop-managed, a bot's shell, not this computer, a bad body", async () => {
     const plain = await listen();
     expect(await plain.call("POST", "/api/auth/extension-login", undefined, { "content-type": "text/plain", origin: "https://evil.test" }))
@@ -117,7 +117,7 @@ describe("MausBot's sign-in through the desktop app: start", () => {
     expect(listed.body.requests.map((request: { installation: string }) => request.installation)).toEqual([MBX, OTHER]);
     expect(JSON.stringify(listed.body)).not.toContain(again.verifier);
     expect(listed.body.requests[0]).toMatchObject({ deviceName: "Chrome on Mac", extensionVersion: "0.1.195", renew: false });
-    expect(JSON.stringify(listed.body), "the desktop never shows MausBot's code: the person types it").not.toContain(again.body.code);
+    expect(JSON.stringify(listed.body), "the desktop never shows FreeRaven's code: the person types it").not.toContain(again.body.code);
   });
 
   it("cleans the device name it shows", async () => {
@@ -128,7 +128,7 @@ describe("MausBot's sign-in through the desktop app: start", () => {
   });
 });
 
-describe("MausBot's sign-in through the desktop app: collect", () => {
+describe("FreeRaven's sign-in through the desktop app: collect", () => {
   it("waits, then answers an allowed request once: This computer's session for the copy, the grants, and main's lending ID", async () => {
     const { ask, call, sessions } = await listen();
     const started = await ask();
@@ -142,7 +142,7 @@ describe("MausBot's sign-in through the desktop app: collect", () => {
       status: 200,
       body: {
         state: "allowed", computerId: "lend-1", grants: [GRANT], failed: [{ reason: "needs-app" }],
-        localSession: { token: expect.stringMatching(/^omb_sess_/), session: { label: "MausBot (Chrome)", scopes: ["admin", "client"], installation: MBX }, environment: { environmentId: "env-here" } },
+        localSession: { token: expect.stringMatching(/^fr_sess_/), session: { label: "FreeRaven (Chrome)", scopes: ["admin", "client"], installation: MBX }, environment: { environmentId: "env-here" } },
       },
     });
     expect(sessions.authenticate(collected.body.localSession.token)?.installation).toBe(MBX);
@@ -183,7 +183,7 @@ describe("MausBot's sign-in through the desktop app: collect", () => {
   });
 });
 
-describe("MausBot's sign-in through the desktop app: who answers", () => {
+describe("FreeRaven's sign-in through the desktop app: who answers", () => {
   it("lets only Electron main allow; the window may list and deny; no session, plain loopback or phone may do either", async () => {
     const { ask, call, as } = await listen();
     const started = await ask();
@@ -217,7 +217,7 @@ describe("MausBot's sign-in through the desktop app: who answers", () => {
   });
 });
 
-describe("MausBot's sign-in through the desktop app: the typed code", () => {
+describe("FreeRaven's sign-in through the desktop app: the typed code", () => {
   it("lets only main check it, denies the request after too many wrong codes, and never opens a session for a wrong one", async () => {
     const { ask, call, as, sessions } = await listen();
     const started = await ask();
@@ -243,7 +243,7 @@ describe("MausBot's sign-in through the desktop app: the typed code", () => {
   });
 });
 
-describe("MausBot removed from This computer by main", () => {
+describe("FreeRaven removed from This computer by main", () => {
   it("lets only main end a copy's sessions here, after the account signed this computer out", async () => {
     const { ask, call, as, sessions } = await listen();
     const started = await ask();
@@ -264,13 +264,13 @@ describe("MausBot removed from This computer by main", () => {
   });
 });
 
-describe("MausBot's renewal through the desktop app", () => {
+describe("FreeRaven's renewal through the desktop app", () => {
   it("asks main with no card, and answers grants without a new session", async () => {
     const { renew, posted, call, as } = await listen();
     as(sessionAuth("bearer", MBX));
     const started = await renew();
     expect(started).toMatchObject({ status: 201, body: { id: expect.any(String) } });
-    expect(posted).toEqual([{ type: "openmausbot:extension-renew", id: started.body.id, installation: MBX, places: ["acct_1:env-server"], grantChallenge: expect.any(String) }]);
+    expect(posted).toEqual([{ type: "freeraven:extension-renew", id: started.body.id, installation: MBX, places: ["acct_1:env-server"], grantChallenge: expect.any(String) }]);
     as(MAIN);
     expect((await call("GET", "/api/auth/extension-login")).body.requests[0]).toMatchObject({ renew: true, places: ["acct_1:env-server"] });
     await call("POST", `/api/auth/extension-login/${started.body.id}/allow`, { grants: [GRANT], failed: [] });

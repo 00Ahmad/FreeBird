@@ -32,7 +32,7 @@ export interface PairedDevice {
 
 /** POST /api/pair's body. A computer, a server and a Cloud all accept it; fields one does not know are ignored. */
 export interface PairRequest {
-  /** The QR's `omb_pair_` credential or the typed code. */
+  /** The QR's `fr_pair_` credential or the typed code. */
   credential: string;
   deviceName: string;
   /** OS at pairing time; stored on the session for device lists. */

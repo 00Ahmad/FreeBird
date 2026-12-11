@@ -24,7 +24,7 @@ const turnEnded = (turnId: number) => JSON.stringify({ type: "turn.ended", agent
 const other = JSON.stringify({ type: "context.append_loop_event", agentId: "main", event: { type: "content.part", turnId: "0", part: { type: "text", text: "hi" } } }) + "\n";
 
 let root: string;
-beforeEach(() => { root = mkdtempSync(join(tmpdir(), "omb-kimi-usage-")); });
+beforeEach(() => { root = mkdtempSync(join(tmpdir(), "fr-kimi-usage-")); });
 afterEach(async () => { await removeTempDir(root); });
 
 function agentLog(sessionId: string, agent = "main"): string {

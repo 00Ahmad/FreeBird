@@ -23,7 +23,7 @@ it("accepts the path that asks for the pinned runtime for an Antigravity account
 it("says what an Antigravity path runs instead of accepting an old CLI it would refuse", async () => {
   const { mkdtempSync, writeFileSync, chmodSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
-  const directory = mkdtempSync(join(tmpdir(), "omb-cli-probe-agy-"));
+  const directory = mkdtempSync(join(tmpdir(), "fr-cli-probe-agy-"));
   try {
     installFakeManagedCli(DATA_DIR);
     await expect(testCliBinary("agy", AntigravityDriver)).resolves.toMatchObject({ ok: true, version: "1.5.14" });

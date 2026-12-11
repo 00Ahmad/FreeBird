@@ -9,7 +9,7 @@ import type { SourceCookie, WritableCookie } from "../cookies/policy.ts";
 import { cdpSink } from "../cookies/sinks.ts";
 import { profileDir } from "./profile.ts";
 
-const JAR_FILE = "omb-cookies.enc";
+const JAR_FILE = "fr-cookies.enc";
 const CDP_TIMEOUT_MS = 2_000;
 
 export interface StoredCookie {

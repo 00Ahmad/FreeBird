@@ -3,7 +3,7 @@ import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
@@ -17,7 +17,7 @@ async function withFixture(test: (f: { url: string; dataDir: string; botId: stri
   const { url, dataDir, logPath } = fixture.info;
   const running: ChildProcess[] = [];
   try {
-    const { bot } = await runControlOmb(["new-bot", "--name", "Nib", "--url", url]) as { bot: { id: string; activeTaskId: string } };
+    const { bot } = await runControlFr(["new-bot", "--name", "Nib", "--url", url]) as { bot: { id: string; activeTaskId: string } };
     await waitForExit(fixture.child, { signal: "SIGTERM" });
     const boot = async () => {
       const log = openSync(logPath, "a", 0o600);

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, type VerificationServer } from "../scripts/control-fr.ts";
 import { createHarnessClient } from "./drivers/agents-client.ts";
 import { callUsageLimitsTool } from "./drivers/agents-usage-tool.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -11,7 +11,7 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 import { appendUsage } from "./usage-ledger.ts";
 
 it("shows exact headroom to a solo turn and keeps restricted usage out of a chat-only device's turn", async () => {
-  const folder = mkdtempSync(join(tmpdir(), "omb-bot-usage-e2e-"));
+  const folder = mkdtempSync(join(tmpdir(), "fr-bot-usage-e2e-"));
   const gate = join(folder, "finish");
   let fixture: VerificationServer | undefined;
   try {
@@ -43,7 +43,7 @@ it("shows exact headroom to a solo turn and keeps restricted usage out of a chat
       let active: ReturnType<typeof createHarnessClient> | undefined;
       await expect.poll(async () => {
         let token: string;
-        try { token = JSON.parse(readFileSync(fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN; } catch { return false; }
+        try { token = JSON.parse(readFileSync(fixtureDumpPath, "utf8")).mcpConfig.mcpServers.agents.env.FR_COMMS_TOKEN; } catch { return false; }
         if (!token) return false;
         active = createHarnessClient(url, token);
         return (await active.apiResponse(botUsagePath)).status === 200;
@@ -52,9 +52,9 @@ it("shows exact headroom to a solo turn and keeps restricted usage out of a chat
     };
     const finishTurn = async () => {
       writeFileSync(gate, "finish");
-      await runControlOmb(["wait", "--bot", scout.id, "--task", scout.threadId, "--timeout", "30", "--url", url]);
+      await runControlFr(["wait", "--bot", scout.id, "--task", scout.threadId, "--timeout", "30", "--url", url]);
     };
-    await runControlOmb(["send", "--bot", scout.id, "--task", scout.threadId, "--text", "Check usage before handing off work", "--url", url]);
+    await runControlFr(["send", "--bot", scout.id, "--task", scout.threadId, "--text", "Check usage before handing off work", "--url", url]);
     const client = await activeClient();
     expect((await createHarnessClient(url, "wrong").apiResponse(botUsagePath)).status).toBe(401);
     expect((await client.apiResponse(`${botUsagePath}&botId=${peer.id}`)).status).toBe(403);

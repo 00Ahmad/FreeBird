@@ -92,7 +92,7 @@ it("counts the images a turn's cards show, and ends a card once", () => {
 
 it("shows an image made from a reference attached in the chat once, on the generate_image call's card", async () => {
   const t = thread();
-  const dir = mkdtempSync(join(tmpdir(), "omb-media-cards-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-media-cards-"));
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
   const orb = join(dir, "orb.png");
   writeFileSync(orb, png);

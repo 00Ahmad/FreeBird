@@ -1,7 +1,7 @@
 name: Relay image (Rust)
 
 # The standalone Rust relay (relay/Dockerfile.rust), built and smoke-tested on
-# relay pull requests and published to ghcr.io/milind-soni/omb-relay for
+# relay pull requests and published to ghcr.io/milind-soni/fr-relay for
 # linux/amd64 and linux/arm64 on pushes to main and release tags. Operators pin
 # the printed digest in RELAY_IMAGE for relay/deploy/compose.yaml.
 on:
@@ -32,13 +32,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Build Rust relay image
-        run: docker build -f relay/Dockerfile.rust -t omb-relay:ci relay/
+        run: docker build -f relay/Dockerfile.rust -t fr-relay:ci relay/
       - name: Boot hardened container and verify healthcheck + graceful drain
         run: |
           set -euo pipefail
           # Synthetic valid Ed25519 public key (RFC 8032 test vector 1) so the relay boots without secrets.
           KEY_B64U="11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
-          docker run -d --name omb-relay-smoke \
+          docker run -d --name fr-relay-smoke \
             --user 65532:65532 \
             --read-only \
             --cap-drop ALL \
@@ -49,16 +49,16 @@ jobs:
             -e RELAY_PORT=8080 \
             -e RELAY_NODE=relay1 \
             -e "RELAY_TOKEN_KEYS={\"k1\":\"${KEY_B64U}\"}" \
-            omb-relay:ci
-          trap 'docker rm -f omb-relay-smoke >/dev/null 2>&1 || true' EXIT
+            fr-relay:ci
+          trap 'docker rm -f fr-relay-smoke >/dev/null 2>&1 || true' EXIT
           for i in $(seq 1 20); do
-            if docker exec omb-relay-smoke /usr/local/bin/omb-relay --healthcheck; then break; fi
+            if docker exec fr-relay-smoke /usr/local/bin/fr-relay --healthcheck; then break; fi
             sleep 0.5
-            if [ "$i" = "20" ]; then docker logs omb-relay-smoke; echo "relay never passed --healthcheck"; exit 1; fi
+            if [ "$i" = "20" ]; then docker logs fr-relay-smoke; echo "relay never passed --healthcheck"; exit 1; fi
           done
           curl -sf http://127.0.0.1:18080/healthz
           # Verify SIGTERM drains and exits cleanly within 5 s (matches compose stop_grace_period).
-          timeout 5 docker stop --time 5 omb-relay-smoke
+          timeout 5 docker stop --time 5 fr-relay-smoke
 
   publish:
     name: publish Rust relay to GHCR
@@ -88,7 +88,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ steps.repo.outputs.owner }}/omb-relay
+          images: ghcr.io/${{ steps.repo.outputs.owner }}/fr-relay
           tags: |
             type=sha,format=long
             type=raw,value=latest,enable={{is_default_branch}}
@@ -102,10 +102,10 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=omb-relay-rust
-          cache-to: type=gha,scope=omb-relay-rust,mode=max
+          cache-from: type=gha,scope=fr-relay-rust
+          cache-to: type=gha,scope=fr-relay-rust,mode=max
       - name: Rust relay image digest
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-          IMAGE: ghcr.io/${{ steps.repo.outputs.owner }}/omb-relay
+          IMAGE: ghcr.io/${{ steps.repo.outputs.owner }}/fr-relay
         run: echo "RELAY_IMAGE=${IMAGE}@${DIGEST}" | tee -a "$GITHUB_STEP_SUMMARY"

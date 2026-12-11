@@ -9,7 +9,7 @@ import { watchServers } from "./server-install-main.mjs";
 
 const t = (key, params = {}) => `${key}${Object.keys(params).length ? JSON.stringify(params) : ""}`;
 const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
-const garage = { id: "garage", kind: "remote", name: "Garage", origin: "http://127.0.0.1:47011", ssh: { target: "maus@garage", localPort: 47011, remotePort: 8799 } };
+const garage = { id: "garage", kind: "remote", name: "Garage", origin: "http://127.0.0.1:47011", ssh: { target: "raven@garage", localPort: 47011, remotePort: 8799 } };
 
 /** `answers`: what each message box resolves to, in order; past them a box stays open until its signal aborts. */
 function harness({ up = false, tunnel = { state: "connecting" }, saved = null, answers = [], showing = () => true, switchWorks = true, duringSwitch = () => {} } = {}) {
@@ -219,7 +219,7 @@ test("a window closed meanwhile is left alone", async () => {
 });
 
 test("the fallback is kept in a file, and a broken file reads as none", () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-ssh-launch-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-ssh-launch-"));
   try {
     const store = launchFallbackFile(join(dir, "ssh-servers", "launch-fallback.json"));
     assert.equal(store.read(), null);

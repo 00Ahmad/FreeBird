@@ -21,8 +21,8 @@ export function lookForGrokBot(): Promise<GrokLook> {
   );
 }
 
-/** The MausBot bot in Grok Bot: it sends each Bot's setup to the link below. */
-export const MAUSBOT_GROK_TEMPLATE_URL = "https://x.ai/bot/3i4Tvjckmdk05UwntFeNo";
+/** The FreeRaven bot in Grok Bot: it sends each Bot's setup to the link below. */
+export const FREERAVEN_GROK_TEMPLATE_URL = "https://x.ai/bot/3i4Tvjckmdk05UwntFeNo";
 
 /** A task Grok Bot handed off through the link, as the app shows it. */
 export interface GrokHandoff {

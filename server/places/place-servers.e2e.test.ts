@@ -38,7 +38,7 @@ const windowFetch = (async (url: string | URL | Request, init: RequestInit = {})
   return fetch(url, { ...init, headers: { ...own, ...signIn } });
 }) as typeof fetch;
 
-const page = (path: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${path}`, { ...init, headers: { "x-openmausbot-desktop-owner": fx.ownerCapability, ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
+const page = (path: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${path}`, { ...init, headers: { "x-freeraven-desktop-owner": fx.ownerCapability, ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
 const settle = async () => { for (let turn = 0; turn < 6; turn += 1) { await together.ownPlaces()?.settled(); await new Promise((resolve) => setTimeout(resolve, 20)); } };
 /** This computer's page looks at its places: each server is asked again, and every sign-out that follows is sent. */
 const look = async () => {
@@ -89,7 +89,7 @@ beforeAll(async () => {
 
   const prefFile = join(fx.root, "places-together.json");
   writeFileSync(prefFile, JSON.stringify({ v: 1, on: true }));
-  const local = (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-openmausbot-desktop-owner": fx.ownerCapability } });
+  const local = (route: string, init: RequestInit = {}) => fetch(`${fx.desktopBase}${route}`, { ...init, headers: { ...init.headers as Record<string, string>, "x-freeraven-desktop-owner": fx.ownerCapability } });
   chat = createPlaceChatMain({
     cloud: () => ({ origin: null, account: null, asleep: false }), grant: async () => { throw new Error("no Cloud here"); }, wake: async () => {},
     server: () => ({ postMessage: (message: unknown) => { told.push(message as Told); fx.tellDesktop(message as object); } }),
@@ -135,7 +135,7 @@ it("opens a bot of each of the person's own servers in place: read, streamed and
   expect(await together.openInPlace("computer", ada.id, { place: keyMini })).toEqual({ ok: true });
   expect(await together.openInPlace("computer", bo.id, { place: keyVps })).toEqual({ ok: true });
   const tokenMini = tokenOf(keyMini)!, tokenVps = tokenOf(keyVps)!;
-  expect(tokenMini).toMatch(/^omb_sess_/);
+  expect(tokenMini).toMatch(/^fr_sess_/);
   expect(tokenVps).not.toBe(tokenMini);
   expect((await sessionsAt(mini)).length).toBe(1);
 

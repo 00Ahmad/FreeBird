@@ -12,7 +12,7 @@ let dir: string;
 let files: PublishedPageFiles;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "omb-owner-links-"));
+  dir = mkdtempSync(join(tmpdir(), "fr-owner-links-"));
   files = new PublishedPageFiles(join(dir, "owner-pages"));
   files.save(PAGE, [
     { path: "index.html", data: Buffer.from("<!doctype html><h1>Traffic</h1><a href=\"more/notes.html\">notes</a>") },

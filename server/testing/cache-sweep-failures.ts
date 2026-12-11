@@ -20,7 +20,7 @@ const logged = deferred();
 const failure = new Error("fixture volume failure");
 let calls = 0;
 const made = createCacheSweeper({
-  dataDir: dir, home: dir, env: { OMB_CLOUD_ROLE: "home", OMB_CACHE_SWEEP: "on" },
+  dataDir: dir, home: dir, env: { FR_CLOUD_ROLE: "home", FR_CACHE_SWEEP: "on" },
   tools: () => false, audienceHomes: () => [], keep: () => [], supported: () => true,
   volume: async () => {
     const index = calls++;

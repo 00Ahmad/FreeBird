@@ -94,9 +94,9 @@ async function restart(env: NodeJS.ProcessEnv = {}) {
 
 beforeAll(async () => {
   PORT = await freePortBlock([0, 1], 35_000, 5_000);
-  home = mkdtempSync(join(tmpdir(), "omb-hosted-server-"));
+  home = mkdtempSync(join(tmpdir(), "fr-hosted-server-"));
   stateFile = join(home, "portal-fixture.json"); state();
-  const data = join(home, ".openmausbot");
+  const data = join(home, ".freeraven");
   const layer = join(home, "enterprise");
   mkdirSync(join(layer, "server"), { recursive: true });
   mkdirSync(join(home, "static"));
@@ -127,12 +127,12 @@ beforeAll(async () => {
     ...(process.env.NODE_COMPILE_CACHE ? { NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE } : {}),
     ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
     ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-    HOME: home, USERPROFILE: home, OMB_PORT: String(PORT), OMB_WEBHOOK_PORT: String(PORT + 1),
-    OMB_STATIC_DIR: join(home, "static"), OMB_BROWSER_CONNECTION: join(home, "browser-connection.json"),
-    OMB_ENTERPRISE_DIR: layer, OMB_LICENSE_KEY: "fixture-only", OMB_ADMIN_URL: "https://admin.example.test",
-    OMB_ADMIN_WORKSPACE: "acme", OMB_PUBLIC_URL: `https://${HOST}`,
+    HOME: home, USERPROFILE: home, FR_PORT: String(PORT), FR_WEBHOOK_PORT: String(PORT + 1),
+    FR_STATIC_DIR: join(home, "static"), FR_BROWSER_CONNECTION: join(home, "browser-connection.json"),
+    FR_ENTERPRISE_DIR: layer, FR_LICENSE_KEY: "fixture-only", FR_ADMIN_URL: "https://admin.example.test",
+    FR_ADMIN_WORKSPACE: "acme", FR_PUBLIC_URL: `https://${HOST}`,
     // These cases set fixtures up over loopback, so they keep the owner; the hosted default (service) has its own case.
-    OMB_LOOPBACK_TRUST: "owner",
+    FR_LOOPBACK_TRUST: "owner",
   }, stdio: ["ignore", "pipe", "pipe"] });
   child.stdout?.on("data", (chunk) => log += chunk); child.stderr?.on("data", (chunk) => log += chunk);
   const deadline = Date.now() + 20_000;
@@ -144,7 +144,7 @@ beforeAll(async () => {
 }, 30_000);
 afterAll(async () => {
   await waitForExit(child, { signal: "SIGTERM" });
-  const evidenceDir = join(tmpdir(), "openmausbot-verification-evidence");
+  const evidenceDir = join(tmpdir(), "freeraven-verification-evidence");
   mkdirSync(evidenceDir, { recursive: true });
   const logPath = join(evidenceDir, `hosted-access-${Date.now()}-${process.pid}.log`);
   writeFileSync(logPath, log);
@@ -159,7 +159,7 @@ describe("hosted bridge in the full server", () => {
     expect((await call("/")).location).toBe("/api/auth/hosted/start");
     expect((await call("/pair")).location).toBe("/api/auth/hosted/start");
     expect((await call("/", { local: true })).body).toContain("Fixture workspace");
-    expect((await call("/.well-known/openmausbot/environment")).body.capabilities.emailSignIn).toBe(false);
+    expect((await call("/.well-known/freeraven/environment")).body.capabilities.emailSignIn).toBe(false);
     for (const path of ["/api/auth/pair", "/api/auth/pairing", "/api/auth/email/start", "/api/auth/email/verify"]) {
       expect((await call(path, { method: "POST" })).status).toBe(403);
     }
@@ -191,7 +191,7 @@ describe("hosted bridge in the full server", () => {
     try {
       // No key is saved: past the limit, the call stops at the setup prompt and nothing leaves this machine.
       expect(await start({ cookie: admin })).toMatchObject({ status: 409, body: { needsKey: true } });
-      // This fixture runs with OMB_LOOPBACK_TRUST=owner, an operator's override: every bot's shell is a local caller too.
+      // This fixture runs with FR_LOOPBACK_TRUST=owner, an operator's override: every bot's shell is a local caller too.
       expect(await start({ local: true })).toMatchObject({ status: 403, body: { error: refusal } });
       state("member");
       const member = await login();
@@ -226,10 +226,10 @@ describe("hosted bridge in the full server", () => {
   }, 17_000);
   it("grants only new local Full tasks under the explicit hosted policy and preserves defaults and existing tasks", async () => {
     state();
-    await restart({ OMB_ADMIN_MEMBERSHIP: "portal" });
+    await restart({ FR_ADMIN_MEMBERSHIP: "portal" });
     await policyHealth(false);
     await refuseFullTask();
-    await restart({ OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1" });
+    await restart({ FR_ADMIN_MEMBERSHIP: "portal", FR_SHARED_WORKSPACE_FULL_ACCESS: "1" });
     await policyHealth(true);
     const cookie = await login();
     expect((await call("/api/auth/session", { cookie })).body.scopes).toEqual(["admin", "client"]);
@@ -262,7 +262,7 @@ describe("hosted bridge in the full server", () => {
     }
   }, 30_000);
   it("fails closed if a configured deployment loses its enterprise hook, with local owner access retained", async () => {
-    await restart({ OMB_ENTERPRISE_DIR: join(home, "absent-layer"), OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1" });
+    await restart({ FR_ENTERPRISE_DIR: join(home, "absent-layer"), FR_ADMIN_MEMBERSHIP: "portal", FR_SHARED_WORKSPACE_FULL_ACCESS: "1" });
     await policyHealth(false);
     await refuseFullTask();
     expect((await call("/api/health/hosted")).status).toBe(503);
@@ -276,15 +276,15 @@ describe("hosted bridge in the full server", () => {
   it("uses explicit portal membership without local allow-list synchronization and still revokes quiet streams", async () => {
     await waitForExit(child, { signal: "SIGTERM" });
     state();
-    writeFileSync(join(home, ".openmausbot", "config.json"), JSON.stringify({ signIn: { admins: [], members: [] }, instances: INSTANCES }));
-    child = spawn(process.execPath, [join(ROOT, "server/index.ts")], { cwd: ROOT, env: { ...fixtureEnv, OMB_ADMIN_MEMBERSHIP: "portal" }, stdio: ["ignore", "pipe", "pipe"] });
+    writeFileSync(join(home, ".freeraven", "config.json"), JSON.stringify({ signIn: { admins: [], members: [] }, instances: INSTANCES }));
+    child = spawn(process.execPath, [join(ROOT, "server/index.ts")], { cwd: ROOT, env: { ...fixtureEnv, FR_ADMIN_MEMBERSHIP: "portal" }, stdio: ["ignore", "pipe", "pipe"] });
     child.stderr?.on("data", (chunk) => log += chunk);
     await expect.poll(async () => {
       try { return (await call("/api/health", { local: true })).status; } catch { return 0; }
     }, { timeout: 20_000 }).toBe(200);
     const readiness = await call("/api/health/hosted");
     expect(readiness.status).toBe(200);
-    expect(readiness.body).toEqual({ ok: true, service: "openmausbot", membershipAuthority: "portal", workspace: "acme", ...HOSTED_CONTRACT_METADATA });
+    expect(readiness.body).toEqual({ ok: true, service: "freeraven", membershipAuthority: "portal", workspace: "acme", ...HOSTED_CONTRACT_METADATA });
     expect(readiness.contractVersion).toBe("1");
     expect(readiness.cookies).toEqual([]);
     const cookie = await login();
@@ -307,11 +307,11 @@ describe("hosted bridge in the full server", () => {
     expect((await call("/api/auth/session", { cookie: memberCookie })).status).toBe(401);
   }, 30_000);
   it.each([
-    ["standalone", { OMB_ADMIN_URL: undefined, OMB_ADMIN_WORKSPACE: undefined, OMB_ADMIN_MEMBERSHIP: undefined }],
-    ["incomplete hosted configuration", { OMB_ADMIN_URL: undefined, OMB_ADMIN_MEMBERSHIP: "portal" }],
-    ["invalid workspace", { OMB_ADMIN_WORKSPACE: "../private", OMB_ADMIN_MEMBERSHIP: "portal" }],
-    ["invalid membership mode", { OMB_ADMIN_MEMBERSHIP: "invalid" }],
-    ["local membership mode", { OMB_ADMIN_MEMBERSHIP: "local" }],
+    ["standalone", { FR_ADMIN_URL: undefined, FR_ADMIN_WORKSPACE: undefined, FR_ADMIN_MEMBERSHIP: undefined }],
+    ["incomplete hosted configuration", { FR_ADMIN_URL: undefined, FR_ADMIN_MEMBERSHIP: "portal" }],
+    ["invalid workspace", { FR_ADMIN_WORKSPACE: "../private", FR_ADMIN_MEMBERSHIP: "portal" }],
+    ["invalid membership mode", { FR_ADMIN_MEMBERSHIP: "invalid" }],
+    ["local membership mode", { FR_ADMIN_MEMBERSHIP: "local" }],
   ] satisfies [string, NodeJS.ProcessEnv][])("does not attest portal readiness for %s", async (_name, env) => {
     state();
     await restart(env);
@@ -324,10 +324,10 @@ describe("hosted bridge in the full server", () => {
   it.each([
     ["invalid license", { invalid: true }, {}],
     ["missing admin entitlement", { features: [] }, {}],
-    ["missing license", {}, { OMB_LICENSE_KEY: undefined }],
+    ["missing license", {}, { FR_LICENSE_KEY: undefined }],
   ] satisfies [string, Parameters<typeof state>[2], NodeJS.ProcessEnv][])("does not attest portal readiness without valid admin entitlement (%s)", async (_name, license, env) => {
     state("admin", false, license);
-    await restart({ OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1", ...env });
+    await restart({ FR_ADMIN_MEMBERSHIP: "portal", FR_SHARED_WORKSPACE_FULL_ACCESS: "1", ...env });
     expect((await call("/api/health/hosted")).status).toBe(503);
     expect((await call("/api/health")).status).toBe(200);
     await policyHealth(false);
@@ -336,7 +336,7 @@ describe("hosted bridge in the full server", () => {
   it("withdraws hosted readiness the moment the running server's license grace period ends", async () => {
     // Expired 14 days ago less eight seconds: inside the 14-day grace, which ends mid-test.
     state("admin", false, { expiresInMs: 8_000 - 14 * 24 * 60 * 60_000 });
-    await restart({ OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1" });
+    await restart({ FR_ADMIN_MEMBERSHIP: "portal", FR_SHARED_WORKSPACE_FULL_ACCESS: "1" });
     expect((await call("/api/health/hosted")).status).toBe(200);
     await policyHealth(true);
     await expect.poll(async () => (await call("/api/health/hosted")).status, { timeout: 10_000, interval: 100 }).toBe(503);
@@ -347,13 +347,13 @@ describe("hosted bridge in the full server", () => {
   it("never activates the shared Full policy in a desktop-managed process", async () => {
     state();
     await policyBot();
-    await restart({ OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1", OMB_DESKTOP_PARENT: "1" });
+    await restart({ FR_ADMIN_MEMBERSHIP: "portal", FR_SHARED_WORKSPACE_FULL_ACCESS: "1", FR_DESKTOP_PARENT: "1" });
     await policyHealth(false);
     await refuseFullTask();
   }, 25_000);
   it("offers the Slack management link for real agents to hosted admins and members, without sharing credentials", async () => {
     state();
-    await restart({ OMB_ADMIN_MEMBERSHIP: "portal" });
+    await restart({ FR_ADMIN_MEMBERSHIP: "portal" });
     const botId = await policyBot();
     const path = `/api/bots/${botId}/slack-management`;
     const cookie = await login();
@@ -377,13 +377,13 @@ describe("hosted bridge in the full server", () => {
     expect(stranger.status).toBe(403);
     expect(JSON.stringify(stranger.body)).not.toContain("admin.example.test");
     state();
-    await restart({ OMB_ADMIN_MEMBERSHIP: "local" });
+    await restart({ FR_ADMIN_MEMBERSHIP: "local" });
     expect((await call(path, { local: true })).body).toEqual({ available: false });
     policyEvidence.push({ slackManagement: management.body, memberStatus: asMember.status, localMembershipAvailable: false });
   }, 30_000);
   it("treats a session-less local caller as a service by default: the Slack worker's calls work, admin changes need a session", async () => {
     state();
-    await restart({ OMB_ADMIN_MEMBERSHIP: "portal", OMB_SHARED_WORKSPACE_FULL_ACCESS: "1", OMB_LOOPBACK_TRUST: undefined });
+    await restart({ FR_ADMIN_MEMBERSHIP: "portal", FR_SHARED_WORKSPACE_FULL_ACCESS: "1", FR_LOOPBACK_TRUST: undefined });
     expect(log).toContain("local requests: service trust (hosted workspace)");
     const admin = await login();
     const adminSession = (await call("/api/auth/session", { cookie: admin })).body;

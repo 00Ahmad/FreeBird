@@ -103,7 +103,7 @@ describe("OpenAICompatDriver", () => {
     const before = process.env.OPENAI_COMPAT_MODEL;
     process.env.OPENAI_COMPAT_MODEL = "meta-llama/llama-3.3-70b-instruct";
     try {
-      const config = OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "OMB_OPENAI_API_KEY", catalog: "openai" });
+      const config = OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "FR_OPENAI_API_KEY", catalog: "openai" });
       expect(config).toMatchObject({ url: "https://api.openai.com/v1", catalog: "openai" });
       expect(config.model).toBeUndefined();
       const inst = await OpenAICompatDriver.create({
@@ -152,8 +152,8 @@ describe("OpenAICompatDriver", () => {
     ] }), { status: 200 })));
     const inst = await OpenAICompatDriver.create({
       instanceId: "openai", displayName: "OpenAI", enabled: true,
-      config: OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "OMB_OPENAI_API_KEY", catalog: "openai" }),
-      environment: { OMB_OPENAI_API_KEY: "sk-fixture" },
+      config: OpenAICompatDriver.decodeConfig({ url: "https://api.openai.com/v1", apiKeyEnv: "FR_OPENAI_API_KEY", catalog: "openai" }),
+      environment: { FR_OPENAI_API_KEY: "sk-fixture" },
     });
     await vi.waitFor(() => expect(inst.models.options.map((option) => option.id)).toEqual(["gpt-5", "o3", "gpt-4.1"]));
     expect(inst.models.options.every((option) => !option.custom)).toBe(true);
@@ -224,7 +224,7 @@ describe("OpenAICompatDriver", () => {
   });
 
   it("sends an attached video to Gemini as the clip itself, and to no other server", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-gemini-video-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-gemini-video-"));
     const clip = join(dir, "clip.mp4");
     writeFileSync(clip, Buffer.from("00000018667479706d703432", "hex"));
     const bodies: string[] = [];
@@ -323,7 +323,7 @@ describe("OpenAICompatDriver", () => {
   });
 
   it("keeps the desktop store's workspace key away from an instance with its own URL", async () => {
-    vi.stubEnv("OMB_DESKTOP_PARENT", "1");
+    vi.stubEnv("FR_DESKTOP_PARENT", "1");
     process.env.OPENAI_COMPAT_API_KEY = "sk-or-STORE";
     const seen: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
@@ -930,7 +930,7 @@ describe("OpenAICompatDriver", () => {
     ]);
     expect(messages.at(-1)).toEqual({
       role: "user",
-      content: "Context from OpenMausBot updated since this conversation started; it replaces any earlier copy:\n\nMemory: likes quiet hours.\n\nhello",
+      content: "Context from FreeRaven updated since this conversation started; it replaces any earlier copy:\n\nMemory: likes quiet hours.\n\nhello",
     });
 
     await inst.adapter.sendTurn({
@@ -947,7 +947,7 @@ describe("OpenAICompatDriver", () => {
   });
 
   describe("replays what each earlier user message actually carried", () => {
-    const NOTE = "Context from OpenMausBot updated since this conversation started; it replaces any earlier copy:\n\n";
+    const NOTE = "Context from FreeRaven updated since this conversation started; it replaces any earlier copy:\n\n";
     // index.ts stamps the turn text (clock, recall) but stores only what the person typed.
     const clock = (minute: string) => `Current time when this message was sent: Friday, 2026-10-09 18:${minute} UTC (UTC+00:00).\n\n`;
 
@@ -1031,7 +1031,7 @@ describe("OpenAICompatDriver", () => {
       expect(third.slice(0, second.length)).toEqual(second);
       expect(third.at(-1)).toEqual({
         role: "user",
-        content: "The OpenMausBot context notes from earlier in this conversation have been cleared; the standing instructions still apply.\n\nagain",
+        content: "The FreeRaven context notes from earlier in this conversation have been cleared; the standing instructions still apply.\n\nagain",
       });
       await done();
     });
@@ -1435,14 +1435,14 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
         instanceId: "gw-off", displayName: "Off", enabled: true,
         config: OpenAICompatDriver.decodeConfig({
           url: "https://gw.example/v1", model: "m1",
-          customHeaders: { enabled: false, headers: [{ name: "X-Maus-Thread-ID", value: "{threadId}" }] },
+          customHeaders: { enabled: false, headers: [{ name: "X-Raven-Thread-ID", value: "{threadId}" }] },
         }),
         environment: { OPENAI_COMPAT_API_KEY: "test-api-key-123456" },
       });
       const recOff = recordEvents(offInst.adapter);
       await offInst.adapter.sendTurn({ threadId: "t-off", botId: "b1", text: "hi" });
       await recOff.until((e) => e.type === "turn.completed");
-      expect(seenRequests[0]!.headers["x-maus-thread-id"]).toBeUndefined();
+      expect(seenRequests[0]!.headers["x-raven-thread-id"]).toBeUndefined();
       expect(seenRequests[0]!.redirect).toBeUndefined();
       recOff.stop();
       await offInst.dispose();
@@ -1455,9 +1455,9 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
           customHeaders: {
             enabled: true,
             headers: [
-              { name: "X-Maus-Thread-ID", value: "{threadId}", required: true },
-              { name: "X-Maus-Bot-ID", value: "{botId}", required: false },
-              { name: "X-Maus-Turn-ID", value: "{turnId}", required: false },
+              { name: "X-Raven-Thread-ID", value: "{threadId}", required: true },
+              { name: "X-Raven-Bot-ID", value: "{botId}", required: false },
+              { name: "X-Raven-Turn-ID", value: "{turnId}", required: false },
               { name: "X-Provider-ID", value: "{providerInstanceId}", required: true },
               { name: "X-Gateway-Token", value: "gw-secret-token-xyz", secret: true },
             ],
@@ -1475,16 +1475,16 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
       await recOn.until(() => completedCount() >= 3);
 
       const chatReqs = seenRequests.slice(1);
-      expect(chatReqs[0]!.headers["x-maus-thread-id"]).toBe("thread-alpha");
-      expect(chatReqs[0]!.headers["x-maus-bot-id"]).toBe("bot-one");
+      expect(chatReqs[0]!.headers["x-raven-thread-id"]).toBe("thread-alpha");
+      expect(chatReqs[0]!.headers["x-raven-bot-id"]).toBe("bot-one");
       expect(chatReqs[0]!.headers["x-provider-id"]).toBe("gw-on");
       expect(chatReqs[0]!.headers["x-gateway-token"]).toBe("gw-secret-token-xyz");
       expect(chatReqs[0]!.redirect).toBe("error");
-      expect(chatReqs[1]!.headers["x-maus-thread-id"]).toBe("thread-beta");
+      expect(chatReqs[1]!.headers["x-raven-thread-id"]).toBe("thread-beta");
       // chatAttempt === 4 was truncated, so retried once on attempt 5 for thread-alpha: same turnId!
-      expect(chatReqs[2]!.headers["x-maus-thread-id"]).toBe("thread-alpha");
-      expect(chatReqs[3]!.headers["x-maus-thread-id"]).toBe("thread-alpha");
-      expect(chatReqs[2]!.headers["x-maus-turn-id"]).toBe(chatReqs[3]!.headers["x-maus-turn-id"]);
+      expect(chatReqs[2]!.headers["x-raven-thread-id"]).toBe("thread-alpha");
+      expect(chatReqs[3]!.headers["x-raven-thread-id"]).toBe("thread-alpha");
+      expect(chatReqs[2]!.headers["x-raven-turn-id"]).toBe(chatReqs[3]!.headers["x-raven-turn-id"]);
       // Echoed sensitive custom header value must be scrubbed from streamed deltas.
       const completed = recOn.events.filter((e) => e.type === "item.completed");
       expect(completed.some((e) => JSON.stringify(e).includes("gw-secret-token-xyz"))).toBe(false);
@@ -1495,7 +1495,7 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
       await expect(onInst.generateText!("summarize")).rejects.toThrow(/threadId/);
       expect(seenRequests).toHaveLength(countBeforeFail);
       await expect(onInst.generateText!("summarize", { threadId: "thread-compact" })).resolves.toBe("non-stream ok");
-      expect(seenRequests.at(-1)!.headers["x-maus-thread-id"]).toBe("thread-compact");
+      expect(seenRequests.at(-1)!.headers["x-raven-thread-id"]).toBe("thread-compact");
 
       // Non-streaming generateText with optional {threadId} omits it cleanly and still sends static/{providerInstanceId} headers
       const optInst = await OpenAICompatDriver.create({
@@ -1505,8 +1505,8 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
           customHeaders: {
             enabled: true,
             headers: [
-              { name: "X-Maus-Thread-ID", value: "{threadId}", required: false },
-              { name: "X-Gateway-Client", value: "maus", required: true },
+              { name: "X-Raven-Thread-ID", value: "{threadId}", required: false },
+              { name: "X-Gateway-Client", value: "raven", required: true },
             ],
           },
         }),
@@ -1514,8 +1514,8 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
       });
       await expect(optInst.generateText!("summarize")).resolves.toBe("non-stream ok");
       const nonStreamReq = seenRequests.at(-1)!;
-      expect(nonStreamReq.headers["x-gateway-client"]).toBe("maus");
-      expect(nonStreamReq.headers["x-maus-thread-id"]).toBeUndefined();
+      expect(nonStreamReq.headers["x-gateway-client"]).toBe("raven");
+      expect(nonStreamReq.headers["x-raven-thread-id"]).toBeUndefined();
       expect(nonStreamReq.redirect).toBe("error");
       await optInst.dispose();
       recOn.stop();

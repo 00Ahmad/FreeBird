@@ -22,7 +22,7 @@ import type { NetworkRoute } from "./network-route.ts";
 export { networkRoute, setNetworkLinks, type NetworkRoute } from "./network-route.ts";
 
 export const NETWORK_CONNECTORS_FILE = "network-connectors.json";
-export const CONNECTOR_SECRET_HEADER = "x-omb-connector-secret";
+export const CONNECTOR_SECRET_HEADER = "x-fr-connector-secret";
 /** Sent when an admin removed the connector: it stops instead of dialling again. */
 export const LINK_REMOVED = 4003;
 const CODE_MS = 30 * 60_000;

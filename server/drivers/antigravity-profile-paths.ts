@@ -11,7 +11,7 @@ export function antigravitySessionOutputDirectory(profile: string, sessionId: st
 }
 
 function antigravitySkillsDirectory(profile: string): string {
-  return join(profile, ANTIGRAVITY_APP_DATA_DIR, "omb-skills");
+  return join(profile, ANTIGRAVITY_APP_DATA_DIR, "fr-skills");
 }
 
 export function antigravityProfileBox(profile: string): { rw: string[]; ro: string[] } {

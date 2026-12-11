@@ -10,7 +10,7 @@ let dir: string;
 let file: string;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "omb-tool-usage-"));
+  dir = mkdtempSync(join(tmpdir(), "fr-tool-usage-"));
   file = join(dir, "tool-usage.json");
   useToolUsageFile(file);
 });

@@ -294,7 +294,7 @@ describe("startup model catalogs", () => {
       options: [...CACHED.options, { id: modelId, label: "Qwen3.5 9B" }],
     }));
     const driver = createOpenCodeDriver(loadCatalog, { everyMs: Infinity, liveLists: [] });
-    const configHome = mkdtempSync(join(tmpdir(), "omb-opencode-restart-"));
+    const configHome = mkdtempSync(join(tmpdir(), "fr-opencode-restart-"));
     const release = holdUntilFirstEngineRead();
     let instance: ProviderInstance | undefined;
     try {

@@ -4,7 +4,7 @@
 // "Board" anywhere a person reads. A live change moves a row's status, and an empty room says a bot can split big work.
 // The pieces' states are written to board.json and the Cloud restarted on it; the dispatcher's quiet minutes last hours
 // here, so nothing moves them. Asked where the work stands, Lead (the synthetic Claude CLI) shows it in the thread with
-// show_html, grouped by the same statuses. Run with OMB_UI_E2E=1; OMB_WORK_STATUS_SHOTS=DIR keeps the screenshots.
+// show_html, grouped by the same statuses. Run with FR_UI_E2E=1; FR_WORK_STATUS_SHOTS=DIR keeps the screenshots.
 import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,13 +18,13 @@ import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { TOUR_STEPS } from "../../src/lib/guided-tour.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } from "./cloud-send-fixture.ts";
-import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-omb-ui.ts";
+import { agentBrowser, ensureUiBrowser, sessionEnv } from "./control-fr-ui.ts";
 import { mountPreview, REPO_ROOT } from "./preview-fixture.ts";
 
-const enabled = process.env.OMB_UI_E2E === "1";
-if (!enabled) console.info("skipping the work status UI e2e: set OMB_UI_E2E=1");
+const enabled = process.env.FR_UI_E2E === "1";
+if (!enabled) console.info("skipping the work status UI e2e: set FR_UI_E2E=1");
 
-const SHOTS = process.env.OMB_WORK_STATUS_SHOTS || join(REPO_ROOT, ".omb-scratch", "work-status");
+const SHOTS = process.env.FR_WORK_STATUS_SHOTS || join(REPO_ROOT, ".fr-scratch", "work-status");
 const WIDE = ["1440", "900"] as const, NARROW = ["900", "800"] as const;
 const OLIVE = { email: "olive@acme.test", role: "owner" as const };
 const MIRA = { email: "mira@acme.test", role: "member" as const };
@@ -78,7 +78,7 @@ async function openApp(size: readonly [string, string]) {
     evaluate, until, click, browser,
     statuses: () => evaluate<Record<string, string>>(`Object.fromEntries([...document.querySelectorAll('[data-feed-thread]')].map((row) => [row.dataset.feedThread, row.querySelector('[data-feed-work]')?.textContent ?? '']))`),
     async ready() {
-      // Rooms are on the Team side; the offer of one's own MausBot is left for later.
+      // Rooms are on the Team side; the offer of one's own FreeRaven is left for later.
       await until(`${DISMISS} && (document.querySelector('[data-team-side-option="team"]')?.click(), document.querySelector('[data-sidebar-group-row]'))`);
       for (const label of ["Skip setup", "Hide setup"]) {
         await evaluate(`[...document.querySelectorAll('button')].find((button) => button.textContent.trim() === ${JSON.stringify(label)})?.click(); true`);
@@ -108,7 +108,7 @@ async function openApp(size: readonly [string, string]) {
     mkdirSync(SHOTS, { recursive: true });
     tools = await ensureUiBrowser(process.env);
     fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-work-status-${randomBytes(8).toString("hex")}`,
-      team: { id: "team-acme-work-ui", name: "Acme", engine: ENGINE, env: { OMB_BOARD_TIME_SCALE: "1000" } } });
+      team: { id: "team-acme-work-ui", name: "Acme", engine: ENGINE, env: { FR_BOARD_TIME_SCALE: "1000" } } });
     team = fx.team!;
     olive = (await team.pair(OLIVE)).token!;
     mira = (await team.pair(MIRA)).token!;
@@ -162,7 +162,7 @@ async function openApp(size: readonly [string, string]) {
       "Order printed banners": { state: "failed", attempts: 3, result: "Stopped after 3 tries." },
     };
     // Written while nothing changes the board, then read again by the restarted Cloud.
-    const file = join(team.home, ".openmausbot", "board.json");
+    const file = join(team.home, ".freeraven", "board.json");
     const stored = JSON.parse(readFileSync(file, "utf8")) as { version: 1; items: BoardItem[]; repeats: unknown[] };
     stored.items = stored.items.map((item) => ({ ...item, ...states[item.title] }));
     writeFileSync(file, JSON.stringify(stored, null, 2));

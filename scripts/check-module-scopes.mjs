@@ -17,7 +17,7 @@ if (!resourcesArgument) {
   process.exit(1);
 }
 const resources = resolve(resourcesArgument);
-const stage = mkdtempSync(join(tmpdir(), "omb-module-scope-"));
+const stage = mkdtempSync(join(tmpdir(), "fr-module-scope-"));
 let bad = 0;
 try {
   // The hostile parent: what a stray `npm init -y` leaves in a home folder.

@@ -28,7 +28,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 function harness(level: DirectApply | null = "self") {
-  const dir = mkdtempSync(join(tmpdir(), "omb-au-req-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-au-req-"));
   dirs.push(dir);
   const now = Date.parse("2026-12-06T10:00:00Z");
   const routines = new RoutineManager({ file: join(dir, "routines.json"), now: () => now, botState: () => "ready", createTask: () => null, startTurn: async () => {} });

@@ -18,7 +18,7 @@ afterAll(async () => { for (const folder of folders) await removeTempDir(folder)
 const PAGE: FakeDocument = { title: "Sign in", text: "hello", elements: [{ role: "button", name: "Sign in", selector: "#go", box: [100, 200, 80, 30] }] };
 
 async function setup() {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-pick-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-pick-"));
   folders.push(dataDir);
   const backend = new FakeBackend(() => new FakeChrome({ documents: () => ({ ...PAGE, elements: PAGE.elements.map((element) => ({ ...element })) }) }));
   const service = new BrowserService({ dataDir, backend: () => backend, maxRunning: 4, idleMs: () => 600_000, takeoverMs: 200 });

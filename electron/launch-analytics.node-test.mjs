@@ -53,7 +53,7 @@ test("a failed server says why in a word from its list, and a main-window crash 
 });
 
 test("nothing is sent with the switch off, in development, under the smoke tests, in CI, or with usage data off in the workspace or its environment", () => {
-  for (const options of [{ choice: false }, { packaged: false }, { env: { OMB_SMOKE_TEST: "1" } }, { env: { CI: "true" } }, { usageData: false }, { choice: true, env: { DO_NOT_TRACK: "1" } }, { choice: true, env: { OMB_TELEMETRY: "0" } }]) {
+  for (const options of [{ choice: false }, { packaged: false }, { env: { FR_SMOKE_TEST: "1" } }, { env: { CI: "true" } }, { usageData: false }, { choice: true, env: { DO_NOT_TRACK: "1" } }, { choice: true, env: { FR_TELEMETRY: "0" } }]) {
     const { analytics, sent } = launch(options);
     analytics.stage("started");
     analytics.stage("server_failed");
@@ -78,7 +78,7 @@ test("a launch that may not send asks for no install id, so none is made; and wi
 test("a development build, a smoke test and CI are silenced; the packaged app on a person's computer is not", () => {
   assert.equal(analyticsSilenced({ packaged: true, env: {} }), false);
   assert.equal(analyticsSilenced({ packaged: false, env: {} }), true);
-  assert.equal(analyticsSilenced({ packaged: true, env: { OMB_SMOKE_TEST: "1" } }), true);
+  assert.equal(analyticsSilenced({ packaged: true, env: { FR_SMOKE_TEST: "1" } }), true);
   assert.equal(analyticsSilenced({ packaged: true, env: { CI: "true" } }), true);
 });
 
@@ -134,8 +134,8 @@ test("a send that throws or rejects never reaches the launch", async () => {
   await new Promise((resolve) => setImmediate(resolve));
 });
 
-test("Off the grid, from the workspace or OMB_OFF_THE_GRID=1, drops every launch stage, a kept choice or not", () => {
-  for (const [config, env] of [[{ privacy: { offTheGrid: true } }, {}], [{}, { OMB_OFF_THE_GRID: "1" }]]) {
+test("Off the grid, from the workspace or FR_OFF_THE_GRID=1, drops every launch stage, a kept choice or not", () => {
+  for (const [config, env] of [[{ privacy: { offTheGrid: true } }, {}], [{}, { FR_OFF_THE_GRID: "1" }]]) {
     const privacy = desktopPrivacy(() => ({ onboarding: { completedAt: "2026-12-01" }, ...config }), env);
     assert.equal(privacy.usageData, false);
     assert.equal(launchAnalyticsVerdict({ ...ON, choice: true, usageData: privacy.usageData, firstLaunch: false, lastVersion: "0.2.0", env }), "drop");

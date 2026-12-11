@@ -26,7 +26,7 @@ const ACME = { id: "0b6f8e52-9d6c-4f0e-8f43-2f0c3cf8c1d2", name: "Acme" };
 
 /** One place's server, with Scout live there or not there at all, its routine, webhook and app event. */
 function place(kind: Kind, { scout = "none" as "live" | "none", takesMove = true } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "omb-move-places-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-move-places-"));
   dirs.push(dir);
   let clock = 10 * MINUTE;
   const open = { takesMove };

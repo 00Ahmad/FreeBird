@@ -1,19 +1,19 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import type { WireBot } from "../shared/wire.ts";
 import type { RoutineRun } from "./routines.ts";
 
 it("preserves a stopped cache window's diagnostics in the task projection after an automated turn", async () => {
   const fixture = await launchVerificationServer({
     ...process.env,
-    OMB_TEST_KEEPWARM_CLOCK: "1",
+    FR_TEST_KEEPWARM_CLOCK: "1",
     FAKE_CLAUDE_CONTEXT_TOKENS: "100000",
     FAKE_CLAUDE_PING_USAGE: JSON.stringify({ input_tokens: 4, cache_read_input_tokens: 100_000, cache_creation_input_tokens: 10_000, output_tokens: 3 }),
   }, undefined, undefined, undefined, undefined, { scripted: true });
   const { url, dataDir } = fixture.info;
-  const control = (...args: string[]) => runControlOmb([...args, "--url", url]);
+  const control = (...args: string[]) => runControlFr([...args, "--url", url]);
   const api = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
     const response = await fetch(url + path, {
       method, headers: { "content-type": "application/json", origin: url },

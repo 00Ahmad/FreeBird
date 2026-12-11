@@ -7,7 +7,7 @@ container and the folders are removed afterwards. Both need Docker, and the
 container needs the internet (nodejs.org, npmjs.com).
 
 ```sh
-OMB_SSH_INSTALL_E2E=1 node deploy/e2e/ssh-install.mjs [version] [older version]
+FR_SSH_INSTALL_E2E=1 node deploy/e2e/ssh-install.mjs [version] [older version]
 ```
 
 The install itself, from Node with the app's own modules: install (and update
@@ -17,7 +17,7 @@ yet, and uninstall keeping the data.
 
 ```sh
 pnpm build && pnpm build:server
-OMB_SSH_INSTALL_ELECTRON_E2E=1 node deploy/e2e/ssh-install-electron.mjs [--keep] [--shots DIR]
+FR_SSH_INSTALL_ELECTRON_E2E=1 node deploy/e2e/ssh-install-electron.mjs [--keep] [--shots DIR]
 ```
 
 The real desktop app: this checkout's Electron main module in packaged mode

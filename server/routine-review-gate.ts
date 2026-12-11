@@ -1,6 +1,6 @@
 // Ported from Hermes Agent's rule that scheduled runs never feed a review fork back into
 // itself (cron/scheduler.py skip_background_review, MIT, Copyright (c) 2025 Nous Research),
-// with a once-a-day cap per routine added for OpenMausBot.
+// with a once-a-day cap per routine added for FreeRaven.
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 

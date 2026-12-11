@@ -64,7 +64,7 @@ describe("Hermes MCP trust asks", () => {
 
   it("asks as the MCP tool through the Hermes driver, and Always answers for the session only", async () => {
     ensureDirs();
-    const scratch = mkdtempSync(join(tmpdir(), "omb-hermes-trust-"));
+    const scratch = mkdtempSync(join(tmpdir(), "fr-hermes-trust-"));
     const answer = join(scratch, "answer.txt");
     const instance = await HermesAgentDriver.create({
       instanceId: "hermes-trust",
@@ -74,7 +74,7 @@ describe("Hermes MCP trust asks", () => {
         HOME: scratch,
         USERPROFILE: scratch,
         HERMES_HOME: join(scratch, ".hermes"),
-        OPENMAUSBOT_PROBE_LOCAL_INJECT: "0",
+        FREERAVEN_PROBE_LOCAL_INJECT: "0",
         FAKE_ACP_MODE: "permission",
         FAKE_ACP_PERMISSION_TOOL_CALL: JSON.stringify(trustAsk()),
         FAKE_ACP_PERMISSION_OPTIONS: JSON.stringify(OPTIONS),

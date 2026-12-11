@@ -2,13 +2,13 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import type { WireBot } from "../shared/wire.ts";
 import { CAPTURE_MARKER } from "./memory-capture.ts";
 import { ORGANIZE_MARKER } from "./memory-organize.ts";
 
 it("captures a repeated quote only when a real statement supports it", async () => {
-  const scratch = mkdtempSync(join(tmpdir(), "omb-memory-evidence-"));
+  const scratch = mkdtempSync(join(tmpdir(), "fr-memory-evidence-"));
   const routes = join(scratch, "routes.json");
   writeFileSync(routes, JSON.stringify({
     [CAPTURE_MARKER]: JSON.stringify([{
@@ -39,7 +39,7 @@ it("captures a repeated quote only when a real statement supports it", async () 
       const { bot } = await api<{ bot: WireBot }>("/api/bots", "POST", {
         name: `Evidence ${added}`, modelSelection: { instanceId: "codex", model: codex.models.default },
       }, 201);
-      const control = (...args: string[]) => runControlOmb([...args, "--url", fixture.info.url]);
+      const control = (...args: string[]) => runControlFr([...args, "--url", fixture.info.url]);
       await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", person);
       expect(await control("wait", "--bot", bot.id, "--task", bot.threadId, "--timeout", "30")).toMatchObject({ status: "settled" });
       type Upkeep = { lastCapture?: { added: number } };

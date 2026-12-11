@@ -1,6 +1,6 @@
 // Three places of one person, end to end: this computer's server as the desktop app starts it, a server of theirs (a
-// real `openmausbot serve`), and a stand-in for My Cloud (the real server booted as a Cloud home, signed in as the Admin
-// signs a pairing; nothing of MausBot's own is asked). Main's own wiring (electron/bot-link-main.mjs with
+// real `freeraven serve`), and a stand-in for My Cloud (the real server booted as a Cloud home, signed in as the Admin
+// signs a pairing; nothing of FreeRaven's own is asked). Main's own wiring (electron/bot-link-main.mjs with
 // own-server-links.mjs and server-cloud-links.mjs) links this computer to the server, then has the server link My
 // Cloud itself with a one-time pairing. With this computer gone, the server's bots and My Cloud's hand each other work,
 // and each side confines what the other sends. Disposable homes; only each engine's planning is scripted.
@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { placeKey } from "../electron/bot-link-address.mjs";
 import { createBotLinkMain } from "../electron/bot-link-main.mjs";
-import { launchVerificationServer, runControlOmb, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { launchOwnHomeFixture, type OwnHomeFixture } from "../scripts/testing/own-home-fixture.ts";
 import { cloudPairingSignature } from "./cloud-home.ts";
 import { COMMANDS_PATH, DIAL_PATH, PAIR_PATH, peerKey } from "./bot-link/protocol.ts";
@@ -20,8 +20,8 @@ import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
-const IDENTITY = "/.well-known/openmausbot/environment";
-const HOST = "omb-t-0123456789ab.fly.dev";
+const IDENTITY = "/.well-known/freeraven/environment";
+const HOST = "fr-t-0123456789ab.fly.dev";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(what: () => Promise<boolean> | boolean, label: string, ms = 30_000) {
   const end = Date.now() + ms;
@@ -35,7 +35,7 @@ const evidence = (planPath: string): any[] => (existsSync(`${planPath}.evidence.
 /** A stand-in for My Cloud: the real server as a Cloud home, with its owner's app signed in as the Admin pairs it. */
 async function bootCloud() {
   const secret = randomBytes(32).toString("base64url");
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-mesh-cloud-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-mesh-cloud-"));
   const planPath = join(dataDir, "room-plan.json");
   mkdirSync(join(dataDir, "tmp"), { recursive: true });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({ features: { smartSetupChoices: false }, instances: {
@@ -46,18 +46,18 @@ async function bootCloud() {
   const port = await freePortBlock([0, 1]);
   const base = `http://127.0.0.1:${port}`;
   // The bot box (on by default on a Linux Cloud home) is not what this is about, and its sandbox has rules for /tmp.
-  const env = { ...verificationServerEnvironment({ FAKE_CLAUDE_VERSION: "2.1.284" }, dataDir, port), OMB_TEST_MEMORY_GATE: "1", OMB_BOT_BOX: "0",
-    OMB_CLOUD_ROLE: "home", OMB_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", OMB_CLOUD_ADMIN_URL: "https://cloud.example.test", OMB_CLOUD_BOOTSTRAP_SECRET: secret, OMB_PUBLIC_URL: `https://${HOST}` };
+  const env = { ...verificationServerEnvironment({ FAKE_CLAUDE_VERSION: "2.1.284" }, dataDir, port), FR_TEST_MEMORY_GATE: "1", FR_BOT_BOX: "0",
+    FR_CLOUD_ROLE: "home", FR_CLOUD_MACHINE_ID: "3f9c2a4e-8b1d-4c6e-9a7f-2d5e8c1b0a93", FR_CLOUD_ADMIN_URL: "https://cloud.example.test", FR_CLOUD_BOOTSTRAP_SECRET: secret, FR_PUBLIC_URL: `https://${HOST}` };
   let log = "";
   const child: ChildProcess = spawn(process.execPath, verificationServerArgs(env), { cwd: join(import.meta.dirname, ".."), env, stdio: ["ignore", "pipe", "pipe"] });
   child.stdout?.on("data", (chunk) => { log += chunk; });
   child.stderr?.on("data", (chunk) => { log += chunk; });
   await until(async () => { if (child.exitCode !== null) throw new Error(`the Cloud stand-in exited:\n${log}`); try { return (await fetch(`${base}/api/health`)).ok; } catch { return false; } }, "the Cloud stand-in starts", hostTimeout(30_000));
   const edge = { host: HOST, "x-forwarded-for": "203.0.113.9", "x-forwarded-proto": "https" };
-  const body = JSON.stringify({ label: "OpenMausBot app (Cloud)", ttlSeconds: 300 });
+  const body = JSON.stringify({ label: "FreeRaven app (Cloud)", ttlSeconds: 300 });
   const timestamp = String(Math.floor(Date.now() / 1000)), nonce = randomBytes(16).toString("base64url");
-  const granted = await (await fetch(`${base}/api/cloud/pairing`, { method: "POST", headers: { ...edge, "content-type": "application/json", "x-omb-cloud-timestamp": timestamp, "x-omb-cloud-nonce": nonce,
-    "x-omb-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}` }, body })).json() as { code: string };
+  const granted = await (await fetch(`${base}/api/cloud/pairing`, { method: "POST", headers: { ...edge, "content-type": "application/json", "x-fr-cloud-timestamp": timestamp, "x-fr-cloud-nonce": nonce,
+    "x-fr-cloud-signature": `v1=${cloudPairingSignature(secret, timestamp, nonce, body)}` }, body })).json() as { code: string };
   const owner = ((await (await fetch(`${base}/api/auth/pair`, { method: "POST", headers: { ...edge, "content-type": "application/json", origin: `https://${HOST}` }, body: JSON.stringify({ code: granted.code }) })).json()) as { token: string }).token;
   const api = async (method: string, path: string, payload?: unknown) => {
     const response = await fetch(`${base}${path}`, { method, headers: { ...edge, origin: `https://${HOST}`, authorization: `Bearer ${owner}`, ...(payload === undefined ? {} : { "content-type": "application/json" }) }, ...(payload === undefined ? {} : { body: JSON.stringify(payload) }) });
@@ -83,13 +83,13 @@ beforeAll(async () => {
   const file = join(fx.desktopDataDir, "config.json");
   writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), features: { allPlaces: true, placesWorkTogether: true } }));
   await fx.relaunch({ kill: false });
-  // The server: a real `openmausbot serve` whose Claude can run a turn without its shell, scripted.
+  // The server: a real `freeraven serve` whose Claude can run a turn without its shell, scripted.
   // It asks the Cloud stand-in over plain http on this machine, which only this test switch allows.
-  boxFixture = await launchVerificationServer({ FAKE_CLAUDE_VERSION: "2.1.284", OMB_TEST_LOOPBACK_CLOUD: "1" }, undefined, undefined, undefined, undefined, { scripted: true });
+  boxFixture = await launchVerificationServer({ FAKE_CLAUDE_VERSION: "2.1.284", FR_TEST_LOOPBACK_CLOUD: "1" }, undefined, undefined, undefined, undefined, { scripted: true });
   const url = boxFixture.info.url;
-  // `openmausbot pair` on that server, then the link opened in the owner's app: a session of the admin scope.
+  // `freeraven pair` on that server, then the link opened in the owner's app: a session of the admin scope.
   const opened = await (await fetch(`${url}/api/auth/pairing`, { method: "POST", headers: { "content-type": "application/json", origin: url }, body: JSON.stringify({ label: "My desktop" }) })).json() as { code: string };
-  const owner = ((await (await fetch(`${url}/api/auth/pair`, { method: "POST", headers: { "content-type": "application/json", origin: url }, body: JSON.stringify({ code: opened.code, label: "OpenMausBot app" }) })).json()) as { token: string }).token;
+  const owner = ((await (await fetch(`${url}/api/auth/pair`, { method: "POST", headers: { "content-type": "application/json", origin: url }, body: JSON.stringify({ code: opened.code, label: "FreeRaven app" }) })).json()) as { token: string }).token;
   box = { url, dataDir: boxFixture.info.dataDir, owner, plans: {} };
   cloud = await bootCloud();
 }, hostTimeout(180_000));
@@ -102,7 +102,7 @@ const boxAs = async (method: string, path: string, payload?: unknown, bearer: st
 };
 const boxPlan = (botId: string, ...turns: unknown[]) => { (box.plans[botId] ??= { turns: [] }).turns.push(...turns); writeFileSync(join(box.dataDir, "room-plan.json"), JSON.stringify(box.plans)); };
 const boxTurns = () => evidence(join(box.dataDir, "room-plan.json"));
-const omb = (...args: string[]) => runControlOmb([...args, "--url", box.url]) as Promise<any>;
+const fr = (...args: string[]) => runControlFr([...args, "--url", box.url]) as Promise<any>;
 /** Who the Cloud stand-in has linked, as its own record says. */
 const cloudLinks = () => { try { const kept = JSON.parse(readFileSync(join(cloud!.dataDir, "bot-link.json"), "utf8")); return { ...kept.peers, ...kept.links } as Record<string, { kind?: string; place: { id: string } }>; } catch { return {}; } };
 
@@ -124,7 +124,7 @@ it("the server links My Cloud as main brokers it, and their bots hand each other
   let kept: unknown = null;
   const main = createBotLinkMain({
     wanted: () => true, switchedOff: () => false, chosen: () => true,
-    localRequest: (route, init = {}) => fetch(`${fx!.desktopBase}${route}`, { ...init, headers: { ...(init.headers as Record<string, string>), "x-openmausbot-desktop-owner": fx!.ownerCapability } }),
+    localRequest: (route, init = {}) => fetch(`${fx!.desktopBase}${route}`, { ...init, headers: { ...(init.headers as Record<string, string>), "x-freeraven-desktop-owner": fx!.ownerCapability } }),
     fetch: windowFetch,
     cloud: () => ({ origin: cloud!.base, account: "acct-1", asleep: false, signedOut: false }),
     cloudName: () => "My Cloud",
@@ -143,7 +143,7 @@ it("the server links My Cloud as main brokers it, and their bots hand each other
   // What the server says of it: My Cloud, no sign-in.
   const state = await dialed();
   expect(state).toMatchObject({ on: true, origin: cloud!.base, account: "acct-1", place: { id: cloudId, name: "My Cloud" } });
-  expect(JSON.stringify(state)).not.toContain("omb_sess_");
+  expect(JSON.stringify(state)).not.toContain("fr_sess_");
   // My Cloud recorded it as a server: work it sends runs confined there.
   expect(cloudLinks()[peerKey(boxId)]).toMatchObject({ kind: "server", place: { id: boxId, name: "Box" } });
   // The server was asked who it is with no sign-in before it was sent anything; it got a one-time pairing and nothing else.
@@ -157,7 +157,7 @@ it("the server links My Cloud as main brokers it, and their bots hand each other
   expect(dialing).toEqual([{ on: true, origin: cloud!.base, invite, name: "Box", cloud: { id: cloudId, name: "My Cloud" }, account: "acct-1" }]);
   for (const one of toBox) expect(one.sent.includes(cloud!.owner)).toBe(false);
   // Main never saw the link's own sign-in the server got: the server's answers carry none.
-  for (const one of toBox.filter((each) => each.path === DIAL_PATH)) expect(one.answer).not.toContain("omb_sess_");
+  for (const one of toBox.filter((each) => each.path === DIAL_PATH)) expect(one.answer).not.toContain("fr_sess_");
   // The one-time pairing is spent.
   expect((await fetch(`${cloud!.base}${PAIR_PATH}`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${invite}` }, body: JSON.stringify({ computer: { id: boxId, name: "Box" }, name: "My Cloud", kind: "server" }) })).status).toBe(401);
   expect(kept).toMatchObject({ v: 1, servers: { [boxId]: { cloud: cloud!.base, account: "acct-1" } } });
@@ -169,7 +169,7 @@ it("the server links My Cloud as main brokers it, and their bots hand each other
   fx = undefined;
   await until(async () => (await dialed()).online === true, "the server and My Cloud are connected");
 
-  const atlas = (await omb("new-bot", "--name", "Atlas")).bot;
+  const atlas = (await fr("new-bot", "--name", "Atlas")).bot;
   const nova = (await cloud!.api("POST", "/api/bots", { name: "Nova", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
   expect(nova?.id).toBeTruthy();
   await until(async () => ((await boxAs("GET", "/api/bot-link/bots", undefined, null)).body?.bots ?? []).some((bot: { name: string }) => bot.name === "Nova"), "the server hears Nova");
@@ -185,10 +185,10 @@ it("the server links My Cloud as main brokers it, and their bots hand each other
   // The server's bot hands My Cloud's bot work: confined there too, by default.
   cloud!.plan(nova.id, { reply: "Nova drafted the note." });
   boxPlan(atlas.id, { steps: [{ tool: "coordinate_bots", arguments: { bot_ids: ["Nova"], request_key: "note", message: "Draft the weekly note." } }], reply: "Asked Nova." }, { reply: "Nova drafted it." });
-  await omb("send", "--bot", atlas.id, "--task", atlas.activeTaskId, "--text", "Ask Nova to draft the weekly note.");
+  await fr("send", "--bot", atlas.id, "--task", atlas.activeTaskId, "--text", "Ask Nova to draft the weekly note.");
   await until(() => cloud!.providerTurns().filter((turn) => turn.botId === nova.id).length >= 3, "Nova works for Atlas", hostTimeout(60_000));
   expect(cloud!.providerTurns().filter((turn) => turn.botId === nova.id).at(-1)).toMatchObject({ restricted: true });
-  expect((await omb("wait", "--bot", atlas.id, "--task", atlas.activeTaskId, "--timeout", "60")).status).toBe("settled");
+  expect((await fr("wait", "--bot", atlas.id, "--task", atlas.activeTaskId, "--timeout", "60")).status).toBe("settled");
 
   // A secret in what the server's bot answers never reaches My Cloud's bot (what masks it is tested in
   // server/bot-link/link-crossing.test.ts, with the rest of what such a server keeps back).
@@ -234,7 +234,7 @@ it("refuses every sign-in at the server's dial and commands routes but its owner
   };
   // A program on the server (an SSH tunnel's caller is one), with no sign-in or a key that is not one.
   await refusedBoth(null, "no sign-in");
-  const writer = (await omb("new-bot", "--name", "Writer")).bot;
+  const writer = (await fr("new-bot", "--name", "Writer")).bot;
   const apiKey = (await boxAs("POST", `/api/bots/${writer.id}/bot-api`, { enabled: true })).body?.key as string;
   expect(apiKey).toBeTruthy();
   expect([401, 403]).toContain((await boxAs("PUT", DIAL_PATH, off, apiKey)).status);
@@ -250,7 +250,7 @@ it("refuses every sign-in at the server's dial and commands routes but its owner
   await refusedBoth(own, "a share link for the owner's own computer");
   expect((await boxAs("GET", DIAL_PATH, undefined, own)).status).toBe(403);
   // This computer's link's own sign-in there: good for the link's routes only.
-  expect(computersLink).toMatch(/^omb_sess_/u);
+  expect(computersLink).toMatch(/^fr_sess_/u);
   await refusedBoth(computersLink, "this computer's link");
   // The owner's own: it reads, and My Cloud may run commands on the server only once the owner says so.
   expect((await boxAs("GET", DIAL_PATH)).body).toMatchObject({ on: true });

@@ -114,7 +114,7 @@ describe("a review that would create a second skill for the person's task", () =
 
 describe("the scheduler around a skill the bot wrote in its turn", () => {
   let dir: string;
-  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "omb-skill-review-keep-")); });
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fr-skill-review-keep-")); });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
   function harness(answer: string) {

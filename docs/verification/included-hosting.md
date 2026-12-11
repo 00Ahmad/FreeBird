@@ -1,8 +1,8 @@
 # Included app hosting
 
-A Cloud plan includes hosting for the sites and simple apps a bot builds, a number of apps per plan, on MausBot's
+A Cloud plan includes hosting for the sites and simple apps a bot builds, a number of apps per plan, on FreeRaven's
 hosting account. The key to that account stays on the Admin. A Cloud home gets the Admin's relay address and a token
-of its own (`OMB_CLOUD_HOSTING_URL` and `OMB_CLOUD_HOSTING_TOKEN`), held in the server's memory and never given to a
+of its own (`FR_CLOUD_HOSTING_URL` and `FR_CLOUD_HOSTING_TOKEN`), held in the server's memory and never given to a
 bot, the bot box, a client, a record or a log. A bot publishes with the `publish_app` tool: the server reads the folder
 from the bot's own working folder, sends it through the relay and leaves a `.netlify-site.json` record
 (`skills/publish-to-netlify/site-record.md`, "Included hosting"), which the [Published apps](published-apps.md) page
@@ -51,7 +51,7 @@ pnpm exec vitest run server/host/published-apps-included.test.ts server/routes/p
   gives. A record copied into another bot's folder claims nothing.
 - The page's count is the whole Cloud's, so a team's. It is absent where there is no included hosting, where the plan
   includes none and none is published, and while the relay can't be reached (the other apps are still listed).
-- An app MausBot took down, and one that was never live, are listed as such with no address offered as live.
+- An app FreeRaven took down, and one that was never live, are listed as such with no address offered as live.
 - An app whose project folder is gone is shown to a viewer who sees everything on a person's own Cloud, so its place
   can be freed. On a Team Cloud it is shown to nobody, an Admin included: it belongs to no conversation.
 - On a Team Cloud the same rules as every other published app: a member sees the apps from their own chats and the
@@ -78,11 +78,11 @@ of one app, the second publish is refused with the numbers and the offer of the 
 ## Renderer and server, end to end
 
 ```sh
-OMB_UI_EVIDENCE_DIR=evidence/included-hosting pnpm exec vitest run scripts/testing/included-hosting-ui.e2e.test.ts
+FR_UI_EVIDENCE_DIR=evidence/included-hosting pnpm exec vitest run scripts/testing/included-hosting-ui.e2e.test.ts
 ```
 
 It runs when an agent-browser binary resolves, as in [Chat UI, driven headlessly](chat-ui.md), and is skipped
-otherwise. The launcher lets `OMB_CLOUD_HOSTING_URL` cross only when it is a loopback address, and the token only with
+otherwise. The launcher lets `FR_CLOUD_HOSTING_URL` cross only when it is a loopback address, and the token only with
 it.
 
 - The empty page already says "0 of 3 apps included in your plan".

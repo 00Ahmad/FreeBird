@@ -1,12 +1,12 @@
-// MausBot on a real server in an isolated fixture: a new install's first bot, never deleted or archived, taken off the
+// FreeRaven on a real server in an isolated fixture: a new install's first bot, never deleted or archived, taken off the
 // sidebar by its switch, and still holding a Chief's tools once another bot is the Chief. The fake engine holds its turn
 // open so this test can start the agents server that turn was handed and call create_bot the way the engine would.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
-import { childEnv } from "./testing/omb-env.ts";
+import { childEnv } from "./testing/fr-env.ts";
 
 type McpServer = { command: string; args: string[]; env: Record<string, string> };
 type Answer = { id: number; result?: { content?: Array<{ text: string }>; isError?: boolean }; error?: { code: number; message: string } };
@@ -30,54 +30,54 @@ async function callTool(server: McpServer, name: string, args: unknown): Promise
   }
 }
 
-it("makes MausBot a new install's first bot, never deleted, hidden by its switch, with a Chief's tools after the Chief moves on", async () => {
+it("makes FreeRaven a new install's first bot, never deleted, hidden by its switch, with a Chief's tools after the Chief moves on", async () => {
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_MODE: "hang" });
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, { method, headers: { "content-type": "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(10_000) });
     return { status: response.status, body: await response.json() as any };
   };
-  const control = (args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+  const control = (args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
   const bots = async () => (await api("GET", "/api/bots")).body.bots as any[];
   try {
-    const [maus] = await bots();
-    // The fixture renames its starter; it is still the new install's MausBot.
-    expect(maus).toMatchObject({ color: "chrome", chiefOfStaff: true, defaultBot: {} });
-    expect(maus.messages.map((message: any) => [message.kind, message.helperIntro])).toEqual([["options", true]]);
+    const [raven] = await bots();
+    // The fixture renames its starter; it is still the new install's FreeRaven.
+    expect(raven).toMatchObject({ color: "chrome", chiefOfStaff: true, defaultBot: {} });
+    expect(raven.messages.map((message: any) => [message.kind, message.helperIntro])).toEqual([["options", true]]);
 
-    const refused = await api("DELETE", `/api/bots/${maus.id}`);
+    const refused = await api("DELETE", `/api/bots/${raven.id}`);
     expect(refused.status).toBe(409);
-    expect(refused.body.error).toBe(`${maus.name} can't be deleted or archived. To take it off the sidebar, choose Hide in its menu, or turn off "Show ${maus.name} in the sidebar" in Settings → General.`);
-    expect((await api("PATCH", `/api/bots/${maus.id}`, { hidden: true })).status).toBe(400);
-    expect((await api("PATCH", `/api/bots/${maus.id}`, { sidebarHidden: true })).status).toBe(200);
-    expect((await bots()).find((bot) => bot.id === maus.id)?.sidebarHidden).toBe(true);
-    expect((await api("PATCH", `/api/bots/${maus.id}`, { sidebarHidden: false })).status).toBe(200);
-    expect((await bots()).find((bot) => bot.id === maus.id)?.sidebarHidden).toBe(false);
-    // A hidden MausBot comes back when it is renamed or moved to a department, unless the change itself says hidden.
+    expect(refused.body.error).toBe(`${raven.name} can't be deleted or archived. To take it off the sidebar, choose Hide in its menu, or turn off "Show ${raven.name} in the sidebar" in Settings → General.`);
+    expect((await api("PATCH", `/api/bots/${raven.id}`, { hidden: true })).status).toBe(400);
+    expect((await api("PATCH", `/api/bots/${raven.id}`, { sidebarHidden: true })).status).toBe(200);
+    expect((await bots()).find((bot) => bot.id === raven.id)?.sidebarHidden).toBe(true);
+    expect((await api("PATCH", `/api/bots/${raven.id}`, { sidebarHidden: false })).status).toBe(200);
+    expect((await bots()).find((bot) => bot.id === raven.id)?.sidebarHidden).toBe(false);
+    // A hidden FreeRaven comes back when it is renamed or moved to a department, unless the change itself says hidden.
     const hiddenAfter = async (patch: Record<string, unknown>) => {
-      expect((await api("PATCH", `/api/bots/${maus.id}`, { sidebarHidden: true })).status).toBe(200);
-      expect((await api("PATCH", `/api/bots/${maus.id}`, patch)).status).toBe(200);
-      return (await bots()).find((bot) => bot.id === maus.id)?.sidebarHidden;
+      expect((await api("PATCH", `/api/bots/${raven.id}`, { sidebarHidden: true })).status).toBe(200);
+      expect((await api("PATCH", `/api/bots/${raven.id}`, patch)).status).toBe(200);
+      return (await bots()).find((bot) => bot.id === raven.id)?.sidebarHidden;
     };
     expect(await hiddenAfter({ color: "blue" })).toBe(true);
     expect(await hiddenAfter({ name: "Nova" })).toBe(false);
     expect(await hiddenAfter({ section: "C Suite" })).toBe(false);
     expect(await hiddenAfter({ section: "C Suite" })).toBe(true);
     expect(await hiddenAfter({ name: "Nova Two", sidebarHidden: true })).toBe(true);
-    expect((await api("PATCH", `/api/bots/${maus.id}`, { name: maus.name, section: null, sidebarHidden: false })).status).toBe(200);
+    expect((await api("PATCH", `/api/bots/${raven.id}`, { name: raven.name, section: null, sidebarHidden: false })).status).toBe(200);
 
     const { bot: clive } = await control(["new-bot", "--name", "Clive"]);
     expect((await api("PATCH", `/api/bots/${clive.id}`, { sidebarHidden: true })).status).toBe(400);
     expect((await api("PATCH", `/api/bots/${clive.id}`, { chiefOfStaff: true })).status).toBe(200);
-    expect((await bots()).find((bot) => bot.id === maus.id)?.chiefOfStaff).toBeFalsy();
+    expect((await bots()).find((bot) => bot.id === raven.id)?.chiefOfStaff).toBeFalsy();
 
-    await control(["send", "--bot", maus.id, "--text", "Stay active."]);
+    await control(["send", "--bot", raven.id, "--text", "Stay active."]);
     await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 30_000 }).toBe(true);
     const launched = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { systemPrompt: string; mcpConfig: { mcpServers: Record<string, McpServer> } };
     rmSync(fixture.fixtureDumpPath, { force: true });
     const agents = launched.mcpConfig.mcpServers.agents!;
-    expect(agents.env.OMB_CHIEF_OF_STAFF).toBe("1");
-    expect(launched.systemPrompt).toContain("You are also this person's MausBot");
+    expect(agents.env.FR_CHIEF_OF_STAFF).toBe("1");
+    expect(launched.systemPrompt).toContain("You are also this person's FreeRaven");
     expect(launched.systemPrompt).toContain("but you are not the Chief");
     const created = await callTool(agents, "create_bot", { name: "Scout", role: "Researcher", instructions: "Find what the person asks for." });
     expect(created.error).toBeUndefined();
@@ -85,17 +85,17 @@ it("makes MausBot a new install's first bot, never deleted, hidden by its switch
     const after = await bots();
     expect(after.find((bot) => bot.name === "Scout")?.chiefOfStaff).toBeFalsy();
     expect(after.filter((bot) => bot.chiefOfStaff).map((bot) => bot.id)).toEqual([clive.id]);
-    expect(after.filter((bot) => bot.defaultBot).map((bot) => bot.id)).toEqual([maus.id]);
-    await control(["interrupt", "--bot", maus.id]);
+    expect(after.filter((bot) => bot.defaultBot).map((bot) => bot.id)).toEqual([raven.id]);
+    await control(["interrupt", "--bot", raven.id]);
   } finally {
     await fixture.close();
   }
 }, 120_000);
 
-it("lets MausBot read the unread notifications and mark finished work read, not once sign-in members share the workspace, and gives no other bot the tools", async () => {
+it("lets FreeRaven read the unread notifications and mark finished work read, not once sign-in members share the workspace, and gives no other bot the tools", async () => {
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_MODE: "hang" });
   const api = async (path: string) => (await (await fetch(`${fixture.info.url}${path}`, { signal: AbortSignal.timeout(10_000) })).json()) as any;
-  const control = (args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+  const control = (args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
   const launch = async (botId: string) => {
     await control(["send", "--bot", botId, "--text", "Stay active."]);
     await expect.poll(() => existsSync(fixture.fixtureDumpPath), { timeout: 30_000 }).toBe(true);
@@ -105,9 +105,9 @@ it("lets MausBot read the unread notifications and mark finished work read, not 
   };
   const text = (answer: Answer) => answer.result?.content?.[0]?.text ?? "";
   try {
-    const [maus] = (await api("/api/bots")).bots as any[];
-    const agents = await launch(maus.id);
-    expect(agents.env.OMB_MAUSBOT).toBe("1");
+    const [raven] = (await api("/api/bots")).bots as any[];
+    const agents = await launch(raven.id);
+    expect(agents.env.FR_FREERAVEN).toBe("1");
 
     const unread = await callTool(agents, "list_unread_notifications", {});
     expect(unread.result?.isError, text(unread)).toBeFalsy();
@@ -129,10 +129,10 @@ it("lets MausBot read the unread notifications and mark finished work read, not 
 
     const { bot: clive } = await control(["new-bot", "--name", "Clive"]);
     const other = await launch(clive.id);
-    expect(other.env.OMB_MAUSBOT).toBe("0");
+    expect(other.env.FR_FREERAVEN).toBe("0");
     expect((await callTool(other, "list_unread_notifications", {})).result?.isError ?? true).toBe(true);
     expect((await callTool(other, "mark_notifications_read", { ids: ["no-such-notification"] })).result?.isError ?? true).toBe(true);
-    await control(["interrupt", "--bot", maus.id]);
+    await control(["interrupt", "--bot", raven.id]);
     await control(["interrupt", "--bot", clive.id]);
   } finally {
     await fixture.close();

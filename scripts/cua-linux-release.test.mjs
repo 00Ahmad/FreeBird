@@ -16,7 +16,7 @@ const BLOCK = 512;
 const temporaryDirectories = [];
 
 function temporaryProject() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "omb-cua-stage-test-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "fr-cua-stage-test-"));
   temporaryDirectories.push(root);
   fs.writeFileSync(
     path.join(root, "package.json"),
@@ -207,7 +207,7 @@ describe("Linux CUA release staging", () => {
       root,
       "node_modules",
       ".cache",
-      "openmausbot",
+      "freeraven",
       LINUX_CUA_RELEASE.archiveName,
     );
     fs.mkdirSync(path.dirname(cache), { recursive: true });

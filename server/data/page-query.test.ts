@@ -9,7 +9,7 @@ import { DATA_RESULTS_SCHEMA } from "../../shared/data-surface.ts";
 import { createDataEngine } from "./engine.ts";
 import { DataFailure, type BotDatabase, type DataEngine } from "./types.ts";
 
-const root = mkdtempSync(join(tmpdir(), "omb-page-query-"));
+const root = mkdtempSync(join(tmpdir(), "fr-page-query-"));
 const csv = join(root, "secret.csv");
 writeFileSync(csv, "token\nhunter2\n");
 let engine: DataEngine;

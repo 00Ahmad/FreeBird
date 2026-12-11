@@ -24,7 +24,7 @@ const OWNER = { kind: "session", scopes: ["admin"], owner: true } as unknown as 
 const ADMIN = { kind: "session", scopes: ["admin"] } as unknown as RequestAuth;
 
 function fixture(selfKind: "computer" | "server" | "cloud", { takesMove = true } = {}) {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-move-routes-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-move-routes-"));
   dirs.push(dataDir);
   const open = { takesMove };
   const bots = new Map<string, Record<string, any>>([["scout", { id: "scout", name: "Scout", threadId: "t-scout" }]]);

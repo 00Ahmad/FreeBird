@@ -141,13 +141,13 @@ beforeAll(async () => {
   });
   await new Promise<void>((resolve) => api.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${(api.address() as { port: number }).port}`;
-  process.env.OMB_COMPOSIO_API = `${origin}/api/v3.1`;
-  process.env.OMB_COMPOSIO_TOOLKITS_API = `${origin}/api/v3`;
+  process.env.FR_COMPOSIO_API = `${origin}/api/v3.1`;
+  process.env.FR_COMPOSIO_TOOLKITS_API = `${origin}/api/v3`;
 });
 
 afterAll(async () => {
-  delete process.env.OMB_COMPOSIO_API;
-  delete process.env.OMB_COMPOSIO_TOOLKITS_API;
+  delete process.env.FR_COMPOSIO_API;
+  delete process.env.FR_COMPOSIO_TOOLKITS_API;
   await new Promise<void>((resolve) => api.close(() => resolve()));
 });
 
@@ -450,7 +450,7 @@ describe("the project key beside it", () => {
     expect(replies.filter((reply) => reply.status >= 400)).toEqual([]);
     const now = saved();
     expect(now.apiKey).toBe(PROJECT_KEY);
-    expect(now.userId).toMatch(/^openmausbot_/u);
+    expect(now.userId).toMatch(/^freeraven_/u);
     expect(now.personal).toEqual({});
     expect(composio.personalKeyStatus({ composio: now })).toEqual({});
   });

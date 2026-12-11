@@ -27,7 +27,7 @@ export interface LanShareOptions {
   attach: (server: Server, handle: Handle) => void;
   /** The home network addresses links and devices were made for; none while nothing is shared there. */
   wanted: () => string[];
-  /** The main listener's own address: one on 0.0.0.0 (OMB_LAN=1) already answers the home network. */
+  /** The main listener's own address: one on 0.0.0.0 (FR_LAN=1) already answers the home network. */
   primaryAddress?: () => ReturnType<Server["address"]>;
   addresses?: () => string[];
   log?: (line: string) => void;

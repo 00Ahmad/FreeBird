@@ -21,7 +21,7 @@ import { BotAvatar } from "@/components/Avatar";
 import { loadLocale } from "@/lib/i18n";
 import { setAdvancedMode } from "@/lib/interface-mode";
 import { applySkinChoice } from "@/lib/skins";
-import type { MausColor } from "@/lib/mascot";
+import type { RavenColor } from "@/lib/mascot";
 import { initialState, reducer, StoreContext, type Action, type AppState, type Bot, type Message } from "@/state/store";
 import "./styles.css";
 
@@ -38,7 +38,7 @@ await loadLocale(params.get("lang") ?? "en");
 
 const NOW = Date.now(), AT = NOW - 40 * 60_000;
 const said = (id: string, text: string): Message => ({ id, at: AT + 5 * 60_000, role: "bot", kind: "text", text }) as Message;
-const bot = (id: string, name: string, color: MausColor, title: string, line: string): Bot => ({
+const bot = (id: string, name: string, color: RavenColor, title: string, line: string): Bot => ({
   title, description: "", notifications: true, unread: false, modelSelection: { instanceId: "claude", model: "claude-opus-5-5" },
   id, name, color, threadId: `${id}-main`, mainThreadId: `${id}-main`, busy: false, activity: "idle",
   tasks: [{ threadId: `${id}-main`, title, createdAt: AT, updatedAt: AT + 5 * 60_000 }], messages: [said(`${id}-1`, line)],
@@ -133,7 +133,7 @@ window.fetch = async (input, init) => {
   return Response.json({ error: "not in the preview" }, { status: 404 });
 };
 
-const NEW: Array<[string, MausColor]> = [["Nova", "cyan"], ["Pixel", "yellow"], ["Juniper", "coral"]];
+const NEW: Array<[string, RavenColor]> = [["Nova", "cyan"], ["Pixel", "yellow"], ["Juniper", "coral"]];
 
 function Gallery() {
   const [state, raw] = useReducer(reducer, null, (): AppState => ({ ...initialState, bots: BOTS, selectedId: params.get("select") ?? BOTS[0]!.id, connected: true, hydrated: true,

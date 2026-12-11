@@ -33,7 +33,7 @@ import { threadRowsFile } from "./workspace-backup-policy.ts";
 const env = { ...process.env };
 const scratch: string[] = [];
 const makeTemp = () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-c1-history-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-c1-history-"));
   scratch.push(dir);
   return dir;
 };
@@ -126,8 +126,8 @@ describe("registry-history.json persistence and flipBlocked rules", () => {
 describe("load-compare at start and threadRowsHealth()", () => {
   beforeEach(() => {
     freshDataDir();
-    process.env.OMB_THREAD_ROWS = "shadow";
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS = "shadow";
+    process.env.FR_THREAD_ROWS_CHECK = "";
   });
 
   it("classifies first start as skipped, clean restart as clean (with threads_list order), and exposes layout + history in health", () => {

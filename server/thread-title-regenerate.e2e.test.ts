@@ -39,8 +39,8 @@ const taskTitle = async (botId: string, threadId: string): Promise<string | unde
 };
 
 beforeAll(async () => {
-  home = mkdtempSync(join(tmpdir(), "omb-regenerate-title-"));
-  const data = join(home, ".openmausbot");
+  home = mkdtempSync(join(tmpdir(), "fr-regenerate-title-"));
+  const data = join(home, ".freeraven");
   const staticDir = join(home, "static");
   mkdirSync(data, { recursive: true });
   mkdirSync(join(staticDir, "assets"), { recursive: true });
@@ -66,9 +66,9 @@ beforeAll(async () => {
       ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
       HOME: home,
       USERPROFILE: home,
-      OMB_PORT: String(port),
-      OMB_WEBHOOK_PORT: String(port + 1),
-      OMB_STATIC_DIR: staticDir,
+      FR_PORT: String(port),
+      FR_WEBHOOK_PORT: String(port + 1),
+      FR_STATIC_DIR: staticDir,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -112,7 +112,7 @@ describe("Regenerate title", { timeout: 60_000 }, () => {
       return !current?.busy && (page?.messages ?? []).some((message: { role: string; kind: string }) => message.role === "bot" && message.kind === "text");
     }, { timeout: 20_000, interval: 150 }).toBe(true);
     // The title is generated, but the bot's main thread shows as Main until a person names it.
-    const storedTitle = () => storedThread(join(home, ".openmausbot"), botId, threadId)?.title;
+    const storedTitle = () => storedThread(join(home, ".freeraven"), botId, threadId)?.title;
     await expect.poll(storedTitle, { timeout: 10_000 }).toBe("Initial login investigation");
     expect(await taskTitle(botId, threadId)).toBe("Main");
     rmSync(titleDump, { force: true });

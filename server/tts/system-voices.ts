@@ -15,7 +15,7 @@ export function systemVoicesAvailable(platform: string = process.platform): bool
 
 /** The Windows app reads with Windows' default voice when none is picked: SAPI falls back to it for any name. */
 export function speaksWithoutPick(platform: string = process.platform, env: NodeJS.ProcessEnv = process.env): boolean {
-  return platform === "win32" && env.OMB_DESKTOP_PARENT === "1";
+  return platform === "win32" && env.FR_DESKTOP_PARENT === "1";
 }
 
 export type Runner = (file: string, args: string[], timeout: number) => Promise<{ stdout: string }>;
@@ -103,7 +103,7 @@ export async function listSystemVoices(run: Runner = defaultRun, platform: strin
 export async function synthesizeSystem(text: string, voiceId: string | undefined, run: Runner = defaultRun, platform: string = process.platform): Promise<Audio> {
   const trimmed = text.trim();
   if (!trimmed) return { bytes: new Uint8Array(), mime: "audio/wav" };
-  const dir = await mkdtemp(join(tmpdir(), "openmausbot-say-"));
+  const dir = await mkdtemp(join(tmpdir(), "freeraven-say-"));
   const out = join(dir, "utterance.wav");
   try {
     if (platform === "win32") {

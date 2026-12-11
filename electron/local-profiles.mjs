@@ -21,6 +21,8 @@ import { DEFAULT_PROFILE, PROFILE_ID, profileDir, profilesDir } from "./clean-wo
 export const PROFILES_FILE = "profiles.json";
 export const PROFILE_NAME_LIMIT = 40;
 export const MAX_PROFILES = 20;
+/** `shareFrom` value for "use This computer's own sign-ins". */
+export const MAIN_PLAN = "main";
 export const SETTLE_POLL_MS = 1_000;
 
 /** A name as a person typed it: one line, no control characters, at most PROFILE_NAME_LIMIT characters; null when empty. */
@@ -49,7 +51,8 @@ export function createProfileRegistry({ dataDir, fs = nodeFs, now = Date.now, ra
     if (!Array.isArray(saved?.profiles)) return [{ id: DEFAULT_PROFILE, name: null, color: null, createdAt: born(DEFAULT_PROFILE) }];
     const seen = new Set();
     return saved.profiles.filter((entry) => typeof entry?.id === "string" && PROFILE_ID.test(entry.id) && !seen.has(entry.id) && seen.add(entry.id))
-      .map((entry) => ({ id: entry.id, name: profileName(entry.name), color: swatch(entry.color), createdAt: Number.isSafeInteger(entry.createdAt) ? entry.createdAt : now() }));
+      .map((entry) => ({ id: entry.id, name: profileName(entry.name), color: swatch(entry.color), createdAt: Number.isSafeInteger(entry.createdAt) ? entry.createdAt : now(),
+        ...(typeof entry.shareFrom === "string" && (entry.shareFrom === MAIN_PLAN || PROFILE_ID.test(entry.shareFrom)) && entry.shareFrom !== entry.id ? { shareFrom: entry.shareFrom } : {}) }));
   }
   function write(profiles) {
     const target = file(), temporary = `${target}.${process.pid}.tmp`;
@@ -102,10 +105,26 @@ export function createProfileRegistry({ dataDir, fs = nodeFs, now = Date.now, ra
       write(profiles.map((entry) => (entry.id === id ? { ...entry, color: swatch(color) } : entry)));
       return { ok: true };
     },
+    /** Which AI plan an office signs in with: its own (`shareFrom` null), This computer's (MAIN_PLAN) or another office's. An
+     * office that lends its plan cannot borrow one, and one that borrows cannot be lent: no chains. */
+    setPlan(id, shareFrom) {
+      const profiles = list();
+      if (!profiles.some((entry) => entry.id === id)) return { ok: false, error: "gone" };
+      if (shareFrom === null) { write(profiles.map((entry) => { if (entry.id !== id) return entry; const { shareFrom: _drop, ...rest } = entry; return rest; })); return { ok: true }; }
+      if (typeof shareFrom !== "string" || shareFrom === id) return { ok: false, error: "self" };
+      if (shareFrom !== MAIN_PLAN) {
+        const source = profiles.find((entry) => entry.id === shareFrom);
+        if (!source) return { ok: false, error: "gone" };
+        if (source.shareFrom) return { ok: false, error: "chain" };
+      }
+      if (profiles.some((entry) => entry.shareFrom === id)) return { ok: false, error: "chain" };
+      write(profiles.map((entry) => (entry.id === id ? { ...entry, shareFrom } : entry)));
+      return { ok: true };
+    },
     remove(id) {
       const profiles = list();
       if (!profiles.some((entry) => entry.id === id)) return false;
-      write(profiles.filter((entry) => entry.id !== id));
+      write(profiles.filter((entry) => entry.id !== id).map((entry) => { if (entry.shareFrom !== id) return entry; const { shareFrom: _drop, ...rest } = entry; return rest; }));
       return true;
     },
   };
@@ -141,7 +160,7 @@ export function createProfileRegistry({ dataDir, fs = nodeFs, now = Date.now, ra
  * the workspace that opened, or null once This computer's own copy is back.
  */
 export function createLocalProfiles({ registry, clean, dataDir, home, window: shown, showLocal, showServer = () => {}, onLocal, busy, trash, reserved = () => null, allowed = () => true,
-  remember = () => {}, changed = () => {}, log = () => {}, fs = nodeFs, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), now = Date.now }) {
+  remember = () => {}, changed = () => {}, log = () => {}, keeps = () => false, background = () => [], waiting = () => false, stopParked = async () => true, fs = nodeFs, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), now = Date.now }) {
   /** Each switch asked for; a newer one (another tile, My Cloud) ends the wait of the one before. */
   let turn = 0;
   /** The workspace a switch waits to open (null: This computer's own copy), and for whom. */
@@ -187,7 +206,7 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
     if ((await clean.unheld?.()) === false) log(`local profiles: ${name} asked for while this computer's own copy is still held`);
     if (mine !== turn || stale()) return null;
     if (!listed(id)) { log(`local profiles: ${name} not opened (${registry.list().some((entry) => entry.id === id) ? `not offered while home is ${home() ?? "a move under way, or a frozen copy with no home"}` : "no such workspace"})`); return false; }
-    const stops = running() !== id && (home() === "local" || running() !== null);
+    const stops = !keeps() && running() !== id && (home() === "local" || running() !== null);
     if (!(again ? hurry() : await settle(mine, id, stops))) return null;
     const mode = home();
     let opened;
@@ -208,8 +227,8 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
       const mode = home();
       if (!allowed() || !mode) return [];
       const onScreen = activeLocal ? (mode === "cloud" ? shown.profile() : running()) : null;
-      return registry.list().filter((entry) => offered(entry.id)).map((entry) => ({ id: entry.id, name: entry.name, color: swatchColor(entry.color), swatch: entry.color,
-        ...(entry.id === onScreen ? { active: true } : {}), ...(settling?.id === entry.id ? { settling: settling.name } : {}) }));
+      return registry.list().filter((entry) => offered(entry.id)).map((entry) => ({ id: entry.id, name: entry.name, color: swatchColor(entry.color), swatch: entry.color, ...(entry.shareFrom ? { shareFrom: entry.shareFrom } : {}),
+        ...(entry.id === onScreen ? { active: true } : background().includes(entry.id) ? { background: true, ...(waiting(entry.id) ? { attention: true } : {}) } : {}), ...(settling?.id === entry.id ? { settling: settling.name } : {}) }));
     },
     /** `home()` as it stands: `"cloud"`, `"server"`, `"local"`, or `null`. */
     mode: () => home(),
@@ -223,7 +242,7 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
       const again = settling?.id === null;
       const mine = ++turn;
       if (running() === null) { await showLocal(); remember(null); return true; }
-      if (!(again ? hurry() : await settle(mine, null, true))) return null;
+      if (!(again ? hurry() : await settle(mine, null, !keeps()))) return null;
       const left = await clean.leave();
       if (left && mine === turn) remember(null);
       return left;
@@ -250,6 +269,14 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
       if (done.ok) tell();
       return { outcome: done.ok ? "saved" : done.error };
     },
+    setPlan(id, shareFrom) {
+      if (!listed(id)) return { outcome: "gone" };
+      const done = registry.setPlan(id, shareFrom);
+      if (done.ok) tell();
+      return { outcome: done.ok ? "saved" : done.error };
+    },
+    /** The office whose AI plan workspace `id` signs in with (MAIN_PLAN: This computer's), or null for its own. */
+    shareFrom: (id) => registry.get(id)?.shareFrom ?? null,
     /** Removes workspace `id` from this computer: its server stopped first (the window on another place), then its folder
      * to the Trash, then its entry. Under a server of the person's own, the window must go back to it first. */
     async remove(id) {
@@ -268,6 +295,8 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
         }
       }
       const dir = profileDir(dataDir(), id);
+      // An office left running in the background still writes to its folder: it stops before the folder goes.
+      if (!(await stopParked(id))) { log(`local profiles: ${id} is still running in the background and did not stop`); return { outcome: "failed" }; }
       try {
         if (fs.existsSync(dir)) await trash(dir);
       } catch (error) {

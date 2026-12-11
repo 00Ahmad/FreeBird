@@ -6,4 +6,4 @@ attachments (EMAIL_SEND_MESSAGE and EMAIL_SAVE_DRAFT) is a list of at most 10 fi
 
 EMAIL_SAVE_DRAFT appends the message flagged \Draft and \Seen to the mailbox's Drafts folder: the one the server marks \Drafts (RFC 6154), else one named Drafts or INBOX.Drafts, else the mailbox named with mailbox. It needs no outgoing server and sends nothing; to is optional and Bcc is kept. replace_uid updates a draft: the old message must carry \Draft, the new one is saved first, then the old one removed.
 
-Offline acceptance: run vitest on server/email/. Tests use synthetic PNG bytes and fake SMTP/IMAP dependencies, including the native host-to-client path. Keep OMB_EMAIL_REAL_TEST unset unless a dedicated local test mail server was explicitly prepared.
+Offline acceptance: run vitest on server/email/. Tests use synthetic PNG bytes and fake SMTP/IMAP dependencies, including the native host-to-client path. Keep FR_EMAIL_REAL_TEST unset unless a dedicated local test mail server was explicitly prepared.

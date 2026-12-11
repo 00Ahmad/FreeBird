@@ -22,7 +22,7 @@ export const GMAIL_GET_DRAFT = "GMAIL_GET_DRAFT";
 const DRAFT_TOOLS = [GMAIL_CREATE_DRAFT, GMAIL_UPDATE_DRAFT];
 export const isDraftTool = (slug: string): boolean => DRAFT_TOOLS.includes(slug);
 const MULTI_EXECUTE = "COMPOSIO_MULTI_EXECUTE_TOOL";
-const CALL_ID = "omb-email-draft";
+const CALL_ID = "fr-email-draft";
 const CALL_TIMEOUT_MS = 60_000;
 
 type Row = Record<string, unknown>;
@@ -291,7 +291,7 @@ async function openSession(connection: Extract<DraftConnection, { ok: true }>): 
   const opening = AbortSignal.timeout(CALL_TIMEOUT_MS);
   const init = await connection.relay({
     jsonrpc: "2.0", id: `${CALL_ID}-init`, method: "initialize",
-    params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "openmausbot-email-draft", version: "1" } },
+    params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "freeraven-email-draft", version: "1" } },
   }, undefined, opening);
   if (init.status !== 200) throw unreachable(init.status);
   await connection.relay({ jsonrpc: "2.0", method: "notifications/initialized" }, init.transportSessionId, opening).catch(() => undefined);

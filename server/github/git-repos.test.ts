@@ -10,7 +10,7 @@ describe("a github.com remote's repository", () => {
     for (const url of [
       "https://github.com/Acme/Widgets.git", "https://github.com/acme/widgets", "https://github.com/acme/widgets/", "http://github.com/acme/widgets.git",
       "https://user@github.com/acme/widgets.git", "git@github.com:acme/widgets.git", "ssh://git@github.com/acme/widgets", "ssh://git@github.com:22/acme/widgets.git",
-      "http://127.0.0.1:18080/g/github/acme/widgets.git", `http://127.0.0.1:18080/b/omb_t0_${"a".repeat(48)}/github/acme/widgets`,
+      "http://127.0.0.1:18080/g/github/acme/widgets.git", `http://127.0.0.1:18080/b/fr_t0_${"a".repeat(48)}/github/acme/widgets`,
     ]) expect(githubRepoOf(url), url).toBe("acme/widgets");
     expect(githubRepoOf("https://github.com/acme/my.repo.git")).toBe("acme/my.repo");
   });
@@ -30,7 +30,7 @@ describe("a github.com remote's repository", () => {
 
 describe("the repositories a conversation works in", () => {
   let dir: string;
-  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "omb-git-repos-")); });
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "fr-git-repos-")); });
   afterEach(() => { rmSync(dir, { recursive: true, force: true }); forgetConversationRepos(); });
 
   const clone = (folder: string, url: string) => {

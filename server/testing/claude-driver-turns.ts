@@ -17,7 +17,7 @@ export const dumpedPid = (dump: string): number => JSON.parse(readFileSync(dump,
 
 
 /** The fake CLI asks these at the start of its next turn: a permission through the SDK's permission callback, or a call of
- * OpenMausBot's in-process question tool (`{server: "ogb", tool: "ask_user"}`). `log` gets each answer. */
+ * FreeRaven's in-process question tool (`{server: "ogb", tool: "ask_user"}`). `log` gets each answer. */
 export function fakeAsks(asks: unknown[], log?: string): void {
   vi.stubEnv("FAKE_CLAUDE_PERMISSION_ASKS", JSON.stringify(asks));
   if (log) vi.stubEnv("FAKE_CLAUDE_PERMISSION_LOG", log);
@@ -27,8 +27,8 @@ export function askAnswers(log: string): Array<{ tool: string; answer: any }> {
 }
 
 export const CONTROL_PLANE_FIXTURE = {
-  OMB_CLOUD_READY_TOKEN: "ready-should-not-leak", OMB_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
-  OMB_LICENSE_KEY: "license-should-not-leak", OMB_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
+  FR_CLOUD_READY_TOKEN: "ready-should-not-leak", FR_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
+  FR_LICENSE_KEY: "license-should-not-leak", FR_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
 };
 
 /** The Claude driver on its fake CLI for one test at a time: `create` starts it, and each test's scratch folder,
@@ -59,10 +59,10 @@ export function useClaudeTurns() {
   beforeEach(() => {
     ensureDirs();
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-claude-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-claude-test-"));
   });
   afterEach(async () => {
-    delete process.env.OMB_CLAUDE_USER_HOOKS;
+    delete process.env.FR_CLAUDE_USER_HOOKS;
     delete process.env.FAKE_CLAUDE_MODE;
     delete process.env.FAKE_CLAUDE_AUTO_UNAVAILABLE_MODELS;
     delete process.env.FAKE_CLAUDE_DUMP;
@@ -81,10 +81,10 @@ export function useClaudeTurns() {
     delete process.env.COMPOSIO_API_KEY;
     delete process.env.BOX_TOKEN;
     delete process.env.OPENCODE_API_KEY;
-    delete process.env.OMB_TTS_KEY;
+    delete process.env.FR_TTS_KEY;
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) delete process.env[name];
-    delete process.env.OMB_CLAUDE_SESSION_IDLE_MS;
-    delete process.env.OMB_CLAUDE_SESSION_IDLE_MIN_MS;
+    delete process.env.FR_CLAUDE_SESSION_IDLE_MS;
+    delete process.env.FR_CLAUDE_SESSION_IDLE_MIN_MS;
     recorder?.stop();
     await instance?.dispose();
     await removeTempDir(scratch);

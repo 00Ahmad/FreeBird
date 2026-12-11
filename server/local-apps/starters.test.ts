@@ -11,7 +11,7 @@ import { localAppsFile, LocalAppsStore } from "./store.ts";
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
-const fresh = () => { const dir = mkdtempSync(join(tmpdir(), "omb-starters-")); dirs.push(dir); return dir; };
+const fresh = () => { const dir = mkdtempSync(join(tmpdir(), "fr-starters-")); dirs.push(dir); return dir; };
 
 const chat = { messagesFor: () => [], botByThread: () => null, groupByThread: () => null, taskByThread: () => null };
 const TWO: StarterApp[] = [
@@ -51,7 +51,7 @@ describe("starter apps", () => {
     for (const app of STARTER_APPS) {
       const html = source.html(app)!;
       expect(html.match(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'`)]*/gi)?.filter((url) => url !== "http://www.w3.org/2000/svg") ?? [], app.file).toEqual([]);
-      expect(html, app.file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|window\.hero|window\.__|fonts\.googleapis|\bfetch\(|XMLHttpRequest|WebSocket|mausbot\./);
+      expect(html, app.file).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|window\.hero|window\.__|fonts\.googleapis|\bfetch\(|XMLHttpRequest|WebSocket|freeraven\./);
       expect(html, app.file).toMatch(/sample data/i);
     }
   });

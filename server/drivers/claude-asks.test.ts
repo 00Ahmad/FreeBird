@@ -19,8 +19,8 @@ const signal = () => new AbortController().signal;
 describe("claudeAsks", () => {
   it("answers an ask that arrives between turns as ended, without a card", async () => {
     const { asks, opened } = harness(false);
-    await expect(asks.ask("permission", "Bash", { command: "echo late" })).resolves.toMatchObject({ behavior: "deny", message: "OpenMausBot: the turn ended", source: "system" });
-    await expect(asks.ask("question", "ask_user", { question: "still there?" })).resolves.toMatchObject({ behavior: "answer", message: "OpenMausBot: the turn is ending — wrap up." });
+    await expect(asks.ask("permission", "Bash", { command: "echo late" })).resolves.toMatchObject({ behavior: "deny", message: "FreeRaven: the turn ended", source: "system" });
+    await expect(asks.ask("question", "ask_user", { question: "still there?" })).resolves.toMatchObject({ behavior: "answer", message: "FreeRaven: the turn is ending — wrap up." });
     expect(opened).toEqual([]);
   });
 
@@ -35,7 +35,7 @@ describe("claudeAsks", () => {
     expect(resolved.map((entry) => entry.source)).toEqual(["system", "system"]);
     expect(asks.answer(opened[0]!.id, "allow")).toBe(false);
     asks.close();
-    await expect(asks.ask("permission", "Bash", { command: "rm -rf /" })).resolves.toMatchObject({ behavior: "deny", message: "OpenMausBot: the turn ended" });
+    await expect(asks.ask("permission", "Bash", { command: "rm -rf /" })).resolves.toMatchObject({ behavior: "deny", message: "FreeRaven: the turn ended" });
     expect(opened).toHaveLength(2);
   });
 
@@ -66,7 +66,7 @@ describe("claudeCanUseTool", () => {
     const decision = canUseTool("Bash", { command: "ls" }, { signal: abort.signal, toolUseID: "cancelled-tool" } as never);
     try {
       expect(opened).toEqual([]);
-      await expect(decision).resolves.toEqual({ behavior: "deny", message: "OpenMausBot: the turn ended" });
+      await expect(decision).resolves.toEqual({ behavior: "deny", message: "FreeRaven: the turn ended" });
       expect(asks.has("cancelled-tool")).toBe(false);
       expect(resolved).toEqual([]);
 

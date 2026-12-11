@@ -4,13 +4,13 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import type { GroupTask } from "../shared/wire.ts";
 
 it("closes its room thread with its final reply, and a person's next line opens it again", async () => {
   const session = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
-  const env = { OPENMAUSBOT_URL: session.info.url };
-  const cli = (...args: string[]) => runControlOmb(args, { env }) as Promise<any>;
+  const env = { FREERAVEN_URL: session.info.url };
+  const cli = (...args: string[]) => runControlFr(args, { env }) as Promise<any>;
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${session.info.url}${path}`, {
       method, headers: { "content-type": "application/json" },

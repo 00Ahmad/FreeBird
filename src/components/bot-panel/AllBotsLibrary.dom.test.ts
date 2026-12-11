@@ -24,7 +24,7 @@ const makeBot = (id: string, name: string, over: Partial<Bot> = {}): Bot => ({
 }) as Bot;
 
 const libraries: Record<string, BotLibrary> = {
-  scout: { pages: [{ threadId: "scout-main", messageId: "p1", at: 90, title: "Price sheet", url: "https://bbbbbbbbbbbbbbbbbbbb.mausbot.page/" }], apps: [], files: [] },
+  scout: { pages: [{ threadId: "scout-main", messageId: "p1", at: 90, title: "Price sheet", url: "https://bbbbbbbbbbbbbbbbbbbb.freeraven.page/" }], apps: [], files: [] },
   writer: { pages: [], apps: [
     { threadId: "writer-main", messageId: "a1", at: 80, title: "Quote calculator" },
     { threadId: "writer-old", messageId: "a0", at: 70, title: "Old calculator" },
@@ -133,7 +133,7 @@ it("opens a page from another bot and closes the window", async () => {
   await open();
   const page = document.querySelector<HTMLElement>('[data-panel-row="page"]')!;
   await act(async () => (page.querySelector("button") ?? page).click());
-  expect(fixture.opened).toEqual(["https://bbbbbbbbbbbbbbbbbbbb.mausbot.page/"]);
+  expect(fixture.opened).toEqual(["https://bbbbbbbbbbbbbbbbbbbb.freeraven.page/"]);
   expect(dialog()).toBeNull();
 });
 

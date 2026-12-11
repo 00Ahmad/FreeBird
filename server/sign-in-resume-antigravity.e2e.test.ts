@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { nativeFixture } from "./testing/antigravity-native-fixture.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
@@ -13,7 +13,7 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 type Row = { id: string; parentId?: string | null; role: string; kind: string; text?: string; tool?: { name: string; ok: boolean; setup?: boolean } };
 
 it.skipIf(process.platform === "win32")("a bot on a signed-out Antigravity runs its stuck message again once Antigravity is signed in in the app", async () => {
-  const cli = nativeFixture(mkdtempSync(join(tmpdir(), "omb-sign-in-resume-agy-")));
+  const cli = nativeFixture(mkdtempSync(join(tmpdir(), "fr-sign-in-resume-agy-")));
   const fixture = await launchVerificationServer({});
   const { url, dataDir, logPath } = fixture.info;
   let server: ChildProcess | undefined;
@@ -39,7 +39,7 @@ it.skipIf(process.platform === "win32")("a bot on a signed-out Antigravity runs 
       expect(response.ok, `${method} ${path}: ${JSON.stringify(result)}`).toBe(true);
       return result;
     };
-    const control = async (...args: string[]) => await runControlOmb([...args, "--url", url]) as any;
+    const control = async (...args: string[]) => await runControlFr([...args, "--url", url]) as any;
     const antigravity = async () => ((await api("GET", "/api/instances?fresh=1")).instances as any[]).find((instance) => instance.instanceId === "antigravity");
     const activePath = async (threadId: string) => {
       const { messages, activeLeafId } = await api("GET", `/api/threads/${threadId}/messages?limit=500`) as { messages: Row[]; activeLeafId?: string };

@@ -34,8 +34,8 @@ export function processIsAlive(pid: number): boolean {
 }
 
 export const CONTROL_PLANE_FIXTURE = {
-  OMB_CLOUD_READY_TOKEN: "ready-should-not-leak", OMB_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
-  OMB_LICENSE_KEY: "license-should-not-leak", OMB_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
+  FR_CLOUD_READY_TOKEN: "ready-should-not-leak", FR_CLOUD_BOOTSTRAP: "bootstrap-should-not-leak",
+  FR_LICENSE_KEY: "license-should-not-leak", FR_INSTALLATION_CREDENTIAL: "fleet-should-not-leak",
 };
 
 /** The Codex driver on its fake CLI for one test at a time: `create` starts it, and each test's scratch folder,
@@ -52,8 +52,8 @@ export function useCodexTurns() {
       instanceId: opts.instanceId ?? "codex-test",
       displayName: "Codex Test",
       environment: {
-        ...(opts.managed ? { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: join(scratch, ".codex"), OPENMAUSBOT_COMPANY_API_KEY: "synthetic-company-fixture" } : {}),
-        ...(opts.endpoint ? { CODEX_HOME: join(scratch, "endpoint"), OPENMAUSBOT_CODEX_API_KEY: "synthetic-endpoint-key" } : {}),
+        ...(opts.managed ? { HOME: scratch, USERPROFILE: scratch, CODEX_HOME: join(scratch, ".codex"), FREERAVEN_COMPANY_API_KEY: "synthetic-company-fixture" } : {}),
+        ...(opts.endpoint ? { CODEX_HOME: join(scratch, "endpoint"), FREERAVEN_CODEX_API_KEY: "synthetic-endpoint-key" } : {}),
         ...opts.environment,
       },
       enabled: true,
@@ -67,10 +67,10 @@ export function useCodexTurns() {
     });
     recorder = recordEvents(instance.adapter);
   };
-  const record = (mount: string) => `OMB_REMOTE_MCP_CONFIG_${createHash("sha256").update(mount).digest("hex")}`;
+  const record = (mount: string) => `FR_REMOTE_MCP_CONFIG_${createHash("sha256").update(mount).digest("hex")}`;
   beforeEach(() => {
     chmodSync(FAKE_CLI, 0o755);
-    scratch = mkdtempSync(join(tmpdir(), "omb-codex-test-"));
+    scratch = mkdtempSync(join(tmpdir(), "fr-codex-test-"));
   });
   afterEach(async () => {
     vi.restoreAllMocks();
@@ -108,7 +108,7 @@ export function useCodexTurns() {
     delete process.env.FAKE_CODEX_INTERRUPT_GRACE_MS;
     delete process.env.OPENAI_API_KEY;
     delete process.env.BOX_TOKEN;
-    delete process.env.OMB_TTS_KEY;
+    delete process.env.FR_TTS_KEY;
     for (const name of Object.keys(CONTROL_PLANE_FIXTURE)) delete process.env[name];
     recorder?.stop();
     await instance?.dispose();

@@ -113,7 +113,7 @@ function reclaimMode(value: unknown, onInvalid?: () => void): TunnelReclaimMode 
   if (value === "on" || value === "observe") return value;
   if (value !== undefined && value !== null && value !== "") {
     onInvalid?.();
-    console.error(JSON.stringify({ message: "invalid OMB_TUNNEL_RECLAIM; observing only", allowed: ["on", "observe"] }));
+    console.error(JSON.stringify({ message: "invalid FR_TUNNEL_RECLAIM; observing only", allowed: ["on", "observe"] }));
   }
   return "observe";
 }
@@ -123,44 +123,44 @@ function parseCapacityConfig(env: Partial<Record<string, unknown>>): { config: C
   const markInvalid = () => { valid = false; };
   const config: CapacityConfig = {
     cleanupSweepLimit: boundedIntegerVar(
-      env.OMB_CLEANUP_SWEEP_LIMIT,
-      "OMB_CLEANUP_SWEEP_LIMIT",
+      env.FR_CLEANUP_SWEEP_LIMIT,
+      "FR_CLEANUP_SWEEP_LIMIT",
       DEFAULT_CLEANUP_SWEEP_LIMIT,
       1,
       MAX_CLEANUP_SWEEP_LIMIT,
       markInvalid,
     ),
     dnsRecordLimit: boundedIntegerVar(
-      env.OMB_DNS_RECORD_LIMIT,
-      "OMB_DNS_RECORD_LIMIT",
+      env.FR_DNS_RECORD_LIMIT,
+      "FR_DNS_RECORD_LIMIT",
       DEFAULT_DNS_RECORD_LIMIT,
       1,
       10_000_000,
       markInvalid,
     ),
     offlineReclaimMs: boundedIntegerVar(
-      env.OMB_TUNNEL_OFFLINE_RECLAIM_DAYS,
-      "OMB_TUNNEL_OFFLINE_RECLAIM_DAYS",
+      env.FR_TUNNEL_OFFLINE_RECLAIM_DAYS,
+      "FR_TUNNEL_OFFLINE_RECLAIM_DAYS",
       DEFAULT_OFFLINE_RECLAIM_DAYS,
       MIN_OFFLINE_RECLAIM_DAYS,
       365,
       markInvalid,
     ) * DAY_MS,
-    reclaimMode: reclaimMode(env.OMB_TUNNEL_RECLAIM, markInvalid),
-    reclaimPreviewMs: env.OMB_TUNNEL_RECLAIM_PREVIEW_DAYS === undefined || env.OMB_TUNNEL_RECLAIM_PREVIEW_DAYS === null
-      || env.OMB_TUNNEL_RECLAIM_PREVIEW_DAYS === ""
+    reclaimMode: reclaimMode(env.FR_TUNNEL_RECLAIM, markInvalid),
+    reclaimPreviewMs: env.FR_TUNNEL_RECLAIM_PREVIEW_DAYS === undefined || env.FR_TUNNEL_RECLAIM_PREVIEW_DAYS === null
+      || env.FR_TUNNEL_RECLAIM_PREVIEW_DAYS === ""
       ? null
       : boundedIntegerVar(
-        env.OMB_TUNNEL_RECLAIM_PREVIEW_DAYS,
-        "OMB_TUNNEL_RECLAIM_PREVIEW_DAYS",
+        env.FR_TUNNEL_RECLAIM_PREVIEW_DAYS,
+        "FR_TUNNEL_RECLAIM_PREVIEW_DAYS",
         0,
         MIN_OFFLINE_RECLAIM_DAYS,
         365,
         markInvalid,
       ) * DAY_MS || null,
     tunnelLimit: boundedIntegerVar(
-      env.OMB_TUNNEL_LIMIT,
-      "OMB_TUNNEL_LIMIT",
+      env.FR_TUNNEL_LIMIT,
+      "FR_TUNNEL_LIMIT",
       DEFAULT_TUNNEL_LIMIT,
       1,
       10_000_000,
@@ -355,12 +355,12 @@ function matchesCachedConfig(
     || cached.zoneId !== env.CLOUDFLARE_ZONE_ID
     || cached.apiToken !== env.CLOUDFLARE_API_TOKEN
     || cached.hostSuffix !== env.COMPANION_HOST_SUFFIX
-    || cached.cleanupSweepLimit !== vars.OMB_CLEANUP_SWEEP_LIMIT
-    || cached.dnsRecordLimit !== vars.OMB_DNS_RECORD_LIMIT
-    || cached.offlineReclaimDays !== vars.OMB_TUNNEL_OFFLINE_RECLAIM_DAYS
-    || cached.reclaimMode !== vars.OMB_TUNNEL_RECLAIM
-    || cached.reclaimPreviewDays !== vars.OMB_TUNNEL_RECLAIM_PREVIEW_DAYS
-    || cached.tunnelLimit !== vars.OMB_TUNNEL_LIMIT
+    || cached.cleanupSweepLimit !== vars.FR_CLEANUP_SWEEP_LIMIT
+    || cached.dnsRecordLimit !== vars.FR_DNS_RECORD_LIMIT
+    || cached.offlineReclaimDays !== vars.FR_TUNNEL_OFFLINE_RECLAIM_DAYS
+    || cached.reclaimMode !== vars.FR_TUNNEL_RECLAIM
+    || cached.reclaimPreviewDays !== vars.FR_TUNNEL_RECLAIM_PREVIEW_DAYS
+    || cached.tunnelLimit !== vars.FR_TUNNEL_LIMIT
     || cached.endpointAccountsRaw !== vars.CLOUDFLARE_ENDPOINT_ACCOUNTS
   ) {
     return false;
@@ -451,12 +451,12 @@ export function readConfig(env: Env): ControlPlaneConfig {
       zoneId: env.CLOUDFLARE_ZONE_ID,
       apiToken: env.CLOUDFLARE_API_TOKEN,
       hostSuffix: env.COMPANION_HOST_SUFFIX,
-      cleanupSweepLimit: vars.OMB_CLEANUP_SWEEP_LIMIT,
-      dnsRecordLimit: vars.OMB_DNS_RECORD_LIMIT,
-      offlineReclaimDays: vars.OMB_TUNNEL_OFFLINE_RECLAIM_DAYS,
-      reclaimMode: vars.OMB_TUNNEL_RECLAIM,
-      reclaimPreviewDays: vars.OMB_TUNNEL_RECLAIM_PREVIEW_DAYS,
-      tunnelLimit: vars.OMB_TUNNEL_LIMIT,
+      cleanupSweepLimit: vars.FR_CLEANUP_SWEEP_LIMIT,
+      dnsRecordLimit: vars.FR_DNS_RECORD_LIMIT,
+      offlineReclaimDays: vars.FR_TUNNEL_OFFLINE_RECLAIM_DAYS,
+      reclaimMode: vars.FR_TUNNEL_RECLAIM,
+      reclaimPreviewDays: vars.FR_TUNNEL_RECLAIM_PREVIEW_DAYS,
+      tunnelLimit: vars.FR_TUNNEL_LIMIT,
       endpointAccountsRaw: rawAccounts,
       extraTokens: extra.tokenSecrets,
       config,

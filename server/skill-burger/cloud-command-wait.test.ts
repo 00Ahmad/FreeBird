@@ -27,8 +27,8 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("fixture did not bind");
-  vi.stubEnv("OMB_BOAT_API", `http://127.0.0.1:${address.port}`);
-  vi.stubEnv("OMB_CLOUD_BOAT_TOKEN", undefined);
+  vi.stubEnv("FR_BOAT_API", `http://127.0.0.1:${address.port}`);
+  vi.stubEnv("FR_CLOUD_BOAT_TOKEN", undefined);
   cloud = await import("../cloud-computer-tools.ts");
 });
 afterEach(async () => {

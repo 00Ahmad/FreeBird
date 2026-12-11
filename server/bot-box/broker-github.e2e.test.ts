@@ -38,7 +38,7 @@ describe.skipIf(!backend)("git through the broker's github grant", () => {
   const receivePosts = () => fake.seen.filter((request) => request.method === "POST" && request.url.endsWith("/git-receive-pack")).length;
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), "omb-gh-e2e-"));
+    dir = mkdtempSync(join(tmpdir(), "fr-gh-e2e-"));
     mkdirSync(join(dir, "home"));
     const repo = join(dir, "github", "acme", "widgets.git");
     env = {
@@ -168,7 +168,7 @@ describe.skipIf(!backend)("git through the broker's github grant", () => {
     for (const file of files(work)) texts.push(readFileSync(file, "latin1"));
     for (const text of texts) {
       expect(text).not.toContain(brokerToken);
-      expect(text).not.toContain("omb_t0_");
+      expect(text).not.toContain("fr_t0_");
       expect(text).not.toContain(TOKEN);
     }
   }, 60_000);

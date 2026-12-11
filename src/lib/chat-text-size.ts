@@ -2,7 +2,7 @@ export const CHAT_TEXT_SIZE_IDS = ["small", "medium", "large"] as const;
 export type ChatTextSizeId = (typeof CHAT_TEXT_SIZE_IDS)[number];
 
 const DEFAULT_CHAT_TEXT_SIZE: ChatTextSizeId = "medium";
-const CHAT_TEXT_SIZE_KEY = "omb-chat-text-size";
+const CHAT_TEXT_SIZE_KEY = "fr-chat-text-size";
 let sessionSize: ChatTextSizeId | undefined;
 
 export function readChatTextSize(): ChatTextSizeId {

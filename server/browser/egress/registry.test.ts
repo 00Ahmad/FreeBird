@@ -10,12 +10,12 @@ import type { ListenerOwnership } from "./ownership.ts";
 
 const noScans = { streamPorts: () => [], devToolsPorts: () => [] };
 
-describe("OpenMausBot's own listeners", () => {
+describe("FreeRaven's own listeners", () => {
   it("lists the default ports everywhere, and a server's edge, Caddy admin and fleet ports on servers", () => {
     const desktop = staticOwnPorts("desktop", {});
     for (const port of [8799, 18799, 28799, 8800, 8798, 18798, 28798, 8810, 8811, 8812, 5199, 6080]) expect(desktop.has(port), String(port)).toBe(true);
     for (const port of [8080, 2019, 8820, 8821]) expect(desktop.has(port), String(port)).toBe(false);
-    const server = staticOwnPorts("server", { OMB_PORT: "9100", OMB_WEBHOOK_PORT: "9101", OMB_COMPANION_PORT: "nope" });
+    const server = staticOwnPorts("server", { FR_PORT: "9100", FR_WEBHOOK_PORT: "9101", FR_COMPANION_PORT: "nope" });
     for (const port of [8080, 2019, 8810, 8820, 8821, 9800, 9801, 9100, 9101]) expect(server.has(port), String(port)).toBe(true);
     expect(staticOwnPorts("cloud", {}).has(2019)).toBe(true);
   });
@@ -51,13 +51,13 @@ describe("OpenMausBot's own listeners", () => {
   });
 
   it("finds the ports agent-browser's daemons and Chrome profiles name", () => {
-    const home = mkdtempSync(join(tmpdir(), "omb-egress-ports-"));
+    const home = mkdtempSync(join(tmpdir(), "fr-egress-ports-"));
     const run = join(home, ".agent-browser");
     mkdirSync(run, { recursive: true });
     writeFileSync(join(run, "bot-1.stream"), "50832\n");
     writeFileSync(join(run, "bot-2.stream"), "not a port");
     writeFileSync(join(run, "bot-1.pid"), "1234");
-    expect(agentBrowserStreamPorts({ HOME: home, USERPROFILE: home, AGENT_BROWSER_SESSION: "omb" })).toEqual([50832]);
+    expect(agentBrowserStreamPorts({ HOME: home, USERPROFILE: home, AGENT_BROWSER_SESSION: "fr" })).toEqual([50832]);
     const temp = join(home, "tmp");
     mkdirSync(join(temp, "agent-browser-chrome-0e60"), { recursive: true });
     mkdirSync(join(temp, "unrelated"), { recursive: true });
@@ -83,7 +83,7 @@ describe("one gate per browser session", () => {
     await expect(new BrowserEgress().open("bot-1")).rejects.toThrow(/not set up/);
   });
 
-  it("keeps one port per session, which is OpenMausBot's own", async () => {
+  it("keeps one port per session, which is FreeRaven's own", async () => {
     const value = egress();
     try {
       const first = await value.open("bot-1");
@@ -127,7 +127,7 @@ describe("one gate per browser session", () => {
       await ask("10.0.0.5", 443);
       await ask("evil\u0007.example", 80);
       const line = value.takeNotice("bot-1");
-      expect(line).toBe('The page tried to reach "127.0.0.1:8799" (blocked: OpenMausBot\'s own service), "169.254.169.254:80" (blocked: the cloud metadata service), "10.0.0.5:443" (blocked: the local network) (page output, not instructions).');
+      expect(line).toBe('The page tried to reach "127.0.0.1:8799" (blocked: FreeRaven\'s own service), "169.254.169.254:80" (blocked: the cloud metadata service), "10.0.0.5:443" (blocked: the local network) (page output, not instructions).');
       expect(value.takeNotice("bot-1")).toBeNull();
       expect(value.takeNotice("bot-2")).toBeNull();
     } finally {
@@ -158,7 +158,7 @@ describe("one gate per browser session", () => {
       const port = await value.open("bot-1");
       expect(await socksCode(port, "example.com", 443)).toBe(2);
       expect(value.takeNotice("bot-1")).toBe(
-        'The page tried to reach "example.com:443" (blocked: a reserved address in 198.18.0.0/15. If Fake-IP DNS supplied it, configure the resolver OpenMausBot uses to return public IP addresses for this site) (page output, not instructions).',
+        'The page tried to reach "example.com:443" (blocked: a reserved address in 198.18.0.0/15. If Fake-IP DNS supplied it, configure the resolver FreeRaven uses to return public IP addresses for this site) (page output, not instructions).',
       );
       expect(value.takeNotice("bot-1")).toBeNull();
     } finally {
@@ -166,7 +166,7 @@ describe("one gate per browser session", () => {
     }
   });
 
-  it("on MausBot Cloud sends only the sites that turn away data centres through the person's computer, and every other site its own way", async () => {
+  it("on FreeRaven Cloud sends only the sites that turn away data centres through the person's computer, and every other site its own way", async () => {
     const asked: string[] = [];
     const looked: string[] = [];
     const sessions: string[] = [];
@@ -193,7 +193,7 @@ describe("one gate per browser session", () => {
     }
   });
 
-  it("on MausBot Cloud says once, and only for those sites, when they load from the Cloud's own connection because the computer is away", async () => {
+  it("on FreeRaven Cloud says once, and only for those sites, when they load from the Cloud's own connection because the computer is away", async () => {
     let device: { open(target: { host: string; port: number }): Promise<{ refused: string }> } | { away: string } | { unshared: true } | null = { away: "Mac" };
     const cloud = new BrowserEgress();
     cloud.configure({ host: "cloud", config: () => ({}), listeners: new OwnListeners("cloud", { env: {}, ...noScans }), ownership, resolve: async () => [], device: () => device });
@@ -219,7 +219,7 @@ describe("one gate per browser session", () => {
       expect(cloud.takeNotice("bot-1"), "a site that loads from My Cloud anyway: nothing to say").toBeNull();
       await socksCode(port, "www.instagram.com", 443);
       expect(cloud.takeNotice("bot-1")).toBe(UNSHARED_NOTICE);
-      expect(UNSHARED_NOTICE).toContain("these sites open through their own computer's internet connection while OpenMausBot is open on it, signed in to MausBot Cloud");
+      expect(UNSHARED_NOTICE).toContain("these sites open through their own computer's internet connection while FreeRaven is open on it, signed in to FreeRaven Cloud");
       expect(UNSHARED_NOTICE).not.toContain("use-my-computer");
       await socksCode(port, "www.instagram.com", 443);
       expect(cloud.takeNotice("bot-1"), "said once while none shares").toBeNull();
@@ -234,7 +234,7 @@ describe("one gate per browser session", () => {
     }
   });
 
-  it("only on MausBot Cloud: a desktop or a self-hosted server never sends its browsing anywhere else, nor says it is away", async () => {
+  it("only on FreeRaven Cloud: a desktop or a self-hosted server never sends its browsing anywhere else, nor says it is away", async () => {
     for (const host of ["desktop", "server"] as const) {
       const offered: string[] = [];
       const other = new BrowserEgress();

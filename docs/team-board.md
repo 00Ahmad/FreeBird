@@ -109,7 +109,7 @@ board changes, a bot's state changes, the runtime reports a turn's node changed,
 
 ## Bot tools
 
-Listed to every bot of a Team Cloud (`OMB_TEAM_BOARD`, set from the Team Cloud itself), in chats and in rooms,
+Listed to every bot of a Team Cloud (`FR_TEAM_BOARD`, set from the Team Cloud itself), in chats and in rooms,
 deferred for Claude; each is in the core tool group. The internal routes are `server/routes/board-tools.ts`; a confined turn (work from outside)
 cannot reach them.
 

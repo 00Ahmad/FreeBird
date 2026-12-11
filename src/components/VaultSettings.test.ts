@@ -161,10 +161,10 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("connects 1Password with a masked token it then forgets, lists its logins read-only, and disconnects", async () => {
-    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with OMB", items: 1, bots: "all" }], items: 1 };
+    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with FR", items: 1, bots: "all" }], items: 1 };
     fixture.api
       .mockResolvedValueOnce({ logins: [], onePassword: OFF })
-      .mockResolvedValueOnce({ vaults: ["Shared with OMB"] })
+      .mockResolvedValueOnce({ vaults: ["Shared with FR"] })
       .mockResolvedValueOnce({ onePassword: on })
       .mockResolvedValueOnce({ logins: [VAULT_LOGIN], onePassword: on })
       .mockResolvedValueOnce({ onePassword: OFF })
@@ -196,11 +196,11 @@ describe("Settings → Vault: logins", () => {
     await act(async () => inDialog("Check key").click());
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(fixture.api).toHaveBeenNthCalledWith(2, "/api/logins/1password/check", { method: "POST", body: JSON.stringify({ token: "ops_fake-typed-token" }) });
-    expect(dialog().querySelector("[data-onepassword-reach]")!.textContent).toBe("This key can read: Shared with OMB");
+    expect(dialog().querySelector("[data-onepassword-reach]")!.textContent).toBe("This key can read: Shared with FR");
     await act(async () => inDialog("Connect 1Password").click());
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(fixture.api).toHaveBeenNthCalledWith(3, "/api/logins/1password", { method: "POST", body: JSON.stringify({ token: "ops_fake-typed-token" }) });
-    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with OMB · 1 logins, keys and secrets");
+    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with FR · 1 logins, keys and secrets");
     expect(host.innerHTML).not.toContain("ops_fake-typed-token");
     const row = host.querySelector('[data-login-row="example.com"]')!;
     expect(row.textContent).toContain("From 1Password · All bots");
@@ -214,7 +214,7 @@ describe("Settings → Vault: logins", () => {
 
   it("keeps a 1Password vault to the bots chosen for it, on the same screen in Advanced mode", async () => {
     fixture.advanced = true;
-    const vault = { id: "v1", title: "Shared with OMB", items: 2, bots: "all" };
+    const vault = { id: "v1", title: "Shared with FR", items: 2, bots: "all" };
     const on = { connected: true, vaults: [vault], items: 2 };
     const narrowed = { ...on, vaults: [{ ...vault, bots: ["quill"] }] };
     fixture.api
@@ -222,9 +222,9 @@ describe("Settings → Vault: logins", () => {
       .mockResolvedValueOnce({ onePassword: narrowed })
       .mockResolvedValueOnce({ logins: [{ ...VAULT_LOGIN, bots: ["quill"] }], onePassword: narrowed });
     await render();
-    const row = () => host.querySelector('[data-vault="Shared with OMB"]')!;
+    const row = () => host.querySelector('[data-vault="Shared with FR"]')!;
     expect(row().textContent).toContain("2 website logins · All bots");
-    await click("Change who can use Shared with OMB");
+    await click("Change who can use Shared with FR");
     await act(async () => { [...row().querySelectorAll<HTMLInputElement>('input[type="radio"]')][1]!.click(); });
     await act(async () => { [...row().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')][1]!.click(); });
     await click("Save changes");
@@ -235,7 +235,7 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("keeps one 1Password item to its own bots ahead of its vault's, and hands it back to the vault's choice", async () => {
-    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with OMB", items: 1, bots: "all" }], items: 1 };
+    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with FR", items: 1, bots: "all" }], items: 1 };
     const follows = { ...VAULT_LOGIN, onePassword: { item: "v1:i1", ownBots: false } };
     const own = { ...VAULT_LOGIN, bots: ["quill"], onePassword: { item: "v1:i1", ownBots: true } };
     fixture.api
@@ -268,11 +268,11 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("names a connected vault in Simple mode and keeps choosing its bots to Advanced", async () => {
-    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with OMB", items: 2, bots: "all" }], items: 2 };
+    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with FR", items: 2, bots: "all" }], items: 2 };
     fixture.api.mockResolvedValueOnce({ logins: [VAULT_LOGIN], onePassword: on });
     await render();
-    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with OMB");
-    expect(host.querySelector('[data-vault="Shared with OMB"]')).toBeNull();
+    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with FR");
+    expect(host.querySelector('[data-vault="Shared with FR"]')).toBeNull();
   });
 
   it("checks a pasted key before keeping it, and says what is wrong in the person's words", async () => {
@@ -282,7 +282,7 @@ describe("Settings → Vault: logins", () => {
       .mockRejectedValueOnce(refused("no-vaults"))
       .mockRejectedValueOnce(refused("cant-connect"))
       .mockRejectedValueOnce(new Error("1Password did not accept the token."))
-      .mockResolvedValueOnce({ vaults: ["Private", "Shared with OMB"] });
+      .mockResolvedValueOnce({ vaults: ["Private", "Shared with FR"] });
     await render();
     await click("Connect 1Password");
     const alert = () => document.body.querySelector("[data-settings-dialog] [role=alert]")?.textContent;
@@ -320,7 +320,7 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("connects straight away on a server from before the key check, which checks the key itself", async () => {
-    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with OMB", items: 1, bots: "all" }], items: 1 };
+    const on = { connected: true, vaults: [{ id: "v1", title: "Shared with FR", items: 1, bots: "all" }], items: 1 };
     fixture.api.mockResolvedValueOnce({ logins: [], onePassword: OFF })
       .mockRejectedValueOnce(new ApiError("method not allowed", 405, { error: "method not allowed" }))
       .mockResolvedValueOnce({ onePassword: on })
@@ -332,7 +332,7 @@ describe("Settings → Vault: logins", () => {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(fixture.api).toHaveBeenNthCalledWith(3, "/api/logins/1password", { method: "POST", body: JSON.stringify({ token: "ops_fake-typed-token" }) });
     expect(document.body.querySelector("[data-settings-dialog]")).toBeNull();
-    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with OMB");
+    expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with FR");
   });
 
   it("says this computer in a sentence's own words, and any other place by its name", async () => {

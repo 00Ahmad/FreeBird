@@ -23,8 +23,8 @@ import {
   type PhonePushOptions,
 } from "./phone-push.ts";
 
-const CREDENTIAL = `omb_install_${"a".repeat(22)}.${"b".repeat(43)}`;
-const ACCESS = { controlPlane: "https://accounts.openmausbot.test", credential: CREDENTIAL };
+const CREDENTIAL = `fr_install_${"a".repeat(22)}.${"b".repeat(43)}`;
+const ACCESS = { controlPlane: "https://accounts.freeraven.test", credential: CREDENTIAL };
 const APNS = "ab".repeat(32);
 const APNS_2 = "cd".repeat(32);
 const FCM = `fcmInstance_1:APA91b${"x".repeat(140)}`;
@@ -55,7 +55,7 @@ let clock: number;
 let timers: Array<{ run: () => void; at: number }>;
 
 beforeEach(() => {
-  dataDir = mkdtempSync(join(tmpdir(), "omb-phone-push-"));
+  dataDir = mkdtempSync(join(tmpdir(), "fr-phone-push-"));
   clock = 1_000_000;
   timers = [];
 });
@@ -111,17 +111,17 @@ const notification = (overrides: Record<string, unknown> = {}) => ({
 const everyone = () => true;
 
 describe("phone push switch", () => {
-  it("is on unless config or OMB_PHONE_PUSH turns it off, and the variable wins both ways", () => {
+  it("is on unless config or FR_PHONE_PUSH turns it off, and the variable wins both ways", () => {
     expect(phonePushEnabled({}, {})).toBe(true);
     expect(phonePushEnabled({ features: {} }, {})).toBe(true);
     expect(phonePushEnabled({ features: { phonePush: true } }, {})).toBe(true);
     expect(phonePushEnabled({ features: { phonePush: false } }, {})).toBe(false);
-    expect(phonePushEnabled({}, { OMB_PHONE_PUSH: "0" })).toBe(false);
-    expect(phonePushEnabled({ features: { phonePush: true } }, { OMB_PHONE_PUSH: "0" })).toBe(false);
-    expect(phonePushEnabled({ features: { phonePush: false } }, { OMB_PHONE_PUSH: "1" })).toBe(true);
+    expect(phonePushEnabled({}, { FR_PHONE_PUSH: "0" })).toBe(false);
+    expect(phonePushEnabled({ features: { phonePush: true } }, { FR_PHONE_PUSH: "0" })).toBe(false);
+    expect(phonePushEnabled({ features: { phonePush: false } }, { FR_PHONE_PUSH: "1" })).toBe(true);
     // Only an exact 0 or 1 is the variable's word; anything else leaves config.json's.
-    expect(phonePushEnabled({ features: { phonePush: false } }, { OMB_PHONE_PUSH: "yes" })).toBe(false);
-    expect(phonePushEnabled({}, { OMB_PHONE_PUSH: "off" })).toBe(true);
+    expect(phonePushEnabled({ features: { phonePush: false } }, { FR_PHONE_PUSH: "yes" })).toBe(false);
+    expect(phonePushEnabled({}, { FR_PHONE_PUSH: "off" })).toBe(true);
   });
 
   it("with no paired phone, makes no relay call, sets no timer and reads no access, however many alerts go by", async () => {
@@ -147,7 +147,7 @@ describe("phone push switch", () => {
     expect(relay.calls).toEqual([]);
     expect(timers).toEqual([]);
     expect(push.pending()).toBe(0);
-    // The person signs in ("Anywhere, through MausBot", or `openmausbot account login`): the kept phone is registered with
+    // The person signs in ("Anywhere, through FreeRaven", or `freeraven account login`): the kept phone is registered with
     // the relay at its first push, which the relay did not know yet.
     access = ACCESS;
     relay.answers.push({ status: 404, error: PUSH_RELAY_ERRORS.unknownDevice });
@@ -171,7 +171,7 @@ describe("phone push switch", () => {
     restarted.offer({ notification: notification({ kind: "done" }), seq: 4 }, everyone);
     await restarted.flush();
     expect(relayAfter.sends().map((call) => call.body)).toEqual([
-      { v: 1, token: FCM, pairing: "pair-tag-0001", collapseId: "openmaus.th_1.4", notification: { kind: "done", title: "Scout finished", botId: "bot_1", botName: "Scout", threadId: "th_1" } },
+      { v: 1, token: FCM, pairing: "pair-tag-0001", collapseId: "freeraven.th_1.4", notification: { kind: "done", title: "Scout finished", botId: "bot_1", botName: "Scout", threadId: "th_1" } },
     ]);
     expect(relay.calls).toEqual([]);
   });
@@ -381,7 +381,7 @@ describe("offering a notify frame", () => {
   });
 
   it("leaves the bot's own channel out through a Cloud home's Admin, which takes the earlier send body", async () => {
-    const { push, relay } = harness({ access: () => ({ admin: "https://admin.openmausbot.test", machineId: "machine-1", secret: "s".repeat(43) }) });
+    const { push, relay } = harness({ access: () => ({ admin: "https://admin.freeraven.test", machineId: "machine-1", secret: "s".repeat(43) }) });
     await push.register(OTHER, { platform: "fcm", token: FCM, botChannels: ["bot_1"] });
     push.offer({ notification: notification({ kind: "done" }), seq: 1 }, everyone);
     await push.flush();
@@ -400,7 +400,7 @@ describe("offering a notify frame", () => {
     expect(relay.sends()).toEqual([{
       path: "/v1/installations/self/push/send",
       authorization: `Bearer ${CREDENTIAL}`,
-      body: { v: 1, token: APNS, pairing: "pair-tag-0001", collapseId: "openmaus.th_1.42", notification: { kind: "approval", title: "Scout needs approval", botId: "bot_1", botName: "Scout", threadId: "th_1" } },
+      body: { v: 1, token: APNS, pairing: "pair-tag-0001", collapseId: "freeraven.th_1.42", notification: { kind: "approval", title: "Scout needs approval", botId: "bot_1", botName: "Scout", threadId: "th_1" } },
     }]);
     const raw = JSON.stringify(relay.calls);
     for (const secret of ["PRIVATE", "payroll", "sk-live", "API_KEY"]) expect(raw).not.toContain(secret);
@@ -442,7 +442,7 @@ describe("offering a notify frame", () => {
     clock += PUSH_COALESCE_MS;
     push.offer({ notification: notification(), seq: 4 }, everyone);
     await push.flush();
-    expect(relay.sends().map((call) => call.body.collapseId)).toEqual(["openmaus.th_1.1", "openmaus.th_1.3", "openmaus.th_1.4"]);
+    expect(relay.sends().map((call) => call.body.collapseId)).toEqual(["freeraven.th_1.1", "freeraven.th_1.3", "freeraven.th_1.4"]);
   });
 
   it("stops a looping bot buzzing a pocket: 60 an hour, as the relay allows a phone", async () => {
@@ -494,7 +494,7 @@ describe("the outbox", () => {
     push.offer({ notification: notification(), seq: 2 }, everyone);
     await push.flush();
     for (const wait of PUSH_RETRY_MS) await advance(push, wait);
-    expect(relay.sends().map((call) => call.body.collapseId)).toEqual(["openmaus.th_1.1", "openmaus.th_1.2", "openmaus.th_1.2", "openmaus.th_1.2"]);
+    expect(relay.sends().map((call) => call.body.collapseId)).toEqual(["freeraven.th_1.1", "freeraven.th_1.2", "freeraven.th_1.2", "freeraven.th_1.2"]);
     expect(push.pending()).toBe(0);
   });
 
@@ -561,7 +561,7 @@ describe("the outbox", () => {
     await advance(push, 120_000);
     push.offer({ notification: notification({ threadId: "th_5" }), seq: 5 }, everyone);
     await push.flush();
-    expect(relay.sends().slice(3).map((call) => [call.body.token, call.body.collapseId])).toEqual([[APNS, "openmaus.th_5.5"], [FCM, "openmaus.th_5.5"]]);
+    expect(relay.sends().slice(3).map((call) => [call.body.token, call.body.collapseId])).toEqual([[APNS, "freeraven.th_5.5"], [FCM, "freeraven.th_5.5"]]);
   });
 
   it("never throws into the server", async () => {
@@ -573,7 +573,7 @@ describe("the outbox", () => {
 
 describe("the push's identifier and title", () => {
   it("is the stream notification's own identifier when it fits APNs' 64 bytes", () => {
-    expect(phonePushCollapseId("th_1", 9)).toBe("openmaus.th_1.9");
+    expect(phonePushCollapseId("th_1", 9)).toBe("freeraven.th_1.9");
     expect(phonePushCollapseId("t".repeat(60), 9)).toBeUndefined();
     expect(phonePushCollapseId("th_1", -1)).toBeUndefined();
   });
@@ -589,22 +589,22 @@ describe("where the relay credential comes from", () => {
 
   it("prefers the desktop app's message, including its 'none'", () => {
     writeFileSync(tunnelFile(), JSON.stringify({ companionInstallationCredential: CREDENTIAL }));
-    const source = new PhonePushAccessSource({ env: { OMB_PUSH_CREDENTIAL: CREDENTIAL }, tunnelFile: tunnelFile(), defaultControlPlane: "https://accounts.openmausbot.com" });
+    const source = new PhonePushAccessSource({ env: { FR_PUSH_CREDENTIAL: CREDENTIAL }, tunnelFile: tunnelFile(), defaultControlPlane: "https://accounts.freeraven.com" });
     expect(source.receive({ type: "something-else" })).toBe(false);
-    expect(source.receive({ type: PHONE_PUSH_DESKTOP_MESSAGE, access: { controlPlane: "https://accounts.openmausbot.com/", credential: CREDENTIAL } })).toBe(true);
-    expect(source.current()).toEqual({ controlPlane: "https://accounts.openmausbot.com", credential: CREDENTIAL });
+    expect(source.receive({ type: PHONE_PUSH_DESKTOP_MESSAGE, access: { controlPlane: "https://accounts.freeraven.com/", credential: CREDENTIAL } })).toBe(true);
+    expect(source.current()).toEqual({ controlPlane: "https://accounts.freeraven.com", credential: CREDENTIAL });
     source.receive({ type: PHONE_PUSH_DESKTOP_MESSAGE, access: null });
     expect(source.current()).toBeNull();
     source.receive({ type: PHONE_PUSH_DESKTOP_MESSAGE, access: { controlPlane: "http://evil.example", credential: CREDENTIAL } });
     expect(source.current()).toBeNull();
   });
 
-  it("then OMB_PUSH_CREDENTIAL, a fleet's credential, then `openmausbot login`'s file", () => {
-    const at = (env: NodeJS.ProcessEnv) => new PhonePushAccessSource({ env, tunnelFile: tunnelFile(), defaultControlPlane: "https://accounts.openmausbot.com" }).current();
+  it("then FR_PUSH_CREDENTIAL, a fleet's credential, then `freeraven login`'s file", () => {
+    const at = (env: NodeJS.ProcessEnv) => new PhonePushAccessSource({ env, tunnelFile: tunnelFile(), defaultControlPlane: "https://accounts.freeraven.com" }).current();
     expect(at({})).toBeNull();
     writeFileSync(tunnelFile(), JSON.stringify({ companionInstallationCredential: CREDENTIAL }));
-    expect(at({})).toEqual({ controlPlane: "https://accounts.openmausbot.com", credential: CREDENTIAL });
-    expect(at({ OMB_PUSH_CREDENTIAL: "not-a-credential" })).toBeNull();
-    expect(at({ OMB_INSTALLATION_CREDENTIAL: CREDENTIAL, OMB_CONTROL_PLANE_URL: "http://127.0.0.1:8787" })).toEqual({ controlPlane: "http://127.0.0.1:8787", credential: CREDENTIAL });
+    expect(at({})).toEqual({ controlPlane: "https://accounts.freeraven.com", credential: CREDENTIAL });
+    expect(at({ FR_PUSH_CREDENTIAL: "not-a-credential" })).toBeNull();
+    expect(at({ FR_INSTALLATION_CREDENTIAL: CREDENTIAL, FR_CONTROL_PLANE_URL: "http://127.0.0.1:8787" })).toEqual({ controlPlane: "http://127.0.0.1:8787", credential: CREDENTIAL });
   });
 });

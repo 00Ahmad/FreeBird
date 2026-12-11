@@ -34,6 +34,6 @@ describe("toolCues", () => {
     expect(block).toContain("\nshow_html: a diagram, or a small tool, game or tracker to make: it runs here, not as a zip unless a file is asked for.");
     expect(block).not.toContain("state");
     expect(Buffer.byteLength(block, "utf8")).toBeLessThan(600);
-    expect(cued({ OMB_TOOLS_OFF: "pages" })).not.toContain("show_html");
+    expect(cued({ FR_TOOLS_OFF: "pages" })).not.toContain("show_html");
   });
 });

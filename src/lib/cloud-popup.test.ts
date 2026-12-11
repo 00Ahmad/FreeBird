@@ -156,9 +156,9 @@ describe("what it keeps in the page's own storage", () => {
     expect(cloudPopupRest({ record: withCloudPopupHere(unsaved), now: NOW + 400 * DAY, since: NOW - 400 * DAY }, "none"), "never is kept across later saves").toBe("off");
     expect(withCloudPopupHere(undefined), "nothing is made of a record that hasn't loaded").toBeUndefined();
     vi.setSystemTime(NOW);
-    kept.set("openmausbot.cloudPopup.v1", JSON.stringify({ shown: NOW + 365 * DAY, off: false }));
+    kept.set("freeraven.cloudPopup.v1", JSON.stringify({ shown: NOW + 365 * DAY, off: false }));
     expect(withCloudPopupHere(unsaved)?.hintsSeen, "a showing dated ahead is dated now, for good").toContain(`cloud-popup-s${NOW}`);
-    expect(JSON.parse(kept.get("openmausbot.cloudPopup.v1")!)).toEqual({ shown: NOW, off: false });
+    expect(JSON.parse(kept.get("freeraven.cloudPopup.v1")!)).toEqual({ shown: NOW, off: false });
   });
 
   it("reads as nothing where storage is blocked or holds something else", () => {

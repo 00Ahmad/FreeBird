@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, type VerificationServer } from "../scripts/control-fr.ts";
 
 let fixture: VerificationServer;
 let choice = "high";
@@ -56,7 +56,7 @@ beforeAll(async () => {
   fixture = await launchVerificationServer();
   await api("PUT", "/api/config", { decider: { baseUrl: `http://127.0.0.1:${(helper.address() as AddressInfo).port}` } });
   await api("PUT", "/api/config", { decider: { enabled: true, key: "tsk_fixture_only" } });
-  const catalog = await runControlOmb(["models", "--url", fixture.info.url]) as { instances: Array<{ instanceId: string; models: { options: Array<{ id: string; effortLevels?: string[] }> } }> };
+  const catalog = await runControlFr(["models", "--url", fixture.info.url]) as { instances: Array<{ instanceId: string; models: { options: Array<{ id: string; effortLevels?: string[] }> } }> };
   const options = catalog.instances.find((item) => item.instanceId === "claude")!.models.options;
   model = (options.find((item) => /sonnet|opus/i.test(item.id)) ?? options[0]!).id;
   botId = (await api("POST", "/api/bots", { name: "Effort fixture", modelSelection: { instanceId: "claude", model } })).bot.id;

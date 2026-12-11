@@ -68,8 +68,8 @@ function seed(store: Store) {
 describe("thread rows beside bots.json and groups.json (stage b)", () => {
   beforeEach(() => {
     fresh();
-    process.env.OMB_THREAD_ROWS = "shadow";
-    process.env.OMB_THREAD_ROWS_CHECK = "1";
+    process.env.FR_THREAD_ROWS = "shadow";
+    process.env.FR_THREAD_ROWS_CHECK = "1";
     rowFaults.failNext = null;
     rowFaults.beforeCommit = null;
   });
@@ -80,7 +80,7 @@ describe("thread rows beside bots.json and groups.json (stage b)", () => {
     expect(existsSync(DB())).toBe(false);
     expect(rows.health()).toMatchObject({ state: "waiting" });
     fresh();
-    process.env.OMB_THREAD_ROWS = "off";
+    process.env.FR_THREAD_ROWS = "off";
     const off = new Store(REGISTRY_SELECTION);
     seed(off);
     expect(activeThreadRows()).toBeNull();
@@ -233,8 +233,8 @@ describe("thread rows beside bots.json and groups.json (stage b)", () => {
 describe("the verifier and the flush never throw out of their own turn", () => {
   beforeEach(() => {
     fresh();
-    process.env.OMB_THREAD_ROWS = "shadow";
-    process.env.OMB_THREAD_ROWS_CHECK = "";
+    process.env.FR_THREAD_ROWS = "shadow";
+    process.env.FR_THREAD_ROWS_CHECK = "";
   });
 
   it("a verifier slice that throws ends its pass, counted, instead of an uncaught exception", async () => {

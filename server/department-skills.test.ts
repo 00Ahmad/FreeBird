@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // config.ts resolves DATA_DIR at import time; isolate before importing.
-process.env.OMB_DATA_DIR = mkdtempSync(join(tmpdir(), "omb-department-skills-"));
+process.env.FR_DATA_DIR = mkdtempSync(join(tmpdir(), "fr-department-skills-"));
 
 const library = await import("./skill-library.ts");
 const skills = await import("./skills.ts");
@@ -255,7 +255,7 @@ describe("department library skills", () => {
   it("reads department grants from the library it restores from", () => {
     const sales = department("sales");
     const name = unique("elsewhere");
-    const root = join(mkdtempSync(join(tmpdir(), "omb-department-root-")), "skills-library");
+    const root = join(mkdtempSync(join(tmpdir(), "fr-department-root-")), "skills-library");
     mkdirSync(root, { recursive: true });
     expect(library.installLibrarySkill({ name, instructions: SKILL(name), source: "lib", reviewState: "approved", root })).not.toHaveProperty("error");
     expect(library.setLibrarySkillDepartments(name, [sales], root)).toEqual({ departments: [sales] });

@@ -16,8 +16,8 @@ export const digestPinnedOnly: ImageCheck = async (image, { kind }) => {
   const allowed = kind === "connector" ? CONNECTOR_IMAGE : HOME_IMAGE;
   if (allowed.test(image)) return;
   throw new Error(kind === "connector"
-    ? "the connector runs only ghcr.io/milind-soni/mausbot-connector@sha256:<digest>"
-    : "a home runs only ghcr.io/milind-soni/openmausbot-cloud-home@sha256:<digest>");
+    ? "the connector runs only ghcr.io/milind-soni/freeraven-connector@sha256:<digest>"
+    : "a home runs only ghcr.io/milind-soni/freeraven-cloud-home@sha256:<digest>");
 };
 
 /**

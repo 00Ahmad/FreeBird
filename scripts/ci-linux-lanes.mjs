@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 export function vitestLane(entry, retryLog) {
   return {
     name: `vitest (ubuntu-latest, ${entry.part})`,
-    env: { OMB_VITEST_RETRY_LOG: retryLog, OMB_VITEST_E2E: entry.e2e, OMB_VITEST_SUBSET: entry.files, OMB_VITEST_SKIP: entry.skip ?? "", OMB_VITEST_WORKERS: entry.workers },
+    env: { FR_VITEST_RETRY_LOG: retryLog, FR_VITEST_E2E: entry.e2e, FR_VITEST_SUBSET: entry.files, FR_VITEST_SKIP: entry.skip ?? "", FR_VITEST_WORKERS: entry.workers },
     commands: [
       `pnpm exec vitest run ${entry.files} --shard=${entry.shard}/${entry.shards} --reporter=default --reporter=github-actions`,
       ...(entry.node_tests ? ["pnpm broker:test && pnpm test:electron"] : []),
@@ -37,14 +37,14 @@ printf '%s\\n' "$output" | grep -q "live tier skipped"
 export const PACKAGED_SERVER_LANE = { name: "packaged server smoke (ubuntu-latest)", env: {}, commands: ["pnpm test:packaged-server"] };
 
 /** Every lane of ci-scope's `linux_lanes` plan. Each GitHub job had a machine of its own; here the lanes share one
- * loopback, and every shard's vitest workers are numbered from 1, so OMB_TEST_WORKER_BASE numbers each lane's workers
+ * loopback, and every shard's vitest workers are numbered from 1, so FR_TEST_WORKER_BASE numbers each lane's workers
  * after the lanes before it and no two lanes pick the same test port (server/testing/worker-port.ts). */
 export function lanesFor(plan, retryLog) {
   let next = 0;
   const own = (lane, workers) => {
     const base = next;
     next += workers;
-    return { ...lane, env: { ...lane.env, OMB_TEST_WORKER_BASE: String(base) } };
+    return { ...lane, env: { ...lane.env, FR_TEST_WORKER_BASE: String(base) } };
   };
   return [
     ...plan.vitest.map((entry) => own(vitestLane(entry, retryLog), Math.max(1, Number(entry.workers) || 1))),
@@ -99,11 +99,11 @@ export async function runLanes(lanes, { dir, timeoutMs, heartbeatMs = 60_000, lo
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const plan = JSON.parse(process.env.OMB_CI_LINUX_LANES ?? "");
+  const plan = JSON.parse(process.env.FR_CI_LINUX_LANES ?? "");
   const temp = process.env.RUNNER_TEMP ?? "/tmp";
   const failed = await runLanes(lanesFor(plan, join(temp, "vitest-retries.jsonl")), {
     dir: join(temp, "linux-lanes"),
-    timeoutMs: Number(process.env.OMB_CI_LANE_TIMEOUT_MINUTES ?? 30) * 60_000,
+    timeoutMs: Number(process.env.FR_CI_LANE_TIMEOUT_MINUTES ?? 30) * 60_000,
     summary: (markdown) => process.env.GITHUB_STEP_SUMMARY && appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown),
   });
   if (failed.length) {

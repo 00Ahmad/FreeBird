@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import type { CloudOfferView } from "@/lib/cloud-offer-popup";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { MausAvatar } from "./Avatar";
+import { RavenAvatar } from "./Avatar";
 import { NotNowButton, PRIMARY_BUTTON } from "./NoticeCard";
 
 export const CLOUD_OFFER_POPUP = "[data-cloud-offer-popup]";
@@ -43,8 +43,8 @@ export function NeverAgainButton({ onClick }: { onClick: () => void }) {
   return <button type="button" data-cloud-popup-never="" className="pb-1 text-[12px] text-ink-secondary underline-offset-2 hover:text-ink hover:underline" onClick={onClick}>{t("cloudPopup.never")}</button>;
 }
 
-/** What MausBot Cloud gives, its price lines when the Admin's offer was read, and one way in (AppNotices,
- * src/lib/cloud-offer-popup.ts). Get MausBot Cloud, Not now, × and Escape close it; `onNever` (where it comes back) adds
+/** What FreeRaven Cloud gives, its price lines when the Admin's offer was read, and one way in (AppNotices,
+ * src/lib/cloud-offer-popup.ts). Get FreeRaven Cloud, Not now, × and Escape close it; `onNever` (where it comes back) adds
  * Don't show again. */
 export function CloudOfferPopup({ view, onBuy, onDismiss, onNever }: { view: CloudOfferView; onBuy: () => void; onDismiss: () => void; onNever?: () => void }) {
   useCloudPopupKeys(onDismiss);
@@ -53,7 +53,7 @@ export function CloudOfferPopup({ view, onBuy, onDismiss, onNever }: { view: Clo
     <div className="ui-scrim fixed inset-0 z-50 flex items-center justify-center p-4 motion-reduce:animate-none">
       <div role="dialog" aria-modal="true" aria-labelledby={TITLE} data-cloud-offer-popup="" tabIndex={-1}
         className="ui-modal animate-pop-in relative outline-none flex w-[min(380px,calc(100vw-32px))] flex-col items-center border-0 px-6 pb-3 pt-8 text-center text-ink motion-reduce:animate-none">
-        <div aria-hidden="true"><MausAvatar color="chrome" size={52} state="idle" animated={false} /></div>
+        <div aria-hidden="true"><RavenAvatar color="chrome" size={52} state="idle" animated={false} /></div>
         <h2 id={TITLE} className="mt-5 text-[19px] font-semibold leading-6 tracking-[-0.012em]">{t("cloudOffer.title")}</h2>
         <ul className="mt-3 flex flex-col gap-1.5 self-stretch text-start text-[14px] leading-5 text-ink-secondary">
           {POINTS.map(point => <li key={point} className="flex items-start gap-2">

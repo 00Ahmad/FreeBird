@@ -614,8 +614,8 @@ const support: AcpSupport = {
 
   // kimi-code 2.4.1 runs a session in the `default_permission_mode` of ~/.kimi-code/config.toml ("yolo" or "auto" run
   // shell commands without a permission request) while session/new and session/load still report currentModeId
-  // "default", so the mode is sent on every session, never only when the reported one differs. Every OMB level maps to a
-  // mode that asks; OMB answers the requests itself.
+  // "default", so the mode is sent on every session, never only when the reported one differs. Every FR level maps to a
+  // mode that asks; FR answers the requests itself.
   async configureSession({ request, sessionId, config, turn, sessionModes }) {
     const modeId = (sessionModes && selectAdvertisedMode(sessionModes.availableModes, turn.approvalMode, config.fullAuto)) ?? "default";
     try {

@@ -14,7 +14,7 @@ const NOW = Date.parse("2026-12-06T08:00:00Z");
 const base: RoutineInput = { name: "Watch", prompt: "Keep an eye on my day.", botId: "chief", schedule: { type: "interval", everyMinutes: 15, anchorAt: NOW } };
 
 function manager() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-check-accounts-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-check-accounts-"));
   dirs.push(dir);
   return new RoutineManager({ file: join(dir, "routines.json"), botState: () => "ready", createTask: () => ({ threadId: "t" }), startTurn: async () => {} });
 }

@@ -502,7 +502,7 @@ describe("an action that opens a page", () => {
 });
 
 describe("the page view's size and its banner", () => {
-  const banner = "⚠️ TRUNCATED by OpenMausBot: kept the first 31,402 of 82,020 chars; the text is cut mid-way, so it may be incomplete JSON. The rest was NOT shown. If the tool supports paging (offset/limit/page) or a narrower query or filter, call it again for the remaining items; never assume you saw everything.";
+  const banner = "⚠️ TRUNCATED by FreeRaven: kept the first 31,402 of 82,020 chars; the text is cut mid-way, so it may be incomplete JSON. The rest was NOT shown. If the tool supports paging (offset/limit/page) or a narrower query or filter, call it again for the remaining items; never assume you saw everything.";
   const hint = " For a snapshot, pass selector or depth, or set compact; for one value such as a price, use agent_browser_get_text with a selector instead of reading the whole page.";
   const cut = `${banner}\n\n- link "Jump to content" [ref=e302]\n- heading "Ada Lovelace" [level=1, ref=e309]\n- link "[58" \n\n${banner}${hint}`;
 

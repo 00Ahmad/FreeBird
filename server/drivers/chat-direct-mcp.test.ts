@@ -69,7 +69,7 @@ async function startHangingBrowser() {
   if (!address || typeof address === "string") throw new Error("stub browser did not bind");
   cleanups.push(() => { server.closeAllConnections(); return new Promise<void>((resolve) => server.close(() => resolve())); });
   return {
-    env: { OMB_HARNESS_URL: `http://127.0.0.1:${address.port}`, OMB_MCP_TOKEN_BROWSER: "browser-token" },
+    env: { FR_HARNESS_URL: `http://127.0.0.1:${address.port}`, FR_MCP_TOKEN_BROWSER: "browser-token" },
     /** The next call's arrival and hang-up, in order. */
     call: () => { const pair = { arrived: arrivals.at(-1)!, hungUp: hangups.at(-1)! }; return pair; },
     next,
@@ -77,7 +77,7 @@ async function startHangingBrowser() {
 }
 
 describe("in-process direct MCP transport for built-in proxies", () => {
-  it("matches only OpenMausBot's own agents and harnessMcp proxies", () => {
+  it("matches only FreeRaven's own agents and harnessMcp proxies", () => {
     expect(tryCreateDirectMcpClient({ command: process.execPath, args: [SPAWNED_PROXIES.agents], env: {} }, {})).toBeInstanceOf(InProcessMcpClient);
     for (const kind of ["browser", "computer", "data", "email", "device"]) {
       expect(tryCreateDirectMcpClient({ command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, kind], env: {} }, {})).toBeInstanceOf(InProcessMcpClient);
@@ -97,18 +97,18 @@ describe("in-process direct MCP transport for built-in proxies", () => {
           command: process.execPath,
           args: [SPAWNED_PROXIES.agents],
           env: {
-            OMB_HARNESS_URL: harness.url,
-            OMB_BOT_ID: "bot-direct",
-            OMB_COMMS_TOKEN: "comms-secret-token",
-            OMB_AGENTS_TOOL_BRIDGE: "1",
+            FR_HARNESS_URL: harness.url,
+            FR_BOT_ID: "bot-direct",
+            FR_COMMS_TOKEN: "comms-secret-token",
+            FR_AGENTS_TOOL_BRIDGE: "1",
           },
         },
         data: {
           command: process.execPath,
           args: [SPAWNED_PROXIES.harnessMcp, "data"],
           env: {
-            OMB_HARNESS_URL: harness.url,
-            OMB_MCP_TOKEN_DATA: "data-capability-token",
+            FR_HARNESS_URL: harness.url,
+            FR_MCP_TOKEN_DATA: "data-capability-token",
           },
         },
       },

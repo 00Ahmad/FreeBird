@@ -26,7 +26,7 @@ vi.mock("@/lib/template-share", async (importOriginal) => ({
   addToTeamTemplates: fixture.added,
   publishTemplate: fixture.published,
 }));
-vi.mock("./Avatar", () => ({ BotAvatar: () => null, MausAvatar: () => null }));
+vi.mock("./Avatar", () => ({ BotAvatar: () => null, RavenAvatar: () => null }));
 
 const { ShareTemplateDialog } = await import("./ShareTemplateDialog");
 

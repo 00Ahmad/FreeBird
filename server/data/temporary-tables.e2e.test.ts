@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb } from "../../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../../scripts/control-fr.ts";
 import type { DataPage } from "../../shared/data-surface.ts";
 
 const key = "data-temporary-tables-fixture";
@@ -21,14 +21,14 @@ async function api(method: string, path: string, body?: unknown, headers: Record
 }
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer({ OMB_TEST_INTERNAL_CAPABILITY_KEY: key });
-  expect(await runControlOmb(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
+  fixture = await launchVerificationServer({ FR_TEST_INTERNAL_CAPABILITY_KEY: key });
+  expect(await runControlFr(["doctor", "--url", fixture.info.url])).toMatchObject({ ok: true });
 }, 60_000);
 afterAll(async () => { await fixture?.close(); });
 
 async function caller() {
   const { bot } = await api("POST", "/api/bots", { name: `Temporary Data ${++next}` });
-  const { token } = await api("POST", "/api/testing/internal-capability", { botId: bot.id, threadId: bot.threadId, kind: "data" }, { "x-openmausbot-test-capability": key });
+  const { token } = await api("POST", "/api/testing/internal-capability", { botId: bot.id, threadId: bot.threadId, kind: "data" }, { "x-freeraven-test-capability": key });
   return {
     botId: bot.id as string,
     call: async (name: string, args: Record<string, unknown>) => (await api("POST", "/api/internal/data/mcp", {

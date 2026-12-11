@@ -1,4 +1,4 @@
-// In-process MCP client for OpenMausBot's own agents and harnessMcp proxies inside Pi's extension process:
+// In-process MCP client for FreeRaven's own agents and harnessMcp proxies inside Pi's extension process:
 // avoids spawning up to six Node/Electron child processes per Pi turn while invoking the exact same capability-checked
 // handlers (agentsMcp / harnessMcpRequest) with identical timeouts, aborts, and result conversion.
 import { basename } from "node:path";
@@ -60,7 +60,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-/** In-process JSON-RPC client for Pi's built-in OpenMausBot proxies (agents + harnessMcp). */
+/** In-process JSON-RPC client for Pi's built-in FreeRaven proxies (agents + harnessMcp). */
 export class DirectPiMcp implements PiMcpClient {
   private readonly handle: RpcHandler;
   private readonly startupMs: number;
@@ -113,7 +113,7 @@ export class DirectPiMcp implements PiMcpClient {
   }
 
   async init(advertiseUi = false): Promise<void> {
-    const base = { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "openmausbot-pi-mcp", version: "0.1.0" } };
+    const base = { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "freeraven-pi-mcp", version: "0.1.0" } };
     if (advertiseUi) {
       try {
         await this.request("initialize", withUiExtension(base), this.startupMs);
@@ -168,7 +168,7 @@ export class DirectPiMcp implements PiMcpClient {
 const AGENTS_PROXY_FILE = /^agents-proxy\.(?:ts|js|mjs)$/u;
 const HARNESS_PROXY_FILE = /^harness-mcp-proxy\.(?:ts|js|mjs)$/u;
 
-/** Returns an in-process DirectPiMcp client for OpenMausBot's own agents and harnessMcp built-in proxies, or null for
+/** Returns an in-process DirectPiMcp client for FreeRaven's own agents and harnessMcp built-in proxies, or null for
  * custom servers, localComputer, composio, or test fixtures so Pi falls back to StdioMcp. */
 export function tryCreateDirectPiMcp(
   def: PiMcpServerSpec,
@@ -177,7 +177,7 @@ export function tryCreateDirectPiMcp(
   if (def.scope === "custom" || def.scope === "local-computer") return null;
   const args = def.args ?? [];
   const env: NodeJS.ProcessEnv = { ...process.env, ...def.env };
-  if (!env.OMB_HARNESS_URL) return null;
+  if (!env.FR_HARNESS_URL) return null;
   const startupMs = typeof def.startupMs === "number" && Number.isFinite(def.startupMs) && def.startupMs > 0 ? def.startupMs : DEFAULT_STARTUP_MS;
 
   if (args.length === 1 && AGENTS_PROXY_FILE.test(basename(args[0]!))) {
@@ -187,7 +187,7 @@ export function tryCreateDirectPiMcp(
     const kind = parseHarnessMcpKind(args[1]);
     if (!kind) return null;
     const connection = {
-      url: env.OMB_HARNESS_URL,
+      url: env.FR_HARNESS_URL,
       token: env[harnessMcpTokenEnv(kind)] ?? "",
       kind,
       toolLimit: toolLimitFromEnv(env),

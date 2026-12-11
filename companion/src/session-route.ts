@@ -1,5 +1,5 @@
 // The full web app over the desktop's encrypted connection. A paired device that also holds a session of the web server
-// (`omb_sess_…`, issued by the server's own pairing) reaches every route that session may use, not only the phone app's.
+// (`fr_sess_…`, issued by the server's own pairing) reaches every route that session may use, not only the phone app's.
 // The server decides what the session may do; the companion only carries the request, as a remote one.
 import { request as httpRequest, type IncomingHttpHeaders, type IncomingMessage, type ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
@@ -31,7 +31,7 @@ const HOST = "companion-relay.invalid";
 export function webSessionPeer(context: E2EContext | null, req: IncomingMessage): string | null {
   if (context?.peer.kind !== "device") return null;
   const token = bearerToken(req.headers.authorization);
-  if (token) return token.startsWith("omb_sess_") ? context.peer.id : null;
+  if (token) return token.startsWith("fr_sess_") ? context.peer.id : null;
   return `${req.method ?? "GET"} ${(req.url ?? "/").split("?")[0]}` === SERVER_PAIRING ? context.peer.id : null;
 }
 
@@ -41,7 +41,7 @@ export function webSessionHeaders(req: IncomingMessage, deviceId: string, upgrad
   const out: Record<string, string | string[]> = {};
   const hop = hopByHop(req.headers);
   for (const [name, value] of Object.entries(req.headers)) {
-    if (value === undefined || hop.has(name) || DROPPED.has(name) || name.startsWith("x-openmausbot-")) continue;
+    if (value === undefined || hop.has(name) || DROPPED.has(name) || name.startsWith("x-freeraven-")) continue;
     out[name] = value;
   }
   out.host = HOST;
@@ -86,8 +86,8 @@ export function forwardWebSession(target: WebSessionTarget, deviceId: string, re
   upstream.once("error", () => {
     clearTimeout(deadline);
     if (res.headersSent) res.destroy();
-    else if (timedOut()) reply(res, 504, "OpenMausBot did not respond");
-    else reply(res, 502, "OpenMausBot is not running on this computer");
+    else if (timedOut()) reply(res, 504, "FreeRaven did not respond");
+    else reply(res, 502, "FreeRaven is not running on this computer");
   });
   // Also before the reply starts: a device that leaves must not keep a stream open on the server.
   res.once("close", () => upstream.destroy());

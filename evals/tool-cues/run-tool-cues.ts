@@ -4,11 +4,11 @@
 // its deadline fails, and the run stops there so the next case never shares the bot with it. A case with `says` passes
 // only when the reply also matches it.
 //
-//   OMB_EVAL_LIVE=1 OMB_EVAL_LIVE_INSTANCE='{"instanceId":"claude","driver":"claudeAgent","model":"claude-sonnet-5-5","config":{"cli":"/path/to/claude"},"environmentFrom":["HOME","USER"]}' \
+//   FR_EVAL_LIVE=1 FR_EVAL_LIVE_INSTANCE='{"instanceId":"claude","driver":"claudeAgent","model":"claude-sonnet-5-5","config":{"cli":"/path/to/claude"},"environmentFrom":["HOME","USER"]}' \
 //     node --experimental-strip-types evals/tool-cues/run-tool-cues.ts [--only signups-trend,one-number] [--thrice signups-trend] [--out report.json]
 //
-// Each case is one real model turn on your account: never in CI, closed unless OMB_EVAL_LIVE=1. --thrice runs the named
-// cases three times each; OMB_EVAL_EFFORT sets the bot's effort. Everything else is a temporary data folder.
+// Each case is one real model turn on your account: never in CI, closed unless FR_EVAL_LIVE=1. --thrice runs the named
+// cases three times each; FR_EVAL_EFFORT sets the bot's effort. Everything else is a temporary data folder.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,8 +22,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 interface Row { id: string; cue: string; use: boolean; score: CueScore; calls: string[]; files: string[]; keeps: string; seconds: number; costUsd: number; reply: string }
 
 async function main(): Promise<void> {
-  if (process.env.OMB_EVAL_LIVE !== "1") {
-    console.log("tool cues eval: skipped (set OMB_EVAL_LIVE=1; each case is one real model turn)");
+  if (process.env.FR_EVAL_LIVE !== "1") {
+    console.log("tool cues eval: skipped (set FR_EVAL_LIVE=1; each case is one real model turn)");
     return;
   }
   const argument = (name: string) => { const at = process.argv.indexOf(name); return at === -1 ? undefined : process.argv[at + 1]; };
@@ -45,7 +45,7 @@ async function main(): Promise<void> {
     const usage = await call("GET", `/api/usage?from=${day}&to=${day}`);
     return Number((usage.total ?? usage.totals ?? {}).costUsd ?? 0);
   };
-  const modelSelection = { instanceId: instance.instanceId, model: instance.model, ...(process.env.OMB_EVAL_EFFORT ? { effort: process.env.OMB_EVAL_EFFORT } : {}) };
+  const modelSelection = { instanceId: instance.instanceId, model: instance.model, ...(process.env.FR_EVAL_EFFORT ? { effort: process.env.FR_EVAL_EFFORT } : {}) };
   const transcript = async (threadId: string) => {
     let page = await call("GET", `/api/threads/${threadId}/messages`);
     const all: any[] = [...(page.messages ?? [])];
@@ -79,7 +79,7 @@ async function main(): Promise<void> {
       const reply = messages.filter((message) => message.role === "bot" && message.kind === "text").map((message) => String(message.text ?? "")).join("\n");
       const files = messages.flatMap((message) => message.attachments ?? []).map((file: any) => String(file.name ?? file.path ?? ""));
       const pages = messages.filter((message) => message.kind === "activity" && bareToolName(String(message.tool?.name ?? "")) === "show_html").map((message) => String(message.tool.input ?? "")).join("\n");
-      const keeps = /mausbot\.state/.test(pages) ? "state" : /localStorage/.test(pages) ? "localStorage" : "";
+      const keeps = /freeraven\.state/.test(pages) ? "state" : /localStorage/.test(pages) ? "localStorage" : "";
       rows.push({ id: item.id, cue: item.cue, use: item.use, score: scoreCue(item, { calls, failed, reply, files, finished: done }), calls, files, keeps, seconds, costUsd: Number((await spent() - before).toFixed(4)), reply });
       if (!done) {
         console.log(`${item.id}: still running after 7 minutes; the cases after it did not run.`);

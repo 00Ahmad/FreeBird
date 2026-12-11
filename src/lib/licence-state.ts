@@ -21,12 +21,12 @@ export interface LicenceState {
   files: boolean;
   /** Settings has a licence card: a server that has, or has had, a licence, or that the connector reads. */
   shown: boolean;
-  /** The licence in force came from MausBot through the connector, which still reads it. */
+  /** The licence in force came from FreeRaven through the connector, which still reads it. */
   connected: boolean;
 }
 
 /** Saving the sign-in list changes the seat count: Settings reads the licence again. */
-export const LICENCE_CHANGED = "omb-licence-changed";
+export const LICENCE_CHANGED = "fr-licence-changed";
 
 export function readLicenceState(value: unknown): LicenceState | null {
   if (!value || typeof value !== "object") return null;

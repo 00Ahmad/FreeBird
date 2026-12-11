@@ -35,7 +35,7 @@ export interface ConnectionListing {
   for?: string[];
   /** A sign-in that refreshes itself (an MCP server's own account): it moves, and this computer then forgets it. */
   signIn?: true;
-  /** Connected apps: OpenMausBot's service or the person's own Composio project, the account in a digest equal on two
+  /** Connected apps: FreeRaven's service or the person's own Composio project, the account in a digest equal on two
    * servers exactly when they reach the same apps, and the service's installation a code is minted for. */
   mode?: ComposioIdentity["mode"];
   account?: string;
@@ -227,7 +227,7 @@ export function answerConnection(id: string, sources: HandoffSources):
   if (id === "composio") {
     const apiKey = cfg.composio?.apiKey?.trim(), userId = cfg.composio?.userId;
     if (apiKey && isPersonalKey(apiKey)) return { ok: false, error: "A personal Composio key stays on this computer. Paste it in My Cloud's Settings as well to use the same apps there." };
-    return apiKey && userId ? { ok: true, connection: { composio: { apiKey, userId } } } : { ok: false, error: "Connected apps here use OpenMausBot's service." };
+    return apiKey && userId ? { ok: true, connection: { composio: { apiKey, userId } } } : { ok: false, error: "Connected apps here use FreeRaven's service." };
   }
   if (id === "email") {
     const accounts = sources.email?.() ?? [];

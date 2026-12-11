@@ -7,7 +7,7 @@ import { RunProgressSave } from "./routine-progress-save.ts";
 
 let directory: string;
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), "omb-progress-save-"));
+  directory = mkdtempSync(join(tmpdir(), "fr-progress-save-"));
   vi.useFakeTimers();
 });
 afterEach(() => {

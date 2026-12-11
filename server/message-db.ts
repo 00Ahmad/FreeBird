@@ -111,7 +111,7 @@ export function describeMissingFts5(error: unknown): Error | null {
   const message = error instanceof Error ? error.message : String(error);
   if (!/no such module:\s*fts5/i.test(message)) return null;
   return new Error(
-    `OpenMausBot needs SQLite with FTS5, which is built into Node 24 and newer (and into the app). ` +
+    `FreeRaven needs SQLite with FTS5, which is built into Node 24 and newer (and into the app). ` +
     `This Node (${process.version}) has none: install Node 24 or newer. (${message})`,
   );
 }
@@ -983,4 +983,4 @@ export function closeMessageDb(): void {
   handlePath = null;
   statements = new Map();
 }
-if (process.env.VITEST !== undefined) (globalThis as { ombCloseMessageDb?: () => void }).ombCloseMessageDb = closeMessageDb;
+if (process.env.VITEST !== undefined) (globalThis as { frCloseMessageDb?: () => void }).frCloseMessageDb = closeMessageDb;

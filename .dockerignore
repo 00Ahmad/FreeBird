@@ -11,7 +11,7 @@ release
 coverage
 test-results
 tmp
-.omb-scratch
+.fr-scratch
 
 # VCS, editor, agent, and local secrets
 .git

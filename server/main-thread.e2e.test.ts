@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { readRegistry } from "./testing/registry.ts";
 import { launchRestartableServer } from "./testing/restartable-server.ts";
 
@@ -18,7 +18,7 @@ async function launch() {
     expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
     return value;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
   const wire = async (botId: string) => (await api("GET", "/api/bots")).bots.find((bot: any) => bot.id === botId);
   const tasks = async (botId: string) => (await wire(botId)).tasks as any[];
   const stamps = (botId: string) => Object.fromEntries((readRegistry(dataDir).bots as any[])
@@ -86,7 +86,7 @@ it("stamps askedAt where a person writes, never for a routine, a webhook, start_
     await replied(bot.id, routineThread, "Routine report.");
     expect(run.resultsThreadId).toBe(first);
 
-    const hook = await api("POST", "/api/webhooks", { name: "Build", prompt: "Handle the build event.", botId: bot.id, runOn: "maus" }, 201);
+    const hook = await api("POST", "/api/webhooks", { name: "Build", prompt: "Handle the build event.", botId: bot.id, runOn: "raven" }, 201);
     const delivered = await fetch(hook.credential.url, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
     expect(delivered.status).toBe(202);
     const webhookThread = await finished((candidate) => candidate.webhookId === hook.webhook.id);
@@ -199,7 +199,7 @@ it("keeps the main thread an install already had across an update, then moves it
     expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
     return value;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", server.url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", server.url]) as Promise<any>;
   try {
     const { bot } = await cli("new-bot", "--name", "Keeper");
     const first = bot.activeTaskId as string;
@@ -261,7 +261,7 @@ it("keeps the selected thread as the main one across an update for a bot nobody 
     return value;
   };
   try {
-    const { bot } = await runControlOmb(["new-bot", "--name", "Quiet", "--url", server.url]) as any;
+    const { bot } = await runControlFr(["new-bot", "--name", "Quiet", "--url", server.url]) as any;
     const first = bot.activeTaskId as string;
     const main = async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).mainThreadId;
     const saved = () => readRegistry(server.dataDir).bots.find((candidate: any) => candidate.id === bot.id);
@@ -337,7 +337,7 @@ it("leaves an install's memory where it was when the update saves its main threa
     expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
     return value;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", server.url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", server.url]) as Promise<any>;
   try {
     const { bot } = await cli("new-bot", "--name", "Counsel");
     const oldest = bot.activeTaskId as string;
@@ -384,7 +384,7 @@ it("shows the main thread the person chose in an older version, not the one save
     expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
     return value;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", server.url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", server.url]) as Promise<any>;
   try {
     const { bot } = await cli("new-bot", "--name", "Returner");
     const oldest = bot.activeTaskId as string;
@@ -442,7 +442,7 @@ it("drops the thread saved for a bot once an older version chooses another, so c
     expect(response.status, `${method} ${path}: ${JSON.stringify(value)}`).toBe(status);
     return value;
   };
-  const cli = (...args: string[]) => runControlOmb([...args, "--url", server.url]) as Promise<any>;
+  const cli = (...args: string[]) => runControlFr([...args, "--url", server.url]) as Promise<any>;
   try {
     const { bot } = await cli("new-bot", "--name", "Switcher");
     const chosen = bot.activeTaskId as string;

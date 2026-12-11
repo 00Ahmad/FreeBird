@@ -113,8 +113,8 @@ describe("workspace-skills archive & markdown helpers", () => {
   });
 
   it("auto-discovers bare .mjs scripts inside linked folders and copies them to workspace", () => {
-    const dataDir = makeTempDir("omb-ws-mjs-linked-");
-    const externalDir = makeTempDir("omb-ext-mjs-");
+    const dataDir = makeTempDir("fr-ws-mjs-linked-");
+    const externalDir = makeTempDir("fr-ext-mjs-");
     writeFileSync(join(externalDir, "daily-brief.mjs"), "// Builds the daily engineering brief.\nconsole.log('hi');\n");
 
     const linked = addLinkedSkillFolder(externalDir, { allBots: true, departments: [], bots: [] }, dataDir);
@@ -136,7 +136,7 @@ describe("workspace-skills archive & markdown helpers", () => {
 
 describe("workspace-skills store, scopes, linked folders & computer scanning", () => {
   it("creates, edits, duplicates, renames, scopes, and resolves skills across bots and departments", () => {
-    const dataDir = makeTempDir("omb-ws-skills-");
+    const dataDir = makeTempDir("fr-ws-skills-");
     const created = createWorkspaceSkill({
       name: "code-review",
       description: "Review pull requests carefully",
@@ -183,8 +183,8 @@ describe("workspace-skills store, scopes, linked folders & computer scanning", (
   });
 
   it("auto-scans computer AI tool folders (including Hermes nested categories) and supports linked folders", () => {
-    const fakeHome = makeTempDir("omb-fake-home-");
-    const dataDir = makeTempDir("omb-ws-linked-");
+    const fakeHome = makeTempDir("fr-fake-home-");
+    const dataDir = makeTempDir("fr-ws-linked-");
     const hermesSkill = join(fakeHome, ".hermes", "skills", "coding", "refactor-helper");
     mkdirSync(hermesSkill, { recursive: true });
     writeFileSync(join(hermesSkill, "SKILL.md"), "---\nname: refactor-helper\ndescription: Clean refactors\n---\nKeep diffs tight.");
@@ -202,7 +202,7 @@ describe("workspace-skills store, scopes, linked folders & computer scanning", (
     });
     expect("error" in copied).toBe(false);
 
-    const externalDir = makeTempDir("omb-external-skills-");
+    const externalDir = makeTempDir("fr-external-skills-");
     mkdirSync(join(externalDir, "team-style"), { recursive: true });
     writeFileSync(join(externalDir, "team-style", "SKILL.md"), "---\nname: team-style\ndescription: Style guide\n---\nUse sentence case.");
 
@@ -221,7 +221,7 @@ describe("workspace-skills store, scopes, linked folders & computer scanning", (
   });
 
   it("discovers local, cloud, team cloud, and VPS devices and applies device-scoped skills", () => {
-    const dataDir = makeTempDir("omb-ws-devices-");
+    const dataDir = makeTempDir("fr-ws-devices-");
     const devices = listSkillDevices(
       [
         { id: "b-local", section: "Engineering", computer: "local" },

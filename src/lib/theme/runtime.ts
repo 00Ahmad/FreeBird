@@ -10,8 +10,8 @@ import { serverFetch } from "../relay-server";
 /** The look the window's rail wears (electron/chrome-rail.d.mts `RailLook`), declared here so src keeps its electron imports down. */
 type RailLook = { skin: string; paint: Record<string, string> };
 
-const CACHE_KEY = "omb-theme";
-const SAFE_KEY = "omb-safe-look";
+const CACHE_KEY = "fr-theme";
+const SAFE_KEY = "fr-safe-look";
 
 export type WornTheme = { id: string; theme: ThemeFile };
 

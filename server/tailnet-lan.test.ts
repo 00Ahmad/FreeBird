@@ -16,7 +16,7 @@ async function listen(lan = true): Promise<Server> {
   servers.push(server);
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
-    server.listen(0, listenHost(server, lan ? { OMB_LAN: "1" } : {}), resolve);
+    server.listen(0, listenHost(server, lan ? { FR_LAN: "1" } : {}), resolve);
   });
   return server;
 }

@@ -1,5 +1,5 @@
 // POST /api/auth/pairing: an admin makes a one-time code (and the links that carry it) for a device. Security: a code for a
-// copy of MausBot that is not a renewal is that admin's own fresh sign-in of it, so it lifts a removal of that copy here
+// copy of FreeRaven that is not a renewal is that admin's own fresh sign-in of it, so it lifts a removal of that copy here
 // (the desktop card's typed Connect asks exactly this with the owner's window sign-in); a renewal never does.
 import type { IncomingMessage, ServerResponse } from "node:http";
 
@@ -52,6 +52,6 @@ export async function createPairingCode(req: IncomingMessage, res: ServerRespons
     serverName, ...(relay ? { relay: relay.status() } : {}), phoneSecrets: deps.phoneSecretsReady(),
     hint: base
       ? null
-      : "this server has no public address to put in a link: set OMB_PUBLIC_URL, or open /pair on the address you use and type the code",
+      : "this server has no public address to put in a link: set FR_PUBLIC_URL, or open /pair on the address you use and type the code",
   });
 }

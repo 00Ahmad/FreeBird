@@ -1,4 +1,4 @@
-// When the MausBot Cloud popup comes, and comes back: to someone with no Cloud plan on this computer's page (what the Cloud
+// When the FreeRaven Cloud popup comes, and comes back: to someone with no Cloud plan on this computer's page (what the Cloud
 // is, cloud-offer-popup.ts), and to someone who pays for a plan below the top one, on their own Cloud's page (what the next
 // plan adds, in the Admin's numbers). Display only: its buttons open the usual Add a Cloud dialog and the usual upgrade.
 import { cloudPlanLabel } from "@/lib/cloud-plan";
@@ -40,7 +40,7 @@ export function cloudPopupPatch(record: OnboardingStatus | undefined, now: numbe
   return { onboarding: { hintsSeen: [...new Set([...before.filter((hint) => !hint.startsWith(SHOWN)), `${SHOWN}${now}`, ...wanted])] } };
 }
 
-const LOCAL_KEY = "openmausbot.cloudPopup.v1";
+const LOCAL_KEY = "freeraven.cloudPopup.v1";
 
 /** The same two marks in this page's own storage, written with every save: a save the server refuses (a full record, no
  * connection) must not bring the popup back at every launch. */

@@ -21,7 +21,7 @@
 // - With the flags off nothing here asks anything, unless a link it brokered while they were on is to be ended.
 import { BACKGROUND_HEADERS } from "./cloud-power.mjs";
 
-const IDENTITY = "/.well-known/openmausbot/environment";
+const IDENTITY = "/.well-known/freeraven/environment";
 const PAIR = "/api/bot-link/pair";
 const DIAL = "/api/bot-link/dial";
 /** A server or a Cloud that refused is asked again after this long (or when the switch is turned on again). */

@@ -1,20 +1,20 @@
 // Sidebar → New group chat in the real app over the fake engine: the person picks the bots, presses one button and is in
 // the room with the message box focused, and the first plain message is answered with no @mention and no setup form.
-// Run with OMB_UI_E2E=1 (or with the pinned browser already installed).
+// Run with FR_UI_E2E=1 (or with the pinned browser already installed).
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
-import { launchVerificationServer } from "../control-omb.ts";
-import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-omb-ui.ts";
+import { launchVerificationServer } from "../control-fr.ts";
+import { ensureUiBrowser, UI_TOOLS_DIR } from "./control-fr-ui.ts";
 import type { HeadlessPage } from "./headless-chrome.ts";
 import { fixtureApi, mountPreview, type MountedPreview } from "./preview-fixture.ts";
 
 const binary = resolveAgentBrowserBinary({ dataDir: UI_TOOLS_DIR, env: process.env });
-const enabled = process.env.OMB_UI_E2E === "1" || Boolean(binary);
-if (!enabled) console.info("skipping the new group chat UI e2e: set OMB_UI_E2E=1 to install the pinned browser");
+const enabled = process.env.FR_UI_E2E === "1" || Boolean(binary);
+if (!enabled) console.info("skipping the new group chat UI e2e: set FR_UI_E2E=1 to install the pinned browser");
 
 const COMPOSER = `document.querySelector('main textarea[aria-label="Message Otto & Juniper"]')`;
 const clickByText = (selector: string, text: string) =>
@@ -22,10 +22,10 @@ const clickByText = (selector: string, text: string) =>
 
 (enabled ? it : it.skip)("picks the bots, lands in the room ready to type, and gets an answer to the first message", async () => {
   const { chrome } = await ensureUiBrowser();
-  if (chrome && !process.env.OMB_CDP_CHROME) process.env.OMB_CDP_CHROME = chrome;
+  if (chrome && !process.env.FR_CDP_CHROME) process.env.FR_CDP_CHROME = chrome;
   const { openHeadlessChrome } = await import("./headless-chrome.ts");
   const fixture = await launchVerificationServer(process.env);
-  const profile = mkdtempSync(join(tmpdir(), "omb-new-group-chrome-"));
+  const profile = mkdtempSync(join(tmpdir(), "fr-new-group-chrome-"));
   let preview: MountedPreview | undefined, page: HeadlessPage | undefined;
   try {
     const api = fixtureApi(fixture.info.url);

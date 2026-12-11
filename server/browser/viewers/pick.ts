@@ -1,5 +1,5 @@
 // The person points at the bot's page in their view: the element under a point, or only which page and where it was
-// scrolled, for an area they marked. The selector, role and text follow OpenMausBot's own Point (shared/app-frame/point.ts),
+// scrolled, for an area they marked. The selector, role and text follow FreeRaven's own Point (shared/app-frame/point.ts),
 // read from a remote Chrome through CDP's isolated world.
 //
 // Security: the script only reads the page and runs where the page cannot see it, so a pick needs no hold and never

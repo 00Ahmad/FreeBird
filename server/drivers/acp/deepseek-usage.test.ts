@@ -27,7 +27,7 @@ const step = (turn: number, inputTokens: number, outputTokens = 1) => message(tu
 const endSeed = { type: "session/end-seed", data: { inherited: true } };
 
 let root: string;
-beforeEach(() => { root = mkdtempSync(join(tmpdir(), "omb-dsh-usage-")); });
+beforeEach(() => { root = mkdtempSync(join(tmpdir(), "fr-dsh-usage-")); });
 afterEach(async () => { await removeTempDir(root); });
 
 function sessionLog(id: string): string {

@@ -20,7 +20,7 @@ const base: RoutineInput = {
 };
 
 function harness() {
-  const dir = mkdtempSync(join(tmpdir(), "omb-routine-bots-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-routine-bots-"));
   dirs.push(dir);
   let now = START;
   let thread = 0;

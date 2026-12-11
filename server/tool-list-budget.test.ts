@@ -31,7 +31,7 @@ describe("a tool's size as the CLI counts it", () => {
     expect(definitionListBytes([{ name: "a" }, { name: "b" }])).toBe(2 * definitionBytes({ name: "a" }));
   });
 
-  it("rides OMB_TOOL_SCHEMA_PROFILE as a share; any other profile is not one", () => {
+  it("rides FR_TOOL_SCHEMA_PROFILE as a share; any other profile is not one", () => {
     expect(toolListShare(toolListShareProfile(12_345.9))).toBe(12_345);
     for (const other of [undefined, "", "moonshot", "gemini", "listShare:", "listShare:-1", "listShare:1e3", "listShare:12345678901"]) expect(toolListShare(other)).toBeUndefined();
   });

@@ -5,24 +5,24 @@ import { describe, expect, it } from "vitest";
 import {
   BotAvatar,
   InitialsAvatar,
-  MausAvatar,
+  RavenAvatar,
   resolveBotAvatarOutcome,
   type BotAvatarProps,
-  type MausAvatarProps,
+  type RavenAvatarProps,
 } from "./Avatar";
 import { MASCOT_BODIES } from "../../shared/mascot-bodies";
 
-const render = (props: Partial<MausAvatarProps>) =>
-  renderToStaticMarkup(createElement(MausAvatar, { color: "green", animated: false, ...props }));
+const render = (props: Partial<RavenAvatarProps>) =>
+  renderToStaticMarkup(createElement(RavenAvatar, { color: "green", animated: false, ...props }));
 
 const renderBot = (bot: Partial<BotAvatarProps["bot"]>) =>
   renderToStaticMarkup(
     createElement(BotAvatar, { bot: { color: "green", ...bot }, animated: false }),
   );
 
-describe("MausAvatar body", () => {
-  it("wears the cursor when no body is given", () => {
-    expect(render({})).toContain(MASCOT_BODIES.cursor.fit);
+describe("RavenAvatar body", () => {
+  it("wears the raven when no body is given", () => {
+    expect(render({})).toContain(MASCOT_BODIES.raven.fit);
   });
 
   it("draws every shape but the flat cursor with the Open Bot Avatar engine", () => {
@@ -35,7 +35,7 @@ describe("MausAvatar body", () => {
   it("moves the cursor onto the engine when it wears a finish, a bot with no body included", () => {
     for (const material of ["matte", "metallic", "fluffy"] as const) {
       expect(render({ bodyId: "cursor", material })).toContain('data-object-body="cursor"');
-      expect(renderBot({ mascotMaterial: material })).toContain('data-object-body="cursor"');
+      expect(renderBot({ mascotMaterial: material })).toContain('data-object-body="raven"');
     }
     expect(render({ material: "matte" }), "a decorative mascot has no body to finish").not.toContain("data-object-body");
   });
@@ -46,11 +46,11 @@ describe("MausAvatar body", () => {
     expect(stops(render({ bodyColor: "not a colour" }))).not.toContain("not a colour");
   });
 
-  it("falls back to the cursor for an unknown body", () => {
+  it("falls back to the raven for an unknown body", () => {
     // SAFETY: "hexagram" is deliberately not a MascotBodyId, to exercise the runtime fallback for persisted or streamed
     // data.
-    expect(render({ bodyId: "hexagram" as MausAvatarProps["bodyId"] })).toContain(
-      MASCOT_BODIES.cursor.fit,
+    expect(render({ bodyId: "hexagram" as RavenAvatarProps["bodyId"] })).toContain(
+      MASCOT_BODIES.raven.fit,
     );
   });
 
@@ -141,7 +141,7 @@ describe("theme hooks on faces", () => {
   });
 
   it("says which state a bot's custom picture is in, so a theme can show it", () => {
-    const picture = (state?: MausAvatarProps["state"]) => renderToStaticMarkup(createElement(BotAvatar, {
+    const picture = (state?: RavenAvatarProps["state"]) => renderToStaticMarkup(createElement(BotAvatar, {
       bot: { color: "green", avatarUrl: "/api/attachments/a.png", avatarCrop: "circle" }, animated: false, ...(state ? { state } : {}),
     }));
     expect(picture("working")).toMatch(/data-avatar="picture"[^>]*data-bot-state="working"/);

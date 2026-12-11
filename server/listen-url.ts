@@ -1,5 +1,5 @@
 // listen-url.json: the loopback address this server bound, in its own data folder and readable only by the person.
-// `openmausbot mcp` with OPENMAUSBOT_TOKEN and no OPENMAUSBOT_URL / OMB_PORT reads it to find a port that moved (a
+// `freeraven mcp` with FREERAVEN_TOKEN and no FREERAVEN_URL / FR_PORT reads it to find a port that moved (a
 // desktop fallback port, an update restart), so where the token goes rests on who can write the person's data folder,
 // not on whoever answers a probed port. Security: the file holds no secret, only the address and the server's pid.
 import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
@@ -26,7 +26,7 @@ export function publishListenUrl(server: Pick<Server, "address">, dataDir: strin
     renameSync(temp, path);
   } catch (error) {
     try { unlinkSync(temp); } catch { /* never written */ }
-    console.error(`openmausbot could not write ${LISTEN_URL_FILE}: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`freeraven could not write ${LISTEN_URL_FILE}: ${error instanceof Error ? error.message : String(error)}`);
     return;
   }
   process.once("exit", () => unpublishListenUrl(dataDir, pid));

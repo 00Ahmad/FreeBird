@@ -29,8 +29,8 @@ describe("app_settings about and doctor", () => {
 
   it("answer with the host's text when on, the doctor for this turn", async () => {
     const asked: unknown[] = [];
-    const handle = settings({ about: () => "This is OpenMausBot 0.1.195.", doctor: async (from) => { asked.push(from); return "Setup check"; } });
-    expect((await handle.handle({ action: "about" }, turn)).body.text).toBe("This is OpenMausBot 0.1.195.");
+    const handle = settings({ about: () => "This is FreeRaven 0.1.195.", doctor: async (from) => { asked.push(from); return "Setup check"; } });
+    expect((await handle.handle({ action: "about" }, turn)).body.text).toBe("This is FreeRaven 0.1.195.");
     expect((await handle.handle({ action: "doctor" }, turn)).body.text).toBe("Setup check");
     expect(asked).toEqual([turn]);
   });

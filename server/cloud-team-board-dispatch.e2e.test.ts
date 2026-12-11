@@ -1,7 +1,7 @@
 // The Team Board handing work to bots on a real Team Cloud: Olive (the Owner) and Mira (a Member), and the Launch room
 // with Writer, Reviewer and Lead, whose default responder is Reviewer. The synthetic Claude CLI plays each bot's part by
 // calling the board tools through the real agents MCP server, keyed by a word of the turn's newest line. The board's
-// waits run at a twentieth of their length (OMB_BOARD_TIME_SCALE): two quiet minutes are six seconds, a minute of
+// waits run at a twentieth of their length (FR_BOARD_TIME_SCALE): two quiet minutes are six seconds, a minute of
 // `later` three. It proves what is started, for whom and with what, not a model's judgement.
 import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -42,7 +42,7 @@ const add = async (token: string, body: Record<string, unknown>) => {
 };
 /** The usage rows the Team Cloud booked for one thread. */
 const usageRows = (threadId: string) => {
-  const dir = join(team.home, ".openmausbot", "usage");
+  const dir = join(team.home, ".freeraven", "usage");
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((name) => /^\d{4}-\d{2}\.jsonl$/.test(name)).flatMap((name) => readFileSync(join(dir, name), "utf8").split("\n").filter(Boolean).map((row) => JSON.parse(row) as { threadId: string; botId: string; trigger: { kind: string } }))
     .filter((row) => row.threadId === threadId);
@@ -59,7 +59,7 @@ const settled = (threadId: string, state: BoardItem["state"]) => until(async () 
 
 beforeAll(async () => {
   fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-team-board-dispatch-${randomBytes(8).toString("hex")}`,
-    team: { id: "team-acme-board-dispatch", name: "Acme", engine: ENGINE, env: { OMB_BOARD_TIME_SCALE: "0.05" } } });
+    team: { id: "team-acme-board-dispatch", name: "Acme", engine: ENGINE, env: { FR_BOARD_TIME_SCALE: "0.05" } } });
   team = fx.team!;
   olive = (await team.pair(OLIVE)).token!;
   mira = (await team.pair(MIRA)).token!;
@@ -88,7 +88,7 @@ it("lists the board tools to every bot of a Team Cloud with no switch, and tells
   const sent = await team.as(olive, "POST", `/api/bots/${writer.id}/messages`, { text: "Hello", threadId: writer.threadId });
   expect(sent.status, JSON.stringify(sent.body)).toBe(202);
   await until(() => existsSync(file("dump.json")), "a chat turn");
-  expect(dump().mcpConfig?.mcpServers?.agents?.env?.OMB_TEAM_BOARD).toBe("1");
+  expect(dump().mcpConfig?.mcpServers?.agents?.env?.FR_TEAM_BOARD).toBe("1");
   expect(dump().systemPrompt).toBeTruthy();
   expect(dump().systemPrompt ?? "", "the split line is for rooms").not.toContain("board_add");
   expect(dump().systemPrompt ?? "", "and so is the work view").not.toContain("call board_list and show it here with show_html");
@@ -97,7 +97,7 @@ it("lists the board tools to every bot of a Team Cloud with no switch, and tells
   const room = await team.as(mira, "POST", `/api/groups/${launch.id}/messages`, { text: "Hello room", threadId: launch.threadId });
   expect(room.status, JSON.stringify(room.body)).toBe(202);
   await until(() => existsSync(file("dump.json")), "a room turn");
-  expect(dump().mcpConfig?.mcpServers?.agents?.env?.OMB_TEAM_BOARD).toBe("1");
+  expect(dump().mcpConfig?.mcpServers?.agents?.env?.FR_TEAM_BOARD).toBe("1");
   expect(dump().systemPrompt ?? "").toContain("When a person here asks you to split up or share out work");
   expect(dump().systemPrompt ?? "").toContain("When someone asks to see the work or where it stands, call board_list and show it here with show_html");
   expect(dump().systemPrompt ?? "").toContain("asked again, replace that page by its app_id. Never show it unasked.");

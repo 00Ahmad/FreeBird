@@ -22,7 +22,7 @@ const normalizeHost = (value: string): string => {
 };
 
 /**
- * Discovers online Tailscale peers and probes them in parallel to surface machines already running OpenMausBot
+ * Discovers online Tailscale peers and probes them in parallel to surface machines already running FreeRaven
  * first, so adding another computer on the same tailnet takes one click.
  */
 export function useTailscalePeers({ enabled = true, excludeAddresses = [] }: { enabled?: boolean; excludeAddresses?: readonly string[] } = {}) {

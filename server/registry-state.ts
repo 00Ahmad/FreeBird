@@ -1,6 +1,6 @@
 // Folder-level state for thread rows (docs/design/threads-in-sqlite.md, sections 4 (b) & 4 (c1)):
 // - `folderState(dataDir)` inspects registry.db (read-only, never creating it) and bots.json / groups.json to decide
-//   whether the folder is flipped BEFORE any switch (OMB_THREAD_ROWS or remote flag) is consulted.
+//   whether the folder is flipped BEFORE any switch (FR_THREAD_ROWS or remote flag) is consulted.
 // - `mayDiscardRows(dataDir)` is the single gate every stage-(b) discard or rebuild path asks before deleting, moving
 //   aside, clearing, or dropping rows from registry.db.
 import { existsSync, readFileSync } from "node:fs";

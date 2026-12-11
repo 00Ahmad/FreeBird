@@ -1,5 +1,5 @@
 // An added ChatGPT account (`authMode: "chatgpt-plan"`) keeps its sign-in in a folder of its own. In the desktop app it
-// signs in in the person's browser, and MausBot holds its tokens. Where that browser cannot reach this server back
+// signs in in the person's browser, and FreeRaven holds its tokens. Where that browser cannot reach this server back
 // (a Cloud, a hosted workspace, a server of the person's own such as a VPS), Codex's own device-code login writes into
 // the account's own Codex home instead, so
 // several ChatGPT accounts stay signed in side by side and none of them uses another's login. The first Codex account
@@ -40,6 +40,6 @@ export function chatgptAccountSignsInByDevice(
 ): boolean {
   if ((config as { authMode?: unknown } | null | undefined)?.authMode !== "chatgpt-plan") return false;
   if (hostedWorkspaceConfigured(env) || cloudHomeConfigured(env)) return true;
-  if (env.OMB_DESKTOP_PARENT === "1" || install() === "source") return false;
+  if (env.FR_DESKTOP_PARENT === "1" || install() === "source") return false;
   return instanceId === undefined || !existsSync(join(chatgptAccountDirectory(instanceId, dataDir), "credentials.json"));
 }

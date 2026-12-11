@@ -23,7 +23,7 @@ const msg = (id: string, text = `text ${id}`, extra: Partial<ContextMessage> = {
   ({ id, role: "assistant", text, ...extra });
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `m${i}`);
 const unseenIds = (order: string[], state: HandedState) => unseenMessages(order.map((id) => msg(id)), order, state).map((m) => m.id);
-const CITED = `<!--omb-citation-v1:${"A".repeat(64)}-->\n> Quoted message:\n> the answer`;
+const CITED = `<!--fr-citation-v1:${"A".repeat(64)}-->\n> Quoted message:\n> the answer`;
 
 describe("contextText", () => {
   it("keeps a quoted message's hidden citation payload out of what a provider reads", () => {

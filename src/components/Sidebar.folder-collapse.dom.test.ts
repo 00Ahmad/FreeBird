@@ -14,7 +14,7 @@ const { BotThreadList, botRowProps } = await import("./Sidebar");
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const bot: Bot = {
-  id: "maus", threadId: "loose", name: "Maus", title: "", description: "", notifications: true,
+  id: "raven", threadId: "loose", name: "Raven", title: "", description: "", notifications: true,
   color: "green", unread: false, messages: [], modelSelection: { instanceId: "fake", model: "test" },
   projects: [{ id: "folder", name: "Taxes" }, { id: "other", name: "Trips" }],
   tasks: [
@@ -69,7 +69,7 @@ describe("a bot's collapsed chat folders", () => {
     await remount();
     expect(host.textContent).not.toContain("Filed chat");
     expect(host.textContent).toContain("Trip chat");
-    expect(saved()).toEqual(["maus\nfolder"]);
+    expect(saved()).toEqual(["raven\nfolder"]);
 
     await click("Expand Taxes threads");
     await remount();

@@ -17,7 +17,7 @@ interface Grant {
 }
 
 export interface FakeBoat {
-  /** `…/api/v1`: what OMB_BOAT_API points at. */
+  /** `…/api/v1`: what FR_BOAT_API points at. */
   api: string;
   origin: string;
   clientId: string;

@@ -1,6 +1,6 @@
 # One relay node. Both services use the host's network: the relay listens on 127.0.0.1:8080 only and sees Caddy as
 # 127.0.0.1, and Caddy sees each client's real address on 443.
-name: omb-relay
+name: fr-relay
 
 services:
   relay:
@@ -23,7 +23,7 @@ services:
     restart: unless-stopped
     logging:
       driver: journald
-      options: { tag: omb-relay }
+      options: { tag: fr-relay }
     # Health checks come from the image (relay/Dockerfile or relay/Dockerfile.rust), so RELAY_IMAGE may name either.
 
   caddy:
@@ -45,7 +45,7 @@ services:
     depends_on: [relay]
     logging:
       driver: journald
-      options: { tag: omb-relay-caddy }
+      options: { tag: fr-relay-caddy }
 
 volumes:
   caddy-data:

@@ -6,9 +6,9 @@ import { cloudOutcome, deskReach, placeOf } from "./desk-caller.ts";
 
 const control = { url: "http://127.0.0.1:1/api/internal/computer-control?botId=b", token: "turn-token" };
 const host = gatedLocalComputer({ command: "/x/cua-driver", args: ["mcp"], env: {}, platform: "darwin", scope: "local-computer" }, control, "desk");
-const vm = { command: process.execPath, args: [SPAWNED_PROXIES.containerMcp, "docker", "omb-vm", "/run/user/1000/s.sock"], env: { OMB_CONTROL_URL: control.url, OMB_CONTROL_TOKEN: control.token } };
-const vps = { command: process.execPath, args: [SPAWNED_PROXIES.vpsContainerMcp, "x"], env: { OMB_CONTROL_URL: control.url, OMB_CONTROL_TOKEN: control.token } };
-const cloud = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "computer"], env: { OMB_HARNESS_URL: "http://127.0.0.1:9", OMB_MCP_TOKEN_COMPUTER: "turn-cloud" } };
+const vm = { command: process.execPath, args: [SPAWNED_PROXIES.containerMcp, "docker", "fr-vm", "/run/user/1000/s.sock"], env: { FR_CONTROL_URL: control.url, FR_CONTROL_TOKEN: control.token } };
+const vps = { command: process.execPath, args: [SPAWNED_PROXIES.vpsContainerMcp, "x"], env: { FR_CONTROL_URL: control.url, FR_CONTROL_TOKEN: control.token } };
+const cloud = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "computer"], env: { FR_HARNESS_URL: "http://127.0.0.1:9", FR_MCP_TOKEN_COMPUTER: "turn-cloud" } };
 
 describe("a run's reach into its turn's computer", () => {
   it("knows each computer a turn can mount, and none it can't drive", () => {
@@ -16,7 +16,7 @@ describe("a run's reach into its turn's computer", () => {
     expect(placeOf(vm)).toBe("localVm");
     expect(placeOf(cloud)).toBe("cloud");
     expect(placeOf(vps)).toBeNull();
-    expect(placeOf({ ...host, env: { ...host.env, OMB_CONTROL_URL: "" } })).toBeNull();
+    expect(placeOf({ ...host, env: { ...host.env, FR_CONTROL_URL: "" } })).toBeNull();
   });
 
   it("allows a replay only at full access and within the turn's tool scope", () => {
@@ -38,7 +38,7 @@ describe("a run's reach into its turn's computer", () => {
     };
     const mint = (token: string) => (token === "turn-token" ? "replay-token" : null);
     await deskReach({ generation: "g", computer: vm, approvalFull: () => true, replay: mint }, { openDriver })!.open(new AbortController().signal);
-    expect(opened).toEqual([{ ...vm.env, OMB_CONTROL_TOKEN: "replay-token" }]);
+    expect(opened).toEqual([{ ...vm.env, FR_CONTROL_TOKEN: "replay-token" }]);
     const refused = deskReach({ generation: "g", computer: vm, approvalFull: () => true, replay: () => null }, { openDriver })!;
     await expect(refused.open(new AbortController().signal)).rejects.toThrow(/could not be reached/);
     expect(opened).toHaveLength(1);

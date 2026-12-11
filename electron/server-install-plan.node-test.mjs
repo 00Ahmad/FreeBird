@@ -28,8 +28,8 @@ test("ssh config: Host names only, without patterns, comments or duplicates", ()
 });
 
 test("ssh -G: where a Host goes, and git hosts left out", () => {
-  const resolved = parseSshG("user maus\nhostname 10.0.0.5\nport 2222\nidentityfile ~/.ssh/id_ed25519\n");
-  assert.deepEqual(resolved, { hostname: "10.0.0.5", user: "maus", port: 2222 });
+  const resolved = parseSshG("user raven\nhostname 10.0.0.5\nport 2222\nidentityfile ~/.ssh/id_ed25519\n");
+  assert.deepEqual(resolved, { hostname: "10.0.0.5", user: "raven", port: 2222 });
   assert.equal(offeredHost(resolved), true);
   assert.equal(offeredHost(parseSshG("hostname github.com\nport 22\n")), false);
   assert.equal(offeredHost(parseSshG("hostname ssh.github.com\n")), false);
@@ -37,14 +37,14 @@ test("ssh -G: where a Host goes, and git hosts left out", () => {
 });
 
 test("a target is a Host name or user@host, never something ssh reads as an option or a shell reads as code", () => {
-  assert.deepEqual(sshTarget(" maus@192.168.1.20 "), { ok: true, target: "maus@192.168.1.20", host: "192.168.1.20" });
+  assert.deepEqual(sshTarget(" raven@192.168.1.20 "), { ok: true, target: "raven@192.168.1.20", host: "192.168.1.20" });
   assert.deepEqual(sshTarget("mini"), { ok: true, target: "mini", host: "mini" });
   assert.equal(sshTarget("root@fe80::1").ok, true);
   for (const bad of ["", "-oProxyCommand=touch /tmp/x", "a b", "me@$(id)", "host;rm", "me@-p", "@host", "me@", "x".repeat(200), "me@host:22", "`id`"]) {
     assert.equal(sshTarget(bad).ok, false, bad);
   }
-  assert.equal(validFolder(".openmausbot-server"), true);
-  assert.equal(validFolder("apps/maus"), true);
+  assert.equal(validFolder(".freeraven-server"), true);
+  assert.equal(validFolder("apps/raven"), true);
   for (const bad of ["../x", "/abs", "a/../b", "a b", "$HOME", "a;b", "", "./a"]) assert.equal(validFolder(bad), false, bad);
 });
 
@@ -57,7 +57,7 @@ test("shellQuote survives a real shell", posix, () => {
 });
 
 test("preflight facts and the verdict", () => {
-  const facts = parseFacts("noise\n@@fact os=Linux\n@@fact arch=x86_64\n@@fact home=/home/maus\n@@fact libc=glibc\n@@fact disk_mb=40000\n@@fact fetch=curl\n@@fact sha=sha256sum\n@@fact tar=yes\n@@fact systemd_user=yes\n@@fact linger=no\n@@fact tailscale=yes\n@@done\n");
+  const facts = parseFacts("noise\n@@fact os=Linux\n@@fact arch=x86_64\n@@fact home=/home/raven\n@@fact libc=glibc\n@@fact disk_mb=40000\n@@fact fetch=curl\n@@fact sha=sha256sum\n@@fact tar=yes\n@@fact systemd_user=yes\n@@fact linger=no\n@@fact tailscale=yes\n@@done\n");
   assert.equal(nodePlatform(facts), "linux-x64");
   assert.deepEqual(preflightVerdict(facts), { ok: true, keep: "systemd", notes: ["linger", "tailscale"], platform: "linux-x64" });
   const mac = { os: "Darwin", arch: "arm64", home: "/Users/m", disk_mb: "90000", fetch: "curl", sha: "shasum", tar: "yes" };
@@ -77,7 +77,7 @@ test("preflight facts and the verdict", () => {
 });
 
 test("the preflight runs in a plain shell and reads this machine", posix, () => {
-  const home = mkdtempSync(join(tmpdir(), "omb-preflight-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-preflight-"));
   try {
     const out = execFileSync("sh", ["-s"], { input: preflightScript({ port: 64_999 }), env: { HOME: home, PATH: process.env.PATH }, encoding: "utf8" });
     const facts = parseFacts(out);
@@ -95,8 +95,8 @@ test("install and uninstall scripts take only validated values", () => {
   assert.throws(() => installScript({ version: "0.1.193", platform: "linux-x64", folder: "../etc" }), /install folder/);
   assert.throws(() => uninstallScript({ folder: "$(id)" }), /install folder/);
   assert.throws(() => preflightScript({ port: 80 }), /port/);
-  const script = installScript({ version: "0.1.193", platform: "darwin-arm64", folder: "maus-srv" });
-  assert.match(script, /ROOT="\$HOME"\/'maus-srv'/);
+  const script = installScript({ version: "0.1.193", platform: "darwin-arm64", folder: "raven-srv" });
+  assert.match(script, /ROOT="\$HOME"\/'raven-srv'/);
   assert.match(script, /6a9724d9b50a5f22b4816cded441b5a8d9ddae546191a5e5b7efa5a5e2ee26d5/);
   assert.match(uninstallScript({}), /rm -rf "\$ROOT\/app" "\$ROOT\/node"/);
   assert.doesNotMatch(uninstallScript({}), /rm -rf "\$ROOT"\n/);
@@ -106,14 +106,14 @@ test("install and uninstall scripts take only validated values", () => {
 test("service files quote paths with spaces, quotes, % and $, and refuse line breaks", () => {
   const layout = serviceLayout({ home: "/home/it's 100% $me", port: 8801 });
   const unit = userSystemdUnit(layout);
-  assert.match(unit, /^ExecStart="\/home\/it's 100%% \$\$me\/\.openmausbot-server\/node\/24\.22\.0\/bin\/node" .* "serve" "--port" "8801" "--data-dir" /m);
-  assert.match(unit, /^Environment="OMB_DATA_DIR=\/home\/it's 100%% \$\$me\/\.openmausbot-server\/data"$/m);
+  assert.match(unit, /^ExecStart="\/home\/it's 100%% \$\$me\/\.freeraven-server\/node\/24\.22\.0\/bin\/node" .* "serve" "--port" "8801" "--data-dir" /m);
+  assert.match(unit, /^Environment="FR_DATA_DIR=\/home\/it's 100%% \$\$me\/\.freeraven-server\/data"$/m);
   assert.match(unit, /^WantedBy=default\.target$/m);
-  assert.match(unit, /^Environment="OMB_INSTALLED_BY=desktop-ssh"$/m, "the server knows this app updates it");
+  assert.match(unit, /^Environment="FR_INSTALLED_BY=desktop-ssh"$/m, "the server knows this app updates it");
   assert.doesNotMatch(unit, /^User=/m);
   const plist = userLaunchdPlist(serviceLayout({ home: "/Users/a&b <c>", port: 8799 }));
-  assert.match(plist, /<string>\/Users\/a&amp;b &lt;c&gt;\/\.openmausbot-server\/data<\/string>/);
-  assert.match(plist, /<string>com\.openmausbot\.server<\/string>/);
+  assert.match(plist, /<string>\/Users\/a&amp;b &lt;c&gt;\/\.freeraven-server\/data<\/string>/);
+  assert.match(plist, /<string>com\.freeraven\.server<\/string>/);
   assert.throws(() => serviceLayout({ home: "/home/a\nExecStartPre=/bin/evil", port: 8799 }) && userSystemdUnit(serviceLayout({ home: "/home/a\nx", port: 8799 })), /line break/);
 });
 
@@ -131,13 +131,13 @@ test("script output lines, with codes and tokens taken out", () => {
   assert.deepEqual(parseLine("@@step package"), { kind: "step", step: "package" });
   assert.deepEqual(parseLine("@@fact port=8799"), { kind: "fact", key: "port", value: "8799" });
   assert.deepEqual(parseLine("@@done"), { kind: "done" });
-  assert.deepEqual(parseLine("@@fail start pairing code ABCD-EFGH-JKLM token omb_sess_abcdefghijk"), { kind: "fail", code: "start", detail: "pairing code ····-····-···· token omb_…" });
+  assert.deepEqual(parseLine("@@fail start pairing code ABCD-EFGH-JKLM token fr_sess_abcdefghijk"), { kind: "fail", code: "start", detail: "pairing code ····-····-···· token fr_…" });
   assert.equal(parseLine("npm WARN something"), null);
-  assert.equal(redact("omb_pair_0123456789abcdef"), "omb_…");
+  assert.equal(redact("fr_pair_0123456789abcdef"), "fr_…");
 });
 
 test("ssh's words for a failed connection", () => {
-  assert.equal(sshProblem("maus@10.0.0.5: Permission denied (publickey)."), "auth");
+  assert.equal(sshProblem("raven@10.0.0.5: Permission denied (publickey)."), "auth");
   assert.equal(sshProblem("ssh: Could not resolve hostname nope: nodename nor servname provided"), "resolve");
   assert.equal(sshProblem("ssh: connect to host 10.0.0.5 port 22: Connection refused"), "refused");
   assert.equal(sshProblem("ssh: connect to host 10.0.0.5 port 22: Operation timed out"), "unreachable");
@@ -155,7 +155,7 @@ test("the renderer's Advanced defaults are the install's", () => {
  * npm has (any, when absent; the newest last), `npmfail` makes installs fail, `npmslow` makes them take a few seconds,
  * `npmviewslow` does the same for lookups. */
 function fakeInstallHome() {
-  const home = mkdtempSync(join(tmpdir(), "omb-install-"));
+  const home = mkdtempSync(join(tmpdir(), "fr-install-"));
   const root = join(home, DEFAULT_INSTALL_FOLDER);
   const bin = join(root, "node", NODE_PIN.version, "bin");
   mkdirSync(join(root, "app"), { recursive: true });
@@ -167,14 +167,14 @@ function fakeInstallHome() {
     "L=\"$HOME/npm-published\"",
     "case \"$1\" in",
     "  view) [ -f \"$HOME/npmviewslow\" ] && sleep 2; case \"$2\" in",
-    "    openmausbot@*) V=${2#openmausbot@}; if [ ! -f \"$L\" ] || grep -qx \"$V\" \"$L\"; then echo \"$V\"; fi;;",
+    "    freeraven@*) V=${2#freeraven@}; if [ ! -f \"$L\" ] || grep -qx \"$V\" \"$L\"; then echo \"$V\"; fi;;",
     "    *) if [ -f \"$L\" ]; then tail -n 1 \"$L\"; else echo 0.1.9; fi;;",
     "  esac;;",
     "  install)",
     "    [ -f \"$HOME/npmfail\" ] && { echo 'npm ERR! network' >&2; exit 1; }",
     "    [ -f \"$HOME/npmslow\" ] && sleep 3",
-    "    D=\"$3/node_modules/openmausbot\"; mkdir -p \"$D/dist-server\" \"$npm_config_cache\"; echo x >\"$D/dist-server/openmausbot.js\"",
-    "    printf '{\\n  \"version\": \"%s\"\\n}\\n' \"${4#openmausbot@}\" >\"$D/package.json\"; head -c 200000 /dev/zero >\"$npm_config_cache/blob\";;",
+    "    D=\"$3/node_modules/freeraven\"; mkdir -p \"$D/dist-server\" \"$npm_config_cache\"; echo x >\"$D/dist-server/freeraven.js\"",
+    "    printf '{\\n  \"version\": \"%s\"\\n}\\n' \"${4#freeraven@}\" >\"$D/package.json\"; head -c 200000 /dev/zero >\"$npm_config_cache/blob\";;",
     "esac",
   ].join("\n") + "\n");
   chmodSync(join(bin, "node"), 0o755);
@@ -187,8 +187,8 @@ function fakeInstallHome() {
   const install = (version, options = {}) => run(installScript({ version, platform: "linux-x64", ...options }));
   /** An app folder as an install leaves it. */
   const version = (name) => {
-    mkdirSync(join(root, "app", name, "node_modules", "openmausbot", "dist-server"), { recursive: true });
-    writeFileSync(join(root, "app", name, "node_modules", "openmausbot", "dist-server", "openmausbot.js"), "x");
+    mkdirSync(join(root, "app", name, "node_modules", "freeraven", "dist-server"), { recursive: true });
+    writeFileSync(join(root, "app", name, "node_modules", "freeraven", "dist-server", "freeraven.js"), "x");
   };
   const apps = () => readdirSync(join(root, "app")).sort();
   const link = (name) => { try { return readlinkSync(join(root, name)); } catch { return null; } };
@@ -391,7 +391,7 @@ test("a cancel or a dropped connection mid-install leaves the new version ready 
         await until(() => run.out.includes("@@step package"));
         hangUp(run);
         assert.equal(await run.done, 3);
-        assert.ok(existsSync(join(box.root, "app", "0.1.191", "node_modules", "openmausbot", "dist-server", "openmausbot.js")), "the download finished");
+        assert.ok(existsSync(join(box.root, "app", "0.1.191", "node_modules", "freeraven", "dist-server", "freeraven.js")), "the download finished");
         assert.equal(box.link("current"), "app/0.1.190", "still the version that was checked to answer");
         assert.equal(existsSync(join(box.root, ".lock")), false, "the lock is let go");
         // The next run finds it ready: no download, and it switches (then start checks it and can go back).
@@ -460,7 +460,7 @@ test("the preflight reads a pre-release as it is, and counts old versions as roo
       box.version(version);
       writeFileSync(join(box.root, "app", version, "blob"), Buffer.alloc(3 * 1024 * 1024, 1));
     }
-    writeFileSync(join(box.root, "app", "3.0.0-beta.1", "node_modules", "openmausbot", "package.json"), '{\n  "name": "openmausbot",\n  "version": "3.0.0-beta.1"\n}\n');
+    writeFileSync(join(box.root, "app", "3.0.0-beta.1", "node_modules", "freeraven", "package.json"), '{\n  "name": "freeraven",\n  "version": "3.0.0-beta.1"\n}\n');
     symlinkSync("app/3.0.0-beta.1", join(box.root, "current"));
     symlinkSync("app/0.1.192", join(box.root, "previous"));
     // 0.1.199 is the version this app installs: already there, so kept, not room.
@@ -474,7 +474,7 @@ test("the preflight reads a pre-release as it is, and counts old versions as roo
 });
 
 test("the verdict: room old versions take counts as free, and a home that can't run programs is refused", () => {
-  const facts = { os: "Linux", arch: "x86_64", home: "/home/maus", libc: "glibc", fetch: "curl", sha: "sha256sum", tar: "yes", systemd_user: "yes", linger: "yes", installed: "0.1.190" };
+  const facts = { os: "Linux", arch: "x86_64", home: "/home/raven", libc: "glibc", fetch: "curl", sha: "sha256sum", tar: "yes", systemd_user: "yes", linger: "yes", installed: "0.1.190" };
   assert.equal(preflightVerdict({ ...facts, disk_mb: "300" }).blocker, "disk");
   assert.equal(preflightVerdict({ ...facts, disk_mb: "300", reclaim_mb: "400" }).ok, true);
   assert.equal(preflightVerdict({ ...facts, disk_mb: "300", reclaim_mb: "junk" }).blocker, "disk");
@@ -505,15 +505,15 @@ test("semver order", () => {
 });
 
 test("an install is known by the id it wrote there and the user, never by the machine's own id or keys", () => {
-  const facts = { install_id: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "maus" };
+  const facts = { install_id: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", user: "raven" };
   const key = installKey(facts);
   assert.match(key, /^[0-9a-f]{32}$/);
   assert.equal(installKey({ ...facts, machine_id: "4c4c4544004d3510804bb4c04f4e3732", hostname: "ubuntu" }), key);
   assert.notEqual(installKey({ ...facts, user: "other" }), key, "another user there is another install");
   assert.notEqual(installKey({ ...facts, install_id: "1f1e2d3c4b5a69788796a5b4c3d2e1f0" }), key, "a template clone has its own id");
-  assert.equal(installKey({ user: "maus", install_id: "" }), null);
+  assert.equal(installKey({ user: "raven", install_id: "" }), null);
   assert.equal(installKey({ ...facts, user: "" }), null);
-  assert.equal(installKey({ user: "maus", install_id: "$(id)" }), null);
+  assert.equal(installKey({ user: "raven", install_id: "$(id)" }), null);
 });
 
 test("ssh's own words when the far end hangs up", () => {

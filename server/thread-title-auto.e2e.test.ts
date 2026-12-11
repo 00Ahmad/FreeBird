@@ -2,11 +2,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { storedThread } from "./testing/registry.ts";
 
 it("names a successful fixture conversation from the request and first visible reply", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-title-e2e-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-title-e2e-"));
   const title = join(dir, "title.txt"), dump = join(dir, "title-dump.json"), script = join(dir, "stream.json");
   writeFileSync(title, "Payroll | export fix");
   writeFileSync(script, JSON.stringify({ "Fix payroll export": [
@@ -15,7 +15,7 @@ it("names a successful fixture conversation from the request and first visible r
     { say: "The export is ready." },
   ] }));
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TEXT_FILE: title, FAKE_CLAUDE_TEXT_DUMP: dump, FAKE_STREAM_SCRIPT: script, FAKE_STREAM_CADENCE: "100:1" });
-  const control = (...args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+  const control = (...args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
     const { bot } = await control("new-bot", "--name", "Title fixture");
     const { since } = await control("send", "--bot", bot.id, "--text", "Fix payroll export");
@@ -38,12 +38,12 @@ it("names a successful fixture conversation from the request and first visible r
 }, 120_000);
 
 it("titles a failed turn from the request without its interim progress", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "omb-title-failed-e2e-"));
+  const dir = mkdtempSync(join(tmpdir(), "fr-title-failed-e2e-"));
   const title = join(dir, "title.txt"), dump = join(dir, "title-dump.json"), script = join(dir, "stream.json");
   writeFileSync(title, "Payroll export");
   writeFileSync(script, JSON.stringify({ "Fix payroll export": [{ say: "Inspecting the ledger." }, { fail: "Fixture terminal failure" }] }));
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_TEXT_FILE: title, FAKE_CLAUDE_TEXT_DUMP: dump, FAKE_STREAM_SCRIPT: script, FAKE_STREAM_CADENCE: "100:1" });
-  const control = (...args: string[]) => runControlOmb([...args, "--url", fixture.info.url]) as Promise<any>;
+  const control = (...args: string[]) => runControlFr([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
     const { bot } = await control("new-bot", "--name", "Title fixture");
     const { since } = await control("send", "--bot", bot.id, "--text", "Fix payroll export");

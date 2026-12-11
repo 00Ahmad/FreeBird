@@ -1,4 +1,4 @@
-// The runner next to a bot's Chrome in the Cloud's browser sandbox (MausBot Cloud's launch starts it beside the door):
+// The runner next to a bot's Chrome in the Cloud's browser sandbox (FreeRaven Cloud's launch starts it beside the door):
 // agent-browser running in the sandbox itself, which takes a whole plan of daemon commands and tool calls in ONE request
 // through the provider's relay and answers every step's result at once. A bot's action then costs one relay round trip
 // instead of dozens of DevTools messages through the door (measured on the provider: a click 65 ms against 1,341 ms).
@@ -20,8 +20,8 @@ export const RUNNER_OPEN_MS = 5_000;
 /** Time for the relay itself on top of a plan's own deadline. */
 const TRIP_MS = 10_000;
 
-/** The operator lever, off by default while the runner is new: OMB_CLOUD_BROWSER_RUNNER=on lets sessions use it. */
-export const cloudBrowserRunnerLever = (env: NodeJS.ProcessEnv = process.env): boolean => env.OMB_CLOUD_BROWSER_RUNNER?.trim() === "on";
+/** The operator lever, off by default while the runner is new: FR_CLOUD_BROWSER_RUNNER=on lets sessions use it. */
+export const cloudBrowserRunnerLever = (env: NodeJS.ProcessEnv = process.env): boolean => env.FR_CLOUD_BROWSER_RUNNER?.trim() === "on";
 
 /** What the launch says of the runner: running, being fetched in the background (this session uses the door), or nothing
  * (an Admin from before the runner). */

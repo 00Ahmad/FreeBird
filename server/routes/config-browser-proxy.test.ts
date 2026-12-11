@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { launchVerificationServer } from "../../scripts/control-omb.ts";
+import { launchVerificationServer } from "../../scripts/control-fr.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createConfigRoutes, type ConfigRouteDeps } from "./config.ts";
 

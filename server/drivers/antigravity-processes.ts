@@ -76,14 +76,14 @@ export function orphanedRuntimeProcesses(rows: RuntimeProcessRow[], runtimesRoot
 }
 
 /** The folder goes in through the environment, so no path is ever quoted into the script. */
-const WINDOWS_RUNTIME_PROCESSES = "[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false; $r = $env:OMB_AGY_RUNTIMES.TrimEnd('\\') + '\\'; $all = @(Get-CimInstance Win32_Process); $by = @{}; foreach ($p in $all) { $by[$p.ProcessId] = $p }"
+const WINDOWS_RUNTIME_PROCESSES = "[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false; $r = $env:FR_AGY_RUNTIMES.TrimEnd('\\') + '\\'; $all = @(Get-CimInstance Win32_Process); $by = @{}; foreach ($p in $all) { $by[$p.ProcessId] = $p }"
   + " ; ConvertTo-Json -Compress -InputObject @($all | Where-Object { $_.CreationDate -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($r, [StringComparison]::OrdinalIgnoreCase) }"
   + " | ForEach-Object { $q = $by[$_.ParentProcessId]; [pscustomobject]@{ ProcessId = $_.ProcessId; ExecutablePath = $_.ExecutablePath;"
   + " Started = $_.CreationDate.ToUniversalTime().ToString('o'); ParentStarted = $(if ($q -and $q.CreationDate) { $q.CreationDate.ToUniversalTime().ToString('o') }) } })";
 
 /** Each `pid=started` is stopped with its tree only while that pid still runs the process that was listed, and waited for:
  * its unpacked folder stays locked until it has exited. Writes the pid of each one stopped and gone, one per line. */
-const WINDOWS_STOP_PROCESSES = "foreach ($e in $env:OMB_AGY_STOP.Split(' ')) { $id, $s = $e.Split('='); $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + [uint32]$id)"
+const WINDOWS_STOP_PROCESSES = "foreach ($e in $env:FR_AGY_STOP.Split(' ')) { $id, $s = $e.Split('='); $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + [uint32]$id)"
   + "; if ($p -and $p.CreationDate -and $p.CreationDate.ToUniversalTime().ToString('o') -eq $s) { taskkill /PID $id /T /F | Out-Null"
   + "; if ($LASTEXITCODE -eq 0) { Wait-Process -Id $id -Timeout 10 -ErrorAction SilentlyContinue; if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { $id } } } }; exit 0";
 
@@ -118,10 +118,10 @@ export async function stopOrphanedAntigravityRuntimes(options: OrphanStopOptions
   if ((options.platform ?? process.platform) !== "win32") return 0;
   const run = options.run ?? powershell;
   const root = antigravityRuntimesRoot(options.dataDir ?? DATA_DIR);
-  const orphans = orphanedRuntimeProcesses(listedRows(await run(WINDOWS_RUNTIME_PROCESSES, { OMB_AGY_RUNTIMES: root })), root);
+  const orphans = orphanedRuntimeProcesses(listedRows(await run(WINDOWS_RUNTIME_PROCESSES, { FR_AGY_RUNTIMES: root })), root);
   if (!orphans.length) return 0;
   // Each stop may wait up to 10 s for its runtime to exit.
-  const stopped = await run(WINDOWS_STOP_PROCESSES, { OMB_AGY_STOP: orphans.map(({ pid, started }) => `${pid}=${started}`).join(" ") }, 30_000 + orphans.length * 15_000);
+  const stopped = await run(WINDOWS_STOP_PROCESSES, { FR_AGY_STOP: orphans.map(({ pid, started }) => `${pid}=${started}`).join(" ") }, 30_000 + orphans.length * 15_000);
   const gone = new Set(stopped?.split(/\s+/));
   return orphans.filter(({ pid }) => gone.has(String(pid))).length;
 }

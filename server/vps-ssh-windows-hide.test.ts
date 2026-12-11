@@ -52,7 +52,7 @@ afterEach(() => {
 });
 
 function refusingHost() {
-  const root = mkdtempSync(join(tmpdir(), "omb-vps-hide-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-vps-hide-"));
   roots.push(root);
   const wake = join(root, VPS_WAKE_SCRIPT);
   writeFileSync(wake, "", { mode: 0o700 });

@@ -1,17 +1,17 @@
 // Whether this run writes thread rows beside bots.json and groups.json (docs/design/threads-in-sqlite.md, section 4 (b),
 // "Switch"). Read once, when the Store opens, AFTER the folder's state is inspected (section 4 (b)/(c1)):
 //   0. If the folder is already flipped (registry.db user_version >= 3 or layout != "json", or records carry threadsIn),
-//      no switch can turn rows off: OMB_THREAD_ROWS=off is ignored with one log line and remote rowsOff is ignored.
-//   1. OMB_THREAD_ROWS=off|shadow in the environment: the local override for self-hosted servers and tests (a desktop's
+//      no switch can turn rows off: FR_THREAD_ROWS=off is ignored with one log line and remote rowsOff is ignored.
+//   1. FR_THREAD_ROWS=off|shadow in the environment: the local override for self-hosted servers and tests (a desktop's
 //      server gets the app's environment, never a shell's, so it cannot be reached there);
 //   2. the remote flag (thread-rows/flag.ts), which can only lower: rows off for the versions it names (or "*");
 //   3. the release default: shadow in stages (b) and (c1).
 // When off on an unflipped folder, registry.db is never opened.
 export type ThreadRowsMode = "off" | "shadow";
-export const THREAD_ROWS_ENV = "OMB_THREAD_ROWS";
+export const THREAD_ROWS_ENV = "FR_THREAD_ROWS";
 /** 1: the test checks (rows equal the file after each flush; a named save that misses a thread change throws). trace: and
  * the change's own line is recorded for the error (server/thread-rows/trace.ts). */
-export const THREAD_ROWS_CHECK_ENV = "OMB_THREAD_ROWS_CHECK";
+export const THREAD_ROWS_CHECK_ENV = "FR_THREAD_ROWS_CHECK";
 export const THREAD_ROWS_RELEASE_DEFAULT: ThreadRowsMode = "shadow";
 
 export type ThreadRowsSwitch = { mode: ThreadRowsMode; source: "flipped folder" | "environment" | "remote flag" | "release default" };

@@ -3,7 +3,7 @@ import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "no
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 
 // The engine starts every session on its default; the bot runs on the other model.
@@ -18,7 +18,7 @@ it("runs a bot's memory capture on the bot's own model when the engine picks the
   const fixture = await launchVerificationServer();
   const { url, dataDir, logPath } = fixture.info;
   const dump = join(dataDir, "fake-acp-dump.json");
-  const control = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
+  const control = (...args: string[]) => runControlFr([...args, "--url", url]) as Promise<any>;
   let server: ChildProcess | undefined;
   try {
     // Never discover the person's own CLI or home.

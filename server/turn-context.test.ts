@@ -19,13 +19,13 @@ describe("buildTurnContext", () => {
 
   it("keeps a quoted message's hidden citation payload out of the text a provider reads", () => {
     const payload = "QUJDREVGR0g";
-    const cited = `<!--omb-citation-v1:${payload}-->\n> Quoted message:\n> the answer`;
+    const cited = `<!--fr-citation-v1:${payload}-->\n> Quoted message:\n> the answer`;
     const out = buildTurnContext({
       text: cited,
       transcript: [{ role: "user" as const, text: cited }],
       rewound: false, fresh: true, externallyUpdated: false, replaysNatively: false,
     });
-    expect(out.turnText).not.toContain("omb-citation-v1");
+    expect(out.turnText).not.toContain("fr-citation-v1");
     expect(out.turnText).not.toContain(payload);
     expect(out.turnText.match(/Quoted message/g)).toHaveLength(2);
     expect(out.turnText.match(/the answer/g)).toHaveLength(2);
@@ -176,9 +176,9 @@ describe("buildRecoveryText", () => {
 
   it("keeps hidden citation payloads out of the recovered history", () => {
     const payload = "QUJDREVGR0g";
-    const cited = `<!--omb-citation-v1:${payload}-->\n> Quoted message:\n> the answer`;
+    const cited = `<!--fr-citation-v1:${payload}-->\n> Quoted message:\n> the answer`;
     const text = buildRecoveryText({ text: "and now?", transcript: [{ role: "user", text: cited }] })!;
-    expect(text).not.toContain("omb-citation-v1");
+    expect(text).not.toContain("fr-citation-v1");
     expect(text).not.toContain(payload);
     expect(text).toContain("Quoted message");
     expect(text).toContain("the answer");
@@ -236,8 +236,8 @@ describe("tool history in an inline replay", () => {
     expect(text?.endsWith("and now?")).toBe(true);
   });
 
-  it("is switched on by OMB_REPLAY_TOOL_HISTORY=1 alone", () => {
-    const out = buildTurnContext({ text: "and now?", transcript: replay(undefined, { OMB_REPLAY_TOOL_HISTORY: "1" }).inline, ...flags, fresh: true });
+  it("is switched on by FR_REPLAY_TOOL_HISTORY=1 alone", () => {
+    const out = buildTurnContext({ text: "and now?", transcript: replay(undefined, { FR_REPLAY_TOOL_HISTORY: "1" }).inline, ...flags, fresh: true });
     expect(out.turnText.split("\n\n")[1]).toBe(conversation);
   });
 

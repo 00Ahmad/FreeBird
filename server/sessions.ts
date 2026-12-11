@@ -34,10 +34,10 @@ export function daysMs(value: string | undefined, fallbackDays: number): number 
   const ok = Number.isInteger(days) && days >= 1 && days <= 3650;
   return (ok ? days : fallbackDays) * 24 * 60 * 60_000;
 }
-/** OMB_SESSION_TTL_DAYS (default 30): a session used with half its term or less left renews for the full term. */
-export const SESSION_TTL_MS = daysMs(process.env.OMB_SESSION_TTL_DAYS, 30);
-/** OMB_SESSION_MAX_DAYS (default 180): renewal never passes this, so a stolen cookie has a bounded life. */
-export const SESSION_MAX_AGE_MS = daysMs(process.env.OMB_SESSION_MAX_DAYS, 180);
+/** FR_SESSION_TTL_DAYS (default 30): a session used with half its term or less left renews for the full term. */
+export const SESSION_TTL_MS = daysMs(process.env.FR_SESSION_TTL_DAYS, 30);
+/** FR_SESSION_MAX_DAYS (default 180): renewal never passes this, so a stolen cookie has a bounded life. */
+export const SESSION_MAX_AGE_MS = daysMs(process.env.FR_SESSION_MAX_DAYS, 180);
 export const SESSION_RENEW_WHEN_LEFT_MS = SESSION_TTL_MS / 2;
 /** A team session the roster check keeps alive was used within this long. */
 const TEAM_ACTIVE_MS = 60 * 60_000;
@@ -91,7 +91,7 @@ const sessionSchema = z.object({
   owner: z.string().max(254).optional(),
   /** A Team Cloud's sign-in for moving one bot in (server/team-move-in.ts): it reaches that bot's move routes only. */
   moveIn: z.string().regex(/^[\w-]{1,128}$/).optional(),
-  /** An access token for a script (`openmausbot token create`): it ends at expiresAt and never renews. */
+  /** An access token for a script (`freeraven token create`): it ends at expiresAt and never renews. */
   token: z.literal(true).optional(),
   /** Issued for a few minutes (`issue`'s `expiresInMs`): it ends at expiresAt and never renews. */
   fixedTerm: z.literal(true).optional(),
@@ -106,7 +106,7 @@ const sessionSchema = z.object({
   audience: z.enum(["own", "guest"]).optional().catch(undefined),
   /** The same device paired again (it presented its previous session's cookie): that session ended for this one. */
   pairedAgainAt: z.number().optional(),
-  /** The copy of MausBot this session belongs to, from the code it redeemed. */
+  /** The copy of FreeRaven this session belongs to, from the code it redeemed. */
   installation: z.string().regex(INSTALLATION_PATTERN).optional().catch(undefined),
 });
 
@@ -135,7 +135,7 @@ export interface PublicSession {
   reach?: ShareReach;
   audience?: ShareAudience;
   pairedAgainAt?: number;
-  /** The copy of MausBot it belongs to: its own sign-in names its installation; a listing shows only an opaque key that
+  /** The copy of FreeRaven it belongs to: its own sign-in names its installation; a listing shows only an opaque key that
    * groups one person's sessions of one copy (session-ends.ts installationGroup), so Devices shows and removes it as one. */
   installation?: string;
 }
@@ -166,7 +166,7 @@ export interface PairingCode {
   audience?: ShareAudience;
   /** Only an exchange that presents this installation redeems it; any other is a wrong code. */
   installation?: string;
-  /** Issued to renew a copy of MausBot's access without a click. */
+  /** Issued to renew a copy of FreeRaven's access without a click. */
   renewal?: true;
   /** A member's own code (from their email session): the session it opens is that member's, under the live sign-in list. */
   account?: { email: string; userId?: string };
@@ -236,7 +236,7 @@ export function isPairingCredential(value: string): boolean {
   return value.startsWith(PAIRING_CREDENTIAL_PREFIX);
 }
 
-/** `listed`: for a session listing, where a copy of MausBot shows by its group key only (never its installation ID). */
+/** `listed`: for a session listing, where a copy of FreeRaven shows by its group key only (never its installation ID). */
 function publicSession(record: SessionRecord, personName?: (record: SessionRecord) => string, listed = false): PublicSession {
   const view: PublicSession = {
     id: record.id,
@@ -561,12 +561,12 @@ export class SessionRegistry {
     browser?: boolean;
     userAgent?: string;
     platform?: SessionClientPlatform;
-    /** The copy of MausBot presenting the code. A code bound to another installation is a wrong code. */
+    /** The copy of FreeRaven presenting the code. A code bound to another installation is a wrong code. */
     installation?: string;
     /** The PKCE verifier for a code the one-click page bound to a challenge. Without it such a code is a wrong code. */
     verifier?: string;
     /** Sent from a trusted extension's origin (EXTENSION_ORIGINS): a pasted code that names no copy opens a session of the
-     * copy that redeems it, so MausBot never holds a session its gate doesn't keep. */
+     * copy that redeems it, so FreeRaven never holds a session its gate doesn't keep. */
     fromExtension?: boolean;
   }): ExchangeResult {
     this.prune();
@@ -597,13 +597,13 @@ export class SessionRegistry {
     const [pairing] = this.pairings.splice(index, 1);
     this.codeFailures.delete(input.source);
     if (this.personal(pairing.scopes)) return { ok: false, status: 403, code: "cloud_personal", ...this.adminOnly! };
-    // Security: only a code made for a copy of MausBot, or a pasted one redeemed from MausBot's own origin, makes a MausBot
+    // Security: only a code made for a copy of FreeRaven, or a pasted one redeemed from FreeRaven's own origin, makes a FreeRaven
     // session (an ordinary device never claims a copy's ID), and redeeming never lifts a removal (openPairing's `restore` does).
     const installation = pairing.installation ?? (input.fromExtension === true && !browser && isInstallation(input.installation) ? input.installation : undefined);
     if (installation && this.removals.removed(installation, pairing.member?.email ?? pairing.account?.email)) {
       return { ok: false, status: 403, code: "installation_removed", ...userError("serverError.auth.installationRemoved") };
     }
-    const token = `omb_sess_${randomBytes(32).toString("base64url")}`;
+    const token = `fr_sess_${randomBytes(32).toString("base64url")}`;
     const checkedAt = pairing.memberCheckedAt ?? now;
     const label = (deviceLabel(input.label) || deviceLabel(pairing.label) || deviceLabel(input.fallbackLabel) || "Unnamed device").slice(0, 80);
     const deviceKind = inferSessionDeviceKind({
@@ -695,7 +695,7 @@ export class SessionRegistry {
   issueMoveIn(input: { label: string; email: string; teamRole: TeamRole; bot: string }): { token: string; session: PublicSession } {
     this.prune();
     const now = this.now();
-    const token = `omb_sess_${randomBytes(32).toString("base64url")}`;
+    const token = `fr_sess_${randomBytes(32).toString("base64url")}`;
     const record: SessionRecord = {
       id: randomUUID(), tokenHash: sha256(token), label: (deviceLabel(input.label) || "Moving a bot in").slice(0, 80), scopes: ["admin", "client"],
       createdAt: now, lastSeenAt: now, expiresAt: teamSessionExpiresAt(now, now + SESSION_TTL_MS),
@@ -731,7 +731,7 @@ export class SessionRegistry {
     this.refusePersonal(input.scopes);
     this.prune();
     const now = this.now();
-    const token = `omb_sess_${randomBytes(32).toString("base64url")}`;
+    const token = `fr_sess_${randomBytes(32).toString("base64url")}`;
     const record: SessionRecord = {
       id: randomUUID(),
       tokenHash: sha256(token),
@@ -931,7 +931,7 @@ export class SessionRegistry {
     return true;
   }
 
-  /** Removes a copy of MausBot from this place, for `email`'s sessions only or for everyone here: those sessions end, their
+  /** Removes a copy of FreeRaven from this place, for `email`'s sessions only or for everyone here: those sessions end, their
    * open codes close, and no code pairs that copy again (for them) until a fresh sign-in this place trusts. Returns how many
    * sessions ended. */
   revokeInstallation(installation: string, email?: string): number {
@@ -946,13 +946,13 @@ export class SessionRegistry {
     return ended.length;
   }
 
-  /** Devices' Remove: a copy of MausBot's session removes that copy (for that session's person), any other ends alone. */
+  /** Devices' Remove: a copy of FreeRaven's session removes that copy (for that session's person), any other ends alone. */
   removeDevice(sessionId: string): boolean {
     const record = this.sessions.find((s) => s.id === sessionId);
     return record?.installation ? this.revokeInstallation(record.installation, record.email) > 0 : this.revoke(sessionId);
   }
 
-  /** Refuses a code for a copy of MausBot removed here for this person, unless `restore`: a fresh sign-in this place trusts
+  /** Refuses a code for a copy of FreeRaven removed here for this person, unless `restore`: a fresh sign-in this place trusts
    * (the Admin's signed pairing, this place's own Connect page or the desktop's card), which lifts that removal. */
   private copyRemoved(installation: string | undefined, email: string | undefined, restore: boolean): void {
     if (!isInstallation(installation) || !this.removals.removed(installation, email)) return;
@@ -964,7 +964,7 @@ export class SessionRegistry {
     this.prune();
     const mine = [...this.tickets].filter(([, t]) => t.sessionId === sessionId).sort((a, b) => a[1].expiresAt - b[1].expiresAt);
     for (const [hash] of mine.slice(0, Math.max(0, mine.length - (MAX_STREAM_TICKETS_PER_SESSION - 1)))) this.tickets.delete(hash);
-    const ticket = `omb_tick_${randomBytes(24).toString("base64url")}`;
+    const ticket = `fr_tick_${randomBytes(24).toString("base64url")}`;
     const expiresAt = this.now() + STREAM_TICKET_TTL_MS;
     this.tickets.set(sha256(ticket), { sessionId, expiresAt });
     return { ticket, expiresAt };

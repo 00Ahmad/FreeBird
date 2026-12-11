@@ -9,7 +9,7 @@ import { ENGINE_FOLDERS } from "../engine-homes/layout.ts";
 import { under, type SignInMasks } from "./plan.ts";
 
 /** Folders in the server's HOME only the server reads: the edge's TLS certificate and ACME account. */
-export const SERVER_ONLY_HOME_FOLDERS = [".omb-edge"] as const;
+export const SERVER_ONLY_HOME_FOLDERS = [".fr-edge"] as const;
 
 export interface SignInFiles {
   realpath(path: string): string | null;
@@ -39,7 +39,7 @@ export function signInMasks(input: { home: string; dataDir: string; env: Record<
     const base = named && isAbsolute(named) ? named : join(spawnHome, folder.home);
     for (const name of folder.shared) {
       const path = join(base, name), real = fs.realpath(path), fallback = join(home, folder.home, name);
-      // Security: the folders are a bot's to write, so a link is followed only to this same file in HOME (MausBot's own
+      // Security: the folders are a bot's to write, so a link is followed only to this same file in HOME (FreeRaven's own
       // engine folder linking the person's login) or through a linked folder, never to another engine's sign-in.
       const throughFolder = real !== null && real === join(fs.realpath(dirname(path)) ?? dirname(path), basename(path)) && inHome(real) && !defaults.includes(real);
       if (real && (real === lexical(path) || real === fallback || throughFolder)) { ownFiles.add(real); aliases.add(lexical(path)); }

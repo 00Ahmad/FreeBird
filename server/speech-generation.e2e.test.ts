@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
 import { z } from "zod";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { request } from "../scripts/mcp-server.ts";
 import { wavBytes } from "./testing/audio-fixtures.ts";
 import { readWav } from "./tts/deepseek.ts";
@@ -27,7 +27,7 @@ const messagesSchema = z.object({ messages: z.array(z.object({ role: z.string(),
 /** Runs one scripted generate_speech call in a person's chat turn, and answers what the bot was told. */
 async function speakInATurn(tts: Record<string, unknown>, text: string) {
   const session = await launchVerificationServer({ ...process.env }, undefined, undefined, undefined, undefined, { scripted: true });
-  const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } });
+  const cli = (...args: string[]) => runControlFr(args, { env: { FREERAVEN_URL: session.info.url } });
   const api = (path: string, body?: unknown, method = "POST") => request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url);
   const planPath = join(session.info.dataDir, "room-plan.json");
   try {

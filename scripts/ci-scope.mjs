@@ -132,7 +132,7 @@ export const VITEST_SUBSETS = {
       "server/cloud-team-inbox.e2e.test.ts",
       "server/cloud-team-inbox-reasons.e2e.test.ts",
       "server/cloud-team-included-hosting.e2e.test.ts",
-      "server/cloud-team-mausbot-reach.e2e.test.ts",
+      "server/cloud-team-freeraven-reach.e2e.test.ts",
       "server/cloud-team-member-secrets.e2e.test.ts",
       "server/cloud-team-network-connector.e2e.test.ts",
       "server/cloud-team-new-chat-private.e2e.test.ts",
@@ -219,7 +219,7 @@ export const VITEST_SUBSETS = {
       "server/question-routing.e2e.test.ts",
       "server/team-protocol.e2e.test.ts",
       "server/team-small-fixes.e2e.test.ts",
-      "server/team-mausbot-followup.e2e.test.ts",
+      "server/team-freeraven-followup.e2e.test.ts",
       "server/team-no-ai.e2e.test.ts",
       "server/team-phone-data.e2e.test.ts",
       "server/team-refused-handoff.e2e.test.ts",
@@ -232,7 +232,7 @@ export const VITEST_SUBSETS = {
       "server/bot-api-team.e2e.test.ts",
       "server/cloud-team-conversation-share.e2e.test.ts",
       "server/cloud-team-first-look.e2e.test.ts",
-      "server/cloud-team-mausbot-own-chat.e2e.test.ts",
+      "server/cloud-team-freeraven-own-chat.e2e.test.ts",
       "server/connector-stayed.e2e.test.ts",
       "server/email/host.test.ts",
       "server/email/inline-images.test.ts",
@@ -337,7 +337,7 @@ export const QUEUED_SCOPE = { areas: ["tested in the merge queue"], checks: ["co
  * to one of them selects its job whatever its area. */
 export const JOB_TESTS = {
   "ui-smoke": [
-    "scripts/testing/control-omb-ui.e2e.test.ts", "scripts/testing/bot-tools-ui.e2e.test.ts", "scripts/testing/thinking-timer-ui.e2e.test.ts",
+    "scripts/testing/control-fr-ui.e2e.test.ts", "scripts/testing/bot-tools-ui.e2e.test.ts", "scripts/testing/thinking-timer-ui.e2e.test.ts",
     "scripts/testing/team-share-ui.e2e.test.ts", "scripts/testing/org-library-ui.e2e.test.ts", "scripts/testing/browser-evidence.e2e.test.ts",
     "scripts/testing/browser-fill.e2e.test.ts", "scripts/testing/browser-input.e2e.test.ts", "scripts/testing/rich-table-composer-ui.e2e.test.ts",
     "scripts/testing/computer-panel-focus-ui.e2e.test.ts", "scripts/testing/mobile-code-blocks-ui.e2e.test.ts",
@@ -353,7 +353,7 @@ export const JOB_TESTS = {
 
 /** Jobs a change selects only when it touches a file the job's tests load (`reach`, from the import graph), not for any
  * server change. The browser driver loads about a fifth of the server. Browser identity and the evals start the server
- * (scripts/control-omb.ts, evals/live/live-server.ts), so the graph reaches nearly all of it; they skip only the rest.
+ * (scripts/control-fr.ts, evals/live/live-server.ts), so the graph reaches nearly all of it; they skip only the rest.
  * The other jobs that run on a server change (the packaged app, the macOS smokes, the open-source edition, the
  * renderer smoke) start the whole server. */
 export const IMPORT_SCOPED_JOBS = {
@@ -531,7 +531,7 @@ export function laneOf(event) {
 // (the smokes, browser identity and the browser driver) wait for a free one.
 export const VITEST_SHARDS = { "macos-latest": 5, "ubuntu-latest": 8, "windows-latest": 8 };
 
-// Test files at once on each platform's runner (OMB_VITEST_WORKERS, vite.config.ts). A Linux shard mostly waits on real
+// Test files at once on each platform's runner (FR_VITEST_WORKERS, vite.config.ts). A Linux shard mostly waits on real
 // servers and fake engines: its 4 vCPU sat 70% idle one file at a time, and four files take a third of the time. A
 // Windows shard one file at a time took 9 to 14 minutes (Nov 10 2026) and set the length of every run that has one;
 // its runner has 4 vCPU too, so it runs two files at once.
@@ -578,7 +578,7 @@ export const PR_DEFERRED_E2E = {
 
 /** What every e2e fixture loads to start servers and drive them, and every test's setup: a change there reaches every
  * e2e file alike, and the lighter ones a pull request still runs test it. */
-const E2E_HARNESS = ["scripts/control-omb.ts", "scripts/testing/cloud-send-fixture.ts", "scripts/testing/own-home-fixture.ts", ...TEST_SETUP];
+const E2E_HARNESS = ["scripts/control-fr.ts", "scripts/testing/cloud-send-fixture.ts", "scripts/testing/own-home-fixture.ts", ...TEST_SETUP];
 
 /** The deferred e2e files a pull request leaves to main: each one whose own code `files` does not change. Its own code
  * is the test file itself; any file whose name starts with the test's (server/one-home.e2e.test.ts: electron/one-home-
@@ -624,7 +624,7 @@ export function ciOutputs({ checks }, oses, { lane = "main", skip = [] } = {}) {
   };
 }
 
-/** The outputs for a static job that does the Linux work itself (on a Boat VM, `OMB_CI_LINUX_IN_STATIC`): the Linux
+/** The outputs for a static job that does the Linux work itself (on a Boat VM, `FR_CI_LINUX_IN_STATIC`): the Linux
  * vitest entries, behavior evals and the Linux packaged server smoke become `linux_lanes`
  * (scripts/ci-linux-lanes.mjs), and the jobs left with nothing to run drop out of the selection. */
 export function moveLinuxIntoStatic(outputs) {
@@ -795,7 +795,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.warn(`CI scope: using main's checks because the push diff or its CI is unavailable: ${error.message}`);
     }
   }
-  const linuxInStatic = process.env.OMB_CI_LINUX_IN_STATIC === "true";
+  const linuxInStatic = process.env.FR_CI_LINUX_IN_STATIC === "true";
   const options = fewerShards ? { lane, skip: deferred } : {};
   const outputs = linuxInStatic ? moveLinuxIntoStatic(ciOutputs(scope, vitestOs, options)) : ciOutputs(scope, vitestOs, options);
   console.log(`CI scope: ${scope.areas.join(", ")} -> ${outputs.jobs.join(", ") || "static checks only"}`);

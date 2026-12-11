@@ -1,5 +1,5 @@
-// The native Antigravity CLI's session budget over every server of a session: OpenMausBot's own, the connected apps and
-// the person's own servers behind OpenMausBot's relays. The CLI leaves out a session's largest tools first once their
+// The native Antigravity CLI's session budget over every server of a session: FreeRaven's own, the connected apps and
+// the person's own servers behind FreeRaven's relays. The CLI leaves out a session's largest tools first once their
 // definitions pass its budget (kept about 58,700 bytes of ~100 tools on 1.5.16 to 1.5.18), which reads as "every tool
 // over about 950 bytes is dropped" once a connected-apps server adds dozens of tools.
 import { mkdtempSync } from "node:fs";
@@ -32,21 +32,21 @@ import type { SendTurnInput } from "../contracts.ts";
 
 const CLI_DROP_FLOOR = 58_700;
 const HARNESS = "http://127.0.0.1:8799";
-const CHIEF = { OMB_CHIEF_OF_STAFF: "1", OMB_COMPUTER_SELECTION: "1" };
+const CHIEF = { FR_CHIEF_OF_STAFF: "1", FR_COMPUTER_SELECTION: "1" };
 const gemini = toolSchemaProfile("gemini")!;
 type Stdio = Extract<AcpMcpServer, { command: string }>;
 
 const pairs = (record: Record<string, string>) => Object.entries(record).map(([name, value]) => ({ name, value }));
 const envOf = (server: AcpMcpServer) => ("command" in server ? Object.fromEntries(server.env.map(({ name, value }) => [name, value])) : {});
 const agents: Stdio = { name: "agents", command: process.execPath, args: [SPAWNED_PROXIES.agents],
-  env: pairs({ OMB_HARNESS_URL: HARNESS, OMB_COMMS_TOKEN: "comms", OMB_BOT_ID: "b1", OMB_THREAD_ID: "t1", ...CHIEF }) };
+  env: pairs({ FR_HARNESS_URL: HARNESS, FR_COMMS_TOKEN: "comms", FR_BOT_ID: "b1", FR_THREAD_ID: "t1", ...CHIEF }) };
 const harness = (kind: string): Stdio => ({ name: kind, command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, kind],
-  env: pairs({ OMB_HARNESS_URL: HARNESS, [`OMB_MCP_TOKEN_${kind.toUpperCase()}`]: `${kind}-capability`, [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
-const relay = (name: string, script: string): Stdio => ({ name, command: process.execPath, args: [script], env: pairs({ OMB_BOT_ID: "b1", [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
+  env: pairs({ FR_HARNESS_URL: HARNESS, [`FR_MCP_TOKEN_${kind.toUpperCase()}`]: `${kind}-capability`, [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
+const relay = (name: string, script: string): Stdio => ({ name, command: process.execPath, args: [script], env: pairs({ FR_BOT_ID: "b1", [TOOL_SCHEMA_PROFILE_ENV]: "gemini" }) });
 const composio = relay("composio", SPAWNED_PROXIES.connectors);
 const workspace = relay("workspace", SPAWNED_PROXIES.mcpGate);
 /** The same server behind a gate that names its upstream, so it can be served through a tool search. */
-const searchableWorkspace: Stdio = { ...workspace, env: [...workspace.env, { name: "OMB_GATE_UPSTREAM", value: "{}" }] };
+const searchableWorkspace: Stdio = { ...workspace, env: [...workspace.env, { name: "FR_GATE_UPSTREAM", value: "{}" }] };
 
 /** What each relayed server really lists, after the gemini profile its relay applies first. */
 const LISTS: Record<string, readonly ListedTool[]> = {
@@ -61,8 +61,8 @@ function shown(planned: AcpMcpServer[]): Record<string, ListedTool[]> {
   return Object.fromEntries(planned.map((server) => {
     const env = envOf(server);
     if (server.name in OWN) return [server.name, toolsForShareProfile(OWN[server.name]!, env[TOOL_SCHEMA_PROFILE_ENV]) as ListedTool[]];
-    const remote = env.OMB_REMOTE_MCP_DIRECTORY ? JSON.parse(env.OMB_REMOTE_MCP_DIRECTORY) as { always?: boolean; record?: string } : undefined;
-    const search = env.OMB_GATE_SEARCH === "always" ? { record: env.OMB_GATE_RECORD } : remote?.always ? remote : undefined;
+    const remote = env.FR_REMOTE_MCP_DIRECTORY ? JSON.parse(env.FR_REMOTE_MCP_DIRECTORY) as { always?: boolean; record?: string } : undefined;
+    const search = env.FR_GATE_SEARCH === "always" ? { record: env.FR_GATE_RECORD } : remote?.always ? remote : undefined;
     if (search?.record) recordToolList(search.record, LISTS[server.name]!);
     const listed = search ? new ToolDirectory(LISTS[server.name]! as readonly CatalogTool[]).listed({ server: server.name }) : LISTS[server.name]!;
     const tools = toolsForSessionShare(listed, env);
@@ -223,17 +223,17 @@ describe("the session's tool budget over every server", () => {
   it("a URL server's proxy searches too, keeping its tool selection; core servers and other names never do", () => {
     const recordsDir = mkdtempSync(join(tmpdir(), "stb-"));
     const scope = { allow: ["mcp:notes:*"] };
-    const notes = { ...relay("notes", SPAWNED_PROXIES.mcpRemote), env: [...relay("notes", SPAWNED_PROXIES.mcpRemote).env, { name: "OMB_REMOTE_MCP_DIRECTORY", value: JSON.stringify({ name: "notes", toolScope: scope }) }] };
+    const notes = { ...relay("notes", SPAWNED_PROXIES.mcpRemote), env: [...relay("notes", SPAWNED_PROXIES.mcpRemote).env, { name: "FR_REMOTE_MCP_DIRECTORY", value: JSON.stringify({ name: "notes", toolScope: scope }) }] };
     const odd = { ...relay("Odd Name", SPAWNED_PROXIES.mcpRemote) };
     LISTS.notes = fitToolList(whopLikeCatalog(200), gemini) as ListedTool[];
     LISTS["Odd Name"] = fitToolList(whopLikeCatalog(5), gemini) as ListedTool[];
     try {
       shown(plan([...session, notes, odd], recordsDir).planned);
       const { planned } = plan([...session, notes, odd], recordsDir);
-      expect(JSON.parse(envOf(planned[4]!).OMB_REMOTE_MCP_DIRECTORY!)).toEqual({ toolScope: scope, name: "notes", always: true, record: toolListRecordPath(recordsDir, "b1", "notes") });
+      expect(JSON.parse(envOf(planned[4]!).FR_REMOTE_MCP_DIRECTORY!)).toEqual({ toolScope: scope, name: "notes", always: true, record: toolListRecordPath(recordsDir, "b1", "notes") });
       expect(envOf(planned[4]!)[TOOL_LIST_RECORD_ENV]).toBeUndefined();
-      expect(envOf(planned[5]!).OMB_REMOTE_MCP_DIRECTORY).toBeUndefined();
-      expect(envOf(planned[3]!).OMB_GATE_SEARCH).toBeUndefined();
+      expect(envOf(planned[5]!).FR_REMOTE_MCP_DIRECTORY).toBeUndefined();
+      expect(envOf(planned[3]!).FR_GATE_SEARCH).toBeUndefined();
     } finally {
       delete LISTS.notes;
       delete LISTS["Odd Name"];
@@ -255,7 +255,7 @@ describe("the session's tool budget over every server", () => {
     expect(envOf(planned[0]!)[TOOL_LIST_RECORD_ENV]).toBeUndefined();
   });
 
-  it("OMB_SESSION_TOOL_BUDGET=0 shares the budget among own servers only, as before, and leaves every relay alone", () => {
+  it("FR_SESSION_TOOL_BUDGET=0 shares the budget among own servers only, as before, and leaves every relay alone", () => {
     const recordsDir = mkdtempSync(join(tmpdir(), "stb-"));
     const { planned } = plan(session, recordsDir, { [SESSION_TOOL_BUDGET_ENV]: "0" });
     expect(planned).toEqual(withSessionToolShares(session, ANTIGRAVITY_CLI_TOOL_BUDGET, () => {}));
@@ -266,15 +266,15 @@ describe("the session's tool budget over every server", () => {
     const notes: Stdio = { name: "notes", command: "npx", args: ["notes-mcp"], env: [] };
     const { planned, logged } = plan([agents, notes], mkdtempSync(join(tmpdir(), "stb-")));
     expect(planned[1]).toBe(notes);
-    expect(logged).toContain(`[mcp] notes: not relayed by OpenMausBot, so not fitted to the session's tool budget (${UNKNOWN_LIST_RESERVE} bytes set aside each)`);
+    expect(logged).toContain(`[mcp] notes: not relayed by FreeRaven, so not fitted to the session's tool budget (${UNKNOWN_LIST_RESERVE} bytes set aside each)`);
   });
 
   it("sizes the computer's bridge wherever the computer runs (this computer, Local VM, VPS), from source or the built app", () => {
     const recordsDir = mkdtempSync(join(tmpdir(), "stb-"));
-    const built = (name: string) => `C:\\Program Files\\OpenMausBot\\resources\\server\\${name}.js`;
+    const built = (name: string) => `C:\\Program Files\\FreeRaven\\resources\\server\\${name}.js`;
     const bridges = [SPAWNED_PROXIES.localComputer, SPAWNED_PROXIES.containerMcp, SPAWNED_PROXIES.vpsContainerMcp, built("container-mcp"), built("vps-container-mcp")];
     for (const script of bridges) {
-      const { planned, logged } = plan([agents, { ...relay("computer", script), args: [script, "docker", "omb-local-vm"] }], recordsDir);
+      const { planned, logged } = plan([agents, { ...relay("computer", script), args: [script, "docker", "fr-local-vm"] }], recordsDir);
       const env = envOf(planned[1]!);
       expect(Number(env[TOOL_LIST_SHARE_ENV]), script).toBeGreaterThan(UNKNOWN_LIST_RESERVE - 1);
       expect(env[TOOL_LIST_RECORD_ENV], script).toContain(recordsDir);
@@ -292,7 +292,7 @@ describe("the session's tool budget over every server", () => {
     expect(logged).toContain(`[mcp] composio: the engine refuses 1 tool(s) whose name as mcp_composio_<tool> is over 64 characters or not [a-zA-Z0-9_-]: ${long.name}`);
   });
 
-  it("reaches the relays by stdio and own servers by URL or stdio alike, OMB_OWN_MCP_HTTP=0 included", () => {
+  it("reaches the relays by stdio and own servers by URL or stdio alike, FR_OWN_MCP_HTTP=0 included", () => {
     const init = { agentInfo: { name: "Antigravity ACP Server" } };
     for (const transport of ["advertised", "stdio"] as const) {
       const sent = acpSessionMcpServers(session, transport, init, antigravityCliTakesHttpMcp, antigravityCliToolBudget);
@@ -316,9 +316,9 @@ describe("the session's tool budget over every server", () => {
       threadId: "t1", text: "x", toolScope: { allow: ["mcp:agents:*", "mcp:browser:*", "mcp:data:*", "mcp:composio:*", "native:*"] },
       integrations: {
         agents: { command: process.execPath, args: [SPAWNED_PROXIES.agents], env: { ...envOf(agents) } },
-        browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_BROWSER: "b" } },
-        data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_DATA: "d" } },
-        composio: { command: process.execPath, args: [SPAWNED_PROXIES.connectors], env: { OMB_BOT_ID: "b1" } },
+        browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { FR_HARNESS_URL: HARNESS, FR_MCP_TOKEN_BROWSER: "b" } },
+        data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { FR_HARNESS_URL: HARNESS, FR_MCP_TOKEN_DATA: "d" } },
+        composio: { command: process.execPath, args: [SPAWNED_PROXIES.connectors], env: { FR_BOT_ID: "b1" } },
       },
     } as SendTurnInput;
     const built = acpMcpServers(turn, { engine: "antigravityAgent" });
@@ -335,9 +335,9 @@ describe("the session's tool budget over every server", () => {
       threadId: "t1", text: "x", toolScope: { allow: ["mcp:agents:*", "mcp:browser:*", "mcp:data:*", "mcp:composio:*", "native:*"] },
       integrations: {
         agents: { command: process.execPath, args: [SPAWNED_PROXIES.agents], env: { ...envOf(agents) } },
-        browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_BROWSER: "b" } },
-        data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { OMB_HARNESS_URL: HARNESS, OMB_MCP_TOKEN_DATA: "d" } },
-        composio: { command: process.execPath, args: [SPAWNED_PROXIES.connectors], env: { OMB_BOT_ID: "b1" } },
+        browser: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "browser"], env: { FR_HARNESS_URL: HARNESS, FR_MCP_TOKEN_BROWSER: "b" } },
+        data: { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "data"], env: { FR_HARNESS_URL: HARNESS, FR_MCP_TOKEN_DATA: "d" } },
+        composio: { command: process.execPath, args: [SPAWNED_PROXIES.connectors], env: { FR_BOT_ID: "b1" } },
       },
     } as SendTurnInput;
     const built = acpMcpServers(turn, { engine: "antigravityAgent" });

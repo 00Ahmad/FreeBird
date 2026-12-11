@@ -107,9 +107,9 @@ function send(stream: Duplex | null, port: number | null, method: string, path: 
 }
 
 const FORGED = {
-  cookie: "omb_session=owner-cookie",
-  "x-openmausbot-companion-auth": "forged",
-  "x-openmausbot-desktop-owner": "forged-owner",
+  cookie: "fr_session=owner-cookie",
+  "x-freeraven-companion-auth": "forged",
+  "x-freeraven-desktop-owner": "forged-owner",
   "x-forwarded-for": "127.0.0.1",
   "x-real-ip": "127.0.0.1",
   forwarded: "for=127.0.0.1",
@@ -118,17 +118,17 @@ const FORGED = {
 it("carries a web server session over the encrypted route as a remote request, to any route the server allows", async () => {
   const { received, origin } = await rig();
   const res = await send(await origin.connect(DEVICE), null, "PUT", "/api/config?x=1", {
-    authorization: "Bearer omb_sess_abc", "content-type": "application/json", ...FORGED,
+    authorization: "Bearer fr_sess_abc", "content-type": "application/json", ...FORGED,
   }, "{\"a\":1}");
   expect(res.status).toBe(200);
   expect(res.headers["x-from"]).toBe("server");
   expect(received).toHaveLength(1);
   const [seen] = received;
   expect(seen).toMatchObject({ method: "PUT", url: "/api/config?x=1", body: "{\"a\":1}" });
-  expect(seen.headers.authorization).toBe("Bearer omb_sess_abc");
+  expect(seen.headers.authorization).toBe("Bearer fr_sess_abc");
   expect(seen.headers.host).toBe("companion-relay.invalid");
   expect(seen.headers["x-forwarded-for"]).toBe("relay-web-1");
-  for (const name of ["cookie", "origin", "x-real-ip", "forwarded", "x-openmausbot-companion-auth", "x-openmausbot-desktop-owner", "x-openmausbot-companion-device"]) {
+  for (const name of ["cookie", "origin", "x-real-ip", "forwarded", "x-freeraven-companion-auth", "x-freeraven-desktop-owner", "x-freeraven-companion-device"]) {
     expect(seen.headers[name], name).toBeUndefined();
   }
 });
@@ -144,9 +144,9 @@ it("lets a paired device sign in to the web server with its pairing code", async
 it("keeps the phone app's surface for everyone else", async () => {
   const { received, origin, lanPort } = await rig();
   // Not yet admitted: the pairing peer never reaches the web server.
-  expect((await send(await origin.connect(PAIRING), null, "PUT", "/api/config", { authorization: "Bearer omb_sess_abc" })).status).not.toBe(200);
+  expect((await send(await origin.connect(PAIRING), null, "PUT", "/api/config", { authorization: "Bearer fr_sess_abc" })).status).not.toBe(200);
   // Not over the encrypted route: a session token on the LAN listener gets no pass-through.
-  expect((await send(null, lanPort, "PUT", "/api/config", { authorization: "Bearer omb_sess_abc" })).status).toBe(401);
+  expect((await send(null, lanPort, "PUT", "/api/config", { authorization: "Bearer fr_sess_abc" })).status).toBe(401);
   // Other routes and other tokens keep the allowlist.
   expect((await send(await origin.connect(DEVICE), null, "PATCH", "/api/config", { authorization: "Bearer phone-token" })).status).toBe(403);
   expect((await send(await origin.connect(DEVICE), null, "POST", "/api/auth/pair", { authorization: "Bearer phone-token" })).status).not.toBe(200);
@@ -154,7 +154,7 @@ it("keeps the phone app's surface for everyone else", async () => {
   // The phone app's own allowed route still gets the companion's capability, never the session route's marking.
   await send(await origin.connect(DEVICE), null, "POST", "/api/bots/b/read", { authorization: "Bearer phone-token" });
   expect(received).toHaveLength(1);
-  expect(received[0].headers["x-openmausbot-companion-auth"]).toBe("private-relay-secret");
+  expect(received[0].headers["x-freeraven-companion-auth"]).toBe("private-relay-secret");
   expect(received[0].headers["x-forwarded-for"]).toBeUndefined();
 });
 
@@ -162,7 +162,7 @@ it("carries the web server's live socket for a session", async () => {
   const { received, origin } = await rig();
   const stream = await origin.connect(DEVICE);
   const ws = new WebSocket("ws://desktop.invalid/api/events", {
-    headers: { authorization: "Bearer omb_sess_abc", cookie: "omb_session=owner-cookie", "x-forwarded-for": "127.0.0.1" },
+    headers: { authorization: "Bearer fr_sess_abc", cookie: "fr_session=owner-cookie", "x-forwarded-for": "127.0.0.1" },
     createConnection: () => stream as never,
   });
   await once(ws, "open");
@@ -170,27 +170,27 @@ it("carries the web server's live socket for a session", async () => {
   const [reply] = await once(ws, "message");
   expect(String(reply)).toBe("echo:hi");
   ws.close();
-  expect(received[0].headers).toMatchObject({ authorization: "Bearer omb_sess_abc", host: "companion-relay.invalid", "x-forwarded-for": "relay-web-1" });
+  expect(received[0].headers).toMatchObject({ authorization: "Bearer fr_sess_abc", host: "companion-relay.invalid", "x-forwarded-for": "relay-web-1" });
   expect(received[0].headers.cookie).toBeUndefined();
 });
 
 it("closes the server's request when the device leaves before the reply", async () => {
   const { received, origin, hung, deviceSockets } = await rig();
   const stream = await origin.connect(DEVICE);
-  const pending = send(stream, null, "GET", "/api/hang", { authorization: "Bearer omb_sess_abc" }).catch(() => null);
+  const pending = send(stream, null, "GET", "/api/hang", { authorization: "Bearer fr_sess_abc" }).catch(() => null);
   await expect.poll(() => received.length).toBe(1);
   deviceSockets[0].destroy(); // the connection to the device is gone
   await hung;
   await pending;
 });
 
-it("says so when OpenMausBot is not running, for requests and live sockets", async () => {
+it("says so when FreeRaven is not running, for requests and live sockets", async () => {
   const { origin } = await rig(await closedPort());
-  const res = await send(await origin.connect(DEVICE), null, "GET", "/api/bots", { authorization: "Bearer omb_sess_abc" });
+  const res = await send(await origin.connect(DEVICE), null, "GET", "/api/bots", { authorization: "Bearer fr_sess_abc" });
   expect(res.status).toBe(502);
-  expect(JSON.parse(res.body)).toEqual({ error: "OpenMausBot is not running on this computer" });
+  expect(JSON.parse(res.body)).toEqual({ error: "FreeRaven is not running on this computer" });
   const stream = await origin.connect(DEVICE);
-  const ws = new WebSocket("ws://desktop.invalid/api/events", { headers: { authorization: "Bearer omb_sess_abc" }, createConnection: () => stream as never });
+  const ws = new WebSocket("ws://desktop.invalid/api/events", { headers: { authorization: "Bearer fr_sess_abc" }, createConnection: () => stream as never });
   ws.once("error", () => {});
   const [, refused] = await once(ws, "unexpected-response");
   expect((refused as { statusCode: number }).statusCode).toBe(502);
@@ -199,11 +199,11 @@ it("says so when OpenMausBot is not running, for requests and live sockets", asy
 it("drops the headers a Connection header names, both ways", async () => {
   const { received, origin } = await rig();
   const res = await send(await origin.connect(DEVICE), null, "GET", "/api/hop", {
-    authorization: "Bearer omb_sess_abc", connection: "x-hop-state", "x-hop-state": "device-local",
+    authorization: "Bearer fr_sess_abc", connection: "x-hop-state", "x-hop-state": "device-local",
   });
   expect(res.status).toBe(200);
   expect(received[0].headers["x-hop-state"]).toBeUndefined();
-  expect(received[0].headers.authorization).toBe("Bearer omb_sess_abc");
+  expect(received[0].headers.authorization).toBe("Bearer fr_sess_abc");
   expect(res.headers["x-reply-hop"]).toBeUndefined();
   expect(res.headers["x-from"]).toBe("server");
 });
@@ -211,7 +211,7 @@ it("drops the headers a Connection header names, both ways", async () => {
 it("ends the device's reply when the harness drops mid-reply", async () => {
   const { origin } = await rig();
   const stream = await origin.connect(DEVICE);
-  const req = request({ method: "GET", path: "/api/cut", headers: { authorization: "Bearer omb_sess_abc" }, createConnection: () => stream as never });
+  const req = request({ method: "GET", path: "/api/cut", headers: { authorization: "Bearer fr_sess_abc" }, createConnection: () => stream as never });
   req.once("error", () => {});
   req.end();
   const [res] = await once(req, "response") as [IncomingMessage];
@@ -228,7 +228,7 @@ it("ends a refused live socket when the harness drops mid-reply", async () => {
   stream.on("data", (chunk) => { text += chunk; });
   stream.once("error", () => {});
   const ended = new Promise((resolve) => { stream.once("end", resolve); stream.once("close", resolve); });
-  stream.write("GET /api/cut-upgrade HTTP/1.1\r\nHost: desktop.invalid\r\nAuthorization: Bearer omb_sess_abc\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n");
+  stream.write("GET /api/cut-upgrade HTTP/1.1\r\nHost: desktop.invalid\r\nAuthorization: Bearer fr_sess_abc\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n");
   await ended;
   expect(text).toMatch(/^HTTP\/1\.1 403/);
 });
@@ -241,7 +241,7 @@ it("drops the headers a Connection header names from a live socket's 101 reply",
     text += chunk;
     if (text.includes("\r\n\r\n")) resolve();
   }));
-  stream.write("GET /api/hop-upgrade HTTP/1.1\r\nHost: desktop.invalid\r\nAuthorization: Bearer omb_sess_abc\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n");
+  stream.write("GET /api/hop-upgrade HTTP/1.1\r\nHost: desktop.invalid\r\nAuthorization: Bearer fr_sess_abc\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n");
   await head;
   expect(text).toMatch(/^HTTP\/1\.1 101 /);
   expect(text).toMatch(/\r\nupgrade: websocket\r\n/i);

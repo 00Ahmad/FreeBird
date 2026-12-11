@@ -1,6 +1,6 @@
-// agent_browser_script on OpenMausBot's own Chrome driver and a real Chrome: a form filled, submitted and read in one
+// agent_browser_script on FreeRaven's own Chrome driver and a real Chrome: a form filled, submitted and read in one
 // call through the router, against the same steps as single calls; the page view a script answers with; and a person
-// taking the browser mid-script. Runs when OMB_CDP_CHROME names a Chrome (or OMB_CDP_E2E=1); otherwise skipped.
+// taking the browser mid-script. Runs when FR_CDP_CHROME names a Chrome (or FR_CDP_E2E=1); otherwise skipped.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { BrowserRuntime, BrowserSpawnSpec } from "../browser-runtime.ts";

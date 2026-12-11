@@ -75,8 +75,8 @@ function requireUpdaterTarget(resources, label) {
   const updateFile = path.join(resources, "app-update.yml");
   requireFile(updateFile);
   const update = readFileSync(updateFile, "utf8");
-  if (!/^owner: milind-soni$/m.test(update) || !/^repo: OpenMausBot$/m.test(update)) {
-    fail(`${label} app-update.yml does not point at milind-soni/OpenMausBot`);
+  if (!/^owner: milind-soni$/m.test(update) || !/^repo: FreeRaven$/m.test(update)) {
+    fail(`${label} app-update.yml does not point at milind-soni/FreeRaven`);
   }
 }
 
@@ -211,7 +211,7 @@ function verifyCompliance(licenses, label) {
   const registryIds = new Set();
   for (const component of registry) {
     const packageId = component.properties?.find(
-      (property) => property.name === "openmausbot:cargo:package-id",
+      (property) => property.name === "freeraven:cargo:package-id",
     )?.value;
     if (typeof packageId !== "string" || !packageId.startsWith("registry+")) {
       fail(`${label} SBOM registry component has no exact Cargo package ID`);
@@ -447,7 +447,7 @@ const appImage = exactlyOne(".AppImage");
 const deb = exactlyOne(".deb");
 const rpm = exactlyOne(".rpm");
 const unpacked = path.join(releaseDir, "linux-unpacked");
-const executable = path.join(unpacked, "openmausbot");
+const executable = path.join(unpacked, "freeraven");
 const resources = path.join(unpacked, "resources");
 
 requireExecutable(appImage);
@@ -471,7 +471,7 @@ const fields = execFileSync(
   { encoding: "utf8" },
 );
 for (const expected of [
-  "Package: openmausbot",
+  "Package: freeraven",
   "Architecture: amd64",
   "Maintainer: Milind Soni",
   "Section: utils",
@@ -482,7 +482,7 @@ for (const expected of [
 
 // The DEB and RPM install the same tree under /opt; check what each extracted.
 function verifySystemPackage(extracted, label, packageType) {
-  const appRoot = path.join(extracted, "opt", "OpenMausBot");
+  const appRoot = path.join(extracted, "opt", "FreeRaven");
   requireDirectoryMode(appRoot, 0o755);
   const packageResources = path.join(appRoot, "resources");
   // Routes the in-app updater to the package-manager hand-off.
@@ -502,7 +502,7 @@ function verifySystemPackage(extracted, label, packageType) {
     "usr",
     "share",
     "applications",
-    "com.openmausbot.app.desktop",
+    "com.freeraven.app.desktop",
   );
   const scalableIcon = path.join(
     extracted,
@@ -512,16 +512,16 @@ function verifySystemPackage(extracted, label, packageType) {
     "hicolor",
     "scalable",
     "apps",
-    "openmausbot.svg",
+    "freeraven.svg",
   );
   requireFile(desktopFile);
   requireFile(scalableIcon);
   const desktop = readFileSync(desktopFile, "utf8");
   for (const expected of [
-    "Name=OpenMausBot",
-    "Exec=/opt/OpenMausBot/openmausbot %U",
-    "Icon=openmausbot",
-    "StartupWMClass=com.openmausbot.app",
+    "Name=FreeRaven",
+    "Exec=/opt/FreeRaven/freeraven %U",
+    "Icon=freeraven",
+    "StartupWMClass=com.freeraven.app",
     "Categories=Utility;",
   ]) {
     if (!desktop.includes(expected)) fail(`${label} desktop entry is missing ${JSON.stringify(expected)}`);
@@ -529,7 +529,7 @@ function verifySystemPackage(extracted, label, packageType) {
   execFileSync("desktop-file-validate", [desktopFile], { stdio: "inherit" });
 }
 
-const extracted = mkdtempSync(path.join(tmpdir(), "omb-deb-verify-"));
+const extracted = mkdtempSync(path.join(tmpdir(), "fr-deb-verify-"));
 try {
   execFileSync("dpkg-deb", ["--extract", deb, extracted]);
   verifySystemPackage(extracted, "DEB", "deb");
@@ -543,7 +543,7 @@ const rpmFields = execFileSync(
   { encoding: "utf8" },
 );
 for (const expected of [
-  "Name: openmausbot",
+  "Name: freeraven",
   "Arch: x86_64",
   `Version: ${JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).version}`,
 ]) {
@@ -558,14 +558,14 @@ const rpmScripts = new Map(
 );
 for (const [scriptlet, line] of [
   ["postinstall", "repair_chromium_sandbox \"$APP_ROOT/chrome-sandbox\""],
-  ["postuninstall", "profile=$APPARMOR_DIR/openmausbot-browser"],
+  ["postuninstall", "profile=$APPARMOR_DIR/freeraven-browser"],
 ]) {
   if (!rpmScripts.get(scriptlet)?.includes(line)) {
     fail(`RPM ${scriptlet} scriptlet does not run the Linux package hook`);
   }
 }
 
-const rpmExtracted = mkdtempSync(path.join(tmpdir(), "omb-rpm-verify-"));
+const rpmExtracted = mkdtempSync(path.join(tmpdir(), "fr-rpm-verify-"));
 try {
   const archive = path.join(rpmExtracted, "payload.cpio");
   const archiveFd = openSync(archive, "w");
@@ -585,7 +585,7 @@ try {
   rmSync(rpmExtracted, { recursive: true, force: true });
 }
 
-const appImageExtracted = mkdtempSync(path.join(tmpdir(), "omb-appimage-verify-"));
+const appImageExtracted = mkdtempSync(path.join(tmpdir(), "fr-appimage-verify-"));
 try {
   const offset = execFileSync(appImage, ["--appimage-offset"], {
     encoding: "utf8",

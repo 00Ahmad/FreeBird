@@ -22,7 +22,7 @@ interface Dialled { url: string; headers: Record<string, string>; events: LinkSo
 
 /** The service's end of the socket, driven by hand: each dial is recorded and opens when the test says so. */
 function harness(options: { host?: GrokMoveHost; keyFile?: string | null; base?: string } = {}) {
-  const keyFile = options.keyFile === null ? undefined : options.keyFile ?? join(dirs[dirs.push(mkdtempSync(join(tmpdir(), "omb-grok-link-"))) - 1]!, "grok-connector-key");
+  const keyFile = options.keyFile === null ? undefined : options.keyFile ?? join(dirs[dirs.push(mkdtempSync(join(tmpdir(), "fr-grok-link-"))) - 1]!, "grok-connector-key");
   const dials: Dialled[] = [];
   const deleted: Array<{ url: string; secret: string | null }> = [];
   const make = () => createGrokMove({
@@ -96,7 +96,7 @@ describe("the Grok Bot link", () => {
     expect(held.assets).toEqual([{ seq: 2, kind: "page", bot: "Tango", name: "Sales", bytes: 57 }, { seq: 3, kind: "file", bot: "tango", name: "notes/a.txt", bytes: 13 }]);
     expect(JSON.stringify(held)).not.toMatch(/12 sold|private words/);
     expect(move.assetsFor("TANGO").map((asset) => asset.seq)).toEqual([2, 3]);
-    expect(move.assetsFor("Maus")).toEqual([]);
+    expect(move.assetsFor("Raven")).toEqual([]);
     move.dropAssets([2]);
     expect(move.taken(3).assets.map((asset) => asset.seq)).toEqual([3]);
   });
@@ -107,7 +107,7 @@ describe("the Grok Bot link", () => {
     call(dials[0]!, "c1", "send_export", { document: { format: GROK_EXPORT_FORMAT, version: 1, bots: [{ name: "Tango", memories: ["likes cheese"] }] } });
     expect(frames(dials[0]!)[1]).toEqual({ t: "got", id: "c1" });
     await vi.waitFor(() => expect(answered(dials[0]!, "c1")).toBeDefined());
-    expect(answered(dials[0]!, "c1")).toMatchObject({ status: 200, body: { id: 1, result: { content: [{ text: expect.stringContaining("Arrived in MausBot. Tango") }] } } });
+    expect(answered(dials[0]!, "c1")).toMatchObject({ status: 200, body: { id: 1, result: { content: [{ text: expect.stringContaining("Arrived in FreeRaven. Tango") }] } } });
     const looked = move.look(0);
     expect(JSON.parse(looked.arrived[0]!.text)).toMatchObject({ bots: [{ name: "Tango" }] });
     expect(move.taken(looked.arrived[0]!.seq).arrived).toEqual([]);
@@ -121,10 +121,10 @@ describe("the Grok Bot link", () => {
   it("holds a task_status without keeping other calls waiting, and turns away a ninth call at once", async () => {
     const held: Array<() => void> = [];
     const host: GrokMoveHost = {
-      bots: () => [{ name: "MausBot" }],
+      bots: () => [{ name: "FreeRaven" }],
       recent: () => [],
-      handOff: async () => ({ taskId: "task_1", bot: "MausBot", title: "From an outside agent: wait" }),
-      status: (_taskId, waitMs) => (waitMs ? new Promise((done) => held.push(() => done({ title: "From an outside agent: wait", state: "done", on: ["MausBot"], result: "Finished." }))) : Promise.resolve(null)),
+      handOff: async () => ({ taskId: "task_1", bot: "FreeRaven", title: "From an outside agent: wait" }),
+      status: (_taskId, waitMs) => (waitMs ? new Promise((done) => held.push(() => done({ title: "From an outside agent: wait", state: "done", on: ["FreeRaven"], result: "Finished." }))) : Promise.resolve(null)),
     };
     const { dials, on, call, answered } = harness({ host });
     await on();
@@ -142,7 +142,7 @@ describe("the Grok Bot link", () => {
     expect(answered(socket!, "s1"), "the others still wait").toBeUndefined();
     call(socket!, "quick", "move_status");
     await vi.waitFor(() => expect(answered(socket!, "quick")).toBeDefined());
-    expect(answered(socket!, "quick")!.body!.result.content[0]!.text).toContain("Connected to MausBot.");
+    expect(answered(socket!, "quick")!.body!.result.content[0]!.text).toContain("Connected to FreeRaven.");
     for (const done of held.splice(0)) done();
   });
 
@@ -240,9 +240,9 @@ describe("the Grok Bot link", () => {
     expect(junk.dials).toEqual([]);
 
     expect(grokLinkBrokerUrl({})).toBe("");
-    expect(grokLinkBrokerUrl({ OMB_COMPOSIO_BROKER_URL: "https://broker.example/" })).toBe("https://broker.example");
-    expect(grokLinkBrokerUrl({ OMB_COMPOSIO_BROKER_URL: "http://127.0.0.1:8787" })).toBe("http://127.0.0.1:8787");
-    expect(grokLinkBrokerUrl({ OMB_COMPOSIO_BROKER_URL: "http://broker.example" })).toBe("");
-    expect(grokLinkBrokerUrl({ OMB_COMPOSIO_BROKER_URL: "https://broker.example", OMB_COMPOSIO_BROKER: "off" })).toBe("");
+    expect(grokLinkBrokerUrl({ FR_COMPOSIO_BROKER_URL: "https://broker.example/" })).toBe("https://broker.example");
+    expect(grokLinkBrokerUrl({ FR_COMPOSIO_BROKER_URL: "http://127.0.0.1:8787" })).toBe("http://127.0.0.1:8787");
+    expect(grokLinkBrokerUrl({ FR_COMPOSIO_BROKER_URL: "http://broker.example" })).toBe("");
+    expect(grokLinkBrokerUrl({ FR_COMPOSIO_BROKER_URL: "https://broker.example", FR_COMPOSIO_BROKER: "off" })).toBe("");
   });
 });

@@ -32,7 +32,7 @@ async function fixture(body: string, status = 200) {
 describe("agents harness response validation", () => {
   it.each(["", "{ unfinished", "null", "[]"])("does not announce an attached file after a successful HTTP response with body %j", async (body) => {
     const { url, paths } = await fixture(body);
-    const handle = agentsMcp({ OMB_HARNESS_URL: url, OMB_COMMS_TOKEN: "fixture-token", OMB_BOT_ID: "fixture-bot", OMB_THREAD_ID: "fixture-thread" });
+    const handle = agentsMcp({ FR_HARNESS_URL: url, FR_COMMS_TOKEN: "fixture-token", FR_BOT_ID: "fixture-bot", FR_THREAD_ID: "fixture-thread" });
     const reply = await handle({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "attach_file", arguments: { path: "/fixture/report.txt" } } });
     expect(paths).toContain("/api/internal/attach-file");
     expect(reply).toMatchObject({ id: 1, result: { isError: true, content: [{ type: "text", text: "Harness returned an invalid JSON object (HTTP 200)." }] } });
@@ -40,7 +40,7 @@ describe("agents harness response validation", () => {
 
   it("passes a confirmed attachment through the actual agents MCP call", async () => {
     const { url } = await fixture(JSON.stringify({ name: "report.txt", bytes: 42 }));
-    const handle = agentsMcp({ OMB_HARNESS_URL: url, OMB_COMMS_TOKEN: "fixture-token", OMB_BOT_ID: "fixture-bot", OMB_THREAD_ID: "fixture-thread" });
+    const handle = agentsMcp({ FR_HARNESS_URL: url, FR_COMMS_TOKEN: "fixture-token", FR_BOT_ID: "fixture-bot", FR_THREAD_ID: "fixture-thread" });
     const reply = await handle({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "attach_file", arguments: { path: "/fixture/report.txt" } } });
     expect(reply).toMatchObject({ id: 2, result: { isError: false, content: [{ text: "Attached report.txt (42 bytes). It now appears in the chat with a preview." }] } });
   });

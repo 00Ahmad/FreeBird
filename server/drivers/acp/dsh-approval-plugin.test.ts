@@ -21,7 +21,7 @@ type ReviewRequest = { messages: { role: string; content: { type: string; text: 
 let root: string;
 let plugin: { apply(ctx: object, config: object): void };
 beforeAll(async () => {
-  root = mkdtempSync(join(tmpdir(), "omb-dsh-review-"));
+  root = mkdtempSync(join(tmpdir(), "fr-dsh-review-"));
   const path = join(root, "approval-preset.mjs");
   writeFileSync(path, DSH_APPROVAL_PLUGIN);
   plugin = await import(pathToFileURL(path).href);
@@ -140,7 +140,7 @@ describe("dsh approval plugin", () => {
       expect(content).toEqual([textBlock(content[0].text)]);
     }
     const { cwd } = f.session.header;
-    expect(f.environment()).toEqual({ cwd, sandbox: "workspace-write", writableRoots: [cwd, f.memory, "/tmp"], omb_data_dir: f.dataDir });
+    expect(f.environment()).toEqual({ cwd, sandbox: "workspace-write", writableRoots: [cwd, f.memory, "/tmp"], fr_data_dir: f.dataDir });
     expect(messages.slice(1).map(m => JSON.parse(m.content[0].text))).toEqual([
       ...["Older instruction", " first\nhalf ", long, "Third"].map(text => ({ role: "user-instruction", text })),
       { kind: "pending-escalation", tool: "bash", arguments: pending.data.arguments, requested_mode: "danger-full-access", justification },

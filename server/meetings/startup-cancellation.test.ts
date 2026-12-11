@@ -32,7 +32,7 @@ async function listen(server: Server): Promise<string> {
 }
 
 async function harness(stage: "grant" | "computer") {
-  const dataDir = mkdtempSync(join(tmpdir(), "omb-meeting-cancel-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "fr-meeting-cancel-"));
   cleanup.push(() => rmSync(dataDir, { recursive: true, force: true }));
   const ready = deferred<void>();
   const grant = deferred<SpeechGrant>();

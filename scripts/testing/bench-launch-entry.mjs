@@ -8,7 +8,7 @@ import { createRequire, syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const config = JSON.parse(process.env.OMB_BENCH_LAUNCH ?? "null");
+const config = JSON.parse(process.env.FR_BENCH_LAUNCH ?? "null");
 if (!config) { console.error("bench-launch-entry runs only under scripts/bench-launch.mjs"); app.exit(64); await new Promise(() => {}); }
 const require = createRequire(import.meta.url);
 require(config.blocker);
@@ -17,7 +17,7 @@ const now = () => performance.timeOrigin + performance.now();
 const marks = [];
 const mark = (name, extra = {}) => { marks.push({ name, t: now(), ...extra }); };
 mark("entry");
-globalThis.__ombBenchMark = mark;
+globalThis.__frBenchMark = mark;
 
 // Security: every folder the app derives must sit inside the bench root, checked before the app's code runs.
 const real = (target) => {
@@ -29,7 +29,7 @@ const real = (target) => {
 const inside = (target) => { const full = real(target); return full === config.root || full.startsWith(config.root + path.sep); };
 const derived = {
   home: app.getPath("home"), appData: app.getPath("appData"), userData: app.getPath("userData"), logs: app.getPath("logs"),
-  downloads: app.getPath("downloads"), dataDir: process.env.OMB_DATA_DIR ?? "", profiles: `${process.env.OMB_DATA_DIR ?? ""}-profiles`,
+  downloads: app.getPath("downloads"), dataDir: process.env.FR_DATA_DIR ?? "", profiles: `${process.env.FR_DATA_DIR ?? ""}-profiles`,
   envHome: process.env.HOME ?? "",
 };
 const outside = Object.entries(derived).filter(([, value]) => !value || !inside(value));
@@ -97,13 +97,13 @@ utilityProcess.fork = function (entry, ...rest) {
   const child = fork.call(this, entry, ...rest);
   child.once("spawn", () => mark("fork-spawned", { entry: label }));
   let listening = false;
-  child.stdout?.on("data", (chunk) => { if (!listening && String(chunk).includes("openmausbot server on ")) { listening = true; mark("server-first-listen-line"); } });
+  child.stdout?.on("data", (chunk) => { if (!listening && String(chunk).includes("freeraven server on ")) { listening = true; mark("server-first-listen-line"); } });
   return child;
 };
 
 const COLLECT = (target) => `(() => {
-  if (window.__ombLaunch) return;
-  const L = window.__ombLaunch = { seen: {}, painted: {}, longtasks: [], paints: {} };
+  if (window.__frLaunch) return;
+  const L = window.__frLaunch = { seen: {}, painted: {}, longtasks: [], paints: {} };
   const abs = () => performance.timeOrigin + performance.now();
   const checks = {
     root: () => (document.getElementById("root")?.childElementCount ?? 0) > 0,
@@ -125,7 +125,7 @@ const COLLECT = (target) => `(() => {
   try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) L.paints[entry.name] = entry.startTime; }).observe({ type: "paint", buffered: true }); } catch {}
 })()`;
 const REPORT = `(() => {
-  const L = window.__ombLaunch ?? { seen: {}, painted: {}, longtasks: [], paints: {} };
+  const L = window.__frLaunch ?? { seen: {}, painted: {}, longtasks: [], paints: {} };
   const nav = performance.getEntriesByType("navigation")[0];
   return {
     timeOrigin: performance.timeOrigin, now: performance.now(), seen: L.seen, painted: L.painted, longtasks: L.longtasks, paints: L.paints,

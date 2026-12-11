@@ -17,7 +17,7 @@ import type { BotRecord } from "./store.ts";
 import { handFlip, metaOf, plainBots, rowsOf } from "./testing/flipped-folder.ts";
 
 const dirs: string[] = [], open: FlippedRegistry[] = [], logs: string[] = [];
-const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "omb-c2-flipping-")); dirs.push(dir); return dir; };
+const makeDir = () => { const dir = mkdtempSync(join(tmpdir(), "fr-c2-flipping-")); dirs.push(dir); return dir; };
 const load = (dir: string) => { const reg = new FlippedRegistry(undefined, { dataDir: dir, log: (line) => logs.push(line) }); open.push(reg); return { reg, bots: reg.loadBots(), groups: reg.loadGroups() }; };
 const titles = (bot: BotRecord | undefined) => bot?.tasks?.map((task) => task.title);
 const ROOM = [{ id: "room", name: "Room", threadId: "r1", memberIds: ["b1"], tasks: [{ threadId: "r1", title: "Room thread" }] }];

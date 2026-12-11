@@ -1,5 +1,5 @@
 // What a pi turn's process is launched with, and the contract a kept process serves a later turn under. The model, the
-// thinking level, the session to resume and OpenMausBot's standing prompt go on the command line, so pi starts ready and
+// thinking level, the session to resume and FreeRaven's standing prompt go on the command line, so pi starts ready and
 // a turn sends nothing before its prompt but one get_state.
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -48,7 +48,7 @@ export interface PiLaunch {
   /** The session the turn resumes, when it can be resumed here; null starts a new one. */
   sessionPath: string | null;
   chosen: { provider: string; modelId: string } | null;
-  /** OpenMausBot's standing prompt, which pi's system prompt holds; null when the turn has no split prompt. */
+  /** FreeRaven's standing prompt, which pi's system prompt holds; null when the turn has no split prompt. */
   stable: string | null;
   roster: string;
   contract: string;
@@ -67,7 +67,7 @@ export interface PiLaunchInput {
   contextWindow: number | undefined;
 }
 
-/** Security: the MCP config carries credentials, so it is a 0600 file named by OMB_MCP_CONFIG, never argv; values in the
+/** Security: the MCP config carries credentials, so it is a 0600 file named by FR_MCP_CONFIG, never argv; values in the
  * contract are hashed. A kept process serves a later turn only when everything here is unchanged but the session, which
  * the caller matches itself. */
 export function planPiLaunch({ cli, instanceId, env, turn, toolScope, askUser, contextWindow }: PiLaunchInput): PiLaunch {
@@ -99,7 +99,7 @@ export function planPiLaunch({ cli, instanceId, env, turn, toolScope, askUser, c
   return {
     sessionDir, sessionPath, chosen, stable, roster: turn.systemRoster ?? "", contract,
     spawn() {
-      const privateDir = mkdtempSync(join(tmpdir(), "omb-pi-mcp-"));
+      const privateDir = mkdtempSync(join(tmpdir(), "fr-pi-mcp-"));
       const scopeReadyPath = toolScope !== undefined ? join(privateDir, "scope-ready.json") : undefined;
       try {
         writeFileSync(join(privateDir, "mcp.json"), JSON.stringify({ ...mcpConfig, scopeReadyPath }), { mode: 0o600 });
@@ -113,7 +113,7 @@ export function planPiLaunch({ cli, instanceId, env, turn, toolScope, askUser, c
           stdio: ["pipe", "pipe", "pipe"],
           cwd: turn.cwd,
           box: { rw: [sessionDir, privateDir], engine: PI_DRIVER_KIND },
-          env: { ...childEnv, OMB_MCP_CONFIG: join(privateDir, "mcp.json") },
+          env: { ...childEnv, FR_MCP_CONFIG: join(privateDir, "mcp.json") },
         }, "bot");
         const proc = new PiProcess(child, turn.threadId, contract, privateDir);
         proc.resumed = sessionPath !== null;

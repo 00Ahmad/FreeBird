@@ -4,7 +4,7 @@ name: Server installer
 # it on a fresh server: shellcheck, its checks against made-up servers, then the checks and a real install of this
 # checkout's image with the bots' sandbox on, required and holding, an update to it from the release before the sandbox
 # with update.sh, and the installer run again turning the sandbox on (deploy/e2e/run.sh). It talks to no production service and needs no secret of its own: only the workflow's own
-# GITHUB_TOKEN, read-only, for the installer's lookup of the newest release (OMB_INSTALL_GITHUB_TOKEN).
+# GITHUB_TOKEN, read-only, for the installer's lookup of the newest release (FR_INSTALL_GITHUB_TOKEN).
 on:
   pull_request:
     paths:
@@ -69,27 +69,27 @@ jobs:
             echo "free for Docker now: $(free_gb) GB"
           fi
       - name: This checkout's server image, served from a registry on the runner
-        # Only an image with the bots' sandbox (OMB_SERVER_IMAGE=1) can show the installer turning it on; until a release
+        # Only an image with the bots' sandbox (FR_SERVER_IMAGE=1) can show the installer turning it on; until a release
         # has it, this checkout's is built and installed instead.
         id: image
         run: |
           set -euo pipefail
-          if ! grep -q 'OMB_SERVER_IMAGE=1' Dockerfile; then
+          if ! grep -q 'FR_SERVER_IMAGE=1' Dockerfile; then
             echo "this checkout's image has no hardened profile; installing the published release"
             exit 0
           fi
           docker run -d --name installer-registry -p 127.0.0.1:5000:5000 registry:2 >/dev/null
-          docker build -q -t localhost:5000/openmausbot:e2e .
-          docker push -q localhost:5000/openmausbot:e2e
-          docker image rm localhost:5000/openmausbot:e2e >/dev/null
-          echo "image=localhost:5000/openmausbot:e2e" >> "$GITHUB_OUTPUT"
+          docker build -q -t localhost:5000/freeraven:e2e .
+          docker push -q localhost:5000/freeraven:e2e
+          docker image rm localhost:5000/freeraven:e2e >/dev/null
+          echo "image=localhost:5000/freeraven:e2e" >> "$GITHUB_OUTPUT"
       - name: Check, install, run again and uninstall
         env:
           OUT: ${{ runner.temp }}/server-installer
-          OMB_INSTALL_IMAGE: ${{ steps.image.outputs.image }}
+          FR_INSTALL_IMAGE: ${{ steps.image.outputs.image }}
           # The installer's lookup of the newest release, authenticated: unauthenticated, api.github.com refuses this
           # runner's shared address once others have used up its hourly reads. A person's install sends no token.
-          OMB_INSTALL_GITHUB_TOKEN: ${{ github.token }}
+          FR_INSTALL_GITHUB_TOKEN: ${{ github.token }}
         run: bash deploy/e2e/run.sh
       - name: Keep the evidence
         if: always()

@@ -22,7 +22,7 @@ export const GROK_LINK_PATH_PREFIX = "/mcp/move/";
 export const GROK_LINK_MCP_PATH = /^\/mcp\/move\/([A-Za-z0-9_-]{43})$/;
 /** GET with Upgrade attaches the desktop's socket; DELETE turns the link off. Both carry GROK_LINK_SECRET_HEADER. */
 export const GROK_LINK_ATTACH_PATH = "/v1/grok-link";
-export const GROK_LINK_SECRET_HEADER = "x-omb-link-secret";
+export const GROK_LINK_SECRET_HEADER = "x-fr-link-secret";
 /** A send_export document at the importer's 4 MB cap inside a JSON-RPC envelope. */
 export const GROK_LINK_BODY_MAX = 4 * 1024 * 1024 + 64 * 1024;
 /** Every frame the desktop sends, an answer among them. */

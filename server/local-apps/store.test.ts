@@ -19,7 +19,7 @@ describe("local apps store", () => {
   });
 
   it("writes one file another store reads back, and names every kept document", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-local-apps-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-local-apps-"));
     const store = new LocalAppsStore(dir);
     const app = store.add({ name: "Board", botId: "b1", threadId: "t1", messageId: "m1", versions: versions(2), manifest: { name: "Board" } });
     expect(new LocalAppsStore(dir).get(app.id)).toMatchObject({ name: "Board", versions: [{ rev: 0 }, { rev: 1 }] });
@@ -29,7 +29,7 @@ describe("local apps store", () => {
   });
 
   it("starts empty on a file it can't read", () => {
-    const dir = mkdtempSync(join(tmpdir(), "omb-local-apps-"));
+    const dir = mkdtempSync(join(tmpdir(), "fr-local-apps-"));
     writeFileSync(localAppsFile(dir), "{not json");
     expect(new LocalAppsStore(dir).list()).toEqual([]);
     writeFileSync(localAppsFile(dir), JSON.stringify({ version: 1, apps: [{ id: "la_short", name: "x" }] }));

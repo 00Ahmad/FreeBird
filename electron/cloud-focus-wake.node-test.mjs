@@ -18,10 +18,10 @@ function fixture({ enabled = true, state = "asleep", usedAt = undefined, client 
 }
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-test("off unless OMB_CLOUD_FOCUS_WAKE is 1", () => {
+test("off unless FR_CLOUD_FOCUS_WAKE is 1", () => {
   assert.equal(focusWakeEnabled({}), false);
-  assert.equal(focusWakeEnabled({ OMB_CLOUD_FOCUS_WAKE: "0" }), false);
-  assert.equal(focusWakeEnabled({ OMB_CLOUD_FOCUS_WAKE: "1" }), true);
+  assert.equal(focusWakeEnabled({ FR_CLOUD_FOCUS_WAKE: "0" }), false);
+  assert.equal(focusWakeEnabled({ FR_CLOUD_FOCUS_WAKE: "1" }), true);
 });
 
 test("wakes My Cloud once on focus when it sleeps and the person used it this week", async () => {

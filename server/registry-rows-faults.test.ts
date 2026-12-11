@@ -75,14 +75,14 @@ function wasKilled(result: ReturnType<typeof spawnSync>): boolean {
   return result.status !== 0 && !String(result.stdout).includes("not killed");
 }
 function child(mode: string) {
-  return spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CHILD, mode], { env: { ...process.env, OMB_DATA_DIR: DATA_DIR, OMB_THREAD_ROWS: "shadow", OMB_THREAD_ROWS_CHECK: "", OMB_DISABLE_ANNOUNCEMENTS: "1" }, encoding: "utf8", timeout: 60_000 });
+  return spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CHILD, mode], { env: { ...process.env, FR_DATA_DIR: DATA_DIR, FR_THREAD_ROWS: "shadow", FR_THREAD_ROWS_CHECK: "", FR_DISABLE_ANNOUNCEMENTS: "1" }, encoding: "utf8", timeout: 60_000 });
 }
 
 describe("thread rows under real failures", () => {
   beforeEach(() => {
     fresh();
-    process.env.OMB_THREAD_ROWS = "shadow";
-    process.env.OMB_THREAD_ROWS_CHECK = "1";
+    process.env.FR_THREAD_ROWS = "shadow";
+    process.env.FR_THREAD_ROWS_CHECK = "1";
     rowFaults.failNext = null;
     rowFaults.errcode = 13;
     rowFaults.beforeCommit = null;

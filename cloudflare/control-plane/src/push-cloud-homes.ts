@@ -19,7 +19,7 @@ import {
 } from "./push";
 import { activitySchema, planActivity } from "./push-activity";
 
-/** `POST /v1/cloud-homes/<machine id>/push/<action>`. The machine id is the Admin's (`OMB_CLOUD_MACHINE_ID` on the home). */
+/** `POST /v1/cloud-homes/<machine id>/push/<action>`. The machine id is the Admin's (`FR_CLOUD_MACHINE_ID` on the home). */
 export const CLOUD_HOME_PUSH_ROUTE = /^\/v1\/cloud-homes\/([A-Za-z0-9][A-Za-z0-9_-]{2,127})\/push\/(register|unregister|send|activity|forget)$/;
 /** The Admin's secret, and the one before it while a rotation is under way. */
 export const CLOUD_HOME_PUSH_SECRET_NAMES = ["CLOUD_HOME_PUSH_SECRET", "CLOUD_HOME_PUSH_SECRET_PREVIOUS"] as const;
@@ -32,7 +32,7 @@ export const FLEET_ID = "*";
 export const CLOUD_HOME_FLEET_SEND_LIMIT = 20_000;
 export const CLOUD_HOME_FLEET_REGISTER_LIMIT = 6_000;
 /** One Cloud home's sends an hour: 1% of the fleet's, so no single home can use up what every other home shares. The
- * Admin applies the same (openmaus-cloud server/cloud-push.ts PUSH_SEND_LIMIT). An installation keeps PUSH_SEND_LIMIT. */
+ * Admin applies the same (freeraven-cloud server/cloud-push.ts PUSH_SEND_LIMIT). An installation keeps PUSH_SEND_LIMIT. */
 export const CLOUD_HOME_SEND_LIMIT = 200;
 
 const FLEET_SENDS: PushLimit = { owner: FLEET_ID, action: "push_send", limit: CLOUD_HOME_FLEET_SEND_LIMIT };

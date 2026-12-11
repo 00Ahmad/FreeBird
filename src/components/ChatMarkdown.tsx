@@ -269,7 +269,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
           theme: scheme === "light" ? "default" : "dark",
           fontFamily: MERMAID_FONT,
         });
-        return module.default.render(`omb-mermaid-${mermaidRenderId}`, code);
+        return module.default.render(`fr-mermaid-${mermaidRenderId}`, code);
       })
       .then((out) => {
         if (!alive) return;
@@ -527,7 +527,7 @@ const CURRENCY_DOLLAR = /(?<![$\p{L}\p{N}])(?:R|US|AU|A|CA|C|NZ|HK|SG|S|MX|NT|BZ
 function escapeLiteralDollars(text: string): string {
   const display: string[] = [];
   const hidden = text
-    .replace(/\$\$[\s\S]*?\$\$/g, (math) => `\u0000OMB_MATH_${display.push(math) - 1}\u0000`)
+    .replace(/\$\$[\s\S]*?\$\$/g, (math) => `\u0000FR_MATH_${display.push(math) - 1}\u0000`)
     .replace(CURRENCY_DOLLAR, (sign) => `${sign.slice(0, -1)}\\$`);
   const literal = new Set<number>();
   const singles: number[] = [];
@@ -550,7 +550,7 @@ function escapeLiteralDollars(text: string): string {
   let escaped = "";
   for (let i = 0; i < hidden.length; i++) escaped += literal.has(i) ? "\\$" : hidden[i];
   display.forEach((math, index) => {
-    escaped = escaped.split(`\u0000OMB_MATH_${index}\u0000`).join(math);
+    escaped = escaped.split(`\u0000FR_MATH_${index}\u0000`).join(math);
   });
   return escaped;
 }
@@ -559,7 +559,7 @@ export function normalizeMathDelimiters(text: string, imageOffsets?: Map<number,
   if (!imageOffsets && !mayHoldMath(text)) return text;
   const protectedCode: Array<{ value: string; sourceOffset: number }> = [];
   const protect = (value: string, sourceOffset: number): string => {
-    const token = `\u0000OMB_CODE_${protectedCode.length}\u0000`;
+    const token = `\u0000FR_CODE_${protectedCode.length}\u0000`;
     protectedCode.push({ value, sourceOffset });
     return token;
   };
@@ -596,7 +596,7 @@ export function normalizeMathDelimiters(text: string, imageOffsets?: Map<number,
   normalized = escapeLiteralDollars(normalized);
   let shift = 0;
   // oxlint-disable-next-line no-control-regex -- restore opaque code and image sentinels
-  normalized = normalized.replace(/\u0000OMB_CODE_(\d+)\u0000/g, (token, index: string, at: number) => {
+  normalized = normalized.replace(/\u0000FR_CODE_(\d+)\u0000/g, (token, index: string, at: number) => {
     const part = protectedCode[Number(index)];
     if (!part) return token;
     const { value, sourceOffset } = part;
@@ -849,7 +849,7 @@ const MARKDOWN_COMPONENTS: Components = {
 };
 
 // A thread link is "#" directly before a title, or an app link. A heading's "## " never reaches the plugin as text.
-const MAY_LINK_THREAD = /#[^\s#]|openmausbot/i;
+const MAY_LINK_THREAD = /#[^\s#]|freeraven/i;
 const NO_THREAD_REFS: ThreadRefsValue = { threads: [] };
 
 // One plugin list for everything every message shares; a message adds mentions only when it has an "@" and thread

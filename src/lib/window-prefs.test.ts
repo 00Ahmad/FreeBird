@@ -16,23 +16,23 @@ afterEach(() => {
 describe("window preferences", () => {
   it("applies a frame with the preference's setter and ignores a value the schema refuses", async () => {
     applyWindowPref({ kind: "window-pref", id: "general.sendKey", value: "mod-enter" });
-    expect(values.get("omb-send-key")).toBe("mod-enter");
+    expect(values.get("fr-send-key")).toBe("mod-enter");
     applyWindowPref({ kind: "window-pref", id: "general.sendKey", value: "space" });
-    expect(values.get("omb-send-key")).toBe("mod-enter");
+    expect(values.get("fr-send-key")).toBe("mod-enter");
     applyWindowPref({ kind: "window-pref", id: "general.notificationSounds", value: false });
     applyWindowPref({ kind: "window-pref", id: "appearance.pinnedCircles", value: true });
     expect(await windowPrefValues()).toMatchObject({ "general.sendKey": "mod-enter", "general.notificationSounds": false, "appearance.pinnedCircles": true });
   });
 
   it("reports threads as Simple shows them: off until the person turns them on, though Advanced's unset default is on", async () => {
-    values.set("omb-advanced-mode", "1");
+    values.set("fr-advanced-mode", "1");
     expect((await windowPrefValues())["appearance.showThreads"]).toBe(true);
-    values.set("omb-advanced-mode", "0");
+    values.set("fr-advanced-mode", "0");
     expect((await windowPrefValues())["appearance.showThreads"]).toBe(false);
     applyWindowPref({ kind: "window-pref", id: "appearance.showThreads", value: true });
-    expect([values.get("omb-show-threads"), (await windowPrefValues())["appearance.showThreads"]]).toEqual(["1", true]);
+    expect([values.get("fr-show-threads"), (await windowPrefValues())["appearance.showThreads"]]).toEqual(["1", true]);
     applyWindowPref({ kind: "window-pref", id: "appearance.showThreads", value: false });
-    expect([values.get("omb-show-threads"), (await windowPrefValues())["appearance.showThreads"]]).toEqual(["0", false]);
+    expect([values.get("fr-show-threads"), (await windowPrefValues())["appearance.showThreads"]]).toEqual(["0", false]);
   });
 
   it("reports the window's values once after a burst of setters", async () => {

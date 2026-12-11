@@ -29,11 +29,11 @@ async function until<V>(what: string, fn: () => Promise<V> | V, ms = hostTimeout
     await sleep(100);
   }
 }
-type Turn = { argv: string[]; mcpConfig: { mcpServers: { agents: { env: { OMB_COMMS_TOKEN: string } } } } };
+type Turn = { argv: string[]; mcpConfig: { mcpServers: { agents: { env: { FR_COMMS_TOKEN: string } } } } };
 const turnWith = async (marker: string): Promise<Turn> => (await until(`a turn with ${marker}`, () => { const turn = read(); return turn && JSON.stringify(turn.prompt ?? "").includes(marker) ? turn as Turn : null; }))!;
 const confined = (turn: Turn) => turn.argv.includes("--restricted");
 const atFull = (turn: Turn) => turn.argv[turn.argv.indexOf("--permission-mode") + 1] === "bypassPermissions";
-const tokenOf = (turn: Turn) => turn.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
+const tokenOf = (turn: Turn) => turn.mcpConfig.mcpServers.agents.env.FR_COMMS_TOKEN;
 
 type Api = (method: string, path: string, body?: unknown) => Promise<{ status: number; body: any }>;
 /** One Cloud, as one signed-in person: its routes, and the routes a bot's own turn calls. */
@@ -89,7 +89,7 @@ function home(base: string, as: Api, capability: (botId: string, threadId: strin
 
 let fx: CloudSendFixture, team: CloudTeamFixture, ada: string, ben: string;
 beforeAll(async () => {
-  fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-${randomBytes(8).toString("hex")}`, cloudEngine: engine, desktopEngine: engine, env: { OMB_TEST_INTERNAL_CAPABILITY_KEY: KEY },
+  fx = await launchCloudSendFixture({ onePasswordToken: `ops_fake-${randomBytes(8).toString("hex")}`, cloudEngine: engine, desktopEngine: engine, env: { FR_TEST_INTERNAL_CAPABILITY_KEY: KEY },
     team: { id: "team-acme-1", name: "Acme", engine } });
   team = fx.team!;
   ada = (await team.pair({ email: "ada@acme.test", role: "admin" })).token!;
@@ -105,14 +105,14 @@ afterAll(async () => {
 describe("a personal Cloud only its owner has used", () => {
   it("keeps the shell for a routine the follow-up of the owner's own wait makes, and for one a webhook's run makes there", async () => {
     const cloud = fx.onCloud, at = home(fx.cloudBase, cloud, async (botId, threadId) => ((await (await fetch(`${fx.cloudBase}/api/testing/internal-capability`, { method: "POST",
-      headers: { "content-type": "application/json", "x-openmausbot-test-capability": KEY }, body: JSON.stringify({ botId, threadId }) })).json()) as { token: string }).token);
+      headers: { "content-type": "application/json", "x-freeraven-test-capability": KEY }, body: JSON.stringify({ botId, threadId }) })).json()) as { token: string }).token);
     const bot = async (name: string) => {
       const made = (await cloud("POST", "/api/bots", { name })).body.bot as { id: string; name: string; threadId: string };
       expect((await cloud("PATCH", `/api/bots/${made.id}`, { approvalMode: "full", applyToAllThreads: true })).status).toBe(200);
       return made;
     };
     const scout = await bot("Wait scout"), mate = await bot("Wait mate");
-    const writers = () => JSON.parse(readFileSync(join(fx.root, "cloud", ".openmausbot", "lending-routines.json"), "utf8")).writers as Record<string, string>;
+    const writers = () => JSON.parse(readFileSync(join(fx.root, "cloud", ".freeraven", "lending-routines.json"), "utf8")).writers as Record<string, string>;
 
     const first = await at.followUpOfAWait(scout, mate, "owners-wait");
     expect(first.run).toMatchObject({ triggerSource: "webhook", eventSource: "wait", waitSetBy: "owner" });
@@ -168,7 +168,7 @@ describe("a Team Cloud", () => {
     };
     const scout = await bot("Team wait scout"), mate = await bot("Team wait mate");
     const own = async (of: { id: string; name: string }, title: string) => ({ ...of, threadId: (await asBen("POST", `/api/bots/${of.id}/tasks`, { title })).body.task.threadId as string });
-    const writers = () => JSON.parse(readFileSync(join(team.home, ".openmausbot", "lending-routines.json"), "utf8")).writers as Record<string, string>;
+    const writers = () => JSON.parse(readFileSync(join(team.home, ".freeraven", "lending-routines.json"), "utf8")).writers as Record<string, string>;
 
     const follow = await at.followUpOfAWait(await own(scout, "Ben asks"), await own(mate, "Ben's busy work"), "members-wait", asBen);
     expect(follow.run).toMatchObject({ eventSource: "wait", waitSetBy: "person" });

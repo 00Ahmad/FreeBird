@@ -14,7 +14,7 @@ const ctx = (dataDir: string): DoctorContext => ({ dataDir, version: "0.1.197", 
 
 describe("the doctor's look at registry.db", () => {
   it("is fine without one, with a sound one, and with one from a later release", () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-doctor-rows-")); dirs.push(dataDir);
+    const dataDir = mkdtempSync(join(tmpdir(), "fr-doctor-rows-")); dirs.push(dataDir);
     expect(registryDbCheck().check(ctx(dataDir))).toMatchObject({ status: "ok" });
     openRegistryDb(dataDir).close();
     expect(registryDbCheck().check(ctx(dataDir))).toMatchObject({ status: "ok", summary: expect.stringContaining("sound") });
@@ -22,7 +22,7 @@ describe("the doctor's look at registry.db", () => {
     expect(registryDbCheck().check(ctx(dataDir))).toMatchObject({ status: "ok", summary: expect.stringContaining("later release") });
   });
   it("finds a damaged one, and its fix copies it to the backup and removes it (the JSON holds every thread)", () => {
-    const dataDir = mkdtempSync(join(tmpdir(), "omb-doctor-rows-")); dirs.push(dataDir);
+    const dataDir = mkdtempSync(join(tmpdir(), "fr-doctor-rows-")); dirs.push(dataDir);
     writeFileSync(join(dataDir, "registry.db"), "not a database ".repeat(400));
     const finding = registryDbCheck().check(ctx(dataDir));
     expect(finding).toMatchObject({ status: "problem", fixable: true });

@@ -28,8 +28,8 @@ const cloud = one("cloud", ["ready", "asleep", "waking", "signed-out"] as const)
 setAdvancedMode(params.get("mode") === "advanced");
 applySkinChoice(params.get("skin") === "daylight" ? "daylight" : "midnight");
 await loadLocale(params.get("lang") ?? "en");
-if (params.get("place")) try { sessionStorage.setItem("omb.sidebar.place", params.get("place")!); } catch {}
-else try { sessionStorage.removeItem("omb.sidebar.place"); } catch {}
+if (params.get("place")) try { sessionStorage.setItem("fr.sidebar.place", params.get("place")!); } catch {}
+else try { sessionStorage.removeItem("fr.sidebar.place"); } catch {}
 
 const NOW = Date.now(), AT = NOW - 40 * 60_000, MINI = "s9f3a61c2";
 const said = (id: string, minutes: number, text: string): Message => ({ id, at: AT + minutes * 60_000, role: "bot", kind: "text", text }) as Message;
@@ -38,7 +38,7 @@ const bot = (id: string, name: string, color: string, title: string, line: strin
   id, name, color, threadId: `${id}-main`, mainThreadId: `${id}-main`, busy: false, activity: "idle",
   tasks: [{ threadId: `${id}-main`, title, createdAt: AT, updatedAt: AT + 5 * 60_000 }], messages: [said(`${id}-1`, 5, line)], ...over,
 }) as Bot;
-const chief = (line: string) => bot("mausbot", "MausBot", "yellow", "", line, { chiefOfStaff: true } as Partial<Bot>);
+const chief = (line: string) => bot("freeraven", "FreeRaven", "yellow", "", line, { chiefOfStaff: true } as Partial<Bot>);
 const computerBots = [chief("Your week is planned; three things need you."), bot("scout", "Scout", "blue", "Researcher", "Found four flats under budget near the park."),
   bot("writer", "Writer", "purple", "Newsletter", "Draft 2 of the newsletter is ready for you.", { unread: true }), bot("ledger", "Ledger", "orange", "Bookkeeper", "The March invoices are filed in your Drive.", { section: "Finance" })];
 const cloudBots = [chief("Two routines ran overnight; both fine."), bot("atlas", "Atlas", "green", "Travel", "Checking Friday's trains to Leeds…", { busy: true, activity: "working" } as Partial<Bot>),

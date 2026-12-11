@@ -161,12 +161,12 @@ describe("the transcript cache's count of a thread with live screens", () => {
 describe("the transcript cache's size and its idle sweep", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("holds 48 MB of transcripts on a small box and 256 MB above it, unless OMB_THREAD_CACHE_MB says otherwise", () => {
+  it("holds 48 MB of transcripts on a small box and 256 MB above it, unless FR_THREAD_CACHE_MB says otherwise", () => {
     expect(threadCacheMaxBytes({}, true)).toBe(48 * 1024 * 1024);
     expect(threadCacheMaxBytes({}, false)).toBe(256 * 1024 * 1024);
-    expect(threadCacheMaxBytes({ OMB_THREAD_CACHE_MB: "96" }, true)).toBe(96 * 1024 * 1024);
-    expect(threadCacheMaxBytes({ OMB_THREAD_CACHE_MB: "512" }, false)).toBe(512 * 1024 * 1024);
-    for (const unusable of ["0", "-4", "many", ""]) expect(threadCacheMaxBytes({ OMB_THREAD_CACHE_MB: unusable }, true)).toBe(48 * 1024 * 1024);
+    expect(threadCacheMaxBytes({ FR_THREAD_CACHE_MB: "96" }, true)).toBe(96 * 1024 * 1024);
+    expect(threadCacheMaxBytes({ FR_THREAD_CACHE_MB: "512" }, false)).toBe(512 * 1024 * 1024);
+    for (const unusable of ["0", "-4", "many", ""]) expect(threadCacheMaxBytes({ FR_THREAD_CACHE_MB: unusable }, true)).toBe(48 * 1024 * 1024);
   });
 
   it("keeps a quarter of the cap for other transcripts while one huge busy conversation fills it alone", () => {

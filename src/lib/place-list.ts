@@ -55,7 +55,7 @@ export function placeHealth(place: Pick<OwnPlace, "kind" | "name" | "state" | "l
 }
 
 /** The pill's choice is this window's own: kept for the window's life, reloads included, and never shared with another. */
-const FILTER_KEY = "omb.sidebar.place";
+const FILTER_KEY = "fr.sidebar.place";
 const listeners = new Set<() => void>();
 let chosen: string | null | undefined;
 const stored = (): string | null => {

@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { launchVerificationServer, runControlFr } from "../scripts/control-fr.ts";
 import { request } from "../scripts/mcp-server.ts";
 
 // A check before done brief quotes the answer it checks. An answer that drafts an "@devs ..." line for the person
@@ -21,9 +21,9 @@ it("never sends a report for an @devs draft quoted in a check before done brief;
   });
   await new Promise<void>((resolve) => endpoint.listen(0, "127.0.0.1", resolve));
   try {
-    const session = await launchVerificationServer({ ...process.env, OMB_BUG_REPORT_URL: `http://127.0.0.1:${(endpoint.address() as AddressInfo).port}/api/bug-reports` },
+    const session = await launchVerificationServer({ ...process.env, FR_BUG_REPORT_URL: `http://127.0.0.1:${(endpoint.address() as AddressInfo).port}/api/bug-reports` },
       undefined, undefined, undefined, undefined, { scripted: true });
-    const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } }) as Promise<any>;
+    const cli = (...args: string[]) => runControlFr(args, { env: { FREERAVEN_URL: session.info.url } }) as Promise<any>;
     const api = (path: string, body?: unknown, method = "POST") => request(path, body === undefined ? {} : { method, body: JSON.stringify(body) }, session.info.url) as Promise<any>;
     try {
       const worker = (await cli("new-bot", "--name", "Nib")).bot;

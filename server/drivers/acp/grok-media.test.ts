@@ -25,7 +25,7 @@ const scratches: string[] = [];
 afterEach(async () => { for (const dir of scratches.splice(0)) await removeTempDir(dir); });
 
 function machine() {
-  const root = mkdtempSync(join(tmpdir(), "omb-grok-media-"));
+  const root = mkdtempSync(join(tmpdir(), "fr-grok-media-"));
   scratches.push(root);
   const grokHome = join(root, "grok"), cwd = join(root, "work"), session = join(grokHome, "sessions", "-work", "s-1");
   mkdirSync(join(session, "images"), { recursive: true }); mkdirSync(join(session, "videos"), { recursive: true }); mkdirSync(cwd, { recursive: true });

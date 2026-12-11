@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const storageKey = (list: string) => `openmausbot.automations.paused-by-all.${list}`;
+const storageKey = (list: string) => `freeraven.automations.paused-by-all.${list}`;
 
 function read(list: string): readonly string[] {
   try {

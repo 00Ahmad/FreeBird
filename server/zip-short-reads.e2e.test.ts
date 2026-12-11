@@ -3,7 +3,7 @@ import { closeSync, openSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-fr.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { buildZip } from "./testing/zip-fixture.ts";
 
@@ -46,7 +46,7 @@ it("imports an XMind attachment over HTTP when disk reads return partial metadat
     const broken = await upload(bytes.subarray(0, bytes.length - 8));
     expect(broken.status).toBe(400);
     expect(await broken.json()).toMatchObject({ error: "not a readable XMind file" });
-    expect(readdirSync(join(dataDir, "tmp")).filter((name) => name.startsWith("omb-xmind-"))).toEqual([]);
+    expect(readdirSync(join(dataDir, "tmp")).filter((name) => name.startsWith("fr-xmind-"))).toEqual([]);
   } finally {
     await waitForExit(server, { signal: "SIGTERM" });
     await fixture.close();
