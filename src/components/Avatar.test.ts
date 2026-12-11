@@ -21,8 +21,8 @@ const renderBot = (bot: Partial<BotAvatarProps["bot"]>) =>
   );
 
 describe("RavenAvatar body", () => {
-  it("wears the cursor when no body is given", () => {
-    expect(render({})).toContain(MASCOT_BODIES.cursor.fit);
+  it("wears the raven when no body is given", () => {
+    expect(render({})).toContain(MASCOT_BODIES.raven.fit);
   });
 
   it("draws every shape but the flat cursor with the Open Bot Avatar engine", () => {
@@ -35,7 +35,7 @@ describe("RavenAvatar body", () => {
   it("moves the cursor onto the engine when it wears a finish, a bot with no body included", () => {
     for (const material of ["matte", "metallic", "fluffy"] as const) {
       expect(render({ bodyId: "cursor", material })).toContain('data-object-body="cursor"');
-      expect(renderBot({ mascotMaterial: material })).toContain('data-object-body="cursor"');
+      expect(renderBot({ mascotMaterial: material })).toContain('data-object-body="raven"');
     }
     expect(render({ material: "matte" }), "a decorative mascot has no body to finish").not.toContain("data-object-body");
   });
@@ -46,11 +46,11 @@ describe("RavenAvatar body", () => {
     expect(stops(render({ bodyColor: "not a colour" }))).not.toContain("not a colour");
   });
 
-  it("falls back to the cursor for an unknown body", () => {
+  it("falls back to the raven for an unknown body", () => {
     // SAFETY: "hexagram" is deliberately not a MascotBodyId, to exercise the runtime fallback for persisted or streamed
     // data.
     expect(render({ bodyId: "hexagram" as RavenAvatarProps["bodyId"] })).toContain(
-      MASCOT_BODIES.cursor.fit,
+      MASCOT_BODIES.raven.fit,
     );
   });
 
