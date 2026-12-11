@@ -6,9 +6,9 @@ mod support;
 use std::time::Duration;
 
 use bytes::Bytes;
-use futures_util::{SinkExt, StreamExt};
 use fr_connector::link::{ConnectorConfig, run_once};
 use fr_connector::sites::parse_network_site;
+use futures_util::{SinkExt, StreamExt};
 use tokio::net::TcpListener;
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
