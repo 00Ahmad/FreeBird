@@ -425,7 +425,8 @@ test("a purge of a missing folder still removes the entry (rm runs with force)",
   assert.deepEqual(plain(rmOptions), [{ recursive: true, force: true }]);
 });
 
-function switchFixture(t, { startResults = [], releaseLeaseThrows = false, stopUtilityServer = async () => true, acquireThrowsOn = [], mainWindow = null } = {}) {
+function switchFixture(t, { startResults = [], releaseLeaseThrows = false, stopUtilityServer = async () => true, acquireThrowsOn = [], mainWindow = null, keep = false } = {}) {
+  const parkedList = new Map();
   const targetDir = mkdtempSync(join(tmpdir(), "fr-switch-fixture-"));
   t.after(() => rmSync(targetDir, { recursive: true, force: true }));
   const forks = [];
@@ -438,8 +439,13 @@ function switchFixture(t, { startResults = [], releaseLeaseThrows = false, stopU
     runningDataDir: null,
     serverProc: null,
     SERVER_PORT: 8799,
+    keepsOfficesRunning: () => keep,
+    parkedServers: { has: (dir) => parkedList.has(dir), take: (dir) => { const entry = parkedList.get(dir) ?? null; parkedList.delete(dir); return entry; }, park: (dir, entry) => parkedList.set(dir, entry), ports: () => new Set([...parkedList.values()].flatMap((entry) => [entry.port, entry.port + 1])) },
+    freeOfficePort: async ({ taken }) => { let port = 19000; while (taken.has(port)) port += 2; return port; },
+    adoptParkedServer: (dir) => { const entry = parkedList.get(dir); if (!entry) return null; parkedList.delete(dir); context.runningDataDir = dir; context.SERVER_PORT = entry.port; context.serverProc = entry.proc; return entry.proc; },
     serverSupervisor: {
       calls: [],
+      release() { this.calls.push("release"); },
       pause() { this.calls.push("pause"); },
       resume() { this.calls.push("resume"); },
       ready(proc) { context.serverProc = proc; return true; },
@@ -477,7 +483,7 @@ function switchFixture(t, { startResults = [], releaseLeaseThrows = false, stopU
   const body = MAIN_SOURCE.slice(start, MAIN_SOURCE.indexOf("\nasync function switchEnvironment", start));
   assert.ok(start > 0 && body.length > 0, "the switch helper exists");
   vm.runInContext(`${body}; this.switchLocalEnvironmentTo = switchLocalEnvironmentTo;`, context);
-  return { context, forks, navigated, targetDir };
+  return { context, forks, navigated, targetDir, parkedList };
 }
 
 test("a failed switch with no live child reforks the active environment once and adopts it", async (t) => {
@@ -546,4 +552,25 @@ test("boot reads the environment decision before the boot lease and never create
   assert.ok(decision > 0 && decision < lease, "the missing-dir decision must precede the boot lease");
   assert.match(boot, /activeId: LOCAL_ID/);
   assert.match(boot, /showErrorBox\(nativeT\("native\.boot\.folderMissing\.title"\)/);
+});
+
+test("a released child keeps running unwatched: its exit starts no recovery, and it can be watched again", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let restarts = 0, unavailable = 0;
+  const supervisor = createServerSupervisor({ restart: async () => { restarts++; return { proc: null }; }, stop: async () => true, onReady() {}, onUnavailable() { unavailable++; }, onExhausted() {} });
+  const proc = new EventEmitter();
+  supervisor.watch(proc);
+  assert.equal(supervisor.ready(proc), true);
+  assert.equal(supervisor.release(), proc);
+  assert.equal(supervisor.isCurrent(proc), false);
+  const other = new EventEmitter();
+  supervisor.watch(other);
+  proc.emit("exit", 1);
+  t.mock.timers.tick(10_000);
+  assert.equal(restarts, 0);
+  assert.equal(unavailable, 0);
+  assert.equal(supervisor.isCurrent(other), true);
+  supervisor.release();
+  supervisor.watch(proc);
+  assert.equal(supervisor.isCurrent(proc), true, "the parked child comes back");
 });

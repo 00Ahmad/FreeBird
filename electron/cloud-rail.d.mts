@@ -14,6 +14,8 @@ export interface RailPlace {
   named?: true;
   /** It opens once this bot, in the workspace that runs now, finishes what it is doing (empty: the bot isn't named). */
   settling?: string;
+  /** Its own server keeps running while another place is on screen. */
+  background?: true;
   /** With several accounts signed in here: which group it is in (a divider stands between groups). None with one account. */
   group?: string;
   /** With several accounts signed in here: the address of the account it belongs to. Only the rail's own page gets this. */
@@ -45,6 +47,8 @@ export interface RailPlace {
   update?: { version: string; latest: string };
   /** Its colour is changed from the rail (a right-click on its circle): the swatch it shows, and why only its admins or a
    * sign-in may change it, if so. None for a Cloud still being made. */
+  /** An office that signs in with another's AI plan: that office's id, or "main" for This computer's. */
+  shareFrom?: string;
   paint?: { swatch: import("./cloud-list.mjs").CloudSwatch | null; locked?: "member" | "signed-out" };
   /** A Cloud of the person's own that has ended (or stopped): it opens its own screen, never its address. */
   ended?: true;
@@ -99,5 +103,5 @@ export type AddCloudView =
   };
 export declare const PROFILE_PLACE: "profile:";
 /** main's own circles: each as the page sees it, plus the Cloud main acts on for it (never sent to a page). */
-export declare function railPlaces(input: { saved: { environments: any[]; activeId: string }; home?: string | null; mine?: string | null; state?: unknown; offers?: (entry: any) => boolean; waiting?: (id: string) => boolean; accounts?: any[]; profiles?: Array<{ id: string; name?: string | null; color?: string | null; swatch?: string | null; active?: boolean; settling?: string }>; computerSettling?: string | null }): Array<RailPlace & { cloudId?: string }>;
+export declare function railPlaces(input: { saved: { environments: any[]; activeId: string }; home?: string | null; mine?: string | null; state?: unknown; offers?: (entry: any) => boolean; waiting?: (id: string) => boolean; accounts?: any[]; profiles?: Array<{ id: string; name?: string | null; color?: string | null; swatch?: string | null; shareFrom?: string; active?: boolean; background?: boolean; attention?: boolean; settling?: string }>; computerSettling?: string | null }): Array<RailPlace & { cloudId?: string }>;
 export declare function addCloudView(state: unknown, offer: import("./cloud-home.mjs").CloudOffer | null): AddCloudView;

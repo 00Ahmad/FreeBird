@@ -80,7 +80,7 @@ const unlisted = (entry, { clouds, home, mine }) => Array.isArray(clouds) && (en
  * (server-status.mjs; null before Devices asked). `together`: "This computer and My Cloud together" where it is offered (null
  * elsewhere): whether it is on, and the workspace of this computer's own that joins while My Cloud is home (`profile`);
  * This computer's circle (or that workspace's) and My Cloud's then offer Show bots together in their menu.
- * @param {{ saved: { environments: any[], activeId: string }, home?: string | null, mine?: string | null, state?: any, offers?: (entry: any) => boolean, waiting?: (id: string) => boolean, reach?: (id: string) => any, accounts?: any[], profiles?: Array<{ id: string, name?: string | null, color?: string | null, swatch?: string | null, active?: boolean, settling?: string }>, computerSettling?: string | null, together?: { on: boolean, profile?: string | null } | null }} input
+ * @param {{ saved: { environments: any[], activeId: string }, home?: string | null, mine?: string | null, state?: any, offers?: (entry: any) => boolean, waiting?: (id: string) => boolean, reach?: (id: string) => any, accounts?: any[], profiles?: Array<{ id: string, name?: string | null, color?: string | null, swatch?: string | null, shareFrom?: string, active?: boolean, settling?: string }>, computerSettling?: string | null, together?: { on: boolean, profile?: string | null } | null }} input
  */
 export function railPlaces({ saved, home = null, mine = null, state = null, offers = () => false, waiting = () => false, reach = () => null, accounts = [], profiles = [], computerSettling = null, together = null }) {
   const connected = state?.status === "connected" ? state : null;
@@ -101,7 +101,7 @@ export function railPlaces({ saved, home = null, mine = null, state = null, offe
   const places = [...remote, ...servers, ...making];
   const computer = environments.savedPlace(saved, environments.LOCAL_ID), color = computer.color ?? null;
   const own = profiles.map(profile => ({ id: `${PROFILE_PLACE}${profile.id}`, name: profile.name || computer.name, color: profile.color ?? null, kind: "computer", profile: profile.id,
-    ...(profile.name ? { named: true } : {}), opens: true, paint: { swatch: profile.swatch ?? null }, ...(profile.active ? { active: true } : {}),
+    ...(profile.name ? { named: true } : {}), ...(profile.shareFrom ? { shareFrom: profile.shareFrom } : {}), opens: true, paint: { swatch: profile.swatch ?? null }, ...(profile.active ? { active: true } : profile.background ? { background: true, ...(profile.attention ? { attention: true } : {}) } : {}),
     ...(together && home && together.profile === profile.id ? { together: together.on } : {}),
     ...(typeof profile.settling === "string" ? { settling: profile.settling } : {}) }));
   const profileShown = own.some(place => place.active);
@@ -266,6 +266,7 @@ export function installCloudRail({ ipcMain, guard, trusted, lists = trusted, act
   acted("workspaces:local-edit", (_event, id, changes) => {
     const profile = profileListed(id);
     if (changes && typeof changes.name === "string") return local.rename(profile, changes.name);
+    if (changes && Object.hasOwn(changes, "shareFrom")) return local.setPlan(profile, changes.shareFrom === null ? null : plain(changes.shareFrom));
     if (changes && Object.hasOwn(changes, "color")) return local.recolor(profile, changes.color === null ? null : plain(changes.color));
     throw new Error(t("native.places.noLongerHere"));
   });

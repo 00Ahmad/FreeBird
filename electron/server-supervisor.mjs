@@ -126,5 +126,15 @@ export function createServerSupervisor({
     return shutdownPromise;
   }
 
-  return { watch, ready, isCurrent, pause, resume, shutdown, startLater };
+  /** Lets go of the owned child without stopping it (a parked office, parked-servers.mjs): it is watched again with watch() when
+   * it comes back. Its exit while parked is nobody's business here, and no recovery starts. */
+  function release() {
+    const proc = current;
+    current = null;
+    readySince = null;
+    attempts = 0;
+    return proc;
+  }
+
+  return { watch, ready, isCurrent, release, pause, resume, shutdown, startLater };
 }

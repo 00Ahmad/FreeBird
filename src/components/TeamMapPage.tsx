@@ -19,6 +19,8 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { useCaptionChrome } from "@/components/DesktopCapabilities";
 import { placeOffered } from "@/lib/place";
 import { TeamCanvas } from "./TeamCanvas";
+import { PlaceMark } from "./PlaceMark";
+import { useSettingsPlace } from "./settings/settings-place";
 import { useDepartmentManageCheck } from "@/lib/use-department-lead";
 import { onTeamMap } from "@/state/team-side";
 import { DepartmentDefaultsDialog } from "./DepartmentDefaultsDialog";
@@ -334,6 +336,7 @@ export function TeamMapPage() {
     sentTimer.current = window.setTimeout(() => setSent(null), SENT_HIGHLIGHT_MS);
   }, []);
   useEffect(() => () => window.clearTimeout(sentTimer.current), []);
+  const office = useSettingsPlace();
   const composerTeams = useMemo(() => sections.map((section) => ({ key: section.key, name: section.name, count: section.chiefs.length + section.members.length })), [sections]);
 
   // `background`: the 3-second poll, which never wakes a Cloud home that went to sleep.
@@ -382,9 +385,10 @@ export function TeamMapPage() {
       <header {...dragProps} className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-hairline/40 px-6 py-4 max-md:pl-12">
         <div>
           <div className="flex items-center gap-2.5">
-            <UsersRound size={18} className="text-ink-secondary" />
-            <h1 className="text-[17px] font-semibold">{t("canvas.title")}</h1>
-            <span className="ml-1 text-[11px] text-ink-secondary">{teamMapBotCount(bots.length)}</span>
+            {office ? <PlaceMark place={{ ...office, named: office.named ? (true as const) : undefined }} size={22} /> : <UsersRound size={18} className="text-ink-secondary" />}
+            {office && <span data-office-name className="text-[17px] font-semibold">{office.name}</span>}
+            <h1 className={cn("font-semibold", office ? "text-[13px] text-ink-secondary" : "text-[17px]")}>{t("canvas.title")}</h1>
+            <span className="ml-1 text-[11px] text-ink-secondary">{office ? t(sections.length === 1 ? "canvas.officeCountsOne" : "canvas.officeCounts", { departments: sections.length, bots: teamMapBotCount(bots.length) }) : teamMapBotCount(bots.length)}</span>
           </div>
           <p className="mt-1 text-[12px] text-ink-secondary">{t("canvas.description")}</p>
         </div>
