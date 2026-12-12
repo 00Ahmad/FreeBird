@@ -1,4 +1,4 @@
-import { AppWindow, FolderOpen, FolderTree, Globe, Puzzle, Rocket, Sparkles, UsersRound, Zap } from "lucide-react";
+import { AppWindow, Code2, FolderOpen, KeyRound, Library, FolderTree, Globe, Puzzle, Rocket, Sparkles, UsersRound, Zap } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
 import { useAppTriggers } from "@/lib/app-triggers";
@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { useCloudFilesReady } from "@/lib/cloud-files";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
+import { showToolsOverlay, useToolsOverlay } from "@/lib/tools-overlay";
 import { useWebPanels } from "@/lib/web-panel-preferences";
 import { useSidebarToolsLayout, type SidebarDensity } from "@/lib/sidebar-preferences";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
@@ -148,7 +149,22 @@ export function SidebarFooterNav({
     icon={(active) => <FolderOpen size={iconSize} className={tone(active)} />}
     onClick={() => dispatch({ type: "showFiles" })}
   />;
+  const overlay = useToolsOverlay();
   if (!advanced && !iconsOnly) return null;
+  const toolRow = (id: "library" | "vscode" | "keychain", icon: ReactNode) => <NavRow
+    id={id}
+    label={t(`sidebar.nav.${id}`)}
+    iconsOnly={iconsOnly || toolbar}
+    rail={rail}
+    active={overlay === id}
+    icon={() => icon}
+    onClick={() => showToolsOverlay(overlay === id ? null : id)}
+  />;
+  const toolRows = <>
+    {toolRow("library", <Library size={iconSize} className={tone(overlay === "library")} />)}
+    {toolRow("vscode", <Code2 size={iconSize} className={tone(overlay === "vscode")} />)}
+    {toolRow("keychain", <KeyRound size={iconSize} className={tone(overlay === "keychain")} />)}
+  </>;
   const appsRow = iconsOnly && <NavRow
     id="apps"
     label={t("sidebar.nav.apps")}
@@ -159,7 +175,7 @@ export function SidebarFooterNav({
     icon={(active) => <Puzzle size={iconSize} className={tone(active)} />}
     onClick={() => dispatch({ type: "togglePlugins", open: true })}
   />;
-  if (rail) return <nav data-tour="tools" aria-label={t("sidebar.tools")} className="flex flex-col items-center gap-0.5">{appsRow}</nav>;
+  if (rail) return <nav data-tour="tools" aria-label={t("sidebar.tools")} className="flex flex-col items-center gap-0.5">{appsRow}{toolRows}</nav>;
 
   const rows = (
     <>
@@ -173,6 +189,7 @@ export function SidebarFooterNav({
         onClick={() => dispatch({ type: "showSkills" })}
       />
       {appsRow}
+      {toolRows}
       {(advanced || iconsOnly) && (
         <NavRow
           id="team-map"

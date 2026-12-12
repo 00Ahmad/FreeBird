@@ -13966,5 +13966,12 @@
   "vscode.starting": "Starting. The first time it downloads the editor, which can take a minute.",
   "vscode.failed": "VS Code did not start.",
   "vscode.inBrowser": "Open in browser",
-  "vscode.close": "Close"
+  "vscode.close": "Close",
+  "tools.library": "Library (MCPs and CLIs)",
+  "tools.vscode": "VS Code",
+  "tools.keychain": "Keychain",
+  "tools.close": "Close",
+  "sidebar.nav.library": "Library",
+  "sidebar.nav.vscode": "VS Code",
+  "sidebar.nav.keychain": "Keychain"
 }
