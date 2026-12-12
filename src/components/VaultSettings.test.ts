@@ -310,7 +310,7 @@ describe("Settings → Vault: logins", () => {
     await check("ops_fake-wide");
     expect(alert()).toBeUndefined();
     expect(document.body.querySelector("[data-onepassword-reach]")!.textContent)
-      .toBe("This key can read: Private, Shared with OMBBots will be able to use all of them. For one vault only, make a new key in 1Password.");
+      .toBe("This key can read: Private, Shared with FRBots will be able to use all of them. For one vault only, make a new key in 1Password.");
     expect(inDialog("Connect 1Password").disabled).toBe(false);
     // A changed key is checked again before it can be kept.
     await type("onePasswordToken", "ops_fake-other");

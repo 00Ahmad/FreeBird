@@ -1,4 +1,4 @@
-import { ToolsOverlayHost } from "@/components/ToolsOverlay";
+import { ToolsOverlayGate } from "@/components/ToolsOverlayGate";
 import { CodeApprovalPrompt } from "@/components/AuthenticatorPanel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
@@ -600,7 +600,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {pluginsOpen && (team && viewer?.canSave === false ? <MemberApps /> : <PluginsPanel />)}
       <AppGrantNotice />
       <CodeApprovalPrompt />
-      <ToolsOverlayHost />
+      <ToolsOverlayGate />
       {shortcutsOpen && (
         <KeyboardShortcutsModal
           open={shortcutsOpen}
