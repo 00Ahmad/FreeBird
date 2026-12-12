@@ -98,7 +98,7 @@ const FORGED_SALT = randomBytes(16);
 function encryptedPayload(root: string, plaintext: Buffer): string {
   const salt = FORGED_SALT;
   const iv = randomBytes(12);
-  const header = Buffer.concat([Buffer.from("FR-WORKSPACE-1\n"), salt, iv]);
+  const header = Buffer.concat([Buffer.from("OMB-WORKSPACE-1\n"), salt, iv]);
   const cipher = createCipheriv("aes-256-gcm", scryptSync(PASSWORD, salt, 32, { N: 131_072, r: 8, p: 1, maxmem: 256 * 1024 ** 2 }), iv);
   cipher.setAAD(header);
   const path = join(root, "malicious.ombbackup");
