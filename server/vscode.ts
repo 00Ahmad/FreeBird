@@ -39,7 +39,7 @@ function freePort(): Promise<number> {
  * everything through, WebSockets included, except those two headers, so the app can show the editor inside its own panel. */
 export function frameProxy(targetPort: number, listenPort: number): Promise<Server> {
   const server = createHttpServer((req, res) => {
-    const headers = { ...req.headers, host: `127.0.0.1:${targetPort}` };
+    const headers = { ...req.headers };
     delete headers.origin;
     const upstream = httpRequest({ host: "127.0.0.1", port: targetPort, method: req.method, path: req.url, headers }, (reply) => {
       const out = { ...reply.headers };
@@ -58,7 +58,7 @@ export function frameProxy(targetPort: number, listenPort: number): Promise<Serv
       for (let i = 0; i < req.rawHeaders.length; i += 2) {
         const name = req.rawHeaders[i];
         if (name.toLowerCase() === "origin") continue;
-        lines.push(`${name}: ${name.toLowerCase() === "host" ? `127.0.0.1:${targetPort}` : req.rawHeaders[i + 1]}`);
+        lines.push(`${name}: ${req.rawHeaders[i + 1]}`);
       }
       upstream.write(`${lines.join("\r\n")}\r\n\r\n`);
       if (head.length) upstream.write(head);
