@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import { ActivitySection } from "../../ActivitySection";
 import { AttachmentStorageSettings } from "../../AttachmentStorageSettings";
+import { AuthenticatorPanel } from "../../AuthenticatorPanel";
 import { AccessOverview } from "../../bot-access/AccessOverview";
 import { PeopleSection } from "../../PeopleSection";
 import { SettingsGroup, SettingsRows } from "../../SettingsPrimitives";
@@ -11,7 +12,7 @@ import { AdvancedPagePart } from "../AdvancedSection";
 import { useSettingsShell } from "../settings-shell";
 
 export function VaultPage() {
-  return <div data-settings-block="saved" className="flex flex-col gap-6"><VaultSettings /></div>;
+  return <div data-settings-block="saved" className="flex flex-col gap-6"><VaultSettings /><AuthenticatorPanel /></div>;
 }
 
 export function DataPage() {

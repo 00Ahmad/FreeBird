@@ -13946,5 +13946,13 @@
   "cliLibrary.confirm": "Install with {manager}",
   "cliLibrary.cancel": "Cancel",
   "cliLibrary.manual": "Get it from its site",
-  "cliLibrary.installed": "Installed with {manager}."
+  "cliLibrary.installed": "Installed with {manager}.",
+  "authenticator.title": "Authenticator",
+  "authenticator.hint": "Live 2FA codes for saved logins that have a 2FA key. Agents never see a code; the app types it for them.",
+  "authenticator.askFirst": "Ask me before an agent uses a 2FA code",
+  "authenticator.approvalAsk": "An agent wants to use the 2FA code for {site}.",
+  "authenticator.approve": "Approve",
+  "authenticator.deny": "Deny",
+  "authenticator.copy": "Copy code",
+  "authenticator.none": "No saved login has a 2FA key yet. Add one in Saved logins."
 }

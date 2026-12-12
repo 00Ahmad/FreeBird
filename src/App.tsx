@@ -1,3 +1,4 @@
+import { CodeApprovalPrompt } from "@/components/AuthenticatorPanel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
 import { CLOUD_LINK_SETTINGS, openBot, StoreProvider } from "@/state/store";
@@ -597,6 +598,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       <WelcomeKeeper viewer={viewer} />
       {pluginsOpen && (team && viewer?.canSave === false ? <MemberApps /> : <PluginsPanel />)}
       <AppGrantNotice />
+      <CodeApprovalPrompt />
       {shortcutsOpen && (
         <KeyboardShortcutsModal
           open={shortcutsOpen}
