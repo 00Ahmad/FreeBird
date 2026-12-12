@@ -22,7 +22,7 @@ const FETCH_TIMEOUT_MS = 15_000, ANSWER_MAX_BYTES = 64 * 1024;
 /** Must match freeraven-cloud's teamRosterSignature: a context of its own, so no other signed request reads as one. */
 export function teamRosterSignature(secret: string, machineId: string, timestamp: string, nonce: string, body: string): string {
   const bodyHash = createHash("sha256").update(body).digest("base64url");
-  return createHmac("sha256", secret).update(`fr-team-roster-v1\n${machineId}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
+  return createHmac("sha256", secret).update(`omb-team-roster-v1\n${machineId}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
 }
 
 const answerSchema = z.object({ members: z.record(z.string(), z.unknown()) });

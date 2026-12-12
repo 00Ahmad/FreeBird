@@ -14,14 +14,14 @@ export type PagesAccess =
   | { kind: "home"; url: string; machineId: string; secret: string };
 
 /** Must match freeraven-cloud server/cloud-pages.ts `homeSignature`: each Admin route signs over a label of its own
- * (`fr-pages-v1` for page tokens, `fr-community-v1` for community submissions). */
-export function pagesHomeSignature(secret: string, machineId: string, timestamp: string, nonce: string, body: string, label = "fr-pages-v1"): string {
+ * (`omb-pages-v1` for page tokens, `omb-community-v1` for community submissions). */
+export function pagesHomeSignature(secret: string, machineId: string, timestamp: string, nonce: string, body: string, label = "omb-pages-v1"): string {
   const bodyHash = createHash("sha256").update(body).digest("base64url");
   return createHmac("sha256", secret).update(`${label}\n${machineId}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
 }
 
 /** The headers that prove a request to an Admin route comes from this account. */
-export function pagesAuthHeaders(access: PagesAccess, body: string, now = Date.now(), label = "fr-pages-v1"): Record<string, string> {
+export function pagesAuthHeaders(access: PagesAccess, body: string, now = Date.now(), label = "omb-pages-v1"): Record<string, string> {
   if (access.kind === "desktop") return { authorization: `Bearer ${access.token}` };
   const timestamp = cloudSignedTimestamp(now), nonce = randomBytes(18).toString("base64url");
   return {

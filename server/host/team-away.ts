@@ -69,7 +69,7 @@ const answerSchema = z.object({
 /** Must match freeraven-cloud's teamAwaySignature. */
 export function teamAwaySignature(secret: string, machineId: string, timestamp: string, nonce: string, body: string): string {
   const bodyHash = createHash("sha256").update(body).digest("base64url");
-  return createHmac("sha256", secret).update(`fr-team-away-v1\n${machineId}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
+  return createHmac("sha256", secret).update(`omb-team-away-v1\n${machineId}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
 }
 
 export const awayKey = (about: string): string => createHash("sha256").update(`fr-team-away\n${about}`).digest("hex");

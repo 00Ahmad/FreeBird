@@ -190,6 +190,10 @@ app.whenReady().then(async () => {
     await until(async () => (await api("/api/bots?messages=0")).body.bots.find((bot) => bot.id === id)?.approvalMode === mode);
     assert.equal((await api(`/api/bots/${id}/messages`, "POST", { text: `Verify ${mode}` })).status, 202);
     await until(async () => !(await api("/api/bots?messages=0")).body.bots.find((bot) => bot.id === id)?.busy);
+    if (!existsSync(dump)) {
+      const seen = (await api("/api/bots")).body.bots.find((bot) => bot.id === id);
+      throw new Error(`The fake Claude CLI left no argv dump. Last messages: ${JSON.stringify(seen?.messages?.slice(-3))} Server log: ${logs.slice(-1500)}`);
+    }
     const argv = JSON.parse(readFileSync(dump, "utf8")).argv;
     assert.equal(argv[argv.indexOf("--permission-mode") + 1], native);
     if (mode !== "full") assert.ok(argv.includes("--resume"));

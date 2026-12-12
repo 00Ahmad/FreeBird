@@ -92,7 +92,7 @@ describe("making a template", () => {
     expect(lone.card.tagline).toBe("");
     const loneSummary = quiet.share.get(lone.card.id).details.summary ?? "";
     expect(loneSummary).toMatch(/^Shared from FreeRaven\. The bot arrives as a new copy/);
-    expect(loneSummary).not.toMatch(/group chats|FreeRaven/);
+    expect(loneSummary).not.toMatch(/group chats/);
     const titled = share.export({ scope: "bot", bot: bot() }, []);
     expect(titled.card.tagline).toBe("Inbox helper");
     expect(share.get(titled.card.id).details.summary).toBe("Keeps the inbox tidy.");
@@ -182,7 +182,7 @@ describe("publishing", () => {
     const publisher = createCommunityPublisher({ access: () => home, now: () => 1_792_670_400_000,
       fetch: (async (_url: string, init: RequestInit) => { headers = init.headers as Record<string, string>; body = String(init.body); return answer; }) as typeof fetch });
     expect(await publisher.submit({ slug: "a", files: { "bot.md": "x" } })).toEqual({ ok: false, reason: "failed", message: "Someone else already shares a template by that name." });
-    const expected = pagesHomeSignature(home.secret, home.machineId, headers["x-fr-cloud-timestamp"]!, headers["x-fr-cloud-nonce"]!, body, "fr-community-v1");
+    const expected = pagesHomeSignature(home.secret, home.machineId, headers["x-fr-cloud-timestamp"]!, headers["x-fr-cloud-nonce"]!, body, "omb-community-v1");
     expect(headers["x-fr-cloud-signature"]).toBe(`v1=${expected}`);
     expect(expected).not.toBe(pagesHomeSignature(home.secret, home.machineId, headers["x-fr-cloud-timestamp"]!, headers["x-fr-cloud-nonce"]!, body));
     answer = Response.json({ prUrl: "https://github.com/milind-soni/freeraven-teams/pull/2", link: "https://github.com/milind-soni/freeraven-teams/tree/b/teams/a", updated: true });

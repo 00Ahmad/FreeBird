@@ -320,7 +320,7 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
     const result = run(["--domain", "raven.example.com", "--email", "owner@example.com"]);
     expect(result.all).toContain("FreeRaven is running at https://raven.example.com");
     expect(result.status).toBe(0);
-    expect(readFileSync(join(result.install, ".env"), "utf8")).toContain("DOMAIN=raven.example.com\nOMB_IMAGE=ghcr.io/milind-soni/freeraven:v0.1.151\nOMB_SIGNIN_EMAILS=owner@example.com\n");
+    expect(readFileSync(join(result.install, ".env"), "utf8")).toContain("DOMAIN=raven.example.com\nFR_IMAGE=ghcr.io/milind-soni/freeraven:v0.1.151\nFR_SIGNIN_EMAILS=owner@example.com\n");
     expect(statSync(join(result.install, ".env")).mode & 0o777).toBe(0o600);
     expect(statSync(join(result.install, "data")).mode & 0o777).toBe(0o700);
     for (const file of ["compose.yaml", "Caddyfile", "caddy/data", "caddy/config"]) expect(existsSync(join(result.install, file)), file).toBe(true);
@@ -452,7 +452,7 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
     const first = run(["--domain", "raven.example.com"], { env: { FR_LICENSE_KEY: licence } });
     expect(first.status).toBe(0);
     const env = join(first.install, ".env");
-    expect(readFileSync(env, "utf8")).toContain(`\nOMB_LICENSE_KEY=${licence}\n`);
+    expect(readFileSync(env, "utf8")).toContain(`\nFR_LICENSE_KEY=${licence}\n`);
     expect(statSync(env).mode & 0o777).toBe(0o600);
     expect(readFileSync(join(first.install, "compose.yaml"), "utf8")).toMatch(/^ {6}FR_LICENSE_KEY:$/m);
     expect(first.all).not.toContain(licence);
@@ -481,7 +481,7 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
   });
 
   it("refuses an FR_LICENSE_KEY that is not a licence before changing anything, without echoing it", () => {
-    for (const bad of ["not-a-licence", "fr1.only-one-part", "fr1.a.b; rm -rf /", "fr1.a.b\nOMB_IMAGE=evil"]) {
+    for (const bad of ["not-a-licence", "fr1.only-one-part", "fr1.a.b; rm -rf /", "fr1.a.b\nFR_IMAGE=evil"]) {
       const result = run(["--domain", "raven.example.com"], { env: { FR_LICENSE_KEY: bad } });
       expect(result.status, bad).toBe(1);
       expect(result.stderr).toContain("FR_LICENSE_KEY doesn't look like a FreeRaven licence.");

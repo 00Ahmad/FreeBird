@@ -57,10 +57,10 @@ describe("container images", () => {
     const server = chain("server");
     const cloud = chain("cloud-home");
     expect(server.some((step) => step.op === "RUN" && /apt-get install[^&]*\bbubblewrap\b[^&]*\bsocat\b/.test(step.args) && step.args.includes("bwrap --version") && step.args.includes("perl -e"))).toBe(true);
-    expect(server.filter((step) => step.op === "ENV").some((step) => /\bOMB_SERVER_IMAGE=1\b/.test(step.args))).toBe(true);
+    expect(server.filter((step) => step.op === "ENV").some((step) => /\bFR_SERVER_IMAGE=1\b/.test(step.args))).toBe(true);
     // Not FR_IMAGE, which an install's .env uses for the image's name and `env_file: .env` would put over the marker.
-    expect(server.filter((step) => step.op === "ENV").some((step) => /\bOMB_IMAGE=/.test(step.args))).toBe(false);
-    expect(cloud.filter((step) => step.op === "ENV").some((step) => /\bOMB_(SERVER_)?IMAGE=/.test(step.args))).toBe(false);
+    expect(server.filter((step) => step.op === "ENV").some((step) => /\bFR_IMAGE=/.test(step.args))).toBe(false);
+    expect(cloud.filter((step) => step.op === "ENV").some((step) => /\bFR_(SERVER_)?IMAGE=/.test(step.args))).toBe(false);
   });
 
   it("keeps the self-hosted server the default target, and Cloud home a target of the same file", () => {
@@ -134,7 +134,7 @@ describe("container images", () => {
     const cache = new RegExp(/cache = re\.compile\(r"(.*)"\)/.exec(scan)![1]);
     const removed = shipped().flatMap(step => [...step.args.matchAll(/\brm -rf ([^;&|]+)/g)].flatMap(match => match[1].trim().split(/\s+/)));
     const throwaway = [...new Set(removed.filter(path => path.startsWith("/tmp/")))].sort();
-    expect(throwaway).toEqual(["/tmp/node-compile-cache", "/tmp/npm-cache", "/tmp/fr-build-home", "/tmp/uv-install"]);
+    expect(throwaway).toEqual(["/tmp/fr-build-home", "/tmp/node-compile-cache", "/tmp/npm-cache", "/tmp/uv-install"]);
     for (const path of throwaway) expect(cache.test(`${path.slice(1)}/leftover`), path).toBe(true);
   });
 

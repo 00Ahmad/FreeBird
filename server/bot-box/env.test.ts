@@ -7,6 +7,8 @@ import { BOX_ENV_NAMES, BOX_ENV_NEVER, BOX_ENV_FR_NAMES, BOX_ENV_FR_PREFIXES, bo
 /** Every other `FR_` name the server's code knows: decided to stay on the server, never in a bot's environment. A name
  * ending in `_` is a family (`FR_CLOUD_*`). */
 const SERVER_ONLY_FR: ReadonlySet<string> = new Set([
+  // Offices run on the server; a boxed bot never reads how they are scheduled or shared.
+  "FR_DEV_OFFICES", "FR_OFFICES_ONE_AT_A_TIME", "FR_OFFICE_SHARE_PROVIDERS",
   // A slow server's saved answers live in the server's data folder, which a box does not show: a boxed bot's proxies
   // wait for their servers as before (mcp-list-front.ts).
   "FR_MCP_LIST_CACHE", "FR_MCP_LIST_WAIT_MS",
@@ -73,7 +75,7 @@ function knownFrNames(): string[] {
   const files = execFileSync("git", ["ls-files", "server", "shared", "packages", "enterprise/server", "electron"], { cwd: ROOT, encoding: "utf8" })
     .split("\n").filter((file) => /\.(?:ts|mts|mjs|cjs|js)$/.test(file) && !/\.test\.|\/testing\/|node-test/.test(file));
   const names = new Set<string>();
-  for (const file of files) for (const match of readFileSync(new URL(file, ROOT), "utf8").matchAll(/\bOMB_[A-Z0-9_]+\b/g)) names.add(match[0]);
+  for (const file of files) for (const match of readFileSync(new URL(file, ROOT), "utf8").matchAll(/\bFR_[A-Z0-9_]+\b/g)) names.add(match[0]);
   return [...names].sort();
 }
 
@@ -89,8 +91,8 @@ describe("the box's environment allow-list", () => {
       SOME_RANDOM_NAME: "x", EMPTY: undefined,
     });
     expect(Object.keys(kept).sort()).toEqual([
-      "ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "ELECTRON_RUN_AS_NODE", "HOME", "HTTPS_PROXY", "LANG", "LC_ALL",
-      "NO_PROXY", "NPM_CONFIG_LOGLEVEL", "FR_COMMS_TOKEN", "FR_HOOK_URL", "OPENAI_API_KEY", "PATH", "TERM", "TZ",
+      "ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "ELECTRON_RUN_AS_NODE", "FR_COMMS_TOKEN", "FR_HOOK_URL", "HOME", "HTTPS_PROXY", "LANG", "LC_ALL",
+      "NO_PROXY", "NPM_CONFIG_LOGLEVEL", "OPENAI_API_KEY", "PATH", "TERM", "TZ",
     ]);
   });
 

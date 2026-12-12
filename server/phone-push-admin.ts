@@ -28,7 +28,7 @@ export const CLOUD_HOME_PUSH_ADMIN_PATH = "/api/cloud/machines/push/";
  * request signed for one route is never accepted by another. */
 export function cloudHomePushSignature(secret: string, machineId: string, action: string, timestamp: string, nonce: string, body: string): string {
   const bodyHash = createHash("sha256").update(body).digest("hex");
-  return createHmac("sha256", secret).update(`fr-phone-push-v1\n${machineId}\n${action}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
+  return createHmac("sha256", secret).update(`omb-phone-push-v1\n${machineId}\n${action}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
 }
 
 /** The access a Cloud home has, or null when this server is not one. */

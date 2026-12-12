@@ -99,7 +99,7 @@ export function teamPolicyFingerprint(document: unknown): string {
 /** Must match freeraven-cloud's teamPolicySignature. */
 export function teamPolicySignature(secret: string, machineId: string, timestamp: string, nonce: string, body: string): string {
   const bodyHash = createHash("sha256").update(body).digest("base64url");
-  return createHmac("sha256", secret).update(`fr-team-policy-v1\n${machineId}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
+  return createHmac("sha256", secret).update(`omb-team-policy-v1\n${machineId}\n${timestamp}\n${nonce}\n${bodyHash}`).digest("base64url");
 }
 
 /** The document in the one shape every refusal site reads. Null when it restricts nothing, as with no document at all. */
