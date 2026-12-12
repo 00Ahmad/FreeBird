@@ -33,6 +33,7 @@ import { ClaudeCodeSwitches } from "./ClaudeCodeSwitches";
 import { HostedMcpIcon } from "./HostedMcpIcon";
 import type { McpMessage } from "./McpResultBudgetField";
 import { McpServerEditor, type McpServerSubmission } from "./McpServerEditor";
+import { VsCodePanel } from "./VsCodePanel";
 import { McpLibrary } from "./McpLibrary";
 import { CliLibrary } from "./CliLibrary";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
@@ -834,6 +835,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
           </div>
         )}
         <CliLibrary />
+        <VsCodePanel />
       </div>
     </section>
   );

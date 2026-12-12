@@ -33,7 +33,7 @@ export const CLI_CATEGORIES: ReadonlyArray<{ id: CliCategory; label: string }> =
 ];
 
 /** A package id is letters, digits and `@ / . _ + -` only, so it can never carry shell syntax. */
-export const SAFE_PACKAGE_ID = /^[A-Za-z0-9@][A-Za-z0-9@/._+\[\]-]{0,99}$/;
+export const SAFE_PACKAGE_ID = /^[A-Za-z0-9@][A-Za-z0-9@/._+[\]-]{0,99}$/;
 
 export const CLI_LIBRARY: readonly CliLibraryEntry[] = [
   { id: "git", name: "Git", category: "dev", description: "Version control.", bin: "git", install: { winget: "Git.Git", brew: "git", apt: "git" }, homepage: "https://git-scm.com" },

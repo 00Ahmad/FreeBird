@@ -13954,5 +13954,17 @@
   "authenticator.approve": "Approve",
   "authenticator.deny": "Deny",
   "authenticator.copy": "Copy code",
-  "authenticator.none": "No saved login has a 2FA key yet. Add one in Saved logins."
+  "authenticator.none": "No saved login has a 2FA key yet. Add one in Saved logins.",
+  "vscode.title": "VS Code",
+  "vscode.hint": "Edit code in the app. Paste a GitHub link to clone a repository and open it here. It runs on this computer.",
+  "vscode.notInstalled": "VS Code is not installed on this computer. Install it from the CLI library above (look for “code”), then come back.",
+  "vscode.open": "Open VS Code",
+  "vscode.show": "Show VS Code",
+  "vscode.stop": "Stop",
+  "vscode.repoPlaceholder": "https://github.com/owner/repo",
+  "vscode.clone": "Clone and open",
+  "vscode.starting": "Starting. The first time it downloads the editor, which can take a minute.",
+  "vscode.failed": "VS Code did not start.",
+  "vscode.inBrowser": "Open in browser",
+  "vscode.close": "Close"
 }

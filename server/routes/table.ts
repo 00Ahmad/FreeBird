@@ -1,6 +1,7 @@
 // server/index.ts runs this right after the auth gate, so every handler here is already authenticated.
 import { announcementRoutes } from "./announcements.ts";
 import { cliLibraryRoutes } from "./cli-library.ts";
+import { vscodeRoutes } from "./vscode.ts";
 import { cloudSyncRoutes } from "./cloud-sync.ts";
 import { licenseRoutes } from "./license.ts";
 import { ownMcpHttpRoutes } from "./own-mcp-http.ts";
@@ -11,4 +12,4 @@ import { placeProxyRoutes } from "../places/place-proxy.ts";
 export { dispatchRoutes, PASS, type RouteContext, type RouteHandler };
 
 /** Modules with no wiring from index.ts are listed here; index.ts pushes the rest. */
-export const ROUTES: RouteHandler[] = [placeProxyRoutes, cloudSyncRoutes, ownMcpHttpRoutes, webPanelRoutes, announcementRoutes, licenseRoutes, cliLibraryRoutes];
+export const ROUTES: RouteHandler[] = [placeProxyRoutes, cloudSyncRoutes, ownMcpHttpRoutes, webPanelRoutes, announcementRoutes, licenseRoutes, cliLibraryRoutes, vscodeRoutes];

@@ -34,7 +34,7 @@ async function detectOne(entry: CliLibraryEntry): Promise<CliStatus> {
 /** Looks for every catalog tool, a few at a time; the answer is kept for a minute. */
 export async function detectClis(force = false): Promise<CliStatus[]> {
   if (!force && cache && Date.now() - cache.at < DETECT_TTL_MS) return cache.statuses;
-  const statuses: CliStatus[] = new Array(CLI_LIBRARY.length);
+  const statuses: CliStatus[] = Array.from({ length: CLI_LIBRARY.length });
   let next = 0;
   const worker = async () => {
     for (let index = next++; index < CLI_LIBRARY.length; index = next++) statuses[index] = await detectOne(CLI_LIBRARY[index]!);
