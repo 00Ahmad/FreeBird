@@ -35,6 +35,11 @@ function freePort(): Promise<number> {
   });
 }
 
+/** Drops the frame-ancestors directive from a Content-Security-Policy value, whether it follows ";" or the ", " VS Code's server emits. */
+export function stripFrameAncestors(csp: string): string {
+  return csp.replace(/\s*[;,]?\s*frame-ancestors\b[^;,]*/gi, "").replace(/[;,]\s*$/, "");
+}
+
 /** VS Code's server refuses to be framed by another origin (X-Frame-Options and CSP frame-ancestors). This loopback-only proxy passes
  * everything through, WebSockets included, except those two headers, so the app can show the editor inside its own panel. */
 export function frameProxy(targetPort: number, listenPort: number): Promise<Server> {
@@ -45,7 +50,7 @@ export function frameProxy(targetPort: number, listenPort: number): Promise<Serv
       const out = { ...reply.headers };
       delete out["x-frame-options"];
       const csp = out["content-security-policy"];
-      if (csp) out["content-security-policy"] = ([] as string[]).concat(csp).map((value) => value.split(";").filter((part) => !/^\s*frame-ancestors\b/i.test(part)).join(";")).filter((value) => value.trim() !== "");
+      if (csp) out["content-security-policy"] = ([] as string[]).concat(csp).map((value) => stripFrameAncestors(value)).filter((value) => value.trim() !== "");
       res.writeHead(reply.statusCode ?? 502, out);
       reply.pipe(res);
     });
