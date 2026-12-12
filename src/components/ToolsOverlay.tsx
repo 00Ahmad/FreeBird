@@ -20,9 +20,9 @@ export function ToolsOverlayHost() {
   if (!open) return null;
   const title = t(open === "library" ? "tools.library" : open === "vscode" ? "tools.vscode" : "tools.keychain");
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-label={title}
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]" role="dialog" aria-label={title}
       onMouseDown={(event) => { if (event.target === event.currentTarget) showToolsOverlay(null); }}>
-      <div className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-xl border bg-background shadow-2xl">
+      <div className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-ink/10 bg-card text-ink shadow-2xl">
         <div className="flex items-center gap-2 border-b px-4 py-2.5">
           <h2 className="flex-1 text-sm font-medium">{title}</h2>
           <button type="button" aria-label={t("tools.close")} onClick={() => showToolsOverlay(null)} className="rounded-md p-1 hover:bg-accent"><X className="size-4" /></button>

@@ -143,7 +143,7 @@ export function BotProfileAvatarCard({
                   )}
                   aria-label={t("mascot.useExpression", { expression: expressionName(expression) })}
                 >
-                  <RavenAvatar color={bot.color} faceColor={bot.mascotFaceColor} material={bot.mascotMaterial} bodyColor={bot.mascotBodyColor} bodyId={bot.mascotBody ?? "cursor"} state={expression} size={42} animated={false} />
+                  <RavenAvatar color={bot.color} faceColor={bot.mascotFaceColor} material={bot.mascotMaterial} bodyColor={bot.mascotBodyColor} bodyId={bot.mascotBody ?? "raven"} state={expression} size={42} animated={false} />
                   <span
                     aria-hidden="true"
                     data-expression-label=""
@@ -230,7 +230,7 @@ function BodyButton({ id, name, bot, busy, onPatch }: {
   busy: boolean;
   onPatch: (patch: AvatarPatch) => void;
 }) {
-  const selected = (bot.mascotBody ?? "cursor") === id;
+  const selected = (bot.mascotBody ?? "raven") === id;
   return (
     <button
       type="button"

@@ -67,12 +67,12 @@ export function FreeRavenCustomize({ preview, name, nameRef, image, onName, onPa
             <button
               key={id}
               type="button"
-              aria-pressed={!picture && (preview.mascotBody ?? "cursor") === id}
+              aria-pressed={!picture && (preview.mascotBody ?? "raven") === id}
               aria-label={bodyName(id)}
               title={bodyName(id)}
               data-freeraven-welcome-body={id}
               onClick={() => shape({ mascotBody: id })}
-              className={cn("flex h-11 items-center justify-center rounded-xl", !picture && (preview.mascotBody ?? "cursor") === id ? "bg-ink/[0.08] ring-[1.5px] ring-inset ring-ink/25" : "hover:bg-ink/[0.05]")}
+              className={cn("flex h-11 items-center justify-center rounded-xl", !picture && (preview.mascotBody ?? "raven") === id ? "bg-ink/[0.08] ring-[1.5px] ring-inset ring-ink/25" : "hover:bg-ink/[0.05]")}
             >
               <RavenAvatar color={preview.color} bodyId={id} size={30} animated={false} trackPointer={false} />
             </button>

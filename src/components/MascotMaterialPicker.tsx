@@ -13,7 +13,7 @@ export function MascotMaterialPicker({ bot, disabled, onPatch }: {
   disabled: boolean;
   onPatch: (patch: AvatarPatch) => void;
 }) {
-  if (!engineBody(bot.mascotBody ?? "cursor")) return null;
+  if (!engineBody(bot.mascotBody ?? "raven")) return null;
   return (
     <div className="mt-3">
       <div className="mb-1.5 text-[12px] text-ink-secondary">{t("botIdentity.material")}</div>
