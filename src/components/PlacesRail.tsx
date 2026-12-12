@@ -10,6 +10,7 @@
 // main says this computer's bots may move to (one tap: main starts the move). With several accounts signed in here, the tiles
 // are grouped by account with a thin divider, and a click on another account's tile switches to it first (main does that).
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { Select } from "./Select";
 import { Check, Cloud, House, Laptop, Loader2, MoreHorizontal, Plus, Search, Server } from "lucide-react";
 import type { CloudSwatch } from "../../electron/cloud-list.mjs";
 import type { PlaceColorOutcome } from "../../electron/place-look.mjs";
@@ -345,11 +346,11 @@ function PlanRow({ place, others }: { place: RailPlace; others: RailPlace[] }) {
   };
   return <div data-rail-plan className="px-2 pb-1.5 pt-1">
     <label className="block text-[12px] text-ink-secondary" htmlFor={`plan-${place.id}`}>{t("rail.planTitle")}</label>
-    <select id={`plan-${place.id}`} value={value} disabled={busy} onChange={(event) => change(event.target.value)} className="ui-input mt-0.5 h-8 w-full text-[13px]">
+    <Select id={`plan-${place.id}`} value={value} disabled={busy} size="sm" onChange={(event) => change(event.target.value)} className="mt-0.5">
       <option value="own">{t("rail.planOwn")}</option>
       {!lends && <option value="main">{t("rail.planMain")}</option>}
       {!lends && sources.map((other) => <option key={other.id} value={other.profile}>{t("rail.planFrom", { name: computerName(other) })}</option>)}
-    </select>
+    </Select>
     <p className="pt-0.5 text-[12px] text-ink-tertiary">{t(lends ? "rail.planLends" : "rail.planNote")}</p>
     {failed && <p role="alert" className="text-[12px] text-danger">{t("rail.planFailed")}</p>}
   </div>;

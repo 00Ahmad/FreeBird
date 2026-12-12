@@ -10,7 +10,7 @@ import { locales } from "./index";
 
 const RETIRED: ReadonlyArray<readonly [string, RegExp, string]> = [
   ["FR Cloud", /FR Cloud/i, "FreeRaven Cloud"],
-  ["FreeRaven Cloud", /FreeRaven Cloud/i, "FreeRaven Cloud"],
+  ["OpenMausBot Cloud", /OpenMausBot Cloud/i, "FreeRaven Cloud"],
   ["FreeRaven Pro", /FreeRaven Pro\b/, "FreeRaven Cloud"],
   // \b before "_" fails, so environment names such as FR_PUBLIC_IPV4 pass.
   ["FR", /\bOMB\b/, "FreeRaven"],
@@ -60,8 +60,6 @@ const ALLOWED: ReadonlyArray<{ file: string; snippet?: string; why: string }> = 
   { file: "server/boat-create-idempotency.ts", snippet: "unnamed Boat", why: "own-key repair: boat.dev's own name for a machine" },
   { file: "server/boat-call.ts", snippet: "Sign in to Boat again", why: "Sign in with Boat: the person's own Boat account, named as the key is" },
   { file: "server/boat-sign-in.ts", why: "Sign in with Boat: the person's own Boat account, named as the key is" },
-  { file: "server/workspace-backup.ts", snippet: "FR-WORKSPACE-1", why: "a backup file's format marker" },
-  { file: "electron/company-backups.mjs", snippet: "FR-WORKSPACE-1", why: "a backup file's format marker" },
 ];
 
 function* sources(dir: string): Generator<string> {
@@ -186,8 +184,8 @@ describe("one name per thing", () => {
 
   it("the check catches each retired word, and lets own-key Boat and env names through", () => {
     for (const bad of [
-      "Sign in to FR Cloud", "Sign in to FreeRaven Cloud", "Get FreeRaven Pro", "FreeRaven Pro plans",
-      "restart FR", "Cloud box", "Hosted desktop", "Run it in its cloud VM", "Boat cloud runner",
+      "Sign in to FR Cloud", "Sign in to OpenMausBot Cloud", "Get FreeRaven Pro", "FreeRaven Pro plans",
+      "restart OMB", "Cloud box", "Hosted desktop", "Run it in its cloud VM", "Boat cloud runner",
       "Open your Cloud dashboard", "Connect to my Cloud", "Your Cloud is ready", "Let my Cloud use this Mac",
       "Local (this computer)", "Choose Cloud to wake", "Auto, Cloud or Browser", "including one from T3",
       "Auto uses this Boat", "New Boat computer",
