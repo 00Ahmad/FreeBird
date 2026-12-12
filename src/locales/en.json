@@ -13921,5 +13921,17 @@
   "skillsFinder.notice.clipboardCopy": "Copied {count} to clipboard.",
   "skillsFinder.notice.clipboardCut": "Cut {count}. Paste into a folder to move.",
   "skillsFinder.notice.botMoved": "Moved {bot} to {department}.",
-  "skillsFinder.notice.botUnassigned": "Removed {bot} from {department}."
+  "skillsFinder.notice.botUnassigned": "Removed {bot} from {department}.",
+  "mcpLibrary.open": "Library",
+  "mcpLibrary.title": "MCP library",
+  "mcpLibrary.close": "Close the library",
+  "mcpLibrary.hint": "{count} servers. Pick one and FreeRaven fills the form; you only add the keys it asks for.",
+  "mcpLibrary.search": "Search servers",
+  "mcpLibrary.categories": "Categories",
+  "mcpLibrary.all": "All",
+  "mcpLibrary.none": "No server matches. You can still paste any link or command with Add server.",
+  "mcpLibrary.about": "About {name}",
+  "mcpLibrary.needs": "Needs: {keys}",
+  "mcpLibrary.add": "Add",
+  "mcpLibrary.added": "Added"
 }

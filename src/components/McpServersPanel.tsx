@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   ExternalLink,
+  Library,
   FlaskConical,
   Globe,
   Loader2,
@@ -32,6 +33,7 @@ import { ClaudeCodeSwitches } from "./ClaudeCodeSwitches";
 import { HostedMcpIcon } from "./HostedMcpIcon";
 import type { McpMessage } from "./McpResultBudgetField";
 import { McpServerEditor, type McpServerSubmission } from "./McpServerEditor";
+import { McpLibrary } from "./McpLibrary";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, type HostedApp, type HostedConnections, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
 import { CHAT_TOOL_LIMIT, chatToolBudgetFit } from "../../shared/tool-budget";
@@ -209,7 +211,9 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     });
   }, []);
 
-  const closeEditor = () => { setEditing(null); setFixingKeys(false); };
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [seedText, setSeedText] = useState<string | undefined>(undefined);
+  const closeEditor = () => { setEditing(null); setFixingKeys(false); setSeedText(undefined); };
   const openEditor = (name: string | "new", keys = false) => {
     setEditing(name);
     setFixingKeys(keys);
@@ -678,6 +682,15 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
             <button
               type="button"
               disabled={busy !== null || (restricted && !policy?.mcp.allowlist.length)}
+              onClick={() => setLibraryOpen((open) => !open)}
+              aria-expanded={libraryOpen}
+              className="flex items-center gap-1.5 rounded-lg bg-control/80 px-3 py-2 text-[13px] font-medium text-ink hover:bg-raised-hover disabled:opacity-40"
+            >
+              <Library size={14} /> {t("mcpLibrary.open")}
+            </button>
+            <button
+              type="button"
+              disabled={busy !== null || (restricted && !policy?.mcp.allowlist.length)}
               title={restricted && policy ? t("policy.managedBy", { organization: policy.organizationName }) : undefined}
               onClick={() => openEditor("new")}
               className="flex items-center gap-1.5 rounded-lg bg-control/80 px-3 py-2 text-[13px] font-medium text-ink hover:bg-raised-hover disabled:opacity-40"
@@ -688,8 +701,13 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
         </div>
 
         {restricted && policy && <p role="status" className="mt-3 text-[13px] leading-relaxed text-ink-secondary">{t("policy.mcpRestricted", { organization: policy.organizationName })}</p>}
+        {libraryOpen && !editing && (
+          <McpLibrary installed={(servers ?? []).map((server) => server.name)}
+            onClose={() => setLibraryOpen(false)}
+            onPick={(entry) => { setLibraryOpen(false); setSeedText(entry.paste); openEditor("new"); }} />
+        )}
         {(editing === "new" || editingServer) && (
-          <McpServerEditor key={`${editing}${fixingKeys ? ":keys" : ""}`} server={editingServer} fixKeys={fixingKeys} taken={(servers ?? []).map((server) => server.name)} team={team}
+          <McpServerEditor key={`${editing}${fixingKeys ? ":keys" : ""}${seedText ?? ""}`} initialText={seedText} server={editingServer} fixKeys={fixingKeys} taken={(servers ?? []).map((server) => server.name)} team={team}
             busy={busy !== null} onCancel={closeEditor} onSubmit={(items) => void (editing === "new" ? addServers(items) : saveEdit(items))} />
         )}
         {panelError && <div role="alert" className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-[12px] text-danger">{typeof panelError === "string" ? panelError : t(panelError.key, panelError.params)}</div>}

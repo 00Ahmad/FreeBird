@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/cn";
@@ -31,8 +31,10 @@ function where(draft: McpDraft): string {
 
 /** Add: one box for a link, a setup command or a config block, and the form only for what it couldn't fill. Edit: the
  * form, or with `fixKeys` only the header values, typed again. */
-export function McpServerEditor({ server, fixKeys = false, taken, team, busy, onCancel, onSubmit }: {
+export function McpServerEditor({ server, fixKeys = false, initialText, taken, team, busy, onCancel, onSubmit }: {
   server?: McpServerListing;
+  /** Add only: a setup line to read as if it had been pasted (the library uses this). */
+  initialText?: string;
   fixKeys?: boolean;
   taken: readonly string[];
   team: boolean;
@@ -63,6 +65,14 @@ export function McpServerEditor({ server, fixKeys = false, taken, team, busy, on
     setPasteError(read && !read.ok ? read.error : null);
     setDrafts((current) => read?.ok ? read.servers.map(draftFromPaste) : !details ? [] : current.length === 1 ? current : [emptyDraft()]);
   };
+
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (seeded.current || !initialText || !adding) return;
+    seeded.current = true;
+    paste(initialText);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const submit = () => {
     const items: McpServerSubmission[] = [];
