@@ -435,7 +435,7 @@ describe("bearerToken", () => {
     expect(bearerToken("bearer fr_abc")).toBe("fr_abc");
     expect(bearerToken("BEARER fr_abc")).toBe("fr_abc");
     expect(bearerToken("BeArEr fr_abc")).toBe("fr_abc");
-    expect(bearerToken("BeArEr\tomb_abc")).toBe("fr_abc");
+    expect(bearerToken("BeArEr\tfr_abc")).toBe("fr_abc");
     expect(bearerToken("Bearer ")).toBeUndefined();
     expect(bearerToken("Bearer   ")).toBeUndefined();
     expect(bearerToken("Beareromb_abc")).toBeUndefined();
