@@ -47,7 +47,7 @@ export function AuthenticatorPanel() {
     <section className="flex flex-col gap-3" data-settings-block="authenticator">
       <div>
         <h3 className="text-sm font-medium">{t("authenticator.title")}</h3>
-        <p className="text-xs text-muted-foreground">{t("authenticator.hint")}</p>
+        <p className="text-xs text-ink-secondary">{t("authenticator.hint")}</p>
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={state?.askBeforeCode ?? false}
@@ -55,19 +55,19 @@ export function AuthenticatorPanel() {
         {t("authenticator.askFirst")}
       </label>
       {(state?.approvals ?? []).map((each) => <ApprovalRow key={each.id} id={each.id} site={each.site} onDone={reload} />)}
-      {state && state.codes.length === 0 && <p className="text-xs text-muted-foreground">{t("authenticator.none")}</p>}
+      {state && state.codes.length === 0 && <p className="text-xs text-ink-secondary">{t("authenticator.none")}</p>}
       <ul className="flex flex-col gap-1.5">
         {(state?.codes ?? []).map((each) => (
           <li key={each.id} className="flex items-center gap-3 rounded-md border px-3 py-2">
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm">{each.site}</div>
-              <div className="truncate text-xs text-muted-foreground">{each.username}</div>
+              <div className="truncate text-xs text-ink-secondary">{each.username}</div>
             </div>
             <code className={cn("font-mono text-lg tabular-nums tracking-wider", each.secondsLeft <= 5 && "text-red-500")}>
               {each.code.length === 6 ? `${each.code.slice(0, 3)} ${each.code.slice(3)}` : each.code}
             </code>
-            <span className="w-6 text-right text-xs tabular-nums text-muted-foreground">{each.secondsLeft}s</span>
-            <button type="button" aria-label={t("authenticator.copy")} onClick={() => copy(each.id, each.code)} className="rounded-md p-1 hover:bg-accent">
+            <span className="w-6 text-right text-xs tabular-nums text-ink-secondary">{each.secondsLeft}s</span>
+            <button type="button" aria-label={t("authenticator.copy")} onClick={() => copy(each.id, each.code)} className="rounded-md p-1 hover:bg-raised-hover">
               {copied === each.id ? <Check className="size-4" /> : <Copy className="size-4" />}
             </button>
           </li>

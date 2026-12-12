@@ -2,7 +2,8 @@
 // GitHub repositories into a workspaces folder. Everything runs on this computer, and the page it serves is loopback only.
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
-import { createServer } from "node:net";
+import { createServer as createHttpServer, request as httpRequest, type Server } from "node:http";
+import { connect, createServer } from "node:net";
 import { join } from "node:path";
 import { homedir } from "node:os";
 
@@ -34,15 +35,77 @@ function freePort(): Promise<number> {
   });
 }
 
-export function vscodeInstalled(): Promise<boolean> {
-  return new Promise((resolve) => {
-    execFile(WIN ? "where" : "which", ["code"], { timeout: 8000, windowsHide: true }, (error) => resolve(!error));
+/** VS Code's server refuses to be framed by another origin (X-Frame-Options and CSP frame-ancestors). This loopback-only proxy passes
+ * everything through, WebSockets included, except those two headers, so the app can show the editor inside its own panel. */
+export function frameProxy(targetPort: number, listenPort: number): Promise<Server> {
+  const server = createHttpServer((req, res) => {
+    const headers = { ...req.headers, host: `127.0.0.1:${targetPort}` };
+    delete headers.origin;
+    const upstream = httpRequest({ host: "127.0.0.1", port: targetPort, method: req.method, path: req.url, headers }, (reply) => {
+      const out = { ...reply.headers };
+      delete out["x-frame-options"];
+      const csp = out["content-security-policy"];
+      if (csp) out["content-security-policy"] = ([] as string[]).concat(csp).map((value) => value.split(";").filter((part) => !/^\s*frame-ancestors\b/i.test(part)).join(";")).filter((value) => value.trim() !== "");
+      res.writeHead(reply.statusCode ?? 502, out);
+      reply.pipe(res);
+    });
+    upstream.once("error", () => { if (!res.headersSent) res.writeHead(502); res.end(); });
+    req.pipe(upstream);
   });
+  server.on("upgrade", (req, socket, head) => {
+    const upstream = connect(targetPort, "127.0.0.1", () => {
+      const lines = [`${req.method} ${req.url} HTTP/1.1`];
+      for (let i = 0; i < req.rawHeaders.length; i += 2) {
+        const name = req.rawHeaders[i];
+        if (name.toLowerCase() === "origin") continue;
+        lines.push(`${name}: ${name.toLowerCase() === "host" ? `127.0.0.1:${targetPort}` : req.rawHeaders[i + 1]}`);
+      }
+      upstream.write(`${lines.join("\r\n")}\r\n\r\n`);
+      if (head.length) upstream.write(head);
+      socket.pipe(upstream).pipe(socket);
+    });
+    upstream.once("error", () => socket.destroy());
+    socket.once("error", () => upstream.destroy());
+  });
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(listenPort, "127.0.0.1", () => resolve(server));
+  });
+}
+
+/** Editors that ship a `code` command of their own but have no `serve-web`, so they must never be picked for it. */
+const NOT_VS_CODE = /cursor|windsurf|codium|trae|kiro|antigravity/i;
+
+function knownCodeCommands(): string[] {
+  if (process.platform === "win32") {
+    const local = process.env.LOCALAPPDATA ?? "";
+    return [join(local, "Programs", "Microsoft VS Code", "bin", "code.cmd"), join(process.env.ProgramFiles ?? "C:\\Program Files", "Microsoft VS Code", "bin", "code.cmd")];
+  }
+  if (process.platform === "darwin") return ["/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code", join(homedir(), "Applications", "Visual Studio Code.app", "Contents", "Resources", "app", "bin", "code")];
+  return ["/usr/bin/code", "/usr/local/bin/code", "/snap/bin/code"];
+}
+
+function pathCodeCommands(): Promise<string[]> {
+  return new Promise((resolve) => {
+    execFile(WIN ? "where" : "which", WIN ? ["code"] : ["-a", "code"], { timeout: 8000, windowsHide: true }, (error, stdout) => resolve(error ? [] : String(stdout).split(/\r?\n/).map((line) => line.trim()).filter(Boolean)));
+  });
+}
+
+/** The real VS Code's `code` command, or null. `code` on the PATH is often another editor (Cursor, for one), which has no serve-web. */
+export async function findCodeCommand(): Promise<string | null> {
+  for (const candidate of knownCodeCommands()) if (existsSync(candidate)) return candidate;
+  for (const candidate of await pathCodeCommands()) if (!NOT_VS_CODE.test(candidate)) return candidate;
+  return null;
+}
+
+export async function vscodeInstalled(): Promise<boolean> {
+  return (await findCodeCommand()) !== null;
 }
 
 export class VsCodeHost {
   private child: ChildProcess | null = null;
   private port: number | null = null;
+  private proxy: Server | null = null;
   private starting = false;
   private error: string | undefined;
 
@@ -52,17 +115,18 @@ export class VsCodeHost {
 
   async start(): Promise<VsCodeStatus> {
     if (this.child && this.port) return this.status();
-    if (!(await vscodeInstalled())) {
+    const codeCommand = await findCodeCommand();
+    if (!codeCommand) {
       this.error = "VS Code is not installed. Install it from the CLI library, then try again.";
       return this.status();
     }
     this.starting = true;
     this.error = undefined;
     const port = await freePort();
-    // The only values in this command line are fixed flags and a number, so running it through the shell (needed for code.cmd) is safe.
-    const child = spawn(`code serve-web --host 127.0.0.1 --port ${port} --without-connection-token --accept-server-license-terms`, { shell: true, windowsHide: true, stdio: "ignore" });
+    // The only values in this command line are the located VS Code command, fixed flags and a number, so running it through the shell (needed for code.cmd) is safe.
+    const child = spawn(`"${codeCommand}" serve-web --host 127.0.0.1 --port ${port} --without-connection-token --accept-server-license-terms`, { shell: true, windowsHide: true, stdio: "ignore" });
     this.child = child;
-    child.once("exit", () => { if (this.child === child) { this.child = null; this.port = null; this.starting = false; } });
+    child.once("exit", () => { if (this.child === child) { this.child = null; this.port = null; this.proxy?.close(); this.proxy = null; this.starting = false; } });
     child.once("error", (cause) => { this.error = cause.message; });
     const ready = await waitForPort(port, 120_000, () => this.child === child);
     this.starting = false;
@@ -71,7 +135,14 @@ export class VsCodeHost {
       this.error = "VS Code did not start. The first start downloads its web server, so check the connection and try again.";
       return this.status();
     }
-    this.port = port;
+    try {
+      const shown = await freePort();
+      this.proxy = await frameProxy(port, shown);
+      this.port = shown;
+    } catch {
+      this.stop();
+      this.error = "VS Code started but could not be opened inside the app.";
+    }
     return this.status();
   }
 
@@ -79,6 +150,9 @@ export class VsCodeHost {
     const child = this.child;
     this.child = null;
     this.port = null;
+    this.proxy?.close();
+    this.proxy?.closeAllConnections();
+    this.proxy = null;
     if (!child?.pid) return;
     if (WIN) execFile("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true }, () => {});
     else child.kill("SIGTERM");
