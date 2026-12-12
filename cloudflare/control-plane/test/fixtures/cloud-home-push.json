@@ -83,7 +83,7 @@
           "kind": "needsYou",
           "headline": "Scout needs you",
           "since": 1700000000000,
-          "link": "openmausbot://chat/th_1",
+          "link": "freeraven://chat/th_1",
           "color": "#5b8def",
           "gradient": [
             "#5b8def",
@@ -102,7 +102,7 @@
           "kind": "working",
           "headline": "Scout is working",
           "since": 1700000000000,
-          "link": "openmausbot://chat/th_1",
+          "link": "freeraven://chat/th_1",
           "color": "#5b8def",
           "gradient": [
             "#5b8def"
@@ -287,7 +287,7 @@
             "kind": "needsYou",
             "headline": "Scout needs you",
             "since": 1700000000000,
-            "link": "openmausbot://chat/th_1",
+            "link": "freeraven://chat/th_1",
             "color": "#5b8def",
             "gradient": [
               "#5b8def",
@@ -313,7 +313,7 @@
             "kind": "needsYou",
             "headline": "Scout needs you",
             "since": 1700000000000,
-            "link": "openmausbot://chat/th_1",
+            "link": "freeraven://chat/th_1",
             "color": "#5b8def",
             "gradient": [
               "#5b8def",
@@ -340,7 +340,7 @@
             "kind": "needsYou",
             "headline": "Scout needs you",
             "since": 1700000000000,
-            "link": "openmausbot://chat/th_1",
+            "link": "freeraven://chat/th_1",
             "color": "#5b8def",
             "gradient": [
               "#5b8def",

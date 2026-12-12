@@ -57,6 +57,8 @@ jobs:
           docker exec fr curl -sf http://127.0.0.1:8799/ | grep -qi "<html" || { docker logs fr; echo "UI not served"; exit 1; }
           docker logs fr | tail -5
       - name: Prove the image finds its enterprise layer
+        # This public repository ships without enterprise/, so there is no layer to find.
+        if: ${{ hashFiles('enterprise/**') != '' }}
         # The image ships dist-server/ alone, so the bundled layer sits inside
         # the server root (server/enterprise.ts looks there after the sibling
         # folder). A key that is not genuine proves the layer loaded and
