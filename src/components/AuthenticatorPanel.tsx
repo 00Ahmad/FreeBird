@@ -1,3 +1,4 @@
+import { copyText } from "../lib/copy-text";
 import { useEffect, useState } from "react";
 import { Check, Copy, ShieldCheck, X } from "lucide-react";
 
@@ -38,7 +39,7 @@ export function AuthenticatorPanel() {
   const [state, reload] = useAuthenticator(true);
   const [copied, setCopied] = useState<string | null>(null);
   const copy = (id: string, code: string) => {
-    void navigator.clipboard?.writeText(code).catch(() => {});
+    void copyText(code);
     setCopied(id);
     setTimeout(() => setCopied((now) => (now === id ? null : now)), 1500);
   };
