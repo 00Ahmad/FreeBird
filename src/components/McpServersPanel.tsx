@@ -34,6 +34,7 @@ import { HostedMcpIcon } from "./HostedMcpIcon";
 import type { McpMessage } from "./McpResultBudgetField";
 import { McpServerEditor, type McpServerSubmission } from "./McpServerEditor";
 import { McpLibrary } from "./McpLibrary";
+import { CliLibrary } from "./CliLibrary";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, type HostedApp, type HostedConnections, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
 import { CHAT_TOOL_LIMIT, chatToolBudgetFit } from "../../shared/tool-budget";
@@ -832,6 +833,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
             })}
           </div>
         )}
+        <CliLibrary />
       </div>
     </section>
   );

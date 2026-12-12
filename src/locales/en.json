@@ -13933,5 +13933,18 @@
   "mcpLibrary.about": "About {name}",
   "mcpLibrary.needs": "Needs: {keys}",
   "mcpLibrary.add": "Add",
-  "mcpLibrary.added": "Added"
+  "mcpLibrary.added": "Added",
+  "cliLibrary.title": "CLI tools",
+  "cliLibrary.subtitle": "Command-line tools your bots can use. See which are on this computer and install the rest in one click.",
+  "cliLibrary.refresh": "Look again",
+  "cliLibrary.summary": "{installed} of {total} found on this computer. Installers here: {managers}.",
+  "cliLibrary.search": "Search tools",
+  "cliLibrary.looking": "Looking for tools on this computer…",
+  "cliLibrary.onThisComputer": "On this computer",
+  "cliLibrary.installing": "Installing…",
+  "cliLibrary.install": "Install",
+  "cliLibrary.confirm": "Install with {manager}",
+  "cliLibrary.cancel": "Cancel",
+  "cliLibrary.manual": "Get it from its site",
+  "cliLibrary.installed": "Installed with {manager}."
 }
