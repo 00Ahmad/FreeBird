@@ -49,7 +49,7 @@ windowManager.once("error", (error) => {
     const { stdout } = await execFileAsync("xprop", ["-root", "_NET_SUPPORTING_WM_CHECK", "_OB_THEME"]).catch(() => ({ stdout: "" }));
     if (/window id #/.test(stdout) && /_OB_THEME\(UTF8_STRING\) =/.test(stdout)) break;
     if (windowManager.exitCode !== null || Date.now() > deadline) {
-      throw new Error("the window manager did not start on this display");
+      throw new Error(`the window manager did not start on this display (exit ${windowManager.exitCode}): ${windowManagerOutput.trim().slice(-600)}`);
     }
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
