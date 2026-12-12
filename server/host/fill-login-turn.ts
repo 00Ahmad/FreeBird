@@ -33,6 +33,8 @@ export interface FillLoginTurnDeps {
   onePasswordTrouble(): string | undefined;
   loginInput(session: string, spec: Spec, env: NodeJS.ProcessEnv): LoginBrowserInput;
   remember: FillLoginDeps["remember"];
+  /** Asks the person before a saved 2FA code is typed; absent where nothing asks. */
+  approveCode?: FillLoginDeps["approveCode"];
   stepContext(bot: BotRecord, turn: Turn): StepContext;
   /** Absent where no mailbox can be read for a sign-in. */
   mailCodes?: Pick<LoginMailCodes, "find" | "offerConnect">;
@@ -101,6 +103,7 @@ export function createFillLoginTurn(deps: FillLoginTurnDeps) {
       }, {
         ...deps.loginInput(session, spec, env),
         remember: deps.remember,
+        ...(deps.approveCode ? { approveCode: deps.approveCode } : {}),
         turnActive: () => deps.turnActive?.(capability) !== false,
         ...(deps.mailCodes ? { emailCode: (ask) => deps.mailCodes!.find(current, capability, ask, () => deps.turnActive?.(capability) !== false) } : {}),
       }), deps.stepContext(current, capability));

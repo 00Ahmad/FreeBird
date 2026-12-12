@@ -36,6 +36,8 @@ export interface FillLoginDeps {
   turnActive?(): boolean;
   /** Looks in the person's connected mailbox for a code the page asks for. Absent: no mailbox can be read in this turn. */
   emailCode?(ask: EmailCodeAsk): Promise<EmailCodeAnswer>;
+  /** Asks the person before a saved 2FA code is typed. Absent or true: type it. False: the person said no or did not answer. */
+  approveCode?(ask: { site: string; botId?: string }): Promise<boolean>;
 }
 
 /** An embedded document evaluated through the driver's private, isolated world. */
@@ -112,6 +114,8 @@ const MAX_STEPS = 3;
 const TURN_ENDED = "Stopped filling this login because the turn ended.";
 
 class LoginTurnEnded extends Error {}
+/** The person was asked before a 2FA code was typed, and said no or did not answer. */
+class CodeNotApproved extends Error {}
 
 const MARK = "data-fr-login";
 
@@ -677,6 +681,7 @@ class LoginRun {
     } catch (error) {
       await this.clear();
       if (error instanceof LoginTurnEnded) return this.outcome(false, TURN_ENDED);
+      if (error instanceof CodeNotApproved) return this.outcome(false, error.message);
       throw error;
     } finally {
       this.secrets = null;
@@ -754,7 +759,7 @@ class LoginRun {
       try {
         sent = await this.submitStep(step, typed.last, fields.alert, typed.last === "username" && !fields.password);
       } catch (error) {
-        if (error instanceof LoginTurnEnded) throw error;
+        if (error instanceof LoginTurnEnded || error instanceof CodeNotApproved) throw error;
         return this.failed(`Filled ${this.filledWords()} for ${this.who()} on ${this.host}, but the browser did not take the Enter key or the click to submit it.`);
       }
       if (sent.kind === "no-control") return this.leave(this.frame
@@ -860,6 +865,10 @@ class LoginRun {
     if (!moved && fields.password && this.secrets && await fill("password", this.secrets.password)) typed.push(["password", "password"]);
     if (!moved && fields.code > 0 && this.secrets?.totp) {
       const totp = this.secrets.totp;
+      if (this.deps.approveCode && !(await this.deps.approveCode({ site: this.login.site, ...(this.login.botId ? { botId: this.login.botId } : {}) }))) {
+        throw new CodeNotApproved("The person did not approve using the saved 2FA code, so none was typed. Ask them to approve it, or to enter the code themselves.");
+      }
+      this.checkActive();
       const left = totp.period * 1000 - (this.now() % (totp.period * 1000));
       if (left < 3_000) await this.sleep(left + 250);
       const code = totpCode(totp, this.now());
