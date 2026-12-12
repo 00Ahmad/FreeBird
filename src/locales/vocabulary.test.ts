@@ -60,6 +60,9 @@ const ALLOWED: ReadonlyArray<{ file: string; snippet?: string; why: string }> = 
   { file: "server/boat-create-idempotency.ts", snippet: "unnamed Boat", why: "own-key repair: boat.dev's own name for a machine" },
   { file: "server/boat-call.ts", snippet: "Sign in to Boat again", why: "Sign in with Boat: the person's own Boat account, named as the key is" },
   { file: "server/boat-sign-in.ts", why: "Sign in with Boat: the person's own Boat account, named as the key is" },
+
+  { file: "server/workspace-backup.ts", snippet: "OMB-WORKSPACE-1", why: "the backup file header stays as written so backups made before the rename still open" },
+  { file: "electron/company-backups.mjs", snippet: "OMB-WORKSPACE-1", why: "the backup file header stays as written so backups made before the rename still open" },
 ];
 
 function* sources(dir: string): Generator<string> {
