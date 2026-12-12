@@ -22,7 +22,7 @@ import { REACH_SHORT } from "@/lib/place-reach";
 import { productName } from "@/lib/brand";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { useBesideFramed } from "@/lib/chrome-rail";
-import { computerName, editLocal, recolorPlace, removeLocal, removePlace, renamePlace, setTogetherFromRail, usePlaces, type RailPlace } from "@/lib/places";
+import { computerName, editLocal, recolorPlace, removeLocal, removePlace, renamePlace, setTogetherFromRail, stopLocal, usePlaces, type RailPlace } from "@/lib/places";
 import { AccountsSheet, switchNote } from "./AccountMenu";
 import { useDesktopCapabilities, windowFramed } from "./DesktopCapabilities";
 import { MakeHomeConfirm } from "./MakeHomeLine";
@@ -301,6 +301,18 @@ function RenameRow({ current, save: saveName, onSaved }: { current: string; save
   </form>;
 }
 
+/** Shut down office: one click, no questions, since nothing is deleted. */
+function ShutDownRow({ place, onDone }: { place: RailPlace; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return <div data-rail-shutdown className="flex flex-col gap-1 px-0.5 pt-1">
+    <button type="button" className={MENU_ROW} disabled={busy} onClick={() => { setBusy(true); setFailed(false); void stopLocal(place.id).then((outcome) => { setBusy(false); if (outcome === "stopped") onDone(); else setFailed(true); }); }}>
+      {busy && <Loader2 size={13} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />}{t("rail.shutDown")}
+    </button>
+    {failed && <p role="alert" className="px-1.5 text-[12px] text-danger">{t("rail.shutDownFailed")}</p>}
+  </div>;
+}
+
 /** Remove in a workspace's menu: asked first, in plain words; main stops it first if it runs, and its folder goes to the
  * Trash. */
 function RemoveLocalRow({ place, onRemoved }: { place: RailPlace; onRemoved: () => void }) {
@@ -384,6 +396,7 @@ function LocalMenu({ place, top, onClose }: { place: RailPlace; top: number; onC
     {failed && <p role="alert" className="px-2 pb-1 text-[12px] text-danger">{t("placeLook.failed")}</p>}
     <PlanRow place={place} others={others} />
     {place.together !== undefined && <TogetherRow on={place.together} />}
+    <ShutDownRow place={place} onDone={onClose} />
     <RemoveLocalRow place={place} onRemoved={onClose} />
   </div>;
 }

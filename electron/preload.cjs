@@ -244,6 +244,8 @@ const bridge = {
         : Promise.reject(new Error("Choose a change.")),
       remove: (id) => isLocalPage || navigator.userActivation?.isActive === true
         ? ipcRenderer.invoke("workspaces:local-remove", String(id)) : Promise.reject(new Error("Choose Remove.")),
+      stop: (id) => isLocalPage || navigator.userActivation?.isActive === true
+        ? ipcRenderer.invoke("workspaces:local-stop", String(id)) : Promise.reject(new Error("Choose Shut down.")),
     },
     // The Server menu's New workspace on this computer, for this computer's own page to ask its name.
     onNewLocal: (cb) => {

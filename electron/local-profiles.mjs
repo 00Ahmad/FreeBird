@@ -309,6 +309,27 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
       if (home() === "local" && running() === null && !onLocal()) await showLocal();
       return { outcome: "removed" };
     },
+    /** Shuts workspace `id`'s server down without touching its data: the window goes back to where it came from first if
+     * it is showing this one. Opening the office again starts a fresh server. */
+    async stop(id) {
+      if (!listed(id)) return { outcome: "gone" };
+      turn++;
+      if (running() === id) {
+        if (home() === "server") {
+          let back;
+          try { back = await showServer(); } catch (error) { log(`local profiles: the server that is home did not open (${error?.message ?? error})`); return { outcome: "failed" }; }
+          if (back === false) return { outcome: "failed" };
+          if (!(await clean.leave({ background: true })) || running() === id) return { outcome: "failed" };
+        } else {
+          if (!(await clean.leave()) || running() === id) return { outcome: "failed" };
+          if (home() === "cloud") await shown.showCloud();
+        }
+      }
+      if (!(await stopParked(id))) { log(`local profiles: ${id} did not stop`); return { outcome: "failed" }; }
+      tell();
+      if (home() === "local" && running() === null && !onLocal()) await showLocal();
+      return { outcome: "stopped" };
+    },
     /** What the window's top bar and line call the workspace that runs: its own name, or null for This Mac's. */
     name: (id) => registry.get(id)?.name ?? null,
   };

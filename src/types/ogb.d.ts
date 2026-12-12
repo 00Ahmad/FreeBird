@@ -254,6 +254,7 @@ const __APP_VERSION__: string;
           create(name: string, color: import("../../electron/cloud-list.mjs").CloudSwatch | null): Promise<{ outcome: "made"; id: string } | { outcome: "name" | "taken" | "failed" }>;
           edit(id: string, changes: { name: string } | { color: import("../../electron/cloud-list.mjs").CloudSwatch | null } | { shareFrom: string | null }): Promise<{ outcome: "saved" | "name" | "taken" | "full" | "gone" | "self" | "chain" }>;
           remove(id: string): Promise<{ outcome: "removed" | "gone" | "failed" }>;
+          stop(id: string): Promise<{ outcome: "stopped" | "gone" | "failed" }>;
         };
         /** The Server menu's New workspace on this computer: this computer's own page asks its name. */
         onNewLocal?: (callback: () => void) => () => void;

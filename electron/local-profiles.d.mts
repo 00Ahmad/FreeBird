@@ -37,6 +37,7 @@ export interface LocalProfiles {
   rename(id: string, name: unknown): { outcome: "saved" | ProfileRefusal };
   recolor(id: string, color: unknown): { outcome: "saved" | ProfileRefusal };
   remove(id: string): Promise<{ outcome: "removed" | "gone" | "failed" }>;
+  stop(id: string): Promise<{ outcome: "stopped" | "gone" | "failed" }>;
   name(id: string): string | null;
 }
 export function createLocalProfiles(deps: {

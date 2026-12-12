@@ -155,6 +155,13 @@ export async function removeLocal(id: string): Promise<"removed" | "failed"> {
   return "failed";
 }
 
+/** Shuts an office's server down from its circle's menu. Its data stays; opening it again starts it. */
+export async function stopLocal(id: string): Promise<"stopped" | "failed"> {
+  const answer = await bridge()?.local?.stop(id).catch(() => null);
+  if (answer?.outcome === "stopped" || answer?.outcome === "gone") { void refreshPlaces(); return "stopped"; }
+  return "failed";
+}
+
 /** A circle's letters: the first of up to two words, so "Client A" is CA and "Acme" is A. */
 export function placeInitials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

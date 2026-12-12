@@ -270,6 +270,7 @@ export function installCloudRail({ ipcMain, guard, trusted, lists = trusted, act
     if (changes && Object.hasOwn(changes, "color")) return local.recolor(profile, changes.color === null ? null : plain(changes.color));
     throw new Error(t("native.places.noLongerHere"));
   });
+  acted("workspaces:local-stop", (_event, id) => local.stop(profileListed(id)));
   acted("workspaces:local-remove", (_event, id) => local.remove(profileListed(id)));
   // The Connect sheet's address (a link, or an address with the code typed apart): main finds the server there first,
   // then connects only to what it found. The sheet runs on the rail's page and in Settings → Servers on this computer's
